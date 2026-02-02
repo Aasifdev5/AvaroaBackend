@@ -48,7 +48,6 @@ use App\Http\Controllers\Admin\TagController;
 use App\Http\Controllers\Admin\TestimonialController;
 
 
-use App\Http\Controllers\Admin\WhatsAppController;
 use App\Http\Controllers\UserController;
 use App\Http\Middleware\SetLocale;
 
@@ -102,8 +101,6 @@ Route::fallback(function () {
     return response()->view('others.error_pages.error_page5', [], 404);
 });
 
- Route::post('/whatsapp/webhook', [WhatsAppController::class, 'webhook'])->name('whatsapp.webhook');
-        Route::post('/whatsapp/webhook/status', [WhatsAppController::class, 'webhookStatus'])->name('whatsapp.status');
 
 //admin unique layouts
 
@@ -267,8 +264,6 @@ Route::group(['prefix' => 'admin', 'middleware' => ['check.session']], function 
     Route::group(['middleware' => 'admin-prevent-back-history', SetLocale::class], function () {
 
 
-        Route::post('/admin/whatsapp/test', [WhatsAppController::class, 'testWebhook'])->name('whatsapp.test');
-        Route::post('/admin/whatsapp/simulate', [WhatsAppController::class, 'simulateIncoming'])->name('whatsapp.simulate');
 
         Route::get('/withdrawals', [AdminWithdrawalController::class, 'index'])
             ->name('withdrawals.index');

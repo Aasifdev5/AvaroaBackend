@@ -11,17 +11,24 @@ class ConversationSession extends Model
 
     protected $fillable = [
         'customer_id',
-        'state', // e.g., collecting_origin, collecting_destination, etc.
-        'missing_data', // json
+        'state',
+        'missing_data',
         'trip_id',
         'last_message_at',
-        'escalated_to_human', // bool
+        'escalated_to_human',
     ];
 
-    // Relationships
+    protected $casts = [
+        'missing_data' => 'array',
+        'last_message_at' => 'datetime',
+        'escalated_to_human' => 'boolean',
+    ];
+
+    /* ---------------- Relationships ---------------- */
+
     public function customer()
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class, 'customer_id');
     }
 
     public function messages()
@@ -31,7 +38,6 @@ class ConversationSession extends Model
 
     public function trip()
     {
-        return $this->hasOne(Trip::class);
+        return $this->belongsTo(Trip::class);
     }
 }
-

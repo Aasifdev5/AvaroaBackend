@@ -67,7 +67,7 @@ class User extends Authenticatable
         'twitter',
         'facebook_id',
         'google_id',
-
+'last_whatsapp_message_at',
         'country',
         'city',
         'address',
@@ -120,6 +120,8 @@ class User extends Authenticatable
     {
         return $this->hasMany(ConversationSession::class, 'customer_id');
     }
+
+
 
     public function driverProfile()
     {

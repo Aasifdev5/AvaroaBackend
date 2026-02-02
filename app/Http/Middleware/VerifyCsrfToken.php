@@ -12,7 +12,8 @@ class VerifyCsrfToken extends Middleware
      * @var array<int, string>
      */
     protected $except = [
-        'whatsapp/webhook',
-        'whatsapp/webhook/status',
+        'api/whatsapp/webhook',      // Added api/ prefix
+        'api/whatsapp/webhook/status',
+
     ];
 }
