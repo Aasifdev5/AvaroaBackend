@@ -5,14 +5,16 @@ namespace App\Services;
 use App\Models\User;
 use App\Models\ConversationSession;
 use App\Models\Trip;
+use App\Models\Message;
 use App\Models\Payment;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class WhatsAppService
 {
-    protected $flow;
+    protected TripFlowService $flow;
+    protected array $allowedWhen = ['now', 'today', 'tomorrow', 'schedule'];
 
     public function __construct(TripFlowService $flow)
     {
@@ -21,11 +23,14 @@ class WhatsAppService
 
     public function handleWebhook(array $payload)
     {
-        $from = $payload['chat_id'] ?? null;
-        $text = trim($payload['user_message'] ?? '');
+        $from  = $payload['chat_id'] ?? null;
+        $raw   = $payload['user_message'] ?? null;
         $phone = preg_replace('/[^0-9]/', '', $from);
 
-        if (!$phone || $text === '') return;
+        if (!$phone || !$raw) return;
+
+        $text = trim($raw);
+        if ($this->isBotEcho($text)) return;
 
         try {
             DB::transaction(function () use ($phone, $text) {
@@ -36,129 +41,119 @@ class WhatsAppService
 
                 $conversation = ConversationSession::firstOrCreate(
                     ['customer_id' => $customer->id],
-                    ['state' => 'NEW', 'missing_data' => []]
+                    ['state' => 'NEW']
                 );
 
-                // Start / Reset Trigger
-                $triggers = ['hi', 'hello', 'start', 'hola'];
-                if (in_array(strtolower($text), $triggers)) {
-                    $trip = $this->flow->createDraftTrip($customer->id, $conversation->id);
+                // ✅ LOG INCOMING MESSAGE
+                $this->logMessage($conversation, 'customer', $customer->id, $text);
 
-                    $conversation->update([
-                        'state' => 'COLLECTING_PICKUP',
-                        'trip_id' => $trip->id,
-                        'missing_data' => []
-                    ]);
-
-                    $this->sendMessage($phone, config('whatsapp.messages.welcome'));
+                if (strtolower($text) === 'reset') {
+                    $conversation->update(['state' => 'NEW', 'trip_id' => null]);
+                    $this->sendMessage($phone, "🔄 Session reset. Type *Hi* to start.", $conversation);
                     return;
                 }
 
-                $reply = $this->processAIState($conversation, $text);
-                if ($reply) $this->sendMessage($phone, $reply);
+                $triggers = ['hi', 'hello', 'hola', 'start'];
+                if (in_array(strtolower($text), $triggers) && $conversation->state === 'NEW') {
+                    if (!$conversation->trip_id) {
+                        $trip = $this->flow->createDraftTrip($customer->id, $conversation->id);
+                        $conversation->update(['trip_id' => $trip->id]);
+                    }
+                    $conversation->update(['state' => 'COLLECTING_PICKUP']);
+                    $this->sendMessage($phone, config('whatsapp.messages.ask_pickup'), $conversation);
+                    return;
+                }
+
+                $reply = $this->processState($conversation, $text);
+                if ($reply) {
+                    $this->sendMessage($phone, $reply, $conversation);
+                }
             });
         } catch (\Exception $e) {
-            Log::error("Bot Transaction Error: " . $e->getMessage());
+            Log::error("WhatsApp Error: " . $e->getMessage());
         }
     }
 
-    protected function processAIState(ConversationSession $c, string $text): ?string
+    protected function isBotEcho(string $text): bool
     {
+        $text = strtolower($text);
+        // Dashboard AI Agent phrases
+        $botPhrases = ["i'm here to help", "how can i assist", "please let me know", "what is your pickup"];
+        foreach ($botPhrases as $phrase) {
+            if (str_contains($text, $phrase)) return true;
+        }
+        return false;
+    }
+
+    protected function processState(ConversationSession $c, string $text): ?string
+    {
+        $trip = Trip::find($c->trip_id);
+        if (!$trip) return "Please type *Hi* to start.";
+
         switch ($c->state) {
             case 'COLLECTING_PICKUP':
-                $extracted = $this->extractEntity($text, 'pickup address');
-                $geo = $this->flow->geocodeAddress($extracted);
-                $this->flow->saveTripData($c->trip_id, 'pickup', $geo);
+                $geo = $this->flow->geocodeAddress($text);
+                $this->flow->saveTripData($trip->id, 'pickup', $geo);
                 $c->update(['state' => 'COLLECTING_DELIVERY']);
                 return config('whatsapp.messages.ask_delivery');
 
             case 'COLLECTING_DELIVERY':
-                $extracted = $this->extractEntity($text, 'delivery address');
-                $geo = $this->flow->geocodeAddress($extracted);
-                $this->flow->saveTripData($c->trip_id, 'delivery', $geo);
+                $geo = $this->flow->geocodeAddress($text);
+                $this->flow->saveTripData($trip->id, 'delivery', $geo);
                 $c->update(['state' => 'COLLECTING_CARGO']);
                 return config('whatsapp.messages.ask_cargo');
 
             case 'COLLECTING_CARGO':
-                $this->flow->saveTripData($c->trip_id, 'cargo_details', $text);
+                $this->flow->saveTripData($trip->id, 'cargo_details', $text);
                 $c->update(['state' => 'COLLECTING_WHEN']);
                 return config('whatsapp.messages.ask_when');
 
             case 'COLLECTING_WHEN':
-                Trip::find($c->trip_id)->update(['type' => strtolower($text)]);
+                $val = strtolower($text);
+                if (!in_array($val, $this->allowedWhen)) return "⏰ Choose: now, today, or tomorrow.";
+                $trip->update(['type' => $val]);
                 $c->update(['state' => 'COLLECTING_PAYMENT']);
                 return config('whatsapp.messages.ask_payment');
 
             case 'COLLECTING_PAYMENT':
-                $trip = Trip::find($c->trip_id);
                 $trip->update(['payment_method' => strtolower($text)]);
-                $this->flow->generateQuote($trip->id);
+                $this->flow->generateQuote($trip->id); // ✅ Transaction now finishes!
                 $c->update(['state' => 'CONFIRM_SUMMARY']);
                 return $this->flow->getTripSummary($trip->id);
 
             case 'CONFIRM_SUMMARY':
                 if (str_contains(strtolower($text), 'yes')) {
-                    $trip = $this->flow->confirmTrip($c);
-
-                    // Create Payment Record
-                    Payment::create([
-                        'trip_id' => $trip->id,
-                        'user_id' => $c->customer_id,
-                        'amount'  => $trip->quote->total_fare,
-                        'method'  => $trip->payment_method,
-                        'status'  => 'pending'
-                    ]);
-
+                    $this->flow->confirmTrip($c);
                     $c->update(['state' => 'CONFIRMED']);
-                    return str_replace('{{trip_id}}', $trip->id, config('whatsapp.messages.confirmed'));
+                    return "✅ Booking confirmed! Trip ID: {$trip->id}";
                 }
-                return config('whatsapp.messages.confirm_prompt');
-
-            default:
-                return "Type *hi* to start a new booking.";
+                return "Reply *YES* to confirm.";
         }
+        return null;
     }
 
-    protected function extractEntity(string $text, string $entity): string
+    protected function sendMessage(string $phone, string $message, ConversationSession $c): void
     {
-        try {
-            $response = Http::withToken(env('OPENAI_API_KEY'))
-                ->timeout(15)
-                ->post('https://api.openai.com/v1/chat/completions', [
-                    'model' => 'gpt-4o-mini',
-                    'messages' => [
-                        [
-                            'role' => 'system',
-                            'content' => "Extract ONLY the $entity. Respond with ONLY the address string. If not found, return 'NONE'."
-                        ],
-                        ['role' => 'user', 'content' => $text]
-                    ]
-                ]);
-
-            $resBody = $response->json();
-            if (isset($resBody['choices'][0]['message']['content'])) {
-                $extracted = trim($resBody['choices'][0]['message']['content']);
-                return ($extracted !== 'NONE') ? $extracted : $text;
-            }
-            return $text;
-        } catch (\Exception $e) {
-            Log::error("AI Extraction Exception: " . $e->getMessage());
-            return $text;
-        }
-    }
-
-    protected function sendMessage(string $phone, string $message): void
-    {
-        $apiKey = config('whatsapp.whatchimp.api_key');
-        $baseUrl = config('whatsapp.whatchimp.base_url');
-
-        Http::withToken($apiKey)
+        $this->logMessage($c, 'system', 0, $message); // Log outbound
+        Http::withToken(config('whatsapp.whatchimp.api_key'))
             ->asForm()
-            ->withHeaders(['Accept' => 'application/json'])
-            ->post($baseUrl . '/whatsapp/send', [
+            ->post(config('whatsapp.whatchimp.base_url') . '/whatsapp/send', [
                 'phone_number_id' => '325804',
                 'phone_number'    => $phone,
                 'message'         => $message,
             ]);
+    }
+
+    protected function logMessage($c, $type, $id, $text)
+    {
+        Message::create([
+            'conversation_id' => $c->id,
+            'trip_id'         => $c->trip_id,
+            'sender_type'     => $type,
+            'sender_id'       => $id,
+            'content'         => $text,
+            'type'            => 'text',
+            'status'          => 'sent'
+        ]);
     }
 }

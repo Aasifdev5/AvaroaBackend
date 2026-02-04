@@ -14,3 +14,4 @@ use App\Services\WhatsAppService;
 
 Route::post('/whatsapp/webhook', [WhatsAppWebhookController::class, 'handle']);
 
+

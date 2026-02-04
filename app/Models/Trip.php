@@ -79,7 +79,7 @@ class Trip extends Model
 
     public function conversation()
     {
-        return $this->belongsTo(ConversationSession::class, 'trip_id');
+        return $this->hasOne(ConversationSession::class, 'trip_id'); // ✅ CORRECT
     }
 
     public function statusHistories()
