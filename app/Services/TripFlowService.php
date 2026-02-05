@@ -5,7 +5,6 @@ namespace App\Services;
 use App\Models\Trip;
 use App\Models\PricingQuote;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Log;
 
 class TripFlowService
 {
@@ -23,6 +22,7 @@ class TripFlowService
     public function saveTripData($tripId, $field, $data)
     {
         $trip = Trip::findOrFail($tripId);
+
         return match ($field) {
             'pickup' => $trip->update([
                 'origin_text' => $data['text'],
@@ -34,82 +34,105 @@ class TripFlowService
                 'destination_lat'  => $data['lat'],
                 'destination_long' => $data['lng'],
             ]),
-            'cargo_details' => $trip->update(['cargo_type' => $data]),
+            'cargo_details' => $trip->update([
+                'cargo_type' => $data
+            ]),
             default => false,
         };
     }
 
-    public function geocodeAddress($address)
+    public function geocodeAddress(string $address): array
     {
-        try {
-            $response = Http::get("https://maps.googleapis.com/maps/api/geocode/json", [
+        $response = Http::get(
+            'https://maps.googleapis.com/maps/api/geocode/json',
+            [
                 'address' => $address,
-                'key'     => env('GOOGLE_MAPS_API_KEY'),
-            ]);
-            $data = $response->json();
-            if (($data['status'] ?? '') === 'OK') {
-                return [
-                    'lat'  => $data['results'][0]['geometry']['location']['lat'],
-                    'lng'  => $data['results'][0]['geometry']['location']['lng'],
-                    'text' => $data['results'][0]['formatted_address']
-                ];
-            }
-        } catch (\Exception $e) {
-            Log::error("Geocoding error: " . $e->getMessage());
-        }
-        return ['lat' => 22.7196, 'lng' => 75.8577, 'text' => $address]; // Fallback coordinates
+                'key'     => env('GOOGLE_MAPS_API_KEY')
+            ]
+        );
+
+        $json = $response->json();
+
+        return [
+            'lat'  => $json['results'][0]['geometry']['location']['lat'] ?? 0,
+            'lng'  => $json['results'][0]['geometry']['location']['lng'] ?? 0,
+            'text' => $json['results'][0]['formatted_address'] ?? $address,
+        ];
     }
 
-    // Inside TripFlowService.php
+    public function reverseGeocode(float $lat, float $lng): array
+    {
+        $response = Http::get(
+            'https://maps.googleapis.com/maps/api/geocode/json',
+            [
+                'latlng' => "$lat,$lng",
+                'key'    => env('GOOGLE_MAPS_API_KEY')
+            ]
+        );
+
+        $json = $response->json();
+
+        return [
+            'lat'  => $lat,
+            'lng'  => $lng,
+            'text' => $json['results'][0]['formatted_address'] ?? 'Pinned location',
+        ];
+    }
+
     public function generateQuote($tripId)
     {
         $trip = Trip::findOrFail($tripId);
 
-        $dist = $this->calculateDistance(
+        $distance = $this->calculateDistance(
             $trip->origin_lat,
             $trip->origin_long,
             $trip->destination_lat,
             $trip->destination_long
         );
 
-        $dist = ($dist == 0) ? 5.0 : $dist;
-        $totalFare = 80 + ($dist * 18);
+        $distance = max($distance, 5);
 
-        // ✅ FIXED: Added 'duration' to resolve SQL error 1364
         $quote = PricingQuote::create([
             'trip_id'    => $trip->id,
-            'distance'   => round($dist, 2),
-            'duration'   => round($dist * 2.5), // Estimate: 2.5 mins per km
-            'base_fare'  => 80,
-            'total_fare' => round($totalFare),
+            'distance'   => round($distance, 2),
+            'duration'   => round($distance * 2.5),
+            'base_fare'  => 100,
+            'total_fare' => round(100 + ($distance * 15)),
         ]);
 
-        $trip->update(['quote_id' => $quote->id, 'status' => 'QUOTED']);
+        $trip->update([
+            'quote_id' => $quote->id,
+            'status'   => 'QUOTED'
+        ]);
+
         return $quote;
     }
 
-    // ✅ REQUIRED: Haversine formula for distance calculation
-    protected function calculateDistance($lat1, $lon1, $lat2, $lon2)
-    {
-        $r = 6371; // Earth's radius in km
-        $p = pi() / 180;
-        $a = 0.5 - cos(($lat2 - $lat1) * $p) / 2 +
-            cos($lat1 * $p) * cos($lat2 * $p) * (1 - cos(($lon2 - $lon1) * $p)) / 2;
-        return 2 * $r * asin(sqrt($a));
-    }
-
-    public function getTripSummary($tripId)
+    public function getTripSummary($tripId): string
     {
         $trip = Trip::with('quote')->findOrFail($tripId);
-        return "📋 *Official Trip Quote*\n\n"
-            . "📍 *From:* {$trip->origin_text}\n"
-            . "📍 *To:* {$trip->destination_text}\n"
-            . "💰 *Total Fare:* ₹{$trip->quote->total_fare}\n\n"
-            . "Reply *YES* to confirm ✅";
+
+        return
+            "Your trip quote: Bs{$trip->quote->total_fare}\n" .
+            "Pickup: {$trip->origin_text}\n" .
+            "Drop-off: {$trip->destination_text}\n" .
+            "Cargo: {$trip->cargo_type}\n" .
+            "Time: {$trip->type}\n" .
+            "Payment: {$trip->payment_method}\n" .
+            "❓ Please reply YES to confirm";
     }
 
-    public function confirmTrip($conversation)
+    protected function calculateDistance($lat1, $lon1, $lat2, $lon2): float
     {
-        return Trip::where('id', $conversation->trip_id)->update(['status' => 'CONFIRMED']);
+        $r = 6371;
+        $p = pi() / 180;
+
+        $a = 0.5 -
+            cos(($lat2 - $lat1) * $p) / 2 +
+            cos($lat1 * $p) *
+            cos($lat2 * $p) *
+            (1 - cos(($lon2 - $lon1) * $p)) / 2;
+
+        return 2 * $r * asin(sqrt($a));
     }
 }

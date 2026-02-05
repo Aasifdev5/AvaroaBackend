@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Feb 04, 2026 at 07:25 PM
+-- Generation Time: Feb 05, 2026 at 05:17 PM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -610,13 +610,7 @@ CREATE TABLE `conversation_sessions` (
 --
 
 INSERT INTO `conversation_sessions` (`id`, `customer_id`, `state`, `missing_data`, `trip_id`, `last_message_at`, `escalated_to_human`, `created_at`, `updated_at`) VALUES
-(1, 2, 'NEW', '{\"1\":\"destination\",\"2\":\"type\",\"3\":\"payment\"}', NULL, NULL, 0, '2026-01-31 06:31:50', '2026-01-31 06:31:50'),
-(2, 3, 'NEW', '[\"pickup\",\"delivery\",\"cargo_details\",\"when\",\"payment\"]', NULL, '2026-01-31 06:34:18', 0, '2026-01-31 06:34:18', '2026-01-31 06:49:45'),
-(6, 7, 'NEW', '[]', NULL, NULL, 0, '2026-01-31 09:20:33', '2026-02-02 04:30:46'),
-(9, 10, 'COLLECTING_PAYMENT', '[]', 34, NULL, 0, '2026-02-02 07:09:38', '2026-02-04 18:12:17'),
-(10, 11, 'NEW', '[]', NULL, NULL, 0, '2026-02-02 14:20:07', '2026-02-03 11:56:25'),
-(12, 13, 'NEW', '[]', NULL, NULL, 0, '2026-02-03 11:58:54', '2026-02-03 11:59:04'),
-(13, 14, 'NEW', '[]', NULL, NULL, 0, '2026-02-03 12:00:39', '2026-02-04 16:35:36');
+(1, 10, 'CONFIRMED', NULL, 2, NULL, 0, '2026-02-05 15:51:26', '2026-02-05 16:13:16');
 
 -- --------------------------------------------------------
 
@@ -795,71 +789,32 @@ CREATE TABLE `messages` (
 --
 
 INSERT INTO `messages` (`id`, `conversation_id`, `trip_id`, `sender_type`, `sender_id`, `content`, `type`, `status`, `whatsapp_id`, `created_at`, `updated_at`) VALUES
-(1, 1, NULL, 'customer', 2, 'I need cargo from Indore to Bhopal', 'text', 'delivered', NULL, '2026-01-31 06:31:50', '2026-01-31 06:31:50'),
-(2, 2, NULL, 'customer', 3, 'I need cargo from Indore to Bhopal', 'text', 'delivered', NULL, '2026-01-31 06:34:18', '2026-01-31 06:34:18'),
-(3, 2, NULL, 'customer', 3, 'hi', 'text', 'delivered', NULL, '2026-01-31 06:34:57', '2026-01-31 06:34:57'),
-(4, 2, NULL, 'customer', 3, 'I need cargo from Indore to Bhopal', 'text', 'delivered', NULL, '2026-01-31 06:35:17', '2026-01-31 06:35:17'),
-(5, 2, NULL, 'customer', 3, '{\"latitude\":22.7196,\"longitude\":75.8577,\"address\":\"Indore\"}', 'location', 'delivered', NULL, '2026-01-31 06:35:45', '2026-01-31 06:35:45'),
-(6, 2, NULL, 'customer', 3, '{\"latitude\":22.7196,\"longitude\":75.8577,\"address\":\"Indore\"}', 'location', 'delivered', NULL, '2026-01-31 06:36:15', '2026-01-31 06:36:15'),
-(7, 2, NULL, 'customer', 3, '20 kg electronics box, fragile', 'text', 'delivered', NULL, '2026-01-31 06:36:28', '2026-01-31 06:36:28'),
-(8, 2, NULL, 'customer', 3, 'now', 'text', 'delivered', NULL, '2026-01-31 06:36:43', '2026-01-31 06:36:43'),
-(9, 2, NULL, 'customer', 3, 'hi', 'text', 'delivered', NULL, '2026-01-31 06:38:04', '2026-01-31 06:38:04'),
-(10, 2, NULL, 'customer', 3, '{\"latitude\":22.7196,\"longitude\":75.8577,\"address\":\"Indore\"}', 'location', 'delivered', NULL, '2026-01-31 06:38:32', '2026-01-31 06:38:32'),
-(11, 2, NULL, 'customer', 3, '{\"latitude\":22.7196,\"longitude\":75.8577,\"address\":\"Indore\"}', 'location', 'delivered', NULL, '2026-01-31 06:38:50', '2026-01-31 06:38:50'),
-(12, 2, NULL, 'customer', 3, '20 kg electronics box', 'text', 'delivered', NULL, '2026-01-31 06:38:58', '2026-01-31 06:38:58'),
-(13, 2, NULL, 'customer', 3, 'now', 'text', 'delivered', NULL, '2026-01-31 06:39:12', '2026-01-31 06:39:12'),
-(14, 2, NULL, 'customer', 3, 'cash', 'text', 'delivered', NULL, '2026-01-31 06:39:20', '2026-01-31 06:39:20'),
-(15, 2, NULL, 'customer', 3, 'yes', 'text', 'delivered', NULL, '2026-01-31 06:39:31', '2026-01-31 06:39:31'),
-(16, 2, NULL, 'customer', 3, 'yes', 'text', 'delivered', NULL, '2026-01-31 06:41:16', '2026-01-31 06:41:16'),
-(17, 2, NULL, 'customer', 3, 'hi', 'text', 'delivered', NULL, '2026-01-31 06:48:38', '2026-01-31 06:48:38'),
-(18, 2, NULL, 'customer', 3, '{\"latitude\":22.7196,\"longitude\":75.8577,\"address\":\"Indore\"}', 'location', 'delivered', NULL, '2026-01-31 06:48:55', '2026-01-31 06:48:55'),
-(19, 2, NULL, 'customer', 3, '{\"latitude\":22.7196,\"longitude\":75.8577,\"address\":\"Indore\"}', 'location', 'delivered', NULL, '2026-01-31 06:49:09', '2026-01-31 06:49:09'),
-(20, 2, NULL, 'customer', 3, '20 kg electronics box, fragile', 'text', 'delivered', NULL, '2026-01-31 06:49:20', '2026-01-31 06:49:20'),
-(21, 2, NULL, 'customer', 3, 'now', 'text', 'delivered', NULL, '2026-01-31 06:49:28', '2026-01-31 06:49:28'),
-(22, 2, NULL, 'customer', 3, 'cash', 'text', 'delivered', NULL, '2026-01-31 06:49:35', '2026-01-31 06:49:35'),
-(23, 2, NULL, 'customer', 3, 'yes', 'text', 'delivered', NULL, '2026-01-31 06:49:45', '2026-01-31 06:49:45'),
-(24, 6, NULL, 'customer', 7, 'Hi', 'text', 'sent', 'wamid.HBgMOTE4ODE3MDE2NzA0FQIAEhggQUNDOUIwQ0I2NjE0REI3NjlFNzhEOUUyRDg3ODIyM0QA', '2026-01-31 09:20:33', '2026-01-31 09:20:33'),
-(25, 6, NULL, 'customer', 7, 'Hello', 'text', 'sent', 'wamid.HBgMOTE4ODE3MDE2NzA0FQIAEhggQUM0MzAxRjJCQTlFQTc5QTA0RTZCNTE0RTVBRjhBNDIA', '2026-01-31 09:20:35', '2026-01-31 09:20:35'),
-(26, 6, NULL, 'customer', 7, 'Hi', 'text', 'sent', 'wamid.HBgMOTE4ODE3MDE2NzA0FQIAEhggQUM5ODU1NjczNzQ3NjQzNTJDMzI2RkUwQjk2RjUwMDIA', '2026-01-31 09:30:12', '2026-01-31 09:30:12'),
-(27, 6, NULL, 'customer', 7, 'Hello', 'text', 'sent', 'wamid.HBgMOTE4ODE3MDE2NzA0FQIAEhggQUM0OUUwRjcxQTE5NjAxOEFEM0FFODdBOEZGQkJBRDMA', '2026-01-31 09:30:20', '2026-01-31 09:30:20'),
-(28, 6, NULL, 'customer', 7, 'Hi', 'text', 'sent', 'wamid.HBgMOTE4ODE3MDE2NzA0FQIAEhggQUMzRTQwOUYwMTY4MjBERkUwNzk2REQyNDQwM0I3MEQA', '2026-01-31 09:40:11', '2026-01-31 09:40:11'),
-(29, 6, NULL, 'customer', 7, 'Hi', 'text', 'sent', 'wamid.HBgMOTE4ODE3MDE2NzA0FQIAEhggQUNFRjRGRUNEQkIzM0RDRDFBNEZFNTBCODAyMTEyMUUA', '2026-01-31 10:12:03', '2026-01-31 10:12:03'),
-(30, 6, NULL, 'customer', 7, 'Dh', 'text', 'sent', 'wamid.HBgMOTE4ODE3MDE2NzA0FQIAEhggQUMxMzI1MEFGQjU2OUZEMjVDOEIwMkM3NTY4NDA2NUUA', '2026-01-31 10:12:19', '2026-01-31 10:12:19'),
-(31, 6, NULL, 'customer', 7, 'Hello', 'text', 'sent', 'wamid.HBgMOTE4ODE3MDE2NzA0FQIAEhggQUNEOTk2Qjg4MDZCQjgwQjUxOEE2MjQ3NkVENDZBQkMA', '2026-01-31 10:48:20', '2026-01-31 10:48:20'),
-(32, 6, NULL, 'customer', 7, 'hi', 'text', 'sent', 'wamid.HBgMOTE4ODE3MDE2NzA0FQIAEhggQUMyMEJGOEY2MjY5QjM4NTNFMkJENDkyMjVEMTEyMTEA', '2026-01-31 10:48:25', '2026-01-31 10:48:25'),
-(33, 6, NULL, 'customer', 7, 'hello', 'text', 'sent', 'wamid.HBgMOTE4ODE3MDE2NzA0FQIAEhggQUNGMzVCRkMxQjVENUMxM0JEREQ3Mzc1RkI0QUI1QTQA', '2026-01-31 10:48:33', '2026-01-31 10:48:33'),
-(34, 6, NULL, 'customer', 7, 'Hi', 'text', 'sent', 'wamid.HBgMOTE4ODE3MDE2NzA0FQIAEhggQUM1NDJBQ0FBNTU0RkM5MDIyMDg5NzdDRUYwQkI5NjMA', '2026-01-31 10:58:55', '2026-01-31 10:58:55'),
-(35, 6, NULL, 'customer', 7, 'Hello', 'text', 'sent', 'wamid.HBgMOTE4ODE3MDE2NzA0FQIAEhggQUMzNTJBMTE2NTFBNjdEODEyMUREMTI1RkE3NzQ0QjYA', '2026-01-31 10:59:01', '2026-01-31 10:59:01'),
-(36, 6, NULL, 'customer', 7, 'Hi', 'text', 'sent', NULL, '2026-01-31 10:59:03', '2026-01-31 10:59:03'),
-(37, 6, NULL, 'customer', 7, 'Hello', 'text', 'sent', NULL, '2026-01-31 10:59:05', '2026-01-31 10:59:05'),
-(38, 6, NULL, 'customer', 7, 'hello', 'text', 'sent', 'wamid.HBgMOTE4ODE3MDE2NzA0FQIAEhggQUM1MkQwMUQ2QTcyQjBGOEQwQTNERjk5MDNEQzkxN0QA', '2026-01-31 10:59:07', '2026-01-31 10:59:07'),
-(39, 6, NULL, 'customer', 7, 'hello', 'text', 'sent', NULL, '2026-01-31 10:59:11', '2026-01-31 10:59:11'),
-(67, 6, NULL, 'customer', 7, 'Hello', 'text', 'sent', 'wamid.HBgMOTE4ODE3MDE2NzA0FQIAEhggQUM3Qjk3OEQ1RTc3MEUzNkNENTNCRjMwRkUyOTJFNzYA', '2026-02-02 04:30:41', '2026-02-02 04:30:41'),
-(68, 6, NULL, 'customer', 7, 'Hello', 'text', 'sent', NULL, '2026-02-02 04:30:46', '2026-02-02 04:30:46'),
-(71, 9, NULL, 'customer', 10, 'hi', 'text', 'sent', NULL, '2026-02-04 18:09:13', '2026-02-04 18:09:13'),
-(72, 9, 34, 'system', 0, '📍 Please share *pickup location*', 'text', 'sent', NULL, '2026-02-04 18:09:13', '2026-02-04 18:09:13'),
-(73, 9, 34, 'customer', 10, 'indore', 'text', 'sent', NULL, '2026-02-04 18:09:26', '2026-02-04 18:09:26'),
-(74, 9, 34, 'system', 0, '📍 Now share *delivery / drop-off location*', 'text', 'sent', NULL, '2026-02-04 18:09:26', '2026-02-04 18:09:26'),
-(75, 9, 34, 'customer', 10, 'Great! Could you please provide the drop-off location?', 'text', 'sent', NULL, '2026-02-04 18:09:31', '2026-02-04 18:09:31'),
-(76, 9, 34, 'system', 0, '📦 Tell me about the cargo:\n• Type\n• Approx weight (kg)\n• Size (optional)\n• Notes (fragile, urgent)', 'text', 'sent', NULL, '2026-02-04 18:09:31', '2026-02-04 18:09:31'),
-(77, 9, 34, 'customer', 10, 'bhopal', 'text', 'sent', NULL, '2026-02-04 18:09:39', '2026-02-04 18:09:39'),
-(78, 9, 34, 'system', 0, '⏰ When do you need delivery?\n• now\n• today\n• tomorrow\n• schedule', 'text', 'sent', NULL, '2026-02-04 18:09:39', '2026-02-04 18:09:39'),
-(79, 9, 34, 'customer', 10, 'Thanks! What is being sent (cargo/package details)?', 'text', 'sent', NULL, '2026-02-04 18:09:44', '2026-02-04 18:09:44'),
-(80, 9, 34, 'system', 0, '⏰ Choose: now, today, or tomorrow.', 'text', 'sent', NULL, '2026-02-04 18:09:44', '2026-02-04 18:09:44'),
-(81, 9, 34, 'customer', 10, 'documents', 'text', 'sent', NULL, '2026-02-04 18:09:51', '2026-02-04 18:09:51'),
-(82, 9, 34, 'system', 0, '⏰ Choose: now, today, or tomorrow.', 'text', 'sent', NULL, '2026-02-04 18:09:51', '2026-02-04 18:09:51'),
-(83, 9, 34, 'customer', 10, 'Just to confirm, you want to send documents from Indore to Bhopal. Is that correct?', 'text', 'sent', NULL, '2026-02-04 18:09:57', '2026-02-04 18:09:57'),
-(84, 9, 34, 'system', 0, '⏰ Choose: now, today, or tomorrow.', 'text', 'sent', NULL, '2026-02-04 18:09:57', '2026-02-04 18:09:57'),
-(85, 9, 34, 'customer', 10, 'yes', 'text', 'sent', NULL, '2026-02-04 18:10:09', '2026-02-04 18:10:09'),
-(86, 9, 34, 'system', 0, '⏰ Choose: now, today, or tomorrow.', 'text', 'sent', NULL, '2026-02-04 18:10:09', '2026-02-04 18:10:09'),
-(87, 9, 34, 'customer', 10, 'Great! I’m processing the booking for sending documents from Indore to Bhopal. Please hold on a moment while I assign the nearest available driver.', 'text', 'sent', NULL, '2026-02-04 18:10:14', '2026-02-04 18:10:14'),
-(88, 9, 34, 'system', 0, '⏰ Choose: now, today, or tomorrow.', 'text', 'sent', NULL, '2026-02-04 18:10:14', '2026-02-04 18:10:14'),
-(89, 9, 34, 'customer', 10, 'ok', 'text', 'sent', NULL, '2026-02-04 18:10:29', '2026-02-04 18:10:29'),
-(90, 9, 34, 'system', 0, '⏰ Choose: now, today, or tomorrow.', 'text', 'sent', NULL, '2026-02-04 18:10:29', '2026-02-04 18:10:29'),
-(91, 9, 34, 'customer', 10, 'Pricing and booking confirmation are being processed. I\'ll update you shortly!', 'text', 'sent', NULL, '2026-02-04 18:10:40', '2026-02-04 18:10:40'),
-(92, 9, 34, 'system', 0, '⏰ Choose: now, today, or tomorrow.', 'text', 'sent', NULL, '2026-02-04 18:10:40', '2026-02-04 18:10:40'),
-(93, 9, 34, 'customer', 10, 'now', 'text', 'sent', NULL, '2026-02-04 18:12:17', '2026-02-04 18:12:17'),
-(94, 9, 34, 'system', 0, '💳 How would you like to pay?\n• cash\n• upi/qr\n• card/online', 'text', 'sent', NULL, '2026-02-04 18:12:17', '2026-02-04 18:12:17');
+(1, 1, 1, 'system', 0, 'Hi! 🚚 Welcome to CargoFlow. Where should we pick up the cargo?', 'text', 'sent', NULL, '2026-02-05 15:51:26', '2026-02-05 15:51:26'),
+(2, 1, 1, 'system', 0, 'Where should we deliver it?', 'text', 'sent', NULL, '2026-02-05 15:51:39', '2026-02-05 15:51:39'),
+(3, 1, 1, 'system', 0, 'What is the cargo? Approximate weight? Is it fragile?', 'text', 'sent', NULL, '2026-02-05 15:52:07', '2026-02-05 15:52:07'),
+(4, 1, 1, 'system', 0, 'When do you need it? Now / today / tomorrow / specific time?', 'text', 'sent', NULL, '2026-02-05 15:52:12', '2026-02-05 15:52:12'),
+(5, 1, 1, 'system', 0, 'How will you pay? Cash / UPI / Card', 'text', 'sent', NULL, '2026-02-05 15:52:31', '2026-02-05 15:52:31'),
+(6, 1, 1, 'system', 0, 'Your trip quote: ₹175\nPickup: 723 azad nagar indore\nDrop-off: bhopal railway station\nCargo: What is the cargo? Approximate weight? Is it fragile?\nTime: light document less than 1 kg not fragile\nPayment: when do you need it? now / today / tomorrow / specific time?\n❓ Please reply YES to confirm', 'text', 'sent', NULL, '2026-02-05 15:52:41', '2026-02-05 15:52:41'),
+(7, 1, 1, 'system', 0, '❓ Please reply YES to confirm.', 'text', 'sent', NULL, '2026-02-05 15:52:47', '2026-02-05 15:52:47'),
+(9, 1, 1, 'system', 0, '❓ Please reply YES to confirm.', 'text', 'sent', NULL, '2026-02-05 15:53:02', '2026-02-05 15:53:02'),
+(10, 1, 2, 'system', 0, 'Hi! 🚚 Welcome to CargoFlow. Where should we pick up the cargo?', 'text', 'sent', NULL, '2026-02-05 16:02:54', '2026-02-05 16:02:54'),
+(11, 1, 2, 'system', 0, 'Where should we deliver it?', 'text', 'sent', NULL, '2026-02-05 16:03:03', '2026-02-05 16:03:03'),
+(12, 1, 2, 'system', 0, 'What is the cargo? Approximate weight? Is it fragile?', 'text', 'sent', NULL, '2026-02-05 16:03:14', '2026-02-05 16:03:14'),
+(13, 1, 2, 'system', 0, 'When do you need it? Now / today / tomorrow / specific time?', 'text', 'sent', NULL, '2026-02-05 16:03:19', '2026-02-05 16:03:19'),
+(14, 1, 2, 'system', 0, 'How will you pay? Cash / UPI / Card', 'text', 'sent', NULL, '2026-02-05 16:03:20', '2026-02-05 16:03:20'),
+(15, 1, 2, 'system', 0, '❌ Invalid payment method. Please reply with Cash, UPI, or Card.', 'text', 'sent', NULL, '2026-02-05 16:03:26', '2026-02-05 16:03:26'),
+(16, 1, 2, 'system', 0, '❌ Invalid payment method. Please reply with Cash, UPI, or Card.', 'text', 'sent', NULL, '2026-02-05 16:03:37', '2026-02-05 16:03:37'),
+(17, 1, 2, 'system', 0, '❌ Invalid payment method. Please reply with Cash, UPI, or Card.', 'text', 'sent', NULL, '2026-02-05 16:03:44', '2026-02-05 16:03:44'),
+(18, 1, 2, 'system', 0, 'Your trip quote: Bs175\nPickup: 723 azad nagar indore\nDrop-off: bhopal railway station\nCargo: What is the cargo? Approximate weight? Is it fragile?\nTime: light document less than 1 kg not fragile\nPayment: upi\n❓ Please reply YES to confirm', 'text', 'sent', NULL, '2026-02-05 16:03:51', '2026-02-05 16:03:51'),
+(19, 1, 2, 'system', 0, '❓ Please reply YES to confirm.', 'text', 'sent', NULL, '2026-02-05 16:11:15', '2026-02-05 16:11:15'),
+(20, 1, 2, 'system', 0, '❓ Please reply YES to confirm.', 'text', 'sent', NULL, '2026-02-05 16:11:33', '2026-02-05 16:11:33'),
+(21, 1, 2, 'system', 0, '❓ Please reply YES to confirm.', 'text', 'sent', NULL, '2026-02-05 16:11:55', '2026-02-05 16:11:55'),
+(22, 1, 2, 'system', 0, '❓ Please reply YES to confirm.', 'text', 'sent', NULL, '2026-02-05 16:12:08', '2026-02-05 16:12:08'),
+(24, 1, 2, 'system', 0, '❓ Please reply YES to confirm.', 'text', 'sent', NULL, '2026-02-05 16:12:44', '2026-02-05 16:12:44'),
+(25, 1, 2, 'system', 0, '❓ Please reply YES to confirm.', 'text', 'sent', NULL, '2026-02-05 16:12:47', '2026-02-05 16:12:47'),
+(26, 1, 2, 'system', 0, '❓ Please reply YES to confirm.', 'text', 'sent', NULL, '2026-02-05 16:12:51', '2026-02-05 16:12:51'),
+(27, 1, 2, 'system', 0, '❓ Please reply YES to confirm.', 'text', 'sent', NULL, '2026-02-05 16:13:01', '2026-02-05 16:13:01'),
+(28, 1, 2, 'system', 0, '✅ Booking confirmed!\nAssigning the nearest available driver.\nThank you!', 'text', 'sent', NULL, '2026-02-05 16:13:16', '2026-02-05 16:13:16');
 
 -- --------------------------------------------------------
 
@@ -1254,13 +1209,20 @@ CREATE TABLE `payments` (
   `trip_id` bigint(20) UNSIGNED NOT NULL,
   `user_id` bigint(20) UNSIGNED NOT NULL,
   `amount` double(8,2) NOT NULL,
-  `method` enum('cash','bank_transfer','QR','card') NOT NULL,
+  `method` varchar(255) DEFAULT NULL,
   `status` enum('pending','paid','unpaid','refunded') NOT NULL DEFAULT 'pending',
   `transaction_id` varchar(255) DEFAULT NULL,
   `difference_from_quote` double(8,2) NOT NULL DEFAULT 0.00,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `payments`
+--
+
+INSERT INTO `payments` (`id`, `trip_id`, `user_id`, `amount`, `method`, `status`, `transaction_id`, `difference_from_quote`, `created_at`, `updated_at`) VALUES
+(1, 2, 10, 175.00, 'upi', 'pending', NULL, 0.00, '2026-02-05 16:13:16', '2026-02-05 16:13:16');
 
 -- --------------------------------------------------------
 
@@ -1354,11 +1316,19 @@ CREATE TABLE `pricing_quotes` (
   `duration` int(11) NOT NULL,
   `base_fare` double(8,2) NOT NULL,
   `total_fare` double(8,2) NOT NULL,
-  `applied_rules` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL CHECK (json_valid(`applied_rules`)),
-  `inputs` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL CHECK (json_valid(`inputs`)),
+  `applied_rules` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL,
+  `inputs` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `pricing_quotes`
+--
+
+INSERT INTO `pricing_quotes` (`id`, `trip_id`, `distance`, `duration`, `base_fare`, `total_fare`, `applied_rules`, `inputs`, `created_at`, `updated_at`) VALUES
+(1, 1, 5.00, 13, 100.00, 175.00, NULL, NULL, '2026-02-05 15:52:41', '2026-02-05 15:52:41'),
+(2, 2, 5.00, 13, 100.00, 175.00, NULL, NULL, '2026-02-05 16:03:51', '2026-02-05 16:03:51');
 
 -- --------------------------------------------------------
 
@@ -2073,7 +2043,7 @@ CREATE TABLE `trips` (
   `destination_text` varchar(255) DEFAULT NULL,
   `destination_lat` decimal(10,7) DEFAULT NULL,
   `destination_long` decimal(10,7) DEFAULT NULL,
-  `type` enum('now','scheduled') NOT NULL DEFAULT 'now',
+  `type` varchar(255) DEFAULT NULL,
   `scheduled_time` timestamp NULL DEFAULT NULL,
   `payment_method` varchar(255) DEFAULT NULL,
   `num_passengers` int(11) NOT NULL DEFAULT 1,
@@ -2101,9 +2071,8 @@ CREATE TABLE `trips` (
 --
 
 INSERT INTO `trips` (`id`, `customer_id`, `conversation_id`, `driver_id`, `vehicle_id`, `origin_text`, `origin_lat`, `origin_long`, `destination_text`, `destination_lat`, `destination_long`, `type`, `scheduled_time`, `payment_method`, `num_passengers`, `trunk_required`, `stops`, `cargo_type`, `weight`, `volume`, `photos`, `notes`, `status`, `eta`, `actual_time_to_pickup`, `cancellation_reason`, `quote_id`, `payment_id`, `pod_id`, `deleted_at`, `created_at`, `updated_at`) VALUES
-(2, 7, 6, NULL, NULL, 'Dh (Mocked: Indore Station)', 22.7177000, 75.8690000, NULL, NULL, NULL, 'now', NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'NEW', NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-01-31 10:12:19', '2026-01-31 10:12:19'),
-(33, 10, 9, NULL, NULL, 'sadsdsa', 0.0000000, 0.0000000, 'Could you please provide your pickup location?', 0.0000000, 0.0000000, 'now', NULL, 'pending', 1, 0, NULL, 'indore', NULL, NULL, NULL, NULL, 'NEW', NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-02-04 17:54:53', '2026-02-04 17:55:36'),
-(34, 10, 9, NULL, NULL, 'indore', 22.7196000, 75.8577000, 'Great! Could you please provide the drop-off location?', 22.7196000, 75.8577000, 'now', NULL, 'pending', 1, 0, NULL, 'bhopal', NULL, NULL, NULL, NULL, 'NEW', NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-02-04 18:09:13', '2026-02-04 18:09:39');
+(1, 10, 1, NULL, NULL, '723 azad nagar indore', 0.0000000, 0.0000000, 'bhopal railway station', 0.0000000, 0.0000000, 'light document less than 1 kg not fragile', NULL, 'when do you need it? now / today / tomorrow / specific time?', 1, 0, NULL, 'What is the cargo? Approximate weight? Is it fragile?', NULL, NULL, NULL, NULL, 'QUOTED', NULL, NULL, NULL, 1, NULL, NULL, NULL, '2026-02-05 15:51:26', '2026-02-05 15:52:41'),
+(2, 10, 1, NULL, NULL, '723 azad nagar indore', 0.0000000, 0.0000000, 'bhopal railway station', 0.0000000, 0.0000000, 'light document less than 1 kg not fragile', NULL, 'upi', 1, 0, NULL, 'What is the cargo? Approximate weight? Is it fragile?', NULL, NULL, NULL, NULL, 'CONFIRMED', NULL, NULL, NULL, 2, 1, NULL, NULL, '2026-02-05 16:02:54', '2026-02-05 16:13:16');
 
 -- --------------------------------------------------------
 
@@ -2794,7 +2763,7 @@ ALTER TABLE `contact_us_issues`
 -- AUTO_INCREMENT for table `conversation_sessions`
 --
 ALTER TABLE `conversation_sessions`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=14;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- AUTO_INCREMENT for table `countries`
@@ -2836,7 +2805,7 @@ ALTER TABLE `languages`
 -- AUTO_INCREMENT for table `messages`
 --
 ALTER TABLE `messages`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=100;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=29;
 
 --
 -- AUTO_INCREMENT for table `metas`
@@ -2896,7 +2865,7 @@ ALTER TABLE `password_resets`
 -- AUTO_INCREMENT for table `payments`
 --
 ALTER TABLE `payments`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- AUTO_INCREMENT for table `personal_access_tokens`
@@ -2914,7 +2883,7 @@ ALTER TABLE `portfolio_items`
 -- AUTO_INCREMENT for table `pricing_quotes`
 --
 ALTER TABLE `pricing_quotes`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- AUTO_INCREMENT for table `pricing_rules`
@@ -3016,7 +2985,7 @@ ALTER TABLE `ticket_related_services`
 -- AUTO_INCREMENT for table `trips`
 --
 ALTER TABLE `trips`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=35;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- AUTO_INCREMENT for table `users`
