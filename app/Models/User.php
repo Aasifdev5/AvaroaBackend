@@ -67,7 +67,7 @@ class User extends Authenticatable
         'twitter',
         'facebook_id',
         'google_id',
-'last_whatsapp_message_at',
+        'last_whatsapp_message_at',
         'country',
         'city',
         'address',
@@ -106,27 +106,22 @@ class User extends Authenticatable
         'is_subscribed'     => 'boolean',
     ];
 
-    public function tripsAsCustomer()
+   public function trips()
     {
         return $this->hasMany(Trip::class, 'customer_id');
     }
-
-    public function tripsAsDriver()
-    {
-        return $this->hasMany(Trip::class, 'driver_id');
-    }
-
-    public function conversations()
-    {
-        return $this->hasMany(ConversationSession::class, 'customer_id');
-    }
-
-
 
     public function driverProfile()
     {
         return $this->hasOne(Driver::class);
     }
+
+    public function conversationSessions()
+    {
+        return $this->hasMany(ConversationSession::class, 'customer_id');
+    }
+
+
 
     public function vehicles()
     {
@@ -166,10 +161,7 @@ class User extends Authenticatable
         return $this->hasMany(Withdrawal::class);
     }
 
-    public function orders(): HasMany
-    {
-        return $this->hasMany(Order::class);
-    }
+
 
 
 

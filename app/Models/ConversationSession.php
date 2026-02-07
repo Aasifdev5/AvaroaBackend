@@ -11,6 +11,7 @@ class ConversationSession extends Model
 
     protected $fillable = [
         'customer_id',
+        'flow_type',
         'state',
         'missing_data',
         'trip_id',
@@ -23,7 +24,23 @@ class ConversationSession extends Model
         'last_message_at' => 'datetime',
         'escalated_to_human' => 'boolean',
     ];
-
+    // Valid states
+    public const STATES = [
+        'START',
+        'ASK_SERVICE',
+        'ASK_PICKUP',
+        'ASK_DESTINATION',
+        'CALCULATING_PRICE',
+        'SHOW_PRICE',
+        'ASK_INSTRUCTIONS',
+        'SEARCHING_DRIVER',
+        'DRIVER_ASSIGNED',
+        'DRIVER_EN_ROUTE',
+        'ARRIVED',
+        'IN_PROGRESS',
+        'COMPLETED',
+        'CANCELLED'
+    ];
     /* ---------------- Relationships ---------------- */
 
     public function customer()

@@ -3,34 +3,58 @@
 namespace App\Http\Controllers;
 
 use App\Services\WhatsAppService;
+use App\Services\WhatChimpService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Validator;
 
 class WhatsAppWebhookController extends Controller
 {
-    public function handle(Request $request, WhatsAppService $service)
-    {
-        // 1. Log the full payload for debugging
-        Log::info('Raw WhatChimp Request:', $request->all());
+    protected WhatsAppService $whatsappService;
+    protected WhatChimpService $whatChimp;
 
-        // 2. Simple Validation
-        if (!$request->has('chat_id') && !$request->has('from')) {
-            return response()->json(['error' => 'Missing chat identifier'], 400);
+    public function __construct(
+        WhatsAppService $whatsappService,
+        WhatChimpService $whatChimp
+    ) {
+        $this->whatsappService = $whatsappService;
+        $this->whatChimp = $whatChimp;
+    }
+
+    public function handle(Request $request)
+    {
+        $payload = $request->all();
+
+        // Debug: Log full payload
+        Log::info('WEBHOOK RECEIVED', [
+            'chat_id' => $payload['chat_id'] ?? null,
+            'message' => $payload['user_message'] ?? null,
+            'first_name' => $payload['first_name'] ?? null,
+            'timestamp' => $payload['timestamp'] ?? null,
+            'all_keys' => array_keys($payload)
+        ]);
+
+        $chatId = $payload['chat_id'] ?? null;
+        $text = trim($payload['user_message'] ?? '');
+
+        if (!$chatId) {
+            return response()->json(['status' => 'error', 'message' => 'Missing chat_id'], 400);
         }
 
-        // 3. Map the payload with extra metadata for your AuditLogs
-        $payload = [
-            'chat_id'      => $request->input('chat_id') ?? $request->input('from'),
-            'user_message' => $request->input('user_message') ?? $request->input('message'),
-            'first_name'   => $request->input('first_name'),
-            'wa_message_id'=> $request->input('wa_message_id'),
-        ];
+        // Check if this is an echo of our own message
+        if ($this->whatChimp->isEchoMessage($chatId, $text)) {
+            Log::info('Ignoring echo message', ['chat_id' => $chatId]);
+            return response()->json(['status' => 'ignored', 'reason' => 'echo']);
+        }
 
-        // 4. Pass to Service
-        $service->handleWebhook($payload);
-
-        // 5. Always return 200 OK to WhatChimp immediately to prevent retries
-        return response()->json(['status' => 'ok'], 200);
+        try {
+            $result = $this->whatsappService->processMessage($payload);
+            return response()->json(['status' => 'processed', 'result' => $result]);
+        } catch (\Exception $e) {
+            Log::error('Webhook Error', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 500);
+        }
     }
 }

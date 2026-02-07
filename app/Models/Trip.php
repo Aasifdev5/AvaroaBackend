@@ -5,7 +5,8 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
-
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 class Trip extends Model
 {
     use HasFactory, SoftDeletes;
@@ -15,12 +16,11 @@ class Trip extends Model
         'customer_id',
         'driver_id',
         'vehicle_id',
-        'origin_text',
-        'origin_lat',
-        'origin_long',
-        'destination_text',
-        'destination_lat',
-        'destination_long',
+        'service_type',
+        'origin_url',
+
+        'destination_url',
+
         'type', // now, scheduled
         'scheduled_time',
         'payment_method', // cash, QR, card, etc.
@@ -54,7 +54,7 @@ class Trip extends Model
 
     public function vehicle()
     {
-        return $this->belongsTo(Vehicle::class);
+        return $this->belongsTo(Vehicle::class, 'vehicle_id');
     }
 
     public function quote()
@@ -77,10 +77,16 @@ class Trip extends Model
         return $this->hasMany(Message::class);
     }
 
-    public function conversation()
+    public function driverRequests(): HasMany
     {
-        return $this->hasOne(ConversationSession::class, 'trip_id'); // ✅ CORRECT
+        return $this->hasMany(DriverRequest::class);
     }
+
+    public function conversation(): BelongsTo
+    {
+        return $this->belongsTo(ConversationSession::class, 'conversation_id');
+    }
+
 
     public function statusHistories()
     {

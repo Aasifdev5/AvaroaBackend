@@ -5,134 +5,149 @@ namespace App\Services;
 use App\Models\Trip;
 use App\Models\PricingQuote;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 
 class TripFlowService
 {
-    public function createDraftTrip($customerId, $conversationId)
+    public function createDraftTrip(int $userId, int $convId, string $type): Trip
     {
         return Trip::create([
-            'customer_id'     => $customerId,
-            'conversation_id' => $conversationId,
-            'status'          => 'NEW',
-            'payment_method'  => 'pending',
-            'type'            => 'now',
+            'customer_id' => $userId,
+            'conversation_id' => $convId,
+            'service_type' => $type,
+            'status' => 'NEW',
+            'payment_method' => 'cash',
+            'num_passengers' => 1,
+            'trunk_required' => false
         ]);
     }
 
-    public function saveTripData($tripId, $field, $data)
+    public function calculateCost(Trip $trip): float
     {
-        $trip = Trip::findOrFail($tripId);
+        try {
+            // Ensure trip has locations
+            if (!$trip->origin_url || !$trip->destination_url) {
+                Log::error('Missing locations for price calculation', [
+                    'trip_id' => $trip->id,
+                    'origin' => $trip->origin_url,
+                    'destination' => $trip->destination_url
+                ]);
+                throw new \Exception('Missing pickup or destination');
+            }
 
-        return match ($field) {
-            'pickup' => $trip->update([
-                'origin_text' => $data['text'],
-                'origin_lat'  => $data['lat'],
-                'origin_long' => $data['lng'],
-            ]),
-            'delivery' => $trip->update([
-                'destination_text' => $data['text'],
-                'destination_lat'  => $data['lat'],
-                'destination_long' => $data['lng'],
-            ]),
-            'cargo_details' => $trip->update([
-                'cargo_type' => $data
-            ]),
-            default => false,
-        };
+            // Calculate distance (mock or real API)
+            $distance = $this->calculateDistance($trip->origin_url, $trip->destination_url);
+
+            // Pricing logic: Base fare + per km rate
+            $baseFare = 15.00;
+            $perKmRate = 5.00;
+            $estimatedPrice = $baseFare + ($distance * $perKmRate);
+
+            // Round to 2 decimal places
+            $finalPrice = round($estimatedPrice, 2);
+
+            // Update trip with price
+            $trip->update([
+                'price' => $finalPrice,
+                'status' => 'priced',
+                'eta' => $this->estimateTime($distance)
+            ]);
+
+            // Create pricing quote record
+            PricingQuote::create([
+                'trip_id' => $trip->id,
+                'distance' => round($distance, 2),
+                'duration' => round($distance * 2.5),
+                'base_fare' => $baseFare,
+                'total_fare' => $finalPrice,
+            ]);
+
+            Log::info('Price calculated successfully', [
+                'trip_id' => $trip->id,
+                'distance' => $distance,
+                'price' => $finalPrice
+            ]);
+
+            return $finalPrice;
+
+        } catch (\Exception $e) {
+            Log::error('Price calculation failed', [
+                'trip_id' => $trip->id,
+                'error' => $e->getMessage()
+            ]);
+
+            // Fallback price
+            $fallbackPrice = 50.00;
+            $trip->update([
+                'price' => $fallbackPrice,
+                'status' => 'priced'
+            ]);
+
+            return $fallbackPrice;
+        }
     }
 
-    public function geocodeAddress(string $address): array
+    public function savePickup(Trip $trip, array $loc): void
     {
-        $response = Http::get(
-            'https://maps.googleapis.com/maps/api/geocode/json',
-            [
-                'address' => $address,
-                'key'     => env('GOOGLE_MAPS_API_KEY')
-            ]
-        );
-
-        $json = $response->json();
-
-        return [
-            'lat'  => $json['results'][0]['geometry']['location']['lat'] ?? 0,
-            'lng'  => $json['results'][0]['geometry']['location']['lng'] ?? 0,
-            'text' => $json['results'][0]['formatted_address'] ?? $address,
-        ];
-    }
-
-    public function reverseGeocode(float $lat, float $lng): array
-    {
-        $response = Http::get(
-            'https://maps.googleapis.com/maps/api/geocode/json',
-            [
-                'latlng' => "$lat,$lng",
-                'key'    => env('GOOGLE_MAPS_API_KEY')
-            ]
-        );
-
-        $json = $response->json();
-
-        return [
-            'lat'  => $lat,
-            'lng'  => $lng,
-            'text' => $json['results'][0]['formatted_address'] ?? 'Pinned location',
-        ];
-    }
-
-    public function generateQuote($tripId)
-    {
-        $trip = Trip::findOrFail($tripId);
-
-        $distance = $this->calculateDistance(
-            $trip->origin_lat,
-            $trip->origin_long,
-            $trip->destination_lat,
-            $trip->destination_long
-        );
-
-        $distance = max($distance, 5);
-
-        $quote = PricingQuote::create([
-            'trip_id'    => $trip->id,
-            'distance'   => round($distance, 2),
-            'duration'   => round($distance * 2.5),
-            'base_fare'  => 100,
-            'total_fare' => round(100 + ($distance * 15)),
-        ]);
-
         $trip->update([
-            'quote_id' => $quote->id,
-            'status'   => 'QUOTED'
+            'origin_url' => $loc['raw'],
+            'status' => 'pickup_set'
         ]);
-
-        return $quote;
     }
 
-    public function getTripSummary($tripId): string
+    public function saveDestination(Trip $trip, array $loc): void
     {
-        $trip = Trip::with('quote')->findOrFail($tripId);
-
-        return
-            "Your trip quote: Bs{$trip->quote->total_fare}\n" .
-            "Pickup: {$trip->origin_text}\n" .
-            "Drop-off: {$trip->destination_text}\n" .
-            "Cargo: {$trip->cargo_type}\n" .
-            "Time: {$trip->type}\n" .
-            "Payment: {$trip->payment_method}\n" .
-            "❓ Please reply YES to confirm";
+        $trip->update([
+            'destination_url' => $loc['raw'],
+            'status' => 'destination_set'
+        ]);
     }
 
-    protected function calculateDistance($lat1, $lon1, $lat2, $lon2): float
+    protected function calculateDistance(string $origin, string $destination): float
     {
-        $r = 6371;
-        $p = pi() / 180;
+        // Try to use Google Maps API if key is available
+        $apiKey = env('GOOGLE_MAPS_API_KEY');
 
-        $a = 0.5 -
-            cos(($lat2 - $lat1) * $p) / 2 +
-            cos($lat1 * $p) *
-            cos($lat2 * $p) *
-            (1 - cos(($lon2 - $lon1) * $p)) / 2;
+        if ($apiKey && $this->isValidCoordinate($origin) && $this->isValidCoordinate($destination)) {
+            try {
+                $response = Http::get('https://maps.googleapis.com/maps/api/distancematrix/json', [
+                    'origins' => $origin,
+                    'destinations' => $destination,
+                    'key' => $apiKey,
+                    'mode' => 'driving'
+                ]);
 
-        return 2 * $r * asin(sqrt($a));
+                if ($response->successful()) {
+                    $data = $response->json();
+                    if (isset($data['rows'][0]['elements'][0]['distance']['value'])) {
+                        $meters = $data['rows'][0]['elements'][0]['distance']['value'];
+                        return $meters / 1000; // Convert to km
+                    }
+                }
+            } catch (\Exception $e) {
+                Log::error('Google Maps API failed', ['error' => $e->getMessage()]);
+            }
+        }
+
+        // Fallback: Calculate based on string difference (mock)
+        $diff = abs(strlen($origin) - strlen($destination));
+        $distance = min(max($diff * 0.5, 3), 25); // Between 3-25km
+
+        Log::info('Using mock distance calculation', ['distance' => $distance]);
+
+        return $distance;
+    }
+
+    protected function isValidCoordinate(string $str): bool
+    {
+        // Check if it's coordinates (lat,lng) or URL
+        return preg_match('/^[-+]?([1-8]?\d(\.\d+)?|90(\.0+)?),\s*[-+]?(180(\.0+)?|((1[0-7]\d)|([1-9]?\d))(\.\d+)?)$/', $str) ||
+               str_contains($str, 'http');
+    }
+
+    protected function estimateTime(float $distance): int
+    {
+        // Average speed 30km/h in city + 5 min buffer
+        return ceil(($distance / 30) * 60) + 5;
     }
 }

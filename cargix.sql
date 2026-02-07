@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Feb 05, 2026 at 05:17 PM
+-- Generation Time: Feb 07, 2026 at 01:54 PM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -596,6 +596,7 @@ INSERT INTO `contact_us_issues` (`id`, `uuid`, `name`, `status`, `created_at`, `
 CREATE TABLE `conversation_sessions` (
   `id` bigint(20) UNSIGNED NOT NULL,
   `customer_id` bigint(20) UNSIGNED NOT NULL,
+  `flow_type` enum('taxi','cargo') DEFAULT NULL,
   `state` varchar(255) NOT NULL,
   `missing_data` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`missing_data`)),
   `trip_id` bigint(20) UNSIGNED DEFAULT NULL,
@@ -609,8 +610,8 @@ CREATE TABLE `conversation_sessions` (
 -- Dumping data for table `conversation_sessions`
 --
 
-INSERT INTO `conversation_sessions` (`id`, `customer_id`, `state`, `missing_data`, `trip_id`, `last_message_at`, `escalated_to_human`, `created_at`, `updated_at`) VALUES
-(1, 10, 'CONFIRMED', NULL, 2, NULL, 0, '2026-02-05 15:51:26', '2026-02-05 16:13:16');
+INSERT INTO `conversation_sessions` (`id`, `customer_id`, `flow_type`, `state`, `missing_data`, `trip_id`, `last_message_at`, `escalated_to_human`, `created_at`, `updated_at`) VALUES
+(2, 11, NULL, 'SEARCHING_DRIVER', NULL, 2, NULL, 0, '2026-02-07 12:43:45', '2026-02-07 12:46:12');
 
 -- --------------------------------------------------------
 
@@ -682,6 +683,7 @@ INSERT INTO `currencies` (`id`, `currency_code`, `symbol`, `currency_placement`,
 CREATE TABLE `drivers` (
   `id` bigint(20) UNSIGNED NOT NULL,
   `user_id` bigint(20) UNSIGNED NOT NULL,
+  `is_online` varchar(255) DEFAULT NULL,
   `license_number` varchar(255) NOT NULL,
   `profile_photo` varchar(255) DEFAULT NULL,
   `status` enum('available','busy','offline') NOT NULL DEFAULT 'offline',
@@ -696,6 +698,39 @@ CREATE TABLE `drivers` (
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `drivers`
+--
+
+INSERT INTO `drivers` (`id`, `user_id`, `is_online`, `license_number`, `profile_photo`, `status`, `current_lat`, `current_long`, `score`, `penalties`, `acceptance_rate`, `cooldown_end`, `online_since`, `utilization_rate`, `created_at`, `updated_at`) VALUES
+(1, 10, '1', 'LIC-6704-XYZ', NULL, 'available', -17.3895000, -66.1568000, 5.00, 0, 100.00, NULL, '2026-02-07 05:54:07', 0.00, '2026-02-07 05:54:07', '2026-02-07 05:54:07');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `driver_requests`
+--
+
+CREATE TABLE `driver_requests` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `trip_id` bigint(20) UNSIGNED NOT NULL,
+  `driver_id` bigint(20) UNSIGNED NOT NULL,
+  `status` varchar(255) NOT NULL DEFAULT 'PENDING',
+  `sent_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `responded_at` timestamp NULL DEFAULT NULL,
+  `notes` text DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `driver_requests`
+--
+
+INSERT INTO `driver_requests` (`id`, `trip_id`, `driver_id`, `status`, `sent_at`, `responded_at`, `notes`, `created_at`, `updated_at`) VALUES
+(1, 1, 1, 'pending', '2026-02-07 12:05:08', NULL, NULL, '2026-02-07 12:05:08', '2026-02-07 12:05:08'),
+(2, 2, 1, 'pending', '2026-02-07 12:46:12', NULL, NULL, '2026-02-07 12:46:12', '2026-02-07 12:46:12');
 
 -- --------------------------------------------------------
 
@@ -789,32 +824,22 @@ CREATE TABLE `messages` (
 --
 
 INSERT INTO `messages` (`id`, `conversation_id`, `trip_id`, `sender_type`, `sender_id`, `content`, `type`, `status`, `whatsapp_id`, `created_at`, `updated_at`) VALUES
-(1, 1, 1, 'system', 0, 'Hi! 🚚 Welcome to CargoFlow. Where should we pick up the cargo?', 'text', 'sent', NULL, '2026-02-05 15:51:26', '2026-02-05 15:51:26'),
-(2, 1, 1, 'system', 0, 'Where should we deliver it?', 'text', 'sent', NULL, '2026-02-05 15:51:39', '2026-02-05 15:51:39'),
-(3, 1, 1, 'system', 0, 'What is the cargo? Approximate weight? Is it fragile?', 'text', 'sent', NULL, '2026-02-05 15:52:07', '2026-02-05 15:52:07'),
-(4, 1, 1, 'system', 0, 'When do you need it? Now / today / tomorrow / specific time?', 'text', 'sent', NULL, '2026-02-05 15:52:12', '2026-02-05 15:52:12'),
-(5, 1, 1, 'system', 0, 'How will you pay? Cash / UPI / Card', 'text', 'sent', NULL, '2026-02-05 15:52:31', '2026-02-05 15:52:31'),
-(6, 1, 1, 'system', 0, 'Your trip quote: ₹175\nPickup: 723 azad nagar indore\nDrop-off: bhopal railway station\nCargo: What is the cargo? Approximate weight? Is it fragile?\nTime: light document less than 1 kg not fragile\nPayment: when do you need it? now / today / tomorrow / specific time?\n❓ Please reply YES to confirm', 'text', 'sent', NULL, '2026-02-05 15:52:41', '2026-02-05 15:52:41'),
-(7, 1, 1, 'system', 0, '❓ Please reply YES to confirm.', 'text', 'sent', NULL, '2026-02-05 15:52:47', '2026-02-05 15:52:47'),
-(9, 1, 1, 'system', 0, '❓ Please reply YES to confirm.', 'text', 'sent', NULL, '2026-02-05 15:53:02', '2026-02-05 15:53:02'),
-(10, 1, 2, 'system', 0, 'Hi! 🚚 Welcome to CargoFlow. Where should we pick up the cargo?', 'text', 'sent', NULL, '2026-02-05 16:02:54', '2026-02-05 16:02:54'),
-(11, 1, 2, 'system', 0, 'Where should we deliver it?', 'text', 'sent', NULL, '2026-02-05 16:03:03', '2026-02-05 16:03:03'),
-(12, 1, 2, 'system', 0, 'What is the cargo? Approximate weight? Is it fragile?', 'text', 'sent', NULL, '2026-02-05 16:03:14', '2026-02-05 16:03:14'),
-(13, 1, 2, 'system', 0, 'When do you need it? Now / today / tomorrow / specific time?', 'text', 'sent', NULL, '2026-02-05 16:03:19', '2026-02-05 16:03:19'),
-(14, 1, 2, 'system', 0, 'How will you pay? Cash / UPI / Card', 'text', 'sent', NULL, '2026-02-05 16:03:20', '2026-02-05 16:03:20'),
-(15, 1, 2, 'system', 0, '❌ Invalid payment method. Please reply with Cash, UPI, or Card.', 'text', 'sent', NULL, '2026-02-05 16:03:26', '2026-02-05 16:03:26'),
-(16, 1, 2, 'system', 0, '❌ Invalid payment method. Please reply with Cash, UPI, or Card.', 'text', 'sent', NULL, '2026-02-05 16:03:37', '2026-02-05 16:03:37'),
-(17, 1, 2, 'system', 0, '❌ Invalid payment method. Please reply with Cash, UPI, or Card.', 'text', 'sent', NULL, '2026-02-05 16:03:44', '2026-02-05 16:03:44'),
-(18, 1, 2, 'system', 0, 'Your trip quote: Bs175\nPickup: 723 azad nagar indore\nDrop-off: bhopal railway station\nCargo: What is the cargo? Approximate weight? Is it fragile?\nTime: light document less than 1 kg not fragile\nPayment: upi\n❓ Please reply YES to confirm', 'text', 'sent', NULL, '2026-02-05 16:03:51', '2026-02-05 16:03:51'),
-(19, 1, 2, 'system', 0, '❓ Please reply YES to confirm.', 'text', 'sent', NULL, '2026-02-05 16:11:15', '2026-02-05 16:11:15'),
-(20, 1, 2, 'system', 0, '❓ Please reply YES to confirm.', 'text', 'sent', NULL, '2026-02-05 16:11:33', '2026-02-05 16:11:33'),
-(21, 1, 2, 'system', 0, '❓ Please reply YES to confirm.', 'text', 'sent', NULL, '2026-02-05 16:11:55', '2026-02-05 16:11:55'),
-(22, 1, 2, 'system', 0, '❓ Please reply YES to confirm.', 'text', 'sent', NULL, '2026-02-05 16:12:08', '2026-02-05 16:12:08'),
-(24, 1, 2, 'system', 0, '❓ Please reply YES to confirm.', 'text', 'sent', NULL, '2026-02-05 16:12:44', '2026-02-05 16:12:44'),
-(25, 1, 2, 'system', 0, '❓ Please reply YES to confirm.', 'text', 'sent', NULL, '2026-02-05 16:12:47', '2026-02-05 16:12:47'),
-(26, 1, 2, 'system', 0, '❓ Please reply YES to confirm.', 'text', 'sent', NULL, '2026-02-05 16:12:51', '2026-02-05 16:12:51'),
-(27, 1, 2, 'system', 0, '❓ Please reply YES to confirm.', 'text', 'sent', NULL, '2026-02-05 16:13:01', '2026-02-05 16:13:01'),
-(28, 1, 2, 'system', 0, '✅ Booking confirmed!\nAssigning the nearest available driver.\nThank you!', 'text', 'sent', NULL, '2026-02-05 16:13:16', '2026-02-05 16:13:16');
+(27, 2, NULL, 'customer', 11, 'Hi', 'text', 'sent', NULL, '2026-02-07 12:43:45', '2026-02-07 12:43:45'),
+(28, 2, NULL, 'system', 0, 'Do you need Taxi 🚗 or Delivery 🚚?', 'text', 'sent', NULL, '2026-02-07 12:43:45', '2026-02-07 12:43:45'),
+(29, 2, NULL, 'customer', 11, 'Yes I need a taxi', 'text', 'sent', NULL, '2026-02-07 12:44:06', '2026-02-07 12:44:06'),
+(30, 2, 2, 'system', 0, 'Perfect ✅ Where should we pick you up?', 'text', 'sent', NULL, '2026-02-07 12:44:06', '2026-02-07 12:44:06'),
+(31, 2, 2, 'customer', 11, 'https://maps.app.goo.gl/PLmjVYYt9XxoY5Fi8', 'text', 'sent', NULL, '2026-02-07 12:44:17', '2026-02-07 12:44:17'),
+(32, 2, 2, 'system', 0, 'Great 😄 Where are we going?', 'text', 'sent', NULL, '2026-02-07 12:44:17', '2026-02-07 12:44:17'),
+(33, 2, 2, 'customer', 11, 'https://maps.app.goo.gl/bmxqReFyNcFZvciu7', 'text', 'sent', NULL, '2026-02-07 12:44:47', '2026-02-07 12:44:47'),
+(34, 2, 2, 'system', 0, 'The service costs Bs 30.\n\nWould you like us to assign a driver?', 'text', 'sent', NULL, '2026-02-07 12:44:47', '2026-02-07 12:44:47'),
+(35, 2, 2, 'customer', 11, 'Great', 'text', 'sent', NULL, '2026-02-07 12:45:24', '2026-02-07 12:45:24'),
+(36, 2, 2, 'system', 0, 'Please reply Yes to book a driver or No to cancel.', 'text', 'sent', NULL, '2026-02-07 12:45:24', '2026-02-07 12:45:24'),
+(37, 2, 2, 'customer', 11, 'Yes', 'text', 'sent', NULL, '2026-02-07 12:46:01', '2026-02-07 12:46:01'),
+(38, 2, 2, 'system', 0, 'Would you like to send any instructions to the driver? (Type instructions or \'No\')', 'text', 'sent', NULL, '2026-02-07 12:46:01', '2026-02-07 12:46:01'),
+(39, 2, 2, 'customer', 11, 'No', 'text', 'sent', NULL, '2026-02-07 12:46:12', '2026-02-07 12:46:12'),
+(40, 2, 2, 'system', 0, 'Searching for a driver 🚗… Please hold on a moment.', 'text', 'sent', NULL, '2026-02-07 12:46:13', '2026-02-07 12:46:13'),
+(41, 2, 2, 'customer', 11, 'Alright', 'text', 'sent', NULL, '2026-02-07 12:49:22', '2026-02-07 12:49:22'),
+(42, 2, 2, 'system', 0, 'Still searching for available drivers… 🚗\n\n(Type \'cancel\' to stop)', 'text', 'sent', NULL, '2026-02-07 12:49:22', '2026-02-07 12:49:22');
 
 -- --------------------------------------------------------
 
@@ -974,7 +999,9 @@ INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES
 (94, '2026_01_31_111020_create_pricing_quotes_table', 57),
 (95, '2026_01_31_111037_create_proof_of_deliveries_table', 57),
 (96, '2026_01_31_111325_create_pricing_rules_table', 58),
-(97, '2026_01_31_121219_make_location_fields_nullable_in_trips', 59);
+(97, '2026_01_31_121219_make_location_fields_nullable_in_trips', 59),
+(98, '2026_02_06_212555_create_driver_requests_table', 60),
+(99, '2026_02_06_220030_fix_pricing_quotes_table', 61);
 
 -- --------------------------------------------------------
 
@@ -1217,13 +1244,6 @@ CREATE TABLE `payments` (
   `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Dumping data for table `payments`
---
-
-INSERT INTO `payments` (`id`, `trip_id`, `user_id`, `amount`, `method`, `status`, `transaction_id`, `difference_from_quote`, `created_at`, `updated_at`) VALUES
-(1, 2, 10, 175.00, 'upi', 'pending', NULL, 0.00, '2026-02-05 16:13:16', '2026-02-05 16:13:16');
-
 -- --------------------------------------------------------
 
 --
@@ -1312,23 +1332,30 @@ CREATE TABLE `portfolio_items` (
 CREATE TABLE `pricing_quotes` (
   `id` bigint(20) UNSIGNED NOT NULL,
   `trip_id` bigint(20) UNSIGNED NOT NULL,
-  `distance` double(8,2) NOT NULL,
-  `duration` int(11) NOT NULL,
+  `distance` double(8,2) DEFAULT NULL,
+  `duration` int(11) DEFAULT NULL,
   `base_fare` double(8,2) NOT NULL,
   `total_fare` double(8,2) NOT NULL,
   `applied_rules` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL,
   `inputs` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
-  `updated_at` timestamp NULL DEFAULT NULL
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `distance_km` decimal(8,2) DEFAULT 5.00,
+  `duration_minutes` int(11) DEFAULT 10,
+  `per_km_rate` decimal(8,2) DEFAULT 15.00,
+  `service_fee` decimal(8,2) DEFAULT 0.00,
+  `currency` varchar(3) NOT NULL DEFAULT 'Bs',
+  `is_fallback` tinyint(1) NOT NULL DEFAULT 0,
+  `calculated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Dumping data for table `pricing_quotes`
 --
 
-INSERT INTO `pricing_quotes` (`id`, `trip_id`, `distance`, `duration`, `base_fare`, `total_fare`, `applied_rules`, `inputs`, `created_at`, `updated_at`) VALUES
-(1, 1, 5.00, 13, 100.00, 175.00, NULL, NULL, '2026-02-05 15:52:41', '2026-02-05 15:52:41'),
-(2, 2, 5.00, 13, 100.00, 175.00, NULL, NULL, '2026-02-05 16:03:51', '2026-02-05 16:03:51');
+INSERT INTO `pricing_quotes` (`id`, `trip_id`, `distance`, `duration`, `base_fare`, `total_fare`, `applied_rules`, `inputs`, `created_at`, `updated_at`, `distance_km`, `duration_minutes`, `per_km_rate`, `service_fee`, `currency`, `is_fallback`, `calculated_at`) VALUES
+(1, 1, 3.00, 8, 15.00, 30.00, NULL, NULL, '2026-02-07 12:04:24', '2026-02-07 12:04:24', 5.00, 10, 15.00, 0.00, 'Bs', 0, NULL),
+(2, 2, 3.00, 8, 15.00, 30.00, NULL, NULL, '2026-02-07 12:44:47', '2026-02-07 12:44:47', 5.00, 10, 15.00, 0.00, 'Bs', 0, NULL);
 
 -- --------------------------------------------------------
 
@@ -2037,14 +2064,10 @@ CREATE TABLE `trips` (
   `conversation_id` bigint(20) DEFAULT NULL,
   `driver_id` bigint(20) UNSIGNED DEFAULT NULL,
   `vehicle_id` bigint(20) UNSIGNED DEFAULT NULL,
-  `origin_text` varchar(255) DEFAULT NULL,
-  `origin_lat` decimal(10,7) DEFAULT NULL,
-  `origin_long` decimal(10,7) DEFAULT NULL,
-  `destination_text` varchar(255) DEFAULT NULL,
-  `destination_lat` decimal(10,7) DEFAULT NULL,
-  `destination_long` decimal(10,7) DEFAULT NULL,
-  `type` varchar(255) DEFAULT NULL,
-  `scheduled_time` timestamp NULL DEFAULT NULL,
+  `service_type` enum('Taxi','Cargo') DEFAULT NULL,
+  `origin_url` varchar(255) DEFAULT NULL,
+  `destination_url` varchar(255) DEFAULT NULL,
+  `scheduled_time` varchar(255) DEFAULT NULL,
   `payment_method` varchar(255) DEFAULT NULL,
   `num_passengers` int(11) NOT NULL DEFAULT 1,
   `trunk_required` tinyint(1) NOT NULL DEFAULT 0,
@@ -2054,7 +2077,7 @@ CREATE TABLE `trips` (
   `volume` decimal(8,2) DEFAULT NULL,
   `photos` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`photos`)),
   `notes` text DEFAULT NULL,
-  `status` enum('NEW','COLLECTING_DATA','QUOTED','CONFIRMED','DISPATCHING','ASSIGNED','PICKUP','IN_TRIP','COMPLETED','CANCELLED','FAILED') NOT NULL DEFAULT 'NEW',
+  `status` varchar(50) DEFAULT 'NEW',
   `eta` int(11) DEFAULT NULL,
   `actual_time_to_pickup` int(11) DEFAULT NULL,
   `cancellation_reason` varchar(255) DEFAULT NULL,
@@ -2070,9 +2093,9 @@ CREATE TABLE `trips` (
 -- Dumping data for table `trips`
 --
 
-INSERT INTO `trips` (`id`, `customer_id`, `conversation_id`, `driver_id`, `vehicle_id`, `origin_text`, `origin_lat`, `origin_long`, `destination_text`, `destination_lat`, `destination_long`, `type`, `scheduled_time`, `payment_method`, `num_passengers`, `trunk_required`, `stops`, `cargo_type`, `weight`, `volume`, `photos`, `notes`, `status`, `eta`, `actual_time_to_pickup`, `cancellation_reason`, `quote_id`, `payment_id`, `pod_id`, `deleted_at`, `created_at`, `updated_at`) VALUES
-(1, 10, 1, NULL, NULL, '723 azad nagar indore', 0.0000000, 0.0000000, 'bhopal railway station', 0.0000000, 0.0000000, 'light document less than 1 kg not fragile', NULL, 'when do you need it? now / today / tomorrow / specific time?', 1, 0, NULL, 'What is the cargo? Approximate weight? Is it fragile?', NULL, NULL, NULL, NULL, 'QUOTED', NULL, NULL, NULL, 1, NULL, NULL, NULL, '2026-02-05 15:51:26', '2026-02-05 15:52:41'),
-(2, 10, 1, NULL, NULL, '723 azad nagar indore', 0.0000000, 0.0000000, 'bhopal railway station', 0.0000000, 0.0000000, 'light document less than 1 kg not fragile', NULL, 'upi', 1, 0, NULL, 'What is the cargo? Approximate weight? Is it fragile?', NULL, NULL, NULL, NULL, 'CONFIRMED', NULL, NULL, NULL, 2, 1, NULL, NULL, '2026-02-05 16:02:54', '2026-02-05 16:13:16');
+INSERT INTO `trips` (`id`, `customer_id`, `conversation_id`, `driver_id`, `vehicle_id`, `service_type`, `origin_url`, `destination_url`, `scheduled_time`, `payment_method`, `num_passengers`, `trunk_required`, `stops`, `cargo_type`, `weight`, `volume`, `photos`, `notes`, `status`, `eta`, `actual_time_to_pickup`, `cancellation_reason`, `quote_id`, `payment_id`, `pod_id`, `deleted_at`, `created_at`, `updated_at`) VALUES
+(1, 11, 1, NULL, NULL, 'Taxi', 'https://maps.app.goo.gl/UcRS34Z46t125brJ6', 'https://maps.app.goo.gl/bmxqReFyNcFZvciu7', NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'searching', 11, NULL, NULL, NULL, NULL, NULL, NULL, '2026-02-07 12:03:14', '2026-02-07 12:05:08'),
+(2, 11, 2, NULL, NULL, 'Taxi', 'https://maps.app.goo.gl/PLmjVYYt9XxoY5Fi8', 'https://maps.app.goo.gl/bmxqReFyNcFZvciu7', NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'searching', 11, NULL, NULL, NULL, NULL, NULL, NULL, '2026-02-07 12:44:06', '2026-02-07 12:46:12');
 
 -- --------------------------------------------------------
 
@@ -2141,8 +2164,8 @@ INSERT INTO `users` (`id`, `uid`, `fcm_token`, `rating`, `username`, `is_active`
 (2, NULL, NULL, NULL, NULL, 1, NULL, NULL, NULL, 'light', 'customer', NULL, NULL, NULL, '0', 0, NULL, NULL, 'Trabajador', NULL, 'Customer_919876543210', NULL, NULL, NULL, NULL, NULL, '919876543210', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 1, NULL, NULL, 0, NULL, NULL, NULL, '\'en\'', 0, '2026-01-31 06:28:09', '2026-01-31 06:28:09', 0, NULL, 0.00, 18.00),
 (3, NULL, NULL, NULL, NULL, 1, NULL, NULL, NULL, 'light', 'customer', NULL, NULL, NULL, '0', 0, NULL, NULL, 'Trabajador', NULL, 'Customer 3210', NULL, NULL, NULL, NULL, NULL, '9876543210', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 1, NULL, NULL, 0, NULL, NULL, NULL, '\'en\'', 0, '2026-01-31 06:34:18', '2026-01-31 06:34:18', 0, NULL, 0.00, 18.00),
 (7, NULL, NULL, NULL, NULL, 1, NULL, NULL, NULL, 'light', 'customer', NULL, NULL, NULL, '0', 0, NULL, NULL, 'Trabajador', NULL, 'User 6704', NULL, NULL, NULL, NULL, NULL, '8817016704', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 1, NULL, NULL, 0, NULL, NULL, NULL, '\'en\'', 0, '2026-01-31 09:20:33', '2026-01-31 09:20:33', 0, NULL, 0.00, 18.00),
-(10, NULL, NULL, NULL, NULL, 1, NULL, '2026-02-02 08:48:26', NULL, 'light', 'customer', NULL, NULL, NULL, '0', 0, NULL, NULL, 'Trabajador', NULL, 'Customer 6704', NULL, NULL, NULL, NULL, NULL, '918817016704', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 1, NULL, NULL, 0, NULL, NULL, NULL, '\'en\'', 0, '2026-02-02 07:09:38', '2026-02-02 08:48:26', 0, NULL, 0.00, 18.00),
-(11, NULL, NULL, NULL, NULL, 1, NULL, NULL, NULL, 'light', NULL, NULL, NULL, NULL, '0', 0, NULL, NULL, 'Trabajador', NULL, 'Customer 5837', NULL, NULL, NULL, NULL, NULL, '919993605837', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 1, NULL, NULL, 0, NULL, NULL, NULL, '\'en\'', 0, '2026-02-02 14:12:25', '2026-02-02 14:12:25', 0, NULL, 0.00, 18.00),
+(10, NULL, NULL, NULL, NULL, 1, NULL, '2026-02-02 08:48:26', NULL, 'light', 'driver', NULL, NULL, NULL, '0', 0, NULL, NULL, 'driver', NULL, 'Driver 6704', NULL, NULL, NULL, NULL, NULL, '918817016704', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 1, NULL, NULL, 0, NULL, NULL, NULL, '\'en\'', 0, '2026-02-02 07:09:38', '2026-02-02 08:48:26', 0, NULL, 0.00, 18.00),
+(11, NULL, NULL, NULL, NULL, 1, NULL, NULL, NULL, 'light', 'customer', NULL, NULL, NULL, '0', 0, NULL, NULL, 'customer', NULL, 'Customer 5837', NULL, NULL, NULL, NULL, NULL, '919993605837', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 1, NULL, NULL, 0, NULL, NULL, NULL, '\'en\'', 0, '2026-02-02 14:12:25', '2026-02-02 14:12:25', 0, NULL, 0.00, 18.00),
 (13, NULL, NULL, NULL, NULL, 1, NULL, NULL, NULL, 'light', 'customer', NULL, NULL, NULL, '0', 0, NULL, NULL, 'Trabajador', NULL, 'Customer 0046', NULL, NULL, NULL, NULL, NULL, '59175720046', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 1, NULL, NULL, 0, NULL, NULL, NULL, '\'en\'', 0, '2026-02-03 11:58:54', '2026-02-03 11:58:54', 0, NULL, 0.00, 18.00),
 (14, NULL, NULL, NULL, NULL, 1, NULL, NULL, NULL, 'light', 'customer', NULL, NULL, NULL, '0', 0, NULL, NULL, 'Trabajador', NULL, 'Customer 5357', NULL, NULL, NULL, NULL, NULL, '59162095357', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 1, NULL, NULL, 0, NULL, NULL, NULL, '\'en\'', 0, '2026-02-03 12:00:39', '2026-02-03 12:00:39', 0, NULL, 0.00, 18.00);
 
@@ -2200,6 +2223,13 @@ CREATE TABLE `vehicles` (
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `vehicles`
+--
+
+INSERT INTO `vehicles` (`id`, `driver_id`, `plate_number`, `type`, `capacity_weight`, `capacity_volume`, `documents`, `expiration_date`, `created_at`, `updated_at`) VALUES
+(2, 10, '4567-ABC', 'car', 400.00, 2.00, NULL, '2027-12-31', '2026-02-07 05:54:11', '2026-02-07 05:54:11');
 
 -- --------------------------------------------------------
 
@@ -2388,6 +2418,14 @@ ALTER TABLE `currencies`
 --
 ALTER TABLE `drivers`
   ADD PRIMARY KEY (`id`);
+
+--
+-- Indexes for table `driver_requests`
+--
+ALTER TABLE `driver_requests`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `driver_requests_trip_id_foreign` (`trip_id`),
+  ADD KEY `driver_requests_driver_id_foreign` (`driver_id`);
 
 --
 -- Indexes for table `failed_jobs`
@@ -2629,8 +2667,7 @@ ALTER TABLE `user_balances`
 -- Indexes for table `vehicles`
 --
 ALTER TABLE `vehicles`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `vehicles_driver_id_foreign` (`driver_id`);
+  ADD PRIMARY KEY (`id`);
 
 --
 -- Indexes for table `withdrawals`
@@ -2763,7 +2800,7 @@ ALTER TABLE `contact_us_issues`
 -- AUTO_INCREMENT for table `conversation_sessions`
 --
 ALTER TABLE `conversation_sessions`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- AUTO_INCREMENT for table `countries`
@@ -2781,7 +2818,13 @@ ALTER TABLE `currencies`
 -- AUTO_INCREMENT for table `drivers`
 --
 ALTER TABLE `drivers`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+
+--
+-- AUTO_INCREMENT for table `driver_requests`
+--
+ALTER TABLE `driver_requests`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- AUTO_INCREMENT for table `failed_jobs`
@@ -2805,7 +2848,7 @@ ALTER TABLE `languages`
 -- AUTO_INCREMENT for table `messages`
 --
 ALTER TABLE `messages`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=29;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=43;
 
 --
 -- AUTO_INCREMENT for table `metas`
@@ -2817,7 +2860,7 @@ ALTER TABLE `metas`
 -- AUTO_INCREMENT for table `migrations`
 --
 ALTER TABLE `migrations`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=98;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=100;
 
 --
 -- AUTO_INCREMENT for table `news`
@@ -2865,7 +2908,7 @@ ALTER TABLE `password_resets`
 -- AUTO_INCREMENT for table `payments`
 --
 ALTER TABLE `payments`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT for table `personal_access_tokens`
@@ -2997,7 +3040,7 @@ ALTER TABLE `users`
 -- AUTO_INCREMENT for table `vehicles`
 --
 ALTER TABLE `vehicles`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- AUTO_INCREMENT for table `withdrawals`
@@ -3015,6 +3058,13 @@ ALTER TABLE `withdrawals`
 ALTER TABLE `audit_logs`
   ADD CONSTRAINT `audit_logs_conversation_id_foreign` FOREIGN KEY (`conversation_id`) REFERENCES `conversation_sessions` (`id`) ON DELETE SET NULL,
   ADD CONSTRAINT `audit_logs_trip_id_foreign` FOREIGN KEY (`trip_id`) REFERENCES `trips` (`id`) ON DELETE SET NULL;
+
+--
+-- Constraints for table `driver_requests`
+--
+ALTER TABLE `driver_requests`
+  ADD CONSTRAINT `driver_requests_driver_id_foreign` FOREIGN KEY (`driver_id`) REFERENCES `drivers` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `driver_requests_trip_id_foreign` FOREIGN KEY (`trip_id`) REFERENCES `trips` (`id`) ON DELETE CASCADE;
 
 --
 -- Constraints for table `messages`

@@ -1,5 +1,4 @@
 <?php
-// config/whatsapp.php
 
 return [
 
@@ -9,14 +8,12 @@ return [
     |--------------------------------------------------------------------------
     */
     'whatchimp' => [
-        // ✅ MUST MATCH .env EXACTLY
+        // ✅ FIXED: Match .env key name exactly
         'api_key'  => env('WHATSCHIMP_API_KEY'),
 
-        // ✅ BASE ONLY (no instance id, no /send)
-        'base_url' => env('WHATSCHIMP_BASE_URL', 'https://app.whatchimp.com/api/v1'),
+        // ✅ FIXED: Removed trailing space, proper default
+        'base_url' => rtrim(env('WHATSCHIMP_BASE_URL', 'https://app.whatchimp.com/api/v1'), '/ '),
     ],
-
-
 
     /*
     |--------------------------------------------------------------------------

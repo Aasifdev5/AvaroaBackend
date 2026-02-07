@@ -34,5 +34,8 @@ return [
     'firebase' => [
         'credentials' => env('FIREBASE_CREDENTIALS'),
     ],
-
+  'whatchimp' => [
+        'api_key' => env('WHATSCHIMP_API_KEY'),
+        'base_url' => rtrim(env('WHATSCHIMP_BASE_URL', 'https://app.whatchimp.com/api/v1'), '/ '),
+    ],
 ];

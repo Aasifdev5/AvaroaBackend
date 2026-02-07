@@ -14,4 +14,5 @@ use App\Services\WhatsAppService;
 
 Route::post('/whatsapp/webhook', [WhatsAppWebhookController::class, 'handle']);
 
-
+// Driver response webhook (can be same endpoint with different logic, or separate)
+Route::post('/webhook/driver', [WhatsAppWebhookController::class, 'handleDriverResponse']);
