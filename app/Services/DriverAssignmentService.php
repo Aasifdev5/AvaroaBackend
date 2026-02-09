@@ -93,6 +93,8 @@ class DriverAssignmentService
             ]);
 
             $customer = $trip->customer;
+
+            // Build the message (for regular send)
             $message = $this->buildDriverMessage($trip, $customer);
 
             // Check if driver has valid WhatsApp number
@@ -105,18 +107,50 @@ class DriverAssignmentService
                 return;
             }
 
-            $sent = $this->whatChimp->sendMessage($driver->user->whatsapp_number, $message);
+            $phone = $driver->user->whatsapp_number;
+
+            // Try 1: Send regular message (works if within 24h window)
+            $sent = $this->whatChimp->sendMessage($phone, $message);
+
+            // Try 2: If failed, try with template (for outside 24h window)
+            if (!$sent) {
+                Log::info('Regular message failed, trying template', ['driver_id' => $driver->id]);
+
+                $sent = $this->whatChimp->sendTemplateMessage(
+                    $phone,
+                    'driver_new_request', // Template name
+                    [
+                        'name' => $customer->name ?? 'Customer',
+                        'service_type' => ucfirst($trip->service_type ?? 'Taxi'),
+                        'pickup' => $trip->origin_url ?? 'Not specified',
+                        'destination' => $trip->destination_url ?? 'Not specified',
+                        'price' => 'Bs ' . ($trip->price ?? '0'),
+                        'instructions' => $trip->instructions ?: 'None'
+                    ]
+                );
+            }
+
+            // Try 3: If template also fails, try simple template as last resort
+            if (!$sent) {
+                Log::info('Template failed, trying simple template', ['driver_id' => $driver->id]);
+
+                $sent = $this->whatChimp->sendSimpleTemplate(
+                    $phone,
+                    'driver_notification', // Alternative simple template
+                    "You have a new trip request. Open the driver app to view details."
+                );
+            }
 
             if (!$sent) {
-                Log::error('Failed to send WhatsApp to driver', [
+                Log::error('All message attempts failed for driver', [
                     'driver_id' => $driver->id,
-                    'phone' => $driver->user->whatsapp_number
+                    'phone' => $phone
                 ]);
-                $driverRequest->update(['status' => 'failed', 'notes' => 'WhatsApp send failed']);
+                $driverRequest->update(['status' => 'failed', 'notes' => 'All send attempts failed']);
             } else {
                 Log::info('Driver message sent successfully', [
                     'driver_id' => $driver->id,
-                    'phone' => $driver->user->whatsapp_number
+                    'phone' => $phone
                 ]);
             }
         } catch (\Exception $e) {
@@ -135,11 +169,15 @@ class DriverAssignmentService
     {
         $instructions = $trip->instructions ?: 'None';
 
+        // Format pickup and destination - use Google Maps URLs
+        $pickup = $trip->origin_url ?? 'Not specified';
+        $destination = $trip->destination_url ?? 'Not specified';
+
         return "📢 NEW REQUEST\n" .
             "👤 Customer: " . ($customer->name ?? 'Customer') . "\n" .
             "🚖 Service: " . ucfirst($trip->service_type ?? 'Taxi') . "\n\n" .
-            "📍 Pickup:\n" . ($trip->origin_url ?? 'Not specified') . "\n\n" .
-            "🏁 Destination:\n" . ($trip->destination_url ?? 'Not specified') . "\n\n" .
+            "📍 Pickup:\n" . $pickup . "\n\n" .
+            "🏁 Destination:\n" . $destination . "\n\n" .
             "💰 Cost: Bs " . ($trip->price ?? '0') . "\n" .
             "📝 Instructions: {$instructions}\n\n" .
             "Reply YES to accept\n" .

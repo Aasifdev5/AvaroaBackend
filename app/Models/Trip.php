@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+
 class Trip extends Model
 {
     use HasFactory, SoftDeletes;
@@ -18,9 +19,11 @@ class Trip extends Model
         'vehicle_id',
         'service_type',
         'origin_url',
-
+        'origin_lat',
+        'origin_lng',
         'destination_url',
-
+        'destination_lat',
+        'destination_lng',
         'type', // now, scheduled
         'scheduled_time',
         'payment_method', // cash, QR, card, etc.

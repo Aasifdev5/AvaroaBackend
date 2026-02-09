@@ -24,23 +24,18 @@ class WhatChimpService
         }
     }
 
+    /**
+     * Send regular session message (requires 24h window)
+     */
     public function sendMessage(string $phoneNumber, string $message): bool
     {
         if (!$this->configured) {
-            Log::error('WhatChimp not configured, cannot send message');
+            Log::error('WhatChimp not configured');
             return false;
         }
 
         try {
             $phoneNumber = $this->formatPhoneNumber($phoneNumber);
-
-            $url = $this->baseUrl . '/whatsapp/send';
-
-            Log::debug('Sending WhatChimp message', [
-                'url' => $url,
-                'phone' => $phoneNumber,
-                'message_preview' => substr($message, 0, 50)
-            ]);
 
             $response = Http::withHeaders([
                     'Authorization' => 'Bearer ' . $this->apiKey,
@@ -48,27 +43,135 @@ class WhatChimpService
                 ])
                 ->asForm()
                 ->timeout(30)
-                ->post($url, [
+                ->post($this->baseUrl . '/whatsapp/send', [
                     'phone_number' => $phoneNumber,
                     'message' => $message
                 ]);
 
             if ($response->successful()) {
-                Log::info('Message sent successfully', ['phone' => $phoneNumber]);
-                $this->cacheSentMessage($phoneNumber, $message);
-                return true;
+                $data = $response->json();
+
+                // Check if actually sent or queued
+                if (isset($data['status']) && in_array($data['status'], ['sent', 'queued', 'delivered'])) {
+                    Log::info('Session message sent', ['phone' => $phoneNumber]);
+                    $this->cacheSentMessage($phoneNumber, $message);
+                    return true;
+                }
+
+                // Check for 24h window error
+                if (isset($data['error']) && $this->is24HourError($data['error'])) {
+                    Log::warning('Outside 24h window', ['phone' => $phoneNumber]);
+                    return false; // Will trigger template fallback
+                }
             }
 
-            Log::error('WhatChimp API error', [
-                'status' => $response->status(),
+            Log::debug('Session message failed', [
+                'phone' => $phoneNumber,
                 'response' => $response->body()
             ]);
             return false;
 
         } catch (\Exception $e) {
-            Log::error('WhatChimp send failed', ['error' => $e->getMessage()]);
+            Log::error('Session message exception', ['error' => $e->getMessage()]);
             return false;
         }
+    }
+
+    /**
+     * Send template message (works outside 24h window)
+     */
+    public function sendTemplateMessage(string $phoneNumber, string $templateName, array $variables = []): bool
+    {
+        if (!$this->configured) {
+            Log::error('WhatChimp not configured');
+            return false;
+        }
+
+        try {
+            $phoneNumber = $this->formatPhoneNumber($phoneNumber);
+
+            $payload = [
+                'phone_number' => $phoneNumber,
+                'type' => 'template',
+                'template_name' => $templateName,
+                'language' => 'en_US',
+            ];
+
+            // Add variables if provided
+            if (!empty($variables)) {
+                $payload['components'] = json_encode([
+                    [
+                        'type' => 'body',
+                        'parameters' => array_map(function($key, $value) {
+                            return [
+                                'type' => 'text',
+                                'text' => (string) $value
+                            ];
+                        }, array_keys($variables), $variables)
+                    ]
+                ]);
+            }
+
+            $response = Http::withHeaders([
+                    'Authorization' => 'Bearer ' . $this->apiKey,
+                    'Accept' => 'application/json',
+                    'Content-Type' => 'application/json'
+                ])
+                ->timeout(30)
+                ->post($this->baseUrl . '/whatsapp/send', $payload);
+
+            if ($response->successful()) {
+                $data = $response->json();
+                Log::info('Template message sent', [
+                    'phone' => $phoneNumber,
+                    'template' => $templateName,
+                    'status' => $data['status'] ?? 'unknown'
+                ]);
+                return true;
+            }
+
+            Log::error('Template message failed', [
+                'phone' => $phoneNumber,
+                'template' => $templateName,
+                'response' => $response->body()
+            ]);
+            return false;
+
+        } catch (\Exception $e) {
+            Log::error('Template message exception', ['error' => $e->getMessage()]);
+            return false;
+        }
+    }
+
+    /**
+     * Send simple template with just body text (fallback)
+     */
+    public function sendSimpleTemplate(string $phoneNumber, string $templateName, string $bodyText): bool
+    {
+        return $this->sendTemplateMessage($phoneNumber, $templateName, ['body' => $bodyText]);
+    }
+
+    /**
+     * Check if error is related to 24-hour window
+     */
+    protected function is24HourError(string $error): bool
+    {
+        $patterns = [
+            '24 hour',
+            '24-hour',
+            '24h',
+            'outside window',
+            'session expired',
+            'not in allowed window'
+        ];
+
+        $lowerError = strtolower($error);
+        foreach ($patterns as $pattern) {
+            if (str_contains($lowerError, $pattern)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     protected function cacheSentMessage(string $phoneNumber, string $message): void
@@ -123,14 +226,12 @@ class WhatChimpService
             '/^would you like us to assign/i',
             '/^searching for a driver/i',
             '/^✅ driver assigned/i',
-            '/^✅ driver assigned/i',
             '/^your driver is on the way/i',
             '/^🚗 your driver has left/i',
             '/^📍 your driver is on the way/i',
             '/^✅ you have arrived/i',
             '/^🚚 service completed/i',
             '/^thank you for trusting us/i',
-            '/^📢 new request/i',
             '/^📢 new request/i',
         ];
 
