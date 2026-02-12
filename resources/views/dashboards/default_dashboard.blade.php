@@ -55,45 +55,7 @@
             </div>
         </div>
     </div>
-<div class="card border-primary mb-4">
-    <div class="card-header bg-primary text-white">
-        <i class="bi bi-whatsapp me-2"></i> WhatsApp Flow Simulator (Test Customer)
-    </div>
-    <div class="card-body">
-        <form method="POST" action="{{ route('whatsapp.simulate') }}">
-            @csrf
 
-            <div class="mb-3">
-                <label class="form-label">Customer phone (without +91)</label>
-                <input type="text" name="phone" class="form-control" value="9876543210" required placeholder="9876543210">
-            </div>
-
-            <div class="mb-3">
-                <label class="form-label">Message text</label>
-                <textarea name="message" class="form-control" rows="3" required placeholder="I need a cargo from Indore to Bhopal">I need a cargo from Indore to Bhopal</textarea>
-            </div>
-
-            <div class="mb-3">
-                <label class="form-label">Simulate location? (optional)</label>
-                <div class="form-check">
-                    <input class="form-check-input" type="checkbox" name="simulate_location" id="simulate_loc">
-                    <label class="form-check-label" for="simulate_loc">Yes – send fake Indore location</label>
-                </div>
-            </div>
-
-            <button type="submit" class="btn btn-primary">
-                <i class="bi bi-telegram"></i> Simulate Incoming Message
-            </button>
-        </form>
-
-        @if (session('whatsapp_sim_result'))
-            <div class="alert alert-info mt-3">
-                <strong>Simulation result:</strong><br>
-                {!! nl2br(e(session('whatsapp_sim_result'))) !!}
-            </div>
-        @endif
-    </div>
-</div>
     <div class="container-fluid dashboard-default">
         <!-- Stats Grid -->
         <div class="row g-4 mb-5">

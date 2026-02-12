@@ -30,6 +30,7 @@ class WhatsAppService
     {
         $chatId = $payload['chat_id'] ?? null;
         $firstName = $payload['first_name'] ?? 'Guest';
+        $incomingText = $payload['user_message'] ?? '';
 
         if (!$chatId) {
             throw new \InvalidArgumentException('Missing chat_id');
@@ -40,6 +41,13 @@ class WhatsAppService
             'payload' => $payload
         ]);
 
+        // CRITICAL: Check for echo messages first
+        if ($this->whatChimp->isEchoMessage($chatId, $incomingText)) {
+            Log::info('Ignoring echo message', ['phone' => $chatId, 'text' => substr($incomingText, 0, 50)]);
+            return json_encode(['status' => 'ignored', 'reason' => 'echo']);
+        }
+
+        // Check if this is a driver
         $driver = $this->getDriverByPhone($chatId);
         if ($driver) {
             Log::info('Processing driver message', ['driver_id' => $driver->id, 'phone' => $chatId]);
@@ -47,19 +55,23 @@ class WhatsAppService
             return json_encode($result);
         }
 
+        // Parse message and get/create user
         $message = $this->parseIncomingMessage($payload);
         $user = $this->getOrCreateUser($chatId, $firstName);
         $session = $this->getActiveSession($user->id);
 
+        // Log incoming message
         $this->logMessage($session->id, $session->trip_id, 'customer', $user->id, $message['raw']);
 
-        if ($message['type'] === 'text' && $message['text'] === 'reset') {
+        // Handle reset command (before any other processing)
+        if ($message['type'] === 'text' && strtolower(trim($message['text'])) === 'reset') {
             return $this->handleReset($session);
         }
 
+        // Process through state machine
         $this->handleStateMachine($session, $user, $message);
 
-        return "";
+        return json_encode(['status' => 'processed']);
     }
 
     protected function getDriverByPhone(string $phone): ?Driver
@@ -71,31 +83,23 @@ class WhatsAppService
 
     /**
      * Parse incoming message - handles ALL location formats
+     * FIXED: Proper WhatsApp shared location handling
      */
     protected function parseIncomingMessage(array $payload): array
     {
-        // ✅ PRIORITY 1: Check for coordinates injected by controller (from Input Flow)
+        // PRIORITY 1: Check for coordinates injected by controller
         if (!empty($payload['latitude']) && !empty($payload['longitude'])) {
             $lat = (float) $payload['latitude'];
             $lng = (float) $payload['longitude'];
             $coords = "{$lat},{$lng}";
-            $googleMapsUrl = "https://www.google.com/maps?q={$coords}";
-
-            $address = $payload['location_address'] ?? $payload['address'] ?? 'Shared location';
-
-            Log::info('Location parsed from coordinates', [
-                'lat' => $lat,
-                'lng' => $lng,
-                'address' => $address
-            ]);
 
             return [
                 'type' => 'location',
                 'format' => 'coordinates',
-                'text' => $address,
+                'text' => $payload['location_name'] ?? $payload['address'] ?? 'Shared location',
                 'raw' => $coords,
                 'coordinates' => $coords,
-                'google_maps_url' => $googleMapsUrl,
+                'google_maps_url' => "https://www.google.com/maps?q={$lat},{$lng}",
                 'latitude' => $lat,
                 'longitude' => $lng,
             ];
@@ -103,12 +107,12 @@ class WhatsAppService
 
         $text = trim($payload['user_message'] ?? '');
 
-        // ✅ PRIORITY 2: Handle WhatChimp's broken #ATTACHMENT format
+        // PRIORITY 2: Handle WhatChimp attachment format
         if (str_starts_with($text, '#ATTACHMENT:location#')) {
             return $this->parseWhatChimpAttachment($text, $payload);
         }
 
-        // ✅ PRIORITY 3: Check for Google Maps URLs
+        // PRIORITY 3: Check for Google Maps URLs
         if (preg_match('/(maps\.google\.com|goo\.gl\/maps|google\.com\/maps|maps\.app\.goo\.gl)/i', $text)) {
             $coords = $this->extractCoordsFromGoogleMapsUrl($text);
 
@@ -136,14 +140,54 @@ class WhatsAppService
     }
 
     /**
-     * Parse WhatChimp's attachment format - marks as invalid since coords are missing
+     * FIXED: Properly parse WhatChimp attachment with coordinates
      */
     protected function parseWhatChimpAttachment(string $text, array $payload): array
     {
-        Log::warning('WhatChimp attachment format detected (no coordinates)', ['text' => $text]);
+        Log::info('Parsing WhatChimp attachment', ['text' => $text, 'payload' => $payload]);
 
-        // This format from "Location Quick Reply" doesn't include coordinates
-        // We need to ask user for Google Maps link instead
+        // Try to extract from payload first (newer WhatChimp versions)
+        if (!empty($payload['latitude']) && !empty($payload['longitude'])) {
+            $lat = (float) $payload['latitude'];
+            $lng = (float) $payload['longitude'];
+            $coords = "{$lat},{$lng}";
+
+            return [
+                'type' => 'location',
+                'format' => 'whatsapp_shared',
+                'text' => $payload['location_name'] ?? $payload['address'] ?? 'Shared location',
+                'raw' => $coords,
+                'coordinates' => $coords,
+                'google_maps_url' => "https://www.google.com/maps?q={$lat},{$lng}",
+                'latitude' => $lat,
+                'longitude' => $lng,
+            ];
+        }
+
+        // Parse format: #ATTACHMENT:location#<name>#<lat>#<lng>
+        if (preg_match('/#ATTACHMENT:location#([^#]*)#?(-?\d+\.?\d*)?#?(-?\d+\.?\d*)?/', $text, $matches)) {
+            $name = $matches[1] ?? 'Shared location';
+            $lat = $matches[2] ?? null;
+            $lng = $matches[3] ?? null;
+
+            if ($lat && $lng) {
+                $coords = "{$lat},{$lng}";
+                return [
+                    'type' => 'location',
+                    'format' => 'whatsapp_shared',
+                    'text' => $name,
+                    'raw' => $coords,
+                    'coordinates' => $coords,
+                    'google_maps_url' => "https://www.google.com/maps?q={$lat},{$lng}",
+                    'latitude' => (float)$lat,
+                    'longitude' => (float)$lng,
+                ];
+            }
+        }
+
+        // If we can't parse coordinates, mark as invalid
+        Log::warning('WhatChimp attachment missing coordinates', ['text' => $text]);
+
         return [
             'type' => 'text',
             'format' => 'invalid_location',
@@ -154,9 +198,6 @@ class WhatsAppService
         ];
     }
 
-    /**
-     * Extract coordinates from Google Maps URL
-     */
     protected function extractCoordsFromGoogleMapsUrl(string $url): ?string
     {
         // Format: https://www.google.com/maps?q=40.7829,-73.9590
@@ -169,6 +210,7 @@ class WhatsAppService
             return "{$matches[1]},{$matches[2]}";
         }
 
+        // Format: https://maps.app.goo.gl/xyz (short URL - can't extract coords)
         return null;
     }
 
@@ -176,10 +218,9 @@ class WhatsAppService
     {
         $state = $session->state;
 
-        Log::info('Processing state', [
+        Log::info('State machine transition', [
             'session_id' => $session->id,
-            'state' => $state,
-            'trip_id' => $session->trip_id,
+            'current_state' => $state,
             'message_type' => $message['type'],
             'message_format' => $message['format'],
             'has_coordinates' => !empty($message['coordinates'])
@@ -202,38 +243,59 @@ class WhatsAppService
         };
     }
 
+    /**
+     * FIXED: Proper template fallback handling
+     */
     protected function sendToUser(User $user, string $message, ?int $conversationId = null, ?int $tripId = null): bool
     {
+        Log::info('sendToUser START', [
+            'phone' => $user->whatsapp_number,
+            'message' => $message,
+            'conversation_id' => $conversationId
+        ]);
+
         if ($conversationId) {
             $this->logMessage($conversationId, $tripId, 'system', 0, $message);
         }
 
+        // Try 1: Regular session message
         $sent = $this->whatChimp->sendMessage($user->whatsapp_number, $message);
+        $method = 'session';
 
+        // Try 2: Template fallback
         if (!$sent) {
             Log::warning('Session message failed, trying template fallback', [
-                'phone' => $user->whatsapp_number
+                'phone' => $user->whatsapp_number,
+                'message' => substr($message, 0, 100)
             ]);
 
             $sent = $this->whatChimp->sendTemplateMessage(
                 $user->whatsapp_number,
                 'service_notification',
-                ['body' => $message]
+                [$message] // Pass as array for {{1}} variable
             );
+            $method = 'template';
 
+            // Try 3: Simple template
             if (!$sent) {
+                Log::warning('Template failed, trying simple template');
                 $sent = $this->whatChimp->sendSimpleTemplate(
                     $user->whatsapp_number,
                     'hello_world',
                     $message
                 );
+                $method = 'simple_template';
             }
         }
 
-        if ($sent) {
-            Log::info('Sent to user', ['phone' => $user->whatsapp_number, 'message' => $message]);
-        } else {
-            Log::error('Failed to send message to user', ['phone' => $user->whatsapp_number]);
+        Log::info('sendToUser RESULT', [
+            'phone' => $user->whatsapp_number,
+            'sent' => $sent,
+            'method' => $method
+        ]);
+
+        if (!$sent) {
+            Log::error('All send attempts failed', ['phone' => $user->whatsapp_number]);
         }
 
         return $sent;
@@ -276,24 +338,24 @@ class WhatsAppService
 
         Log::info('Trip created', ['trip_id' => $trip->id, 'service' => $service]);
 
-        $this->sendToUser($user, "Perfect ✅ Where should we pick you up?", $session->id, $trip->id);
+        // Max 1 emoji per message
+        $this->sendToUser($user, "Perfect! Where should we pick you up? 📍", $session->id, $trip->id);
     }
 
     /**
-     * ✅ UPDATED: Clear instructions for Google Maps link
+     * FIXED: Accept WhatsApp shared locations properly
      */
     protected function handleAskPickup($session, $user, $message): void
     {
         if (!$this->isValidLocation($message)) {
             $this->sendToUser(
                 $user,
-                "📍 *Please send your pickup location as a Google Maps link*\n\n" .
-                "*How to share:*\n" .
-                "1️⃣ Open Google Maps app\n" .
-                "2️⃣ Tap and hold your location\n" .
-                "3️⃣ Tap 'Share'\n" .
-                "4️⃣ Select WhatsApp\n\n" .
-                "This helps the driver navigate to you easily 🚗",
+                "Please send your pickup location as a Google Maps link or WhatsApp location. 📍\n\n" .
+                "How to share:\n" .
+                "1. Open Google Maps\n" .
+                "2. Tap your location\n" .
+                "3. Tap Share\n" .
+                "4. Select WhatsApp",
                 $session->id,
                 $session->trip_id
             );
@@ -319,31 +381,27 @@ class WhatsAppService
 
         Log::info('Pickup saved', [
             'trip_id' => $trip->id,
-            'google_maps_url' => $locationUrl,
-            'coordinates' => $message['coordinates'],
-            'lat' => $originLat,
-            'lng' => $originLng
+            'url' => $locationUrl,
+            'coords' => $message['coordinates']
         ]);
 
         $session->update(['state' => 'ASK_DESTINATION']);
 
-        $this->sendToUser($user, "Great 😄 Where are we going?", $session->id, $trip->id);
+        // CORRECT: Ask for destination next (max 1 emoji)
+        $this->sendToUser($user, "Great! Where are we going? 😄", $session->id, $trip->id);
     }
 
-    /**
-     * ✅ UPDATED: Same for destination
-     */
     protected function handleAskDestination($session, $user, $message): void
     {
         if (!$this->isValidLocation($message)) {
             $this->sendToUser(
                 $user,
-                "📍 *Please send your destination as a Google Maps link*\n\n" .
-                "*How to share:*\n" .
-                "1️⃣ Open Google Maps app\n" .
-                "2️⃣ Search for your destination\n" .
-                "3️⃣ Tap 'Share'\n" .
-                "4️⃣ Select WhatsApp",
+                "Please send your destination as a Google Maps link or WhatsApp location. 📍\n\n" .
+                "How to share:\n" .
+                "1. Open Google Maps\n" .
+                "2. Search destination\n" .
+                "3. Tap Share\n" .
+                "4. Select WhatsApp",
                 $session->id,
                 $session->trip_id
             );
@@ -369,10 +427,8 @@ class WhatsAppService
 
         Log::info('Destination saved', [
             'trip_id' => $trip->id,
-            'google_maps_url' => $locationUrl,
-            'coordinates' => $message['coordinates'],
-            'lat' => $destLat,
-            'lng' => $destLng
+            'url' => $locationUrl,
+            'coords' => $message['coordinates']
         ]);
 
         $session->update(['state' => 'CALCULATING_PRICE']);
@@ -466,7 +522,7 @@ class WhatsAppService
             Log::error('Driver broadcast failed', ['error' => $e->getMessage()]);
         }
 
-        $this->sendToUser($user, "Searching for a driver 🚗… Please hold on a moment.", $session->id, $trip->id);
+        $this->sendToUser($user, "Searching for a driver... Please hold on a moment. 🚗", $session->id, $trip->id);
     }
 
     protected function handleSearchingDriver($session, $user, $message): void
@@ -495,7 +551,7 @@ class WhatsAppService
             }
         }
 
-        $this->sendToUser($user, "Still searching for available drivers… 🚗\n\n(Type 'cancel' to stop)", $session->id, $trip->id);
+        $this->sendToUser($user, "Still searching for available drivers... 🚗\n\n(Type 'cancel' to stop)", $session->id, $trip->id);
     }
 
     protected function handleDriverAssigned($session, $user, $message): void
@@ -506,7 +562,7 @@ class WhatsAppService
             return;
         }
 
-        $this->sendToUser($user, "Your driver is on the way! 📍 Send 'status' for updates.", $session->id, $session->trip_id);
+        $this->sendToUser($user, "Your driver is on the way! Send 'status' for updates. 📍", $session->id, $session->trip_id);
     }
 
     protected function handleDriverEnRoute($session, $user, $message): void
@@ -517,12 +573,12 @@ class WhatsAppService
             return;
         }
 
-        $this->sendToUser($user, "Your driver is approaching 📍 Send 'status' for updates.", $session->id, $session->trip_id);
+        $this->sendToUser($user, "Your driver is approaching. Send 'status' for updates. 📍", $session->id, $session->trip_id);
     }
 
     protected function handleArrived($session, $user, $message): void
     {
-        $this->sendToUser($user, "Your driver has arrived ✅ Please meet at the pickup location.", $session->id, $session->trip_id);
+        $this->sendToUser($user, "Your driver has arrived. Please meet at the pickup location. ✅", $session->id, $session->trip_id);
     }
 
     protected function handleCompleted($session, $user): void
@@ -534,19 +590,20 @@ class WhatsAppService
 
     protected function handleUnknownState($session, $user): void
     {
+        Log::warning('Unknown state encountered', ['state' => $session->state, 'session_id' => $session->id]);
         $this->resetSession($session);
         $this->sendToUser($user, "Do you need Taxi 🚗 or Delivery 🚚?", $session->id);
     }
 
     protected function handleReset($session): string
     {
+        Log::info('Resetting session', ['session_id' => $session->id]);
         $this->resetSession($session);
-        return "Do you need Taxi 🚗 or Delivery 🚚?";
+        $this->sendToUser($session->customer, "Do you need Taxi 🚗 or Delivery 🚚?", $session->id);
+        return "Session reset";
     }
 
-    // ───────────────────────────────────────────
     // HELPER METHODS
-    // ───────────────────────────────────────────
 
     protected function getOrCreateUser(string $phone, string $name): User
     {
@@ -600,16 +657,21 @@ class WhatsAppService
         $session->update(['state' => 'COMPLETED']);
     }
 
+    /**
+     * FIXED: Accept all valid location formats including WhatsApp shared
+     */
     protected function isValidLocation(array $message): bool
     {
         if ($message['type'] !== 'location') {
             return false;
         }
 
+        // Reject only explicitly invalid formats
         if ($message['format'] === 'invalid_location') {
             return false;
         }
 
+        // Must have either coordinates or Google Maps URL
         return !empty($message['google_maps_url']) || !empty($message['coordinates']);
     }
 
@@ -637,21 +699,21 @@ class WhatsAppService
 
         if (!$driver) {
             Log::error('Driver not found for trip', ['trip_id' => $trip->id, 'driver_id' => $trip->driver_id]);
-            return "✅ Driver assigned\nOn the way 😄";
+            return "Driver assigned. On the way! ✅";
         }
 
         $vehicle = \App\Models\Vehicle::where('driver_id', $driver->id)->first();
 
-        $message = "✅ Driver assigned\n" .
-            "👤 Name: " . ($driver->user->name ?? 'Driver') . "\n";
+        $message = "Driver assigned! ✅\n" .
+            "Name: " . ($driver->user->name ?? 'Driver') . "\n";
 
         if ($vehicle) {
-            $message .= "🚗 Vehicle: " . ($vehicle->type ?? 'Car') . "\n" .
-                "📌 Plate: " . ($vehicle->plate_number ?? 'N/A') . "\n";
+            $message .= "Vehicle: " . ($vehicle->type ?? 'Car') . "\n" .
+                "Plate: " . ($vehicle->plate_number ?? 'N/A') . "\n";
         }
 
-        $message .= "📱 Phone: " . ($driver->user->whatsapp_number ?? 'N/A') . "\n\n" .
-            "On the way 😄";
+        $message .= "Phone: " . ($driver->user->whatsapp_number ?? 'N/A') . "\n\n" .
+            "On the way! 😄";
 
         return $message;
     }
@@ -666,10 +728,10 @@ class WhatsAppService
         $driverName = $driver?->user?->name ?? 'Driver';
 
         return match ($trip->status) {
-            'assigned' => "🚗 Driver {$driverName} assigned and preparing to leave",
-            'en_route' => "📍 Driver {$driverName} is on the way to pickup location",
-            'arrived' => "✅ Driver {$driverName} has arrived at pickup location",
-            'in_progress' => "🚗 Trip in progress to destination",
+            'assigned' => "Driver {$driverName} assigned and preparing to leave 🚗",
+            'en_route' => "Driver {$driverName} is on the way to pickup 📍",
+            'arrived' => "Driver {$driverName} has arrived at pickup ✅",
+            'in_progress' => "Trip in progress to destination 🚗",
             default => "Status: {$trip->status}"
         };
     }
@@ -681,12 +743,12 @@ class WhatsAppService
         $driver = Driver::with('user')->find($trip->driver_id);
         $driverName = $driver?->user?->name ?? 'Not assigned';
 
-        return "🚚 Service completed\n" .
-            "📍 Pickup: " . ($trip->origin_url ?? 'N/A') . "\n" .
-            "🏁 Destination: " . ($trip->destination_url ?? 'N/A') . "\n" .
-            "💰 Cost: Bs " . ($trip->price ?? '0') . "\n" .
-            "👤 Driver: {$driverName}\n\n" .
-            "Thank you for trusting us 😄";
+        return "Service completed! 🚚\n" .
+            "Pickup: " . ($trip->origin_url ?? 'N/A') . "\n" .
+            "Destination: " . ($trip->destination_url ?? 'N/A') . "\n" .
+            "Cost: Bs " . ($trip->price ?? '0') . "\n" .
+            "Driver: {$driverName}\n\n" .
+            "Thank you for trusting us! 😄";
     }
 
     protected function logMessage(?int $conversationId, ?int $tripId, string $senderType, int $senderId, string $content): void

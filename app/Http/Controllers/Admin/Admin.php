@@ -174,105 +174,10 @@ class Admin extends Controller
             'slaPercentage'
         ));
     }
-    public function file_manager(Request $request)
-    {
-        if (Session::has('LoggedIn')) {
-            // Retrieve the user session
-            $user_session = User::where('id', Session::get('LoggedIn'))->first();
 
-            // Eager load folders and their associated files to avoid N+1 problem
-            $folders = Folder::with('files')->get();
-            $files = File::limit(10)->latest()->get();
 
-            // Optionally, filter files based on folder, or just fetch all files if needed
-            // If you need files specific to a folder, you could do something like:
-            // $files = File::where('folder_id', $folderId)->get();
 
-            return view('file_manager', compact('user_session', 'folders', 'files'));
-        }
 
-        // Redirect or handle if the user is not logged in
-        return redirect()->route('login');  // or any appropriate route
-    }
-
-    public function view($folderId)
-    {
-        // Fetch the folder and its files by ID
-        $folder = Folder::with('files')->findOrFail($folderId);
-
-        return view('folder.view', compact('folder'));
-    }
-
-    public function createFolder(Request $request)
-    {
-        $folderName = $request->input('name');
-
-        if (empty($folderName)) {
-            // Return error response if folder name is empty
-            return response()->json(['error' => 'Folder name is required'], 400);
-        }
-
-        // Ensure the folder path is within the public storage directory
-        $path = public_path('uploads/' . $folderName);
-
-        try {
-            // First, try to create the folder entry in the database
-            Folder::create([
-                'name' => $folderName,
-                'path' => $path,
-            ]);
-
-            // Check if the folder exists or not
-            if (!file_exists($path)) {
-                // If the folder doesn't exist, create it
-                mkdir($path, 0777, true);
-                return response()->json(['success' => 'Folder created successfully']);
-            } else {
-                // If the folder already exists, return error
-                return response()->json(['error' => 'Folder already exists'], 400);
-            }
-        } catch (\Exception $e) {
-            // Log the error for debugging purposes
-            \Log::error('Folder creation failed: ' . $e->getMessage());
-
-            // Return a server error response with the error message
-            return response()->json(['error' => 'An error occurred while creating the folder. Please try again later.'], 500);
-        }
-    }
-
-    public function upload(Request $request, $folderId)
-    {
-        // Debugging step, remove this after testing
-
-        // Validate the file
-        $request->validate([
-            'file' => 'required|file|max:51200',
-        ]);
-
-        // Fetch the folder
-        $folder = Folder::findOrFail($folderId);
-
-        // Ensure the folder exists before storing the file
-        $folderPath = public_path('uploads/' . $folder->name);
-        if (!file_exists($folder->path)) {
-            return response()->json(['error' => 'Folder does not exist'], 404);
-        }
-
-        // Store the file in the folder
-        $file = $request->file('file');
-        $path = $file->move($folder->path, $file->getClientOriginalName());
-        // dd($file->getSize());
-        // Optionally, create a file record in the database
-        File::create([
-            'folder_id' => $folder->id,
-            'name' => $file->getClientOriginalName(),
-            // 'size' => $file->getSize(),
-            'extension' => $file->getClientOriginalExtension(),
-            'path' => $path,
-        ]);
-
-        return response()->json(['success' => 'File uploaded successfully']);
-    }
 
 
 
@@ -539,123 +444,12 @@ class Admin extends Controller
             ],
         ]);
     }
-    public function chambeadors()
-    {
-        if (!session()->has('LoggedIn')) {
-            return redirect('/login');
-        }
-
-        $auth = \App\Helpers\FirebaseHelper::auth();
-        $users = $auth->listUsers();
-        $chambeadors = [];
-        $user_session = User::where('id', Session::get('LoggedIn'))->first();
-
-        foreach ($users as $user) {
-            $profile = ChambeadorProfile::where('uid', $user->uid)->first();
-            $certificate = BackgroundCertificate::where('uid', $user->uid)->first();
-            $idCard = IdentityCard::where('uid', $user->uid)->first();
-
-            if ($profile) {
-                $createdAt = $user->metadata->createdAt ?? null;
-
-                $chambeadors[] = [
-                    'uid' => $user->uid,
-                    'email' => $user->email,
-                    'phone' => $profile->phone,
-                    'name' => $profile->name,
-                    'last_name' => $profile->last_name,
-                    'profession' => $profile->profession,
-                    'balance' => $profile->balance ?? 0,
-
-                    // store timestamp for sorting
-                    'created_at' => $createdAt ? $createdAt->getTimestamp() : null,
-
-                    // human-readable for display
-                    'created' => $createdAt
-                        ? \Carbon\Carbon::instance($createdAt)->format('d M Y')
-                        : 'N/A',
-
-                    'certificate_path' => $certificate ? $certificate->certificate_path : null,
-                    'front_image' => $idCard ? $idCard->front_image : null,
-                    'back_image' => $idCard ? $idCard->back_image : null,
-                    'status' => $profile->status
-                ];
-            }
-        }
-
-        // 🔥 Sort by created_at (newest first), nulls go last
-        usort($chambeadors, function ($a, $b) {
-            if ($a['created_at'] === null) return 1;
-            if ($b['created_at'] === null) return -1;
-            return $b['created_at'] <=> $a['created_at'];
-        });
-
-        // Get workers with balance for the balance management view
-        $workersWithBalance = ChambeadorProfile::whereNotNull('balance')
-            ->where('balance', '>', 0)
-            ->select('uid', 'name', 'last_name', 'balance', 'updated_at')
-            ->orderBy('id', 'desc')
-            ->get();
-
-        return view('admin.chambeadors', compact('chambeadors', 'user_session', 'workersWithBalance'));
-    }
 
 
-    public function approveChambeador(Request $request)
-    {
-        $uid = $request->uid;
-        $email = $request->email; // could be null
 
-        try {
-            $profile = ChambeadorProfile::where('uid', $uid)->first();
-            if (!$profile) {
-                return response()->json(['success' => false, 'message' => 'Profile not found'], 404);
-            }
 
-            $profile->status = 'approved';
-            $profile->save();
 
-            // Send approval email only if email exists
-            if (!empty($email)) {
-                Mail::to($email)->send(new \App\Mail\ChambeadorApproved($profile));
-            }
 
-            return response()->json(['success' => true]);
-        } catch (\Exception $e) {
-            \Log::error('ApproveChambeador error: ' . $e->getMessage(), [
-                'trace' => $e->getTraceAsString()
-            ]);
-            return response()->json(['success' => false, 'error' => $e->getMessage()], 500);
-        }
-    }
-
-    public function rejectChambeador(Request $request)
-    {
-        $uid = $request->uid;
-        $email = $request->email; // could be null
-
-        try {
-            $profile = ChambeadorProfile::where('uid', $uid)->first();
-            if (!$profile) {
-                return response()->json(['success' => false, 'message' => 'Profile not found'], 404);
-            }
-
-            $profile->status = 'rejected';
-            $profile->save();
-
-            // Send rejection email only if email exists
-            if (!empty($email)) {
-                Mail::to($email)->send(new \App\Mail\ChambeadorRejected($profile));
-            }
-
-            return response()->json(['success' => true]);
-        } catch (\Exception $e) {
-            \Log::error('RejectChambeador error: ' . $e->getMessage(), [
-                'trace' => $e->getTraceAsString()
-            ]);
-            return response()->json(['success' => false, 'error' => $e->getMessage()], 500);
-        }
-    }
 
     public function users()
     {
@@ -786,7 +580,7 @@ class Admin extends Controller
 
             // Create a new user instance
             $user = User::create([
-                'account_type' => 'user',
+                'account_type' => 'customer',
                 'name' => trim($request->first_name . ' ' . $request->last_name), // Combine first and last name
                 'email' => $request->email,
                 'password' => bcrypt($request->password), // Ensure the password is hashed

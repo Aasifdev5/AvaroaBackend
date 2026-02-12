@@ -14,7 +14,7 @@ Inicio de Sesión de Administrador
                 <div class="login-card" style="background: #10101C;">
                     <div>
 
-                        <div class="login-main">
+                        <div class="login-main" style="background: #10101C;">
                             <form class="theme-form" action="{{ url('admin/log') }}" method="post">
                                 @if (Session::has('success'))
                                     <div class="alert alert-success">

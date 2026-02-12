@@ -6,52 +6,57 @@ use App\Http\Controllers\Admin\Admin;
 
 use App\Http\Controllers\Admin\AdminWithdrawalController;
 
+use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\BankController;
 use App\Http\Controllers\Admin\BannerController;
+
+
 use App\Http\Controllers\Admin\BlogCategoryController;
 
-
 use App\Http\Controllers\Admin\BlogController;
+
 
 use App\Http\Controllers\Admin\CategoryController;
 
 
 use App\Http\Controllers\Admin\ChatController;
 
-
 use App\Http\Controllers\Admin\ContactUsController;
+
+
 
 use App\Http\Controllers\Admin\CurrencyController;
 
-
+use App\Http\Controllers\Admin\DriverController;
 
 use App\Http\Controllers\Admin\LanguageController;
-
 use App\Http\Controllers\Admin\LocationController;
-
 use App\Http\Controllers\Admin\NewsController;
+
 use App\Http\Controllers\Admin\NotificationSettingController;
+
+
 use App\Http\Controllers\Admin\NotificationTemplateController;
-
 use App\Http\Controllers\Admin\PortfolioController;
-
-
+use App\Http\Controllers\Admin\PricingRuleController;
 use App\Http\Controllers\Admin\QRCodeController;
+
 use App\Http\Controllers\Admin\ReferralSettingController;
 use App\Http\Controllers\Admin\ResetPasswordController;
+
 use App\Http\Controllers\Admin\SettingController;
-
 use App\Http\Controllers\Admin\SubcategoryController;
+
+
 use App\Http\Controllers\Admin\SupportTicketController;
-
 use App\Http\Controllers\Admin\TagController;
+
+
 use App\Http\Controllers\Admin\TestimonialController;
-
-
+use App\Http\Controllers\Admin\TripController;
+use App\Http\Controllers\Admin\VehicleController;
 use App\Http\Controllers\UserController;
 use App\Http\Middleware\SetLocale;
-
-
 use App\Models\Language;
 use App\Models\User;
 use Carbon\Carbon;
@@ -59,6 +64,10 @@ use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Session;
+
+
+
+
 
 
 
@@ -263,7 +272,38 @@ Route::group(['prefix' => 'admin', 'middleware' => ['check.session']], function 
 
     Route::group(['middleware' => 'admin-prevent-back-history', SetLocale::class], function () {
 
+        // Drivers
+        Route::resource('drivers', DriverController::class)->except(['show']);
+        Route::post('drivers/bulk-delete', [DriverController::class, 'bulkDelete'])->name('drivers.bulk.delete');
 
+        // Vehicles
+        Route::resource('vehicles', VehicleController::class)->except(['show']);
+        Route::post('vehicles/bulk-delete', [VehicleController::class, 'bulkDelete'])->name('vehicles.bulk.delete');
+
+        // Trips
+        Route::prefix('trips')->name('trips.')->group(function () {
+            Route::get('/', [TripController::class, 'index'])->name('index');
+            Route::get('/create', [TripController::class, 'create'])->name('create');
+            Route::post('/', [TripController::class, 'store'])->name('store');
+            Route::get('/{trip}/edit', [TripController::class, 'edit'])->name('edit');
+            Route::put('/{trip}', [TripController::class, 'update'])->name('update');
+            Route::delete('/{trip}', [TripController::class, 'destroy'])->name('destroy');
+            Route::post('/bulk-delete', [TripController::class, 'bulkDelete'])->name('bulk.delete');
+
+            // Manual Assignment page
+            Route::get('/manual-assignment', [TripController::class, 'manualAssignment'])->name('manual-assignment');
+
+            // Fleet overview
+            Route::get('/fleet', [TripController::class, 'fleet'])->name('fleet');
+        });
+
+        // Pricing Rules
+        Route::resource('pricing-rules', PricingRuleController::class)->except(['show']);
+        Route::post('pricing-rules/bulk-delete', [PricingRuleController::class, 'bulkDelete'])->name('pricing-rules.bulk.delete');
+
+        // Audit Logs (read-only mostly)
+        Route::get('audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');
+        Route::get('audit-logs/{auditLog}', [AuditLogController::class, 'show'])->name('audit-logs.show');
 
         Route::get('/withdrawals', [AdminWithdrawalController::class, 'index'])
             ->name('withdrawals.index');

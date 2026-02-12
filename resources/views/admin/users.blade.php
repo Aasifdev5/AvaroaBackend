@@ -1,6 +1,6 @@
 @extends('layout.master')
 @section('title')
-LISTA DE Inspector
+LISTA DE Clients
 @endsection
 
 @section('main_content')
@@ -18,7 +18,7 @@ LISTA DE Inspector
 
     <div class="row mb-3">
         <div class="col-md-12 text-end">
-            <a href="{{ url('admin/add_user') }}" class="btn btn-success">+ Agregar Inspector</a>
+            <a href="{{ url('admin/add_user') }}" class="btn btn-success">+ Agregar Client</a>
             <button id="bulkDeleteBtn" class="btn btn-danger">Eliminar Seleccionados</button>
         </div>
     </div>
@@ -27,7 +27,7 @@ LISTA DE Inspector
         <div class="col-sm-12">
             <div class="card">
                 <div class="card-header">
-                    <h5>LISTA DE Inspector</h5>
+                    <h5>LISTA DE Client</h5>
                 </div>
                 <div class="card-body">
                     <div class="table-responsive">
@@ -65,8 +65,8 @@ LISTA DE Inspector
                                         </td>
                                         <td>{{ $data->created_at ? $data->created_at->format('d/m/Y H:i') : 'N/A' }}</td>
                                         <td>
-                                            <a href="{{ route('edit_user', $data->id) }}" class="btn btn-sm btn-primary">Editar</a>
-                                            <button class="btn btn-sm btn-danger deleteBtn" data-id="{{ $data->id }}">Eliminar</button>
+                                            <a href="{{ route('edit_user', $data->id) }}" class="btn btn-sm btn-primary"><i class="fa fa-edit"></i></a>
+                                            <button class="btn btn-sm btn-danger deleteBtn" data-id="{{ $data->id }}"><i class="fa fa-remove"></i></button>
                                         </td>
                                     </tr>
                                 @endforeach
