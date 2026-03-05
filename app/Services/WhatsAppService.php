@@ -351,11 +351,11 @@ class WhatsAppService
             $this->sendToUser(
                 $user,
                 "Please send your pickup location as a Google Maps link or WhatsApp location. 📍\n\n" .
-                "How to share:\n" .
-                "1. Open Google Maps\n" .
-                "2. Tap your location\n" .
-                "3. Tap Share\n" .
-                "4. Select WhatsApp",
+                    "How to share:\n" .
+                    "1. Open Google Maps\n" .
+                    "2. Tap your location\n" .
+                    "3. Tap Share\n" .
+                    "4. Select WhatsApp",
                 $session->id,
                 $session->trip_id
             );
@@ -397,11 +397,11 @@ class WhatsAppService
             $this->sendToUser(
                 $user,
                 "Please send your destination as a Google Maps link or WhatsApp location. 📍\n\n" .
-                "How to share:\n" .
-                "1. Open Google Maps\n" .
-                "2. Search destination\n" .
-                "3. Tap Share\n" .
-                "4. Select WhatsApp",
+                    "How to share:\n" .
+                    "1. Open Google Maps\n" .
+                    "2. Search destination\n" .
+                    "3. Tap Share\n" .
+                    "4. Select WhatsApp",
                 $session->id,
                 $session->trip_id
             );
@@ -437,12 +437,28 @@ class WhatsAppService
             $price = $this->tripFlow->calculateCost($trip);
             $session->update(['state' => 'SHOW_PRICE']);
 
-            $this->sendToUser(
-                $user,
-                "The service costs Bs {$price}.\n\nWould you like us to assign a driver?",
-                $session->id,
-                $trip->id
+            // Try to send template message first
+            $templateSent = $this->whatChimp->sendTripCostConfirmation(
+                $user->whatsapp_number,
+                [
+                    'price' => 'Bs ' . $price,
+                    'pickup' => $trip->origin_url ?? 'Not specified',
+                    'destination' => $trip->destination_url ?? 'Not specified',
+                ]
             );
+
+            // Fallback to regular message if template fails
+            if (!$templateSent) {
+                $this->sendToUser(
+                    $user,
+                    "The service costs Bs {$price}.\n\nWould you like us to assign a driver?",
+                    $session->id,
+                    $trip->id
+                );
+            } else {
+                // Log the template message
+                $this->logMessage($session->id, $trip->id, 'system', 0, "The service costs Bs {$price}. Would you like us to assign a driver?");
+            }
         } catch (\Exception $e) {
             Log::error('Price calculation failed', ['error' => $e->getMessage()]);
 
@@ -536,8 +552,32 @@ class WhatsAppService
 
         if ($trip->driver_id && $trip->status === 'assigned') {
             $session->update(['state' => 'DRIVER_ASSIGNED']);
-            $message = $this->formatDriverAssignedMessage($trip);
-            $this->sendToUser($user, $message, $session->id, $trip->id);
+
+            // Get driver and vehicle details
+            $driver = Driver::with('user')->find($trip->driver_id);
+            $vehicle = \App\Models\Vehicle::where('driver_id', $trip->driver_id)->first();
+
+            // Send driver assign template to customer with CORRECT data
+            $templateSent = $this->whatChimp->sendDriverAssignNotification(
+                $user->whatsapp_number,
+                [
+                    'driver_name' => $driver?->user?->name ?? 'Driver',
+                    'vehicle_type' => $vehicle?->type ?? 'Car',
+                    'plate_number' => $vehicle?->plate_number ?? 'N/A',
+                    'origin' => $trip->origin_url ?? 'Not specified',
+                    'destination' => $trip->destination_url ?? 'Not specified',
+                    'price' => 'Bs ' . ($trip->price ?? '0'),
+                ]
+            );
+
+            // Fallback to formatted message if template fails
+            if (!$templateSent) {
+                $message = $this->formatDriverAssignedMessage($trip);
+                $this->sendToUser($user, $message, $session->id, $trip->id);
+            } else {
+                $this->logMessage($session->id, $trip->id, 'system', 0, 'Driver assigned notification sent');
+            }
+
             return;
         }
 
@@ -562,7 +602,30 @@ class WhatsAppService
             return;
         }
 
-        $this->sendToUser($user, "Your driver is on the way! Send 'status' for updates. 📍", $session->id, $session->trip_id);
+        // Try to send driver assign template
+        $trip = Trip::find($session->trip_id);
+        if ($trip) {
+            $driver = Driver::with('user')->find($trip->driver_id);
+            $vehicle = \App\Models\Vehicle::where('driver_id', $trip->driver_id)->first();
+
+            $templateSent = $this->whatChimp->sendDriverAssignNotification(
+                $user->whatsapp_number,
+                [
+                    'driver_name' => $driver?->user?->name ?? 'Driver',
+                    'vehicle_type' => $vehicle?->type ?? 'Car',
+                    'plate_number' => $vehicle?->plate_number ?? 'N/A',
+                    'origin' => $trip->origin_url ?? 'Not specified',
+                    'destination' => $trip->destination_url ?? 'Not specified',
+                    'price' => 'Bs ' . ($trip->price ?? '0'),
+                ]
+            );
+
+            if (!$templateSent) {
+                $this->sendToUser($user, "Your driver is on the way! Send 'status' for updates. 📍", $session->id, $session->trip_id);
+            }
+        } else {
+            $this->sendToUser($user, "Your driver is on the way! Send 'status' for updates. 📍", $session->id, $session->trip_id);
+        }
     }
 
     protected function handleDriverEnRoute($session, $user, $message): void
@@ -584,8 +647,34 @@ class WhatsAppService
     protected function handleCompleted($session, $user): void
     {
         $trip = Trip::find($session->trip_id);
-        $message = $this->formatFinalSummary($trip);
-        $this->sendToUser($user, $message, $session->id, $trip?->id);
+
+        if (!$trip) {
+            $this->sendToUser($user, "Trip completed. Thank you!", $session->id);
+            return;
+        }
+
+        // Get driver details
+        $driver = Driver::with('user')->find($trip->driver_id);
+        $driverName = $driver?->user?->name ?? 'Not assigned';
+
+        // Try to send service completed template
+        $templateSent = $this->whatChimp->sendServiceCompletedNotification(
+            $user->whatsapp_number,
+            [
+                'pickup' => $trip->origin_url ?? 'N/A',
+                'destination' => $trip->destination_url ?? 'N/A',
+                'price' => $trip->price ?? '0',
+                'drivername' => $driverName,
+            ]
+        );
+
+        // Fallback to formatted message if template fails
+        if (!$templateSent) {
+            $message = $this->formatFinalSummary($trip);
+            $this->sendToUser($user, $message, $session->id, $trip->id);
+        } else {
+            $this->logMessage($session->id, $trip->id, 'system', 0, 'Service completed notification sent');
+        }
     }
 
     protected function handleUnknownState($session, $user): void
@@ -743,12 +832,12 @@ class WhatsAppService
         $driver = Driver::with('user')->find($trip->driver_id);
         $driverName = $driver?->user?->name ?? 'Not assigned';
 
-        return "Service completed! 🚚\n" .
-            "Pickup: " . ($trip->origin_url ?? 'N/A') . "\n" .
-            "Destination: " . ($trip->destination_url ?? 'N/A') . "\n" .
-            "Cost: Bs " . ($trip->price ?? '0') . "\n" .
-            "Driver: {$driverName}\n\n" .
-            "Thank you for trusting us! 😄";
+        return "Your trip has been successfully completed.\n\n" .
+            "Pickup location:\n" . ($trip->origin_url ?? 'N/A') . "\n\n" .
+            "Destination address:\n" . ($trip->destination_url ?? 'N/A') . "\n\n" .
+            "Total amount paid:\nBs " . ($trip->price ?? '0') . "\n\n" .
+            "Driver name:\n" . $driverName . "\n\n" .
+            "Thank you for choosing our service.";
     }
 
     protected function logMessage(?int $conversationId, ?int $tripId, string $senderType, int $senderId, string $content): void

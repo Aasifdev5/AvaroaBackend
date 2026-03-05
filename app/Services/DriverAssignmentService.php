@@ -82,6 +82,11 @@ class DriverAssignmentService
         }
     }
 
+    /**
+     * FIXED: Use approved driver_latest_request template with correct WhatChimp API format
+     * Endpoint: /whatsapp/send/template
+     * Template ID: 322728
+     */
     protected function sendRequestToDriver(Driver $driver, Trip $trip): void
     {
         try {
@@ -93,9 +98,6 @@ class DriverAssignmentService
             ]);
 
             $customer = $trip->customer;
-
-            // Build the message (for regular send)
-            $message = $this->buildDriverMessage($trip, $customer);
 
             // Check if driver has valid WhatsApp number
             if (empty($driver->user->whatsapp_number)) {
@@ -109,34 +111,43 @@ class DriverAssignmentService
 
             $phone = $driver->user->whatsapp_number;
 
-            // Try 1: Send regular message (works if within 24h window)
-            $sent = $this->whatChimp->sendMessage($phone, $message);
+            // Prepare ride details for template
+            // Variable names must match WhatChimp template: name, servicetype, pickup, destination, price, instructions
+            $rideDetails = [
+                'name' => $customer->name ?? 'Customer',
+                'service_type' => ucfirst($trip->service_type ?? 'Taxi'),
+                'pickup' => $trip->origin_url ?? 'Not specified',
+                'destination' => $trip->destination_url ?? 'Not specified',
+                'price' => 'Bs ' . ($trip->price ?? '0'),
+                'instructions' => $trip->instructions ?: 'None'
+            ];
 
-            // Try 2: If failed, try with template (for outside 24h window)
+            Log::info('Sending driver request', [
+                'driver_id' => $driver->id,
+                'phone' => $phone,
+                'template' => 'driver_latest_request',
+                'template_id' => '322728',
+                'details' => $rideDetails
+            ]);
+
+            // Try 1: Use approved template with correct WhatChimp API format
+            $sent = $this->whatChimp->sendDriverRequestTemplate($phone, $rideDetails);
+
+            // Try 2: Fallback to regular message if template fails (only works within 24h window)
             if (!$sent) {
-                Log::info('Regular message failed, trying template', ['driver_id' => $driver->id]);
+                Log::warning('Template failed, trying regular message', ['driver_id' => $driver->id]);
 
-                $sent = $this->whatChimp->sendTemplateMessage(
-                    $phone,
-                    'driver_new_request', // Template name
-                    [
-                        'name' => $customer->name ?? 'Customer',
-                        'service_type' => ucfirst($trip->service_type ?? 'Taxi'),
-                        'pickup' => $trip->origin_url ?? 'Not specified',
-                        'destination' => $trip->destination_url ?? 'Not specified',
-                        'price' => 'Bs ' . ($trip->price ?? '0'),
-                        'instructions' => $trip->instructions ?: 'None'
-                    ]
-                );
+                $message = $this->buildDriverMessage($trip, $customer);
+                $sent = $this->whatChimp->sendMessage($phone, $message);
             }
 
-            // Try 3: If template also fails, try simple template as last resort
+            // Try 3: Last resort - simple template with single body variable
             if (!$sent) {
-                Log::info('Template failed, trying simple template', ['driver_id' => $driver->id]);
+                Log::warning('Regular message failed, trying simple template', ['driver_id' => $driver->id]);
 
                 $sent = $this->whatChimp->sendSimpleTemplate(
                     $phone,
-                    'driver_notification', // Alternative simple template
+                    'driver_notification',
                     "You have a new trip request. Open the driver app to view details."
                 );
             }
@@ -150,14 +161,16 @@ class DriverAssignmentService
             } else {
                 Log::info('Driver message sent successfully', [
                     'driver_id' => $driver->id,
-                    'phone' => $phone
+                    'phone' => $phone,
+                    'trip_id' => $trip->id
                 ]);
             }
         } catch (\Exception $e) {
             Log::error('Failed to send driver request', [
                 'trip_id' => $trip->id,
                 'driver_id' => $driver->id,
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
             ]);
             if (isset($driverRequest)) {
                 $driverRequest->update(['status' => 'failed', 'notes' => $e->getMessage()]);
@@ -165,6 +178,9 @@ class DriverAssignmentService
         }
     }
 
+    /**
+     * Build fallback message (for session messages within 24h window)
+     */
     protected function buildDriverMessage(Trip $trip, $customer): string
     {
         $instructions = $trip->instructions ?: 'None';
@@ -383,17 +399,31 @@ class DriverAssignmentService
 
     protected function sendFinalSummary(Trip $trip): void
     {
-        // ✅ Use drivers.id for lookup
+        // Get driver details
         $driver = Driver::find($trip->driver_id);
         $driverName = $driver?->user?->name ?? 'Not assigned';
 
-        $message = "🚚 Service completed\n" .
-            "📍 Pickup: " . ($trip->origin_url ?? 'N/A') . "\n" .
-            "🏁 Destination: " . ($trip->destination_url ?? 'N/A') . "\n" .
-            "💰 Cost: Bs " . ($trip->price ?? '0') . "\n" .
-            "👤 Driver: {$driverName}\n\n" .
-            "Thank you for trusting us!";
+        // Try to send service completed template
+        $templateSent = $this->whatChimp->sendServiceCompletedNotification(
+            $trip->customer->whatsapp_number,
+            [
+                'pickup' => $trip->origin_url ?? 'N/A',
+                'destination' => $trip->destination_url ?? 'N/A',
+                'price' => $trip->price ?? '0',
+                'drivername' => $driverName,
+            ]
+        );
 
-        $this->whatChimp->sendMessage($trip->customer->whatsapp_number, $message);
+        // Fallback to regular message if template fails
+        if (!$templateSent) {
+            $message = "🚚 Service completed\n" .
+                "📍 Pickup: " . ($trip->origin_url ?? 'N/A') . "\n" .
+                "🏁 Destination: " . ($trip->destination_url ?? 'N/A') . "\n" .
+                "💰 Cost: Bs " . ($trip->price ?? '0') . "\n" .
+                "👤 Driver: {$driverName}\n\n" .
+                "Thank you for trusting us!";
+
+            $this->whatChimp->sendMessage($trip->customer->whatsapp_number, $message);
+        }
     }
 }

@@ -9,23 +9,29 @@ use Illuminate\Support\Facades\Cache;
 class WhatChimpService
 {
     protected ?string $apiKey = null;
+    protected ?string $phoneNumberId = null;
     protected string $baseUrl;
     protected bool $configured = false;
 
     public function __construct()
     {
         $this->apiKey = config('whatsapp.whatchimp.api_key') ?? config('services.whatchimp.api_key');
+        $this->phoneNumberId = config('whatsapp.whatchimp.phone_number_id') ?? config('services.whatchimp.phone_number_id');
         $this->baseUrl = rtrim(config('whatsapp.whatchimp.base_url', 'https://app.whatchimp.com/api/v1'), '/');
 
-        if (!empty($this->apiKey)) {
+        if (!empty($this->apiKey) && !empty($this->phoneNumberId)) {
             $this->configured = true;
         } else {
-            Log::error('WhatChimp API key not configured');
+            Log::error('WhatChimp not configured', [
+                'has_api_key' => !empty($this->apiKey),
+                'has_phone_id' => !empty($this->phoneNumberId)
+            ]);
         }
     }
 
     /**
      * Send regular session message (requires 24h window)
+     * Uses /whatsapp/send endpoint
      */
     public function sendMessage(string $phoneNumber, string $message): bool
     {
@@ -38,9 +44,9 @@ class WhatChimpService
             $phoneNumber = $this->formatPhoneNumber($phoneNumber);
 
             $response = Http::withHeaders([
-                    'Authorization' => 'Bearer ' . $this->apiKey,
-                    'Accept' => 'application/json',
-                ])
+                'Authorization' => 'Bearer ' . $this->apiKey,
+                'Accept' => 'application/json',
+            ])
                 ->asForm()
                 ->timeout(30)
                 ->post($this->baseUrl . '/whatsapp/send', [
@@ -51,17 +57,15 @@ class WhatChimpService
             if ($response->successful()) {
                 $data = $response->json();
 
-                // Check if actually sent or queued
-                if (isset($data['status']) && in_array($data['status'], ['sent', 'queued', 'delivered'])) {
+                if (isset($data['status']) && in_array($data['status'], ['sent', 'queued', 'delivered', '1'])) {
                     Log::info('Session message sent', ['phone' => $phoneNumber]);
                     $this->cacheSentMessage($phoneNumber, $message);
                     return true;
                 }
 
-                // Check for 24h window error
                 if (isset($data['error']) && $this->is24HourError($data['error'])) {
                     Log::warning('Outside 24h window', ['phone' => $phoneNumber]);
-                    return false; // Will trigger template fallback
+                    return false;
                 }
             }
 
@@ -70,7 +74,6 @@ class WhatChimpService
                 'response' => $response->body()
             ]);
             return false;
-
         } catch (\Exception $e) {
             Log::error('Session message exception', ['error' => $e->getMessage()]);
             return false;
@@ -78,7 +81,9 @@ class WhatChimpService
     }
 
     /**
-     * Send template message (works outside 24h window)
+     * CRITICAL FIX: Use correct WhatChimp template endpoint and parameter format
+     * Endpoint: /whatsapp/send/template
+     * Format: templateVariable-{name}-{number}
      */
     public function sendTemplateMessage(string $phoneNumber, string $templateName, array $variables = []): bool
     {
@@ -90,61 +95,108 @@ class WhatChimpService
         try {
             $phoneNumber = $this->formatPhoneNumber($phoneNumber);
 
-            $payload = [
-                'phone_number' => $phoneNumber,
-                'type' => 'template',
-                'template_name' => $templateName,
-                'language' => 'en_US',
-            ];
+            // Map template name to ID (you should store these in config or database)
+            $templateId = $this->getTemplateId($templateName);
 
-            // Add variables if provided
-            if (!empty($variables)) {
-                $payload['components'] = json_encode([
-                    [
-                        'type' => 'body',
-                        'parameters' => array_map(function($key, $value) {
-                            return [
-                                'type' => 'text',
-                                'text' => (string) $value
-                            ];
-                        }, array_keys($variables), $variables)
-                    ]
-                ]);
+            if (!$templateId) {
+                Log::error('Template ID not found', ['template_name' => $templateName]);
+                return false;
             }
 
-            $response = Http::withHeaders([
-                    'Authorization' => 'Bearer ' . $this->apiKey,
-                    'Accept' => 'application/json',
-                    'Content-Type' => 'application/json'
-                ])
-                ->timeout(30)
-                ->post($this->baseUrl . '/whatsapp/send', $payload);
+            // Build payload with WhatChimp specific format
+            $payload = [
+                'apiToken' => $this->apiKey,
+                'phone_number_id' => $this->phoneNumberId,
+                'template_id' => $templateId,
+                'phone_number' => $phoneNumber,
+            ];
 
+            // Add variables in format: templateVariable-{name}-{number}
+            // Based on your example: templateVariable-name-1, templateVariable-servicetype-2, etc.
+            $variableNames = array_keys($variables);
+            $index = 1;
+            foreach ($variables as $key => $value) {
+                $paramName = "templateVariable-{$key}-{$index}";
+                $payload[$paramName] = (string) $value;
+                $index++;
+            }
+
+            Log::info('Sending WhatChimp template', [
+                'phone' => $phoneNumber,
+                'template_name' => $templateName,
+                'template_id' => $templateId,
+                'endpoint' => $this->baseUrl . '/whatsapp/send/template'
+            ]);
+
+            $response = Http::asForm()
+                ->timeout(30)
+                ->post($this->baseUrl . '/whatsapp/send/template', $payload);
+
+            $responseBody = $response->body();
+            $responseData = $response->json() ?? [];
+
+            Log::info('WhatChimp template response', [
+                'status_code' => $response->status(),
+                'response' => $responseBody
+            ]);
+
+            // Check for success
             if ($response->successful()) {
-                $data = $response->json();
-                Log::info('Template message sent', [
-                    'phone' => $phoneNumber,
-                    'template' => $templateName,
-                    'status' => $data['status'] ?? 'unknown'
-                ]);
-                return true;
+                if (isset($responseData['status']) && in_array($responseData['status'], ['sent', 'queued', 'delivered', 'accepted', '1', 'success'])) {
+                    Log::info('Template sent successfully', [
+                        'phone' => $phoneNumber,
+                        'template' => $templateName
+                    ]);
+                    return true;
+                }
+
+                if (isset($responseData['success']) && $responseData['success'] === true) {
+                    return true;
+                }
             }
 
             Log::error('Template message failed', [
                 'phone' => $phoneNumber,
                 'template' => $templateName,
-                'response' => $response->body()
+                'response' => $responseBody
             ]);
             return false;
-
         } catch (\Exception $e) {
-            Log::error('Template message exception', ['error' => $e->getMessage()]);
+            Log::error('Template message exception', [
+                'error' => $e->getMessage(),
+                'template' => $templateName
+            ]);
             return false;
         }
     }
 
     /**
-     * Send simple template with just body text (fallback)
+     * Send driver request using the approved driver_latest_request template
+     * Template ID: 322728
+     * Variables: name, servicetype, pickup, destination, price, instructions
+     */
+    public function sendDriverRequestTemplate(string $phoneNumber, array $rideDetails): bool
+    {
+        // Map to WhatChimp variable names based on your example
+        $variables = [
+            'name' => $rideDetails['name'] ?? 'Customer',           // templateVariable-name-1
+            'servicetype' => $rideDetails['service_type'] ?? 'Taxi', // templateVariable-servicetype-2
+            'pickup' => $rideDetails['pickup'] ?? 'Not specified',   // templateVariable-pickup-3
+            'destination' => $rideDetails['destination'] ?? 'Not specified', // templateVariable-destination-4
+            'price' => $rideDetails['price'] ?? '0',                 // templateVariable-price-5
+            'instructions' => $rideDetails['instructions'] ?? 'None' // templateVariable-instructions-6
+        ];
+
+        // Clean variables
+        $variables = array_map(function ($v) {
+            return empty($v) ? 'Not provided' : substr((string)$v, 0, 1024);
+        }, $variables);
+
+        return $this->sendTemplateMessage($phoneNumber, 'driver_latest_request', $variables);
+    }
+
+    /**
+     * Send simple template (fallback)
      */
     public function sendSimpleTemplate(string $phoneNumber, string $templateName, string $bodyText): bool
     {
@@ -152,24 +204,94 @@ class WhatChimpService
     }
 
     /**
-     * Check if error is related to 24-hour window
+     * Map template names to IDs
+     * Add all your approved templates here
      */
-    protected function is24HourError(string $error): bool
+    protected function getTemplateId(string $templateName): ?string
     {
-        $patterns = [
-            '24 hour',
-            '24-hour',
-            '24h',
-            'outside window',
-            'session expired',
-            'not in allowed window'
+        $templates = [
+            'driver_latest_request' => '322728',    // Driver notification
+            'trip_cost_confirmation' => '322286',   // Customer price confirmation
+            'driver_assign' => '322288',            // Customer driver assigned notification
+            'service_completed' => '322290',        // Service completed notification
+            'service_notification' => 'service_notification', // Need to find ID
+            'hello_world' => 'hello_world',         // Need to find ID
+            'driver_notification' => 'driver_notification', // Need to find ID
         ];
 
+        return $templates[$templateName] ?? null;
+    }
+    /**
+     * Send trip cost confirmation to customer
+     * Template ID: 322286
+     * Variables: price, pickup, destination
+     */
+    public function sendTripCostConfirmation(string $phoneNumber, array $tripDetails): bool
+    {
+        $variables = [
+            'price' => $tripDetails['price'] ?? '0',           // templateVariable-price-1
+            'pickup' => $tripDetails['pickup'] ?? 'Not specified',     // templateVariable-pickup-2
+            'destination' => $tripDetails['destination'] ?? 'Not specified', // templateVariable-destination-3
+        ];
+
+        // Clean variables
+        $variables = array_map(function ($v) {
+            return empty($v) ? 'Not provided' : substr((string)$v, 0, 1024);
+        }, $variables);
+
+        return $this->sendTemplateMessage($phoneNumber, 'trip_cost_confirmation', $variables);
+    }
+
+    /**
+     * Send driver assignment notification to customer
+     * Template ID: 322288
+     * Variables: driver_name, vehicle_type, plate_number, origin, destination, price
+     */
+    public function sendDriverAssignNotification(string $phoneNumber, array $tripDetails): bool
+    {
+        $variables = [
+            'driver_name' => $tripDetails['driver_name'] ?? 'Driver',      // templateVariable-driver_name-1
+            'vehicle_type' => $tripDetails['vehicle_type'] ?? 'Car',       // templateVariable-vehicle_type-2
+            'plate_number' => $tripDetails['plate_number'] ?? 'N/A',       // templateVariable-plate_number-3
+            'origin' => $tripDetails['origin'] ?? 'Not specified',         // templateVariable-origin-4
+            'destination' => $tripDetails['destination'] ?? 'Not specified', // templateVariable-destination-5
+            'price' => $tripDetails['price'] ?? '0',                       // templateVariable-price-6
+        ];
+
+        // Clean variables
+        $variables = array_map(function ($v) {
+            return empty($v) ? 'Not provided' : substr((string)$v, 0, 1024);
+        }, $variables);
+
+        return $this->sendTemplateMessage($phoneNumber, 'driver_assign', $variables);
+    }
+    /**
+     * Send service completed notification to customer
+     * Template ID: 322290 (from your screenshot)
+     * Variables: pickup, destination, price, drivername
+     */
+    public function sendServiceCompletedNotification(string $phoneNumber, array $tripDetails): bool
+    {
+        $variables = [
+            'pickup' => $tripDetails['pickup'] ?? 'Not specified',           // templateVariable-pickup-1
+            'destination' => $tripDetails['destination'] ?? 'Not specified', // templateVariable-destination-2
+            'price' => $tripDetails['price'] ?? '0',                         // templateVariable-price-3
+            'drivername' => $tripDetails['drivername'] ?? 'Driver',          // templateVariable-drivername-4
+        ];
+
+        // Clean variables
+        $variables = array_map(function ($v) {
+            return empty($v) ? 'Not provided' : substr((string)$v, 0, 1024);
+        }, $variables);
+
+        return $this->sendTemplateMessage($phoneNumber, 'service_completed', $variables);
+    }
+    protected function is24HourError(string $error): bool
+    {
+        $patterns = ['24 hour', '24-hour', '24h', 'outside window', 'session expired', 'not in allowed window'];
         $lowerError = strtolower($error);
         foreach ($patterns as $pattern) {
-            if (str_contains($lowerError, $pattern)) {
-                return true;
-            }
+            if (str_contains($lowerError, $pattern)) return true;
         }
         return false;
     }
@@ -178,41 +300,20 @@ class WhatChimpService
     {
         $key = 'bot_sent_' . $phoneNumber;
         $hash = md5(strtolower(trim($message)));
-
         Cache::put($key . '_' . $hash, true, 60);
-
-        $sentMessages = Cache::get($key, []);
-        $sentMessages[] = [
-            'hash' => $hash,
-            'time' => now()->timestamp,
-            'preview' => substr($message, 0, 100)
-        ];
-
-        $sentMessages = array_slice($sentMessages, -10);
-        Cache::put($key, $sentMessages, 60);
-
-        Log::debug('Cached sent message', ['phone' => $phoneNumber, 'hash' => $hash]);
     }
 
     public function isEchoMessage(string $phoneNumber, string $message): bool
     {
         $key = 'bot_sent_' . $phoneNumber;
         $hash = md5(strtolower(trim($message)));
-
-        if (Cache::has($key . '_' . $hash)) {
-            Log::info('Detected echo message (hash match)', ['phone' => $phoneNumber]);
-            return true;
-        }
+        if (Cache::has($key . '_' . $hash)) return true;
 
         $sentMessages = Cache::get($key, []);
         foreach ($sentMessages as $sent) {
-            if ($sent['hash'] === $hash) {
-                Log::info('Detected echo message (list match)', ['phone' => $phoneNumber]);
-                return true;
-            }
+            if ($sent['hash'] === $hash) return true;
         }
 
-        // Fallback: Check for bot message patterns
         return $this->isLikelyBotMessage($message);
     }
 
@@ -233,16 +334,13 @@ class WhatChimpService
             '/^🚚 service completed/i',
             '/^thank you for trusting us/i',
             '/^📢 new request/i',
+            '/^a new ride request is available/i',
         ];
 
         $lowerText = strtolower($text);
         foreach ($botPatterns as $pattern) {
-            if (preg_match($pattern, $lowerText)) {
-                Log::info('Detected bot message pattern', ['pattern' => $pattern, 'text' => substr($text, 0, 50)]);
-                return true;
-            }
+            if (preg_match($pattern, $lowerText)) return true;
         }
-
         return false;
     }
 

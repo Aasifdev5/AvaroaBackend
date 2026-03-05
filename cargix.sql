@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Feb 09, 2026 at 01:25 PM
+-- Generation Time: Mar 05, 2026 at 06:53 AM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -611,7 +611,7 @@ CREATE TABLE `conversation_sessions` (
 --
 
 INSERT INTO `conversation_sessions` (`id`, `customer_id`, `flow_type`, `state`, `missing_data`, `trip_id`, `last_message_at`, `escalated_to_human`, `created_at`, `updated_at`) VALUES
-(11, 11, NULL, 'SEARCHING_DRIVER', NULL, 11, NULL, 0, '2026-02-09 12:06:16', '2026-02-09 12:17:52');
+(26, 11, NULL, 'DRIVER_ASSIGNED', NULL, 23, NULL, 0, '2026-03-05 05:39:54', '2026-03-05 05:41:14');
 
 -- --------------------------------------------------------
 
@@ -662,17 +662,17 @@ CREATE TABLE `currencies` (
 --
 
 INSERT INTO `currencies` (`id`, `currency_code`, `symbol`, `currency_placement`, `current_currency`, `created_at`, `updated_at`) VALUES
-(1, 'USD', '$', 'before', 'off', NULL, '2026-01-30 11:28:11'),
-(2, 'BDT', '৳', 'before', 'off', NULL, '2026-01-30 11:28:11'),
-(3, 'INR', '₹', 'before', 'off', NULL, '2026-01-30 11:28:11'),
-(4, 'GBP', '£', 'after', 'off', NULL, '2026-01-30 11:28:11'),
-(5, 'MXN', '$', 'before', 'off', NULL, '2026-01-30 11:28:11'),
-(6, 'SAR', 'SR', 'before', 'off', NULL, '2026-01-30 11:28:11'),
-(7, 'TRY', '₺', 'after', 'off', NULL, '2026-01-30 11:28:11'),
-(8, 'ARS', '$', 'before', 'off', NULL, '2026-01-30 11:28:11'),
-(9, 'EUR', '€', 'before', 'off', NULL, '2026-01-30 11:28:11'),
-(11, 'BS', 'Bs', 'before', 'on', '2024-06-07 04:12:21', '2026-01-30 11:28:11'),
-(12, 'Dinars', 'Dinar', 'after', 'off', '2024-06-07 04:20:07', '2026-01-30 11:28:11');
+(1, 'USD', '$', 'before', 'off', NULL, '2026-03-05 03:39:55'),
+(2, 'BDT', '৳', 'before', 'off', NULL, '2026-03-05 03:39:55'),
+(3, 'INR', '₹', 'before', 'off', NULL, '2026-03-05 03:39:55'),
+(4, 'GBP', '£', 'after', 'off', NULL, '2026-03-05 03:39:55'),
+(5, 'MXN', '$', 'before', 'off', NULL, '2026-03-05 03:39:55'),
+(6, 'SAR', 'SR', 'before', 'off', NULL, '2026-03-05 03:39:55'),
+(7, 'TRY', '₺', 'after', 'off', NULL, '2026-03-05 03:39:55'),
+(8, 'ARS', '$', 'before', 'off', NULL, '2026-03-05 03:39:55'),
+(9, 'EUR', '€', 'before', 'off', NULL, '2026-03-05 03:39:55'),
+(11, 'BS', 'Bs', 'before', 'on', '2024-06-07 04:12:21', '2026-03-05 03:39:55'),
+(12, 'Dinars', 'Dinar', 'after', 'off', '2024-06-07 04:20:07', '2026-03-05 03:39:55');
 
 -- --------------------------------------------------------
 
@@ -731,7 +731,14 @@ CREATE TABLE `driver_requests` (
 INSERT INTO `driver_requests` (`id`, `trip_id`, `driver_id`, `status`, `sent_at`, `responded_at`, `notes`, `created_at`, `updated_at`) VALUES
 (1, 1, 1, 'pending', '2026-02-07 12:05:08', NULL, NULL, '2026-02-07 12:05:08', '2026-02-07 12:05:08'),
 (2, 2, 1, 'pending', '2026-02-07 12:46:12', NULL, NULL, '2026-02-07 12:46:12', '2026-02-07 12:46:12'),
-(3, 11, 1, 'pending', '2026-02-09 12:17:52', NULL, NULL, '2026-02-09 12:17:52', '2026-02-09 12:17:52');
+(3, 11, 1, 'pending', '2026-02-09 12:17:52', NULL, NULL, '2026-02-09 12:17:52', '2026-02-09 12:17:52'),
+(4, 12, 1, 'pending', '2026-02-09 12:53:58', NULL, NULL, '2026-02-09 12:53:58', '2026-02-09 12:53:58'),
+(5, 13, 1, 'pending', '2026-02-09 12:59:26', NULL, NULL, '2026-02-09 12:59:26', '2026-02-09 12:59:26'),
+(6, 14, 1, 'pending', '2026-02-18 03:58:54', NULL, NULL, '2026-02-18 03:58:54', '2026-02-18 03:58:54'),
+(7, 15, 1, 'pending', '2026-02-18 04:16:27', NULL, NULL, '2026-02-18 04:16:27', '2026-02-18 04:16:27'),
+(8, 16, 1, 'failed', '2026-03-05 04:04:21', NULL, 'All send attempts failed', '2026-03-05 04:04:21', '2026-03-05 04:04:23'),
+(9, 17, 1, 'failed', '2026-03-05 04:33:23', NULL, 'All send attempts failed', '2026-03-05 04:33:23', '2026-03-05 04:33:23'),
+(13, 23, 1, 'accepted', '2026-03-05 05:41:04', '2026-03-05 05:41:14', NULL, '2026-03-05 05:41:04', '2026-03-05 05:41:14');
 
 -- --------------------------------------------------------
 
@@ -795,10 +802,10 @@ CREATE TABLE `languages` (
 --
 
 INSERT INTO `languages` (`id`, `language`, `iso_code`, `flag`, `rtl`, `status`, `default_language`, `created_at`, `updated_at`) VALUES
-(2, 'Spanish', 'es', '<i class=\"flag-icon flag-icon-es\"></i>', 0, 1, 'off', '2024-04-03 08:08:17', '2026-01-30 11:28:11'),
-(3, 'Portuguese', 'pt', '<i class=\"flag-icon flag-icon-pt\"></i>', 0, 1, 'off', '2024-10-30 05:02:08', '2026-01-30 11:28:11'),
-(4, 'English', 'gb', '<i class=\"flag-icon flag-icon-gb\"></i>', 0, 1, 'on', '2024-10-30 05:02:08', '2026-01-30 11:28:11'),
-(10, 'Hindi', 'in', 'in', 0, 1, 'off', '2025-01-13 02:33:50', '2026-01-30 11:28:11');
+(2, 'Spanish', 'es', '<i class=\"flag-icon flag-icon-es\"></i>', 0, 1, 'off', '2024-04-03 08:08:17', '2026-03-05 03:39:55'),
+(3, 'Portuguese', 'pt', '<i class=\"flag-icon flag-icon-pt\"></i>', 0, 1, 'off', '2024-10-30 05:02:08', '2026-03-05 03:39:55'),
+(4, 'English', 'gb', '<i class=\"flag-icon flag-icon-gb\"></i>', 0, 1, 'on', '2024-10-30 05:02:08', '2026-03-05 03:39:55'),
+(10, 'Hindi', 'in', 'in', 0, 1, 'off', '2025-01-13 02:33:50', '2026-03-05 03:39:55');
 
 -- --------------------------------------------------------
 
@@ -825,26 +832,19 @@ CREATE TABLE `messages` (
 --
 
 INSERT INTO `messages` (`id`, `conversation_id`, `trip_id`, `sender_type`, `sender_id`, `content`, `type`, `status`, `whatsapp_id`, `created_at`, `updated_at`) VALUES
-(92, 11, NULL, 'customer', 11, 'Hi', 'text', 'sent', NULL, '2026-02-09 12:06:16', '2026-02-09 12:06:16'),
-(93, 11, NULL, 'system', 0, 'Do you need Taxi 🚗 or Delivery 🚚?', 'text', 'sent', NULL, '2026-02-09 12:06:16', '2026-02-09 12:06:16'),
-(94, 11, NULL, 'customer', 11, 'Yes I need a taxi', 'text', 'sent', NULL, '2026-02-09 12:06:33', '2026-02-09 12:06:33'),
-(95, 11, 11, 'system', 0, 'Perfect ✅ Where should we pick you up?', 'text', 'sent', NULL, '2026-02-09 12:06:33', '2026-02-09 12:06:33'),
-(96, 11, 11, 'customer', 11, '#ATTACHMENT:location# |caption:', 'text', 'sent', NULL, '2026-02-09 12:06:54', '2026-02-09 12:06:54'),
-(97, 11, 11, 'system', 0, '📍 *Please send your pickup location as a Google Maps link*\n\n*How to share:*\n1️⃣ Open Google Maps app\n2️⃣ Tap and hold your location\n3️⃣ Tap \'Share\'\n4️⃣ Select WhatsApp\n\nThis helps the driver navigate to you easily 🚗', 'text', 'sent', NULL, '2026-02-09 12:06:54', '2026-02-09 12:06:54'),
-(98, 11, 11, 'customer', 11, 'Hi', 'text', 'sent', NULL, '2026-02-09 12:15:00', '2026-02-09 12:15:00'),
-(99, 11, 11, 'system', 0, '📍 *Please send your pickup location as a Google Maps link*\n\n*How to share:*\n1️⃣ Open Google Maps app\n2️⃣ Tap and hold your location\n3️⃣ Tap \'Share\'\n4️⃣ Select WhatsApp\n\nThis helps the driver navigate to you easily 🚗', 'text', 'sent', NULL, '2026-02-09 12:15:00', '2026-02-09 12:15:00'),
-(100, 11, 11, 'customer', 11, 'Need a taxi', 'text', 'sent', NULL, '2026-02-09 12:15:12', '2026-02-09 12:15:12'),
-(101, 11, 11, 'system', 0, '📍 *Please send your pickup location as a Google Maps link*\n\n*How to share:*\n1️⃣ Open Google Maps app\n2️⃣ Tap and hold your location\n3️⃣ Tap \'Share\'\n4️⃣ Select WhatsApp\n\nThis helps the driver navigate to you easily 🚗', 'text', 'sent', NULL, '2026-02-09 12:15:12', '2026-02-09 12:15:12'),
-(102, 11, 11, 'customer', 11, 'https://maps.app.goo.gl/dhYxmdh2MQEwAV3a9', 'text', 'sent', NULL, '2026-02-09 12:15:56', '2026-02-09 12:15:56'),
-(103, 11, 11, 'system', 0, 'Great 😄 Where are we going?', 'text', 'sent', NULL, '2026-02-09 12:15:56', '2026-02-09 12:15:56'),
-(104, 11, 11, 'customer', 11, 'https://maps.app.goo.gl/fwdcwcs9UaG44QBn8', 'text', 'sent', NULL, '2026-02-09 12:16:39', '2026-02-09 12:16:39'),
-(105, 11, 11, 'system', 0, 'The service costs Bs 30.\n\nWould you like us to assign a driver?', 'text', 'sent', NULL, '2026-02-09 12:16:39', '2026-02-09 12:16:39'),
-(106, 11, 11, 'customer', 11, 'Ok', 'text', 'sent', NULL, '2026-02-09 12:17:20', '2026-02-09 12:17:20'),
-(107, 11, 11, 'system', 0, 'Would you like to send any instructions to the driver? (Type instructions or \'No\')', 'text', 'sent', NULL, '2026-02-09 12:17:20', '2026-02-09 12:17:20'),
-(108, 11, 11, 'customer', 11, 'Yes', 'text', 'sent', NULL, '2026-02-09 12:17:39', '2026-02-09 12:17:39'),
-(109, 11, 11, 'system', 0, 'Please type your instructions for the driver, or type \'No\' if you don\'t have any.', 'text', 'sent', NULL, '2026-02-09 12:17:39', '2026-02-09 12:17:39'),
-(110, 11, 11, 'customer', 11, 'No', 'text', 'sent', NULL, '2026-02-09 12:17:52', '2026-02-09 12:17:52'),
-(111, 11, 11, 'system', 0, 'Searching for a driver 🚗… Please hold on a moment.', 'text', 'sent', NULL, '2026-02-09 12:17:59', '2026-02-09 12:17:59');
+(303, 26, NULL, 'customer', 11, 'Hi', 'text', 'sent', NULL, '2026-03-05 05:39:54', '2026-03-05 05:39:54'),
+(304, 26, NULL, 'system', 0, 'Do you need Taxi 🚗 or Delivery 🚚?', 'text', 'sent', NULL, '2026-03-05 05:39:54', '2026-03-05 05:39:54'),
+(305, 26, NULL, 'customer', 11, 'Yes I need a taxi', 'text', 'sent', NULL, '2026-03-05 05:40:08', '2026-03-05 05:40:08'),
+(306, 26, 23, 'system', 0, 'Perfect! Where should we pick you up? 📍', 'text', 'sent', NULL, '2026-03-05 05:40:08', '2026-03-05 05:40:08'),
+(307, 26, 23, 'customer', 11, 'https://maps.app.goo.gl/Shz5W42Khq9uZQJh9', 'text', 'sent', NULL, '2026-03-05 05:40:20', '2026-03-05 05:40:20'),
+(308, 26, 23, 'system', 0, 'Great! Where are we going? 😄', 'text', 'sent', NULL, '2026-03-05 05:40:20', '2026-03-05 05:40:20'),
+(309, 26, 23, 'customer', 11, 'https://maps.app.goo.gl/cStaWRa1Add8x52g8', 'text', 'sent', NULL, '2026-03-05 05:40:42', '2026-03-05 05:40:42'),
+(310, 26, 23, 'system', 0, 'The service costs Bs 30. Would you like us to assign a driver?', 'text', 'sent', NULL, '2026-03-05 05:40:43', '2026-03-05 05:40:43'),
+(311, 26, 23, 'customer', 11, 'Yes', 'text', 'sent', NULL, '2026-03-05 05:40:54', '2026-03-05 05:40:54'),
+(312, 26, 23, 'system', 0, 'Would you like to send any instructions to the driver? (Type instructions or \'No\')', 'text', 'sent', NULL, '2026-03-05 05:40:54', '2026-03-05 05:40:54'),
+(313, 26, 23, 'customer', 11, 'No', 'text', 'sent', NULL, '2026-03-05 05:41:03', '2026-03-05 05:41:03'),
+(314, 26, 23, 'system', 0, 'Searching for a driver... Please hold on a moment. 🚗', 'text', 'sent', NULL, '2026-03-05 05:41:06', '2026-03-05 05:41:06'),
+(315, 26, 23, 'customer', 11, 'Alright', 'text', 'sent', NULL, '2026-03-05 05:41:27', '2026-03-05 05:41:27');
 
 -- --------------------------------------------------------
 
@@ -1361,7 +1361,16 @@ CREATE TABLE `pricing_quotes` (
 INSERT INTO `pricing_quotes` (`id`, `trip_id`, `distance`, `duration`, `base_fare`, `total_fare`, `applied_rules`, `inputs`, `created_at`, `updated_at`, `distance_km`, `duration_minutes`, `per_km_rate`, `service_fee`, `currency`, `is_fallback`, `calculated_at`) VALUES
 (1, 1, 3.00, 8, 15.00, 30.00, NULL, NULL, '2026-02-07 12:04:24', '2026-02-07 12:04:24', 5.00, 10, 15.00, 0.00, 'Bs', 0, NULL),
 (2, 2, 3.00, 8, 15.00, 30.00, NULL, NULL, '2026-02-07 12:44:47', '2026-02-07 12:44:47', 5.00, 10, 15.00, 0.00, 'Bs', 0, NULL),
-(3, 11, 3.00, 8, 15.00, 30.00, NULL, NULL, '2026-02-09 12:16:39', '2026-02-09 12:16:39', 5.00, 10, 15.00, 0.00, 'Bs', 0, NULL);
+(3, 11, 3.00, 8, 15.00, 30.00, NULL, NULL, '2026-02-09 12:16:39', '2026-02-09 12:16:39', 5.00, 10, 15.00, 0.00, 'Bs', 0, NULL),
+(4, 12, 3.00, 8, 15.00, 30.00, NULL, NULL, '2026-02-09 12:52:59', '2026-02-09 12:52:59', 5.00, 10, 15.00, 0.00, 'Bs', 0, NULL),
+(5, 13, 3.00, 8, 15.00, 30.00, NULL, NULL, '2026-02-09 12:57:53', '2026-02-09 12:57:53', 5.00, 10, 15.00, 0.00, 'Bs', 0, NULL),
+(6, 14, 3.00, 8, 15.00, 30.00, NULL, NULL, '2026-02-18 03:57:47', '2026-02-18 03:57:47', 5.00, 10, 15.00, 0.00, 'Bs', 0, NULL),
+(7, 15, 3.00, 8, 15.00, 30.00, NULL, NULL, '2026-02-18 04:14:19', '2026-02-18 04:14:19', 5.00, 10, 15.00, 0.00, 'Bs', 0, NULL),
+(8, 16, 3.00, 8, 15.00, 30.00, NULL, NULL, '2026-03-05 04:03:35', '2026-03-05 04:03:35', 5.00, 10, 15.00, 0.00, 'Bs', 0, NULL),
+(9, 17, 3.00, 8, 15.00, 30.00, NULL, NULL, '2026-03-05 04:32:17', '2026-03-05 04:32:17', 5.00, 10, 15.00, 0.00, 'Bs', 0, NULL),
+(11, 19, 3.00, 8, 15.00, 30.00, NULL, NULL, '2026-03-05 05:00:59', '2026-03-05 05:00:59', 5.00, 10, 15.00, 0.00, 'Bs', 0, NULL),
+(12, 20, 3.00, 8, 15.00, 30.00, NULL, NULL, '2026-03-05 05:06:07', '2026-03-05 05:06:07', 5.00, 10, 15.00, 0.00, 'Bs', 0, NULL),
+(15, 23, 3.00, 8, 15.00, 30.00, NULL, NULL, '2026-03-05 05:40:42', '2026-03-05 05:40:42', 5.00, 10, 15.00, 0.00, 'Bs', 0, NULL);
 
 -- --------------------------------------------------------
 
@@ -1461,17 +1470,17 @@ CREATE TABLE `settings` (
 --
 
 INSERT INTO `settings` (`id`, `option_key`, `option_value`, `created_at`, `updated_at`) VALUES
-(1, 'app_name', 'Cargix', '2022-12-04 17:05:33', '2026-01-30 11:28:11'),
-(2, 'app_email', 'admin@Cargix.com', '2022-12-04 17:05:33', '2026-01-30 11:28:11'),
+(1, 'app_name', 'AVAROA', '2022-12-04 17:05:33', '2026-03-05 03:39:55'),
+(2, 'app_email', 'admin@AVAROA.com', '2022-12-04 17:05:33', '2026-03-05 03:39:55'),
 (3, 'app_contact_number', '+591 45626594', '2022-12-04 17:05:33', '2024-10-27 00:11:55'),
 (4, 'app_location', 'Bolivia', '2022-12-04 17:05:33', '2026-01-30 11:28:11'),
 (5, 'app_date_format', 'd F, Y', '2022-12-04 17:05:33', '2024-10-27 00:11:55'),
 (6, 'app_timezone', 'Asia/Dhaka', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
-(7, 'allow_preloader', NULL, '2022-12-04 17:05:33', '2026-01-30 11:28:11'),
-(8, 'app_preloader', 'uploads/setting/1763799555-qMliPDLEOW.gif', '2022-12-04 17:05:33', '2025-11-22 02:49:15'),
-(9, 'app_logo', 'uploads/setting/1764254703-2Z2ORxSc8o.png', '2022-12-04 17:05:33', '2025-11-27 09:15:03'),
-(10, 'app_fav_icon', 'uploads/setting/1764254703-FXJye21SDH.png', '2022-12-04 17:05:33', '2025-11-27 09:15:03'),
-(11, 'app_copyright', 'Cargix', '2022-12-04 17:05:33', '2026-01-30 11:28:11'),
+(7, 'allow_preloader', NULL, '2022-12-04 17:05:33', '2026-03-05 03:39:55'),
+(8, 'app_preloader', 'uploads/setting/1772681995-gPeawIeY5P.png', '2022-12-04 17:05:33', '2026-03-05 03:39:55'),
+(9, 'app_logo', 'uploads/setting/1772681995-JGRCV3okRH.png', '2022-12-04 17:05:33', '2026-03-05 03:39:55'),
+(10, 'app_fav_icon', 'uploads/setting/1772681995-VYgOSaIfun.png', '2022-12-04 17:05:33', '2026-03-05 03:39:55'),
+(11, 'app_copyright', 'AVAROA', '2022-12-04 17:05:33', '2026-03-05 03:39:55'),
 (12, 'app_developed', 'AAsif', '2022-12-04 17:05:33', '2024-10-27 00:11:55'),
 (13, 'og_title', 'LMS - Learning Management System', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
 (14, 'og_description', 'Learning Management System', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
@@ -1635,7 +1644,7 @@ INSERT INTO `settings` (`id`, `option_key`, `option_value`, `created_at`, `updat
 (266, 'pwa_enable', '0', '2024-03-07 01:46:36', '2024-03-07 01:46:36'),
 (267, 'instagram_url', NULL, '2024-03-07 01:46:36', '2024-06-07 01:01:03'),
 (268, 'tiktok_url', NULL, '2024-03-07 01:46:36', '2024-06-07 01:01:03'),
-(269, 'app_black_logo', 'uploads/setting/1763798827-xCCVKTz9TC.gif', '2024-03-07 01:46:37', '2025-11-22 02:37:07'),
+(269, 'app_black_logo', 'uploads/setting/1772681995-IHH3RB4Hb7.png', '2024-03-07 01:46:37', '2026-03-05 03:39:55'),
 (270, 'app_pwa_icon', NULL, '2024-03-07 01:46:37', '2024-03-07 01:46:37'),
 (271, 'theme', '1', '2024-03-07 06:41:34', '2024-03-07 06:43:45'),
 (272, 'mercado_currency', 'AFA', '2024-06-07 06:34:59', '2024-06-07 06:34:59'),
@@ -1676,7 +1685,7 @@ INSERT INTO `settings` (`id`, `option_key`, `option_value`, `created_at`, `updat
 (307, 'braintree_merchant_id', NULL, '2024-06-07 06:34:59', '2024-06-07 06:34:59'),
 (308, 'braintree_public_key', NULL, '2024-06-07 06:34:59', '2024-06-07 06:34:59'),
 (309, 'braintree_private_key', NULL, '2024-06-07 06:34:59', '2024-06-07 06:34:59'),
-(310, 'app_footer_payment_image', 'uploads/setting/1763799582-EwtlgQ8KFT.gif', '2024-10-27 00:11:55', '2025-11-22 02:49:42');
+(310, 'app_footer_payment_image', 'uploads/setting/1772681995-AMOY8LKeUl.png', '2024-10-27 00:11:55', '2026-03-05 03:39:55');
 
 -- --------------------------------------------------------
 
@@ -2114,7 +2123,16 @@ INSERT INTO `trips` (`id`, `customer_id`, `conversation_id`, `driver_id`, `vehic
 (8, 11, 8, NULL, NULL, 'Taxi', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'NEW', NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-02-09 11:21:55', '2026-02-09 11:21:55'),
 (9, 11, 9, NULL, NULL, 'Taxi', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'NEW', NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-02-09 11:25:05', '2026-02-09 11:25:05'),
 (10, 11, 10, NULL, NULL, 'Taxi', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'NEW', NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-02-09 11:43:20', '2026-02-09 11:43:20'),
-(11, 11, 11, NULL, NULL, 'Taxi', 'https://maps.app.goo.gl/dhYxmdh2MQEwAV3a9', NULL, NULL, 'https://maps.app.goo.gl/fwdcwcs9UaG44QBn8', NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'searching', 11, NULL, NULL, NULL, NULL, NULL, NULL, '2026-02-09 12:06:33', '2026-02-09 12:17:52');
+(11, 11, 11, NULL, NULL, 'Taxi', 'https://maps.app.goo.gl/dhYxmdh2MQEwAV3a9', NULL, NULL, 'https://maps.app.goo.gl/fwdcwcs9UaG44QBn8', NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'searching', 11, NULL, NULL, NULL, NULL, NULL, NULL, '2026-02-09 12:06:33', '2026-02-09 12:17:52'),
+(12, 11, 14, NULL, NULL, 'Taxi', 'https://maps.app.goo.gl/fwdcwcs9UaG44QBn8', NULL, NULL, 'https://maps.app.goo.gl/dhYxmdh2MQEwAV3a9', NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'searching', 11, NULL, NULL, NULL, NULL, NULL, NULL, '2026-02-09 12:52:16', '2026-02-09 12:53:58'),
+(13, 11, 15, NULL, NULL, 'Taxi', 'https://maps.app.goo.gl/dhYxmdh2MQEwAV3a9', NULL, NULL, 'https://maps.app.goo.gl/fwdcwcs9UaG44QBn8', NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'searching', 11, NULL, NULL, NULL, NULL, NULL, NULL, '2026-02-09 12:57:25', '2026-02-09 12:59:26'),
+(14, 11, 16, NULL, NULL, 'Taxi', 'https://maps.app.goo.gl/EpPW97ZXYJWUCvgLA', NULL, NULL, 'https://maps.app.goo.gl/mRUGZFCqNa4DKWfQ8', NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'searching', 11, NULL, NULL, NULL, NULL, NULL, NULL, '2026-02-18 03:51:50', '2026-02-18 03:58:54'),
+(15, 11, 17, NULL, NULL, 'Taxi', 'https://maps.app.goo.gl/mRUGZFCqNa4DKWfQ8', NULL, NULL, 'https://maps.app.goo.gl/jQf7tKdhqUqdg4iS9', NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'searching', 11, NULL, NULL, NULL, NULL, NULL, NULL, '2026-02-18 04:12:59', '2026-02-18 04:16:27'),
+(16, 11, 18, NULL, NULL, 'Taxi', 'https://maps.app.goo.gl/N6cY2VBDZaWP2oR56', NULL, NULL, 'https://maps.app.goo.gl/bTNV6uVHmMQjTWFk9', NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'searching', 11, NULL, NULL, NULL, NULL, NULL, NULL, '2026-03-05 04:02:36', '2026-03-05 04:04:21'),
+(17, 11, 19, NULL, NULL, 'Taxi', 'https://maps.app.goo.gl/bTNV6uVHmMQjTWFk9', NULL, NULL, 'https://maps.app.goo.gl/N6cY2VBDZaWP2oR56', NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'searching', 11, NULL, NULL, NULL, NULL, NULL, NULL, '2026-03-05 04:32:00', '2026-03-05 04:33:23'),
+(19, 11, 21, NULL, NULL, 'Taxi', 'https://maps.app.goo.gl/bTNV6uVHmMQjTWFk9', NULL, NULL, 'https://maps.app.goo.gl/N6cY2VBDZaWP2oR56', NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'no_drivers', 11, NULL, NULL, NULL, NULL, NULL, NULL, '2026-03-05 05:00:32', '2026-03-05 05:01:49'),
+(20, 11, 23, NULL, NULL, 'Taxi', 'https://maps.app.goo.gl/bTNV6uVHmMQjTWFk9', NULL, NULL, 'https://maps.app.goo.gl/rvAL5wnSMdVMzVWw5', NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'no_drivers', 11, NULL, NULL, NULL, NULL, NULL, NULL, '2026-03-05 05:05:31', '2026-03-05 05:06:48'),
+(23, 11, 26, 1, 2, 'Taxi', 'https://maps.app.goo.gl/Shz5W42Khq9uZQJh9', NULL, NULL, 'https://maps.app.goo.gl/cStaWRa1Add8x52g8', NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'assigned', 11, NULL, NULL, NULL, NULL, NULL, NULL, '2026-03-05 05:40:08', '2026-03-05 05:41:14');
 
 -- --------------------------------------------------------
 
@@ -2179,7 +2197,7 @@ CREATE TABLE `users` (
 --
 
 INSERT INTO `users` (`id`, `uid`, `fcm_token`, `rating`, `username`, `is_active`, `last_activity`, `last_whatsapp_message_at`, `profile_photo`, `mode`, `account_type`, `account_balance`, `is_subscribed`, `refer`, `level`, `is_online`, `last_seen`, `birth_date`, `role`, `permissions`, `name`, `email`, `google_id`, `email_verified_at`, `password`, `custom_password`, `whatsapp_number`, `about`, `city`, `facebook`, `instagram`, `linkedin`, `twitter`, `address`, `status`, `remember_token`, `ip_address`, `is_system`, `country`, `created_by`, `deleted_at`, `language`, `is_super_admin`, `created_at`, `updated_at`, `is_affiliate`, `referral_code`, `affiliate_earnings`, `commission_rate`) VALUES
-(1, NULL, NULL, NULL, NULL, 1, NULL, NULL, '', 'dark', 'admin', NULL, 0, NULL, NULL, 1, '2026-01-30 10:42:42', NULL, '1', NULL, 'SUPER ADMINISTRADOR', 'admin@cargix.com', NULL, '2023-03-23 07:45:02', '$2y$10$sgLXLiwlfSqKV7pPTSgco.SLKcpQwOg.L4VrnH.DBVirfour.CGLa', '987654321', '8878326802', NULL, 'bolivia', NULL, NULL, NULL, NULL, 'sdfafa', 1, NULL, '127.0.0.1', 1, '1', NULL, NULL, 'es', 1, '2023-03-23 07:45:02', '2026-01-30 10:42:42', 0, NULL, 0.00, 18.00),
+(1, NULL, NULL, NULL, NULL, 1, NULL, NULL, '', 'dark', 'admin', NULL, 0, NULL, NULL, 1, '2026-03-05 03:48:44', NULL, '1', NULL, 'SUPER ADMINISTRADOR', 'admin@cargix.com', NULL, '2023-03-23 07:45:02', '$2y$10$sgLXLiwlfSqKV7pPTSgco.SLKcpQwOg.L4VrnH.DBVirfour.CGLa', '987654321', '8878326802', NULL, 'bolivia', NULL, NULL, NULL, NULL, 'sdfafa', 1, NULL, '127.0.0.1', 1, '1', NULL, NULL, 'es', 1, '2023-03-23 07:45:02', '2026-02-12 10:36:26', 0, NULL, 0.00, 18.00),
 (2, NULL, NULL, NULL, NULL, 1, NULL, NULL, NULL, 'light', 'customer', NULL, NULL, NULL, '0', 0, NULL, NULL, 'Trabajador', NULL, 'Customer_919876543210', NULL, NULL, NULL, NULL, NULL, '919876543210', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 1, NULL, NULL, 0, NULL, NULL, NULL, '\'en\'', 0, '2026-01-31 06:28:09', '2026-01-31 06:28:09', 0, NULL, 0.00, 18.00),
 (3, NULL, NULL, NULL, NULL, 1, NULL, NULL, NULL, 'light', 'customer', NULL, NULL, NULL, '0', 0, NULL, NULL, 'Trabajador', NULL, 'Customer 3210', NULL, NULL, NULL, NULL, NULL, '9876543210', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 1, NULL, NULL, 0, NULL, NULL, NULL, '\'en\'', 0, '2026-01-31 06:34:18', '2026-01-31 06:34:18', 0, NULL, 0.00, 18.00),
 (7, NULL, NULL, NULL, NULL, 1, NULL, NULL, NULL, 'light', 'customer', NULL, NULL, NULL, '0', 0, NULL, NULL, 'Trabajador', NULL, 'User 6704', NULL, NULL, NULL, NULL, NULL, '8817016704', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 1, NULL, NULL, 0, NULL, NULL, NULL, '\'en\'', 0, '2026-01-31 09:20:33', '2026-01-31 09:20:33', 0, NULL, 0.00, 18.00),
@@ -2248,7 +2266,7 @@ CREATE TABLE `vehicles` (
 --
 
 INSERT INTO `vehicles` (`id`, `driver_id`, `plate_number`, `type`, `capacity_weight`, `capacity_volume`, `documents`, `expiration_date`, `created_at`, `updated_at`) VALUES
-(2, 10, '4567-ABC', 'car', 400.00, 2.00, NULL, '2027-12-31', '2026-02-07 05:54:11', '2026-02-07 05:54:11');
+(2, 1, '4567-ABCD', 'car', 400.00, 2.00, NULL, '2027-12-31', '2026-02-07 05:54:11', '2026-02-12 10:57:06');
 
 -- --------------------------------------------------------
 
@@ -2819,7 +2837,7 @@ ALTER TABLE `contact_us_issues`
 -- AUTO_INCREMENT for table `conversation_sessions`
 --
 ALTER TABLE `conversation_sessions`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=12;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=27;
 
 --
 -- AUTO_INCREMENT for table `countries`
@@ -2843,7 +2861,7 @@ ALTER TABLE `drivers`
 -- AUTO_INCREMENT for table `driver_requests`
 --
 ALTER TABLE `driver_requests`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=14;
 
 --
 -- AUTO_INCREMENT for table `failed_jobs`
@@ -2867,7 +2885,7 @@ ALTER TABLE `languages`
 -- AUTO_INCREMENT for table `messages`
 --
 ALTER TABLE `messages`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=112;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=316;
 
 --
 -- AUTO_INCREMENT for table `metas`
@@ -2945,7 +2963,7 @@ ALTER TABLE `portfolio_items`
 -- AUTO_INCREMENT for table `pricing_quotes`
 --
 ALTER TABLE `pricing_quotes`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=16;
 
 --
 -- AUTO_INCREMENT for table `pricing_rules`
@@ -3047,7 +3065,7 @@ ALTER TABLE `ticket_related_services`
 -- AUTO_INCREMENT for table `trips`
 --
 ALTER TABLE `trips`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=12;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=24;
 
 --
 -- AUTO_INCREMENT for table `users`
