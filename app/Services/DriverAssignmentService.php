@@ -259,7 +259,10 @@ class DriverAssignmentService
 
             // Update conversation session
             ConversationSession::where('trip_id', $trip->id)
-                ->update(['state' => 'DRIVER_ASSIGNED']);
+                ->update([
+                    'state' => 'DRIVER_ASSIGNED',
+                    'flow_type' => $trip->service_type  // <-- ADD THIS to ensure it's set
+                ]);
 
             // Notify customer
             $this->notifyCustomerDriverAssigned($trip, $driver, $vehicle);
@@ -389,7 +392,10 @@ class DriverAssignmentService
 
         if ($sessionState) {
             ConversationSession::where('trip_id', $tripId)
-                ->update(['state' => $sessionState]);
+                ->update([
+                    'state' => $sessionState,
+                    'flow_type' => $trip->service_type  // <-- ADD THIS
+                ]);
         }
 
         if ($status === 'completed') {

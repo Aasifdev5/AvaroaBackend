@@ -113,7 +113,6 @@ class WhatChimpService
 
             // Add variables in format: templateVariable-{name}-{number}
             // Based on your example: templateVariable-name-1, templateVariable-servicetype-2, etc.
-            $variableNames = array_keys($variables);
             $index = 1;
             foreach ($variables as $key => $value) {
                 $paramName = "templateVariable-{$key}-{$index}";
@@ -125,6 +124,7 @@ class WhatChimpService
                 'phone' => $phoneNumber,
                 'template_name' => $templateName,
                 'template_id' => $templateId,
+                'variables' => array_keys($variables),
                 'endpoint' => $this->baseUrl . '/whatsapp/send/template'
             ]);
 
@@ -171,6 +171,114 @@ class WhatChimpService
     }
 
     /**
+     * ✅ SMART: Send driver/courier assigned notification based on service type
+     * Automatically selects taxi (driver_assign) or cargo (courier_assigned) template
+     *
+     * @param string $phoneNumber Customer phone number
+     * @param string $serviceType 'taxi', 'delivery', 'cargo', etc.
+     * @param array $tripDetails Driver/courier and trip details
+     * @return bool Success status
+     */
+    public function sendAssignedNotification(string $phoneNumber, string $serviceType, array $tripDetails): bool
+    {
+        $isCargo = in_array(strtolower(trim($serviceType)), ['delivery', 'cargo', 'logistics', 'courier']);
+
+        Log::info('Sending assigned notification', [
+            'phone' => $phoneNumber,
+            'service_type' => $serviceType,
+            'is_cargo' => $isCargo
+        ]);
+
+        if ($isCargo) {
+            // Use courier template for cargo/delivery (ID: 322291)
+            // Variables: couriername, vehicletype, pickup, destination, price
+            $variables = [
+                'couriername' => $tripDetails['driver_name'] ?? $tripDetails['couriername'] ?? 'Courier',
+                'vehicletype' => $tripDetails['vehicle_type'] ?? $tripDetails['vehicletype'] ?? 'Vehicle',
+                'pickup' => $tripDetails['origin'] ?? $tripDetails['pickup'] ?? 'Not specified',
+                'destination' => $tripDetails['destination'] ?? 'Not specified',
+                'price' => $tripDetails['price'] ?? '0',
+            ];
+
+            Log::info('Using courier_assigned template', ['variables' => array_keys($variables)]);
+            return $this->sendTemplateMessage($phoneNumber, 'courier_assigned', $variables);
+        } else {
+            // Use driver template for taxi (ID: 322288)
+            // Variables: driver_name, vehicle_type, plate_number, origin, destination, price
+            $variables = [
+                'driver_name' => $tripDetails['driver_name'] ?? 'Driver',
+                'vehicle_type' => $tripDetails['vehicle_type'] ?? 'Car',
+                'plate_number' => $tripDetails['plate_number'] ?? 'N/A',
+                'origin' => $tripDetails['origin'] ?? 'Not specified',
+                'destination' => $tripDetails['destination'] ?? 'Not specified',
+                'price' => $tripDetails['price'] ?? '0',
+            ];
+
+            Log::info('Using driver_assign template', ['variables' => array_keys($variables)]);
+            return $this->sendTemplateMessage($phoneNumber, 'driver_assign', $variables);
+        }
+    }
+
+    /**
+     * ✅ SMART: Send service completed notification based on service type
+     * Automatically selects taxi (service_completed) or cargo (delivery_completed) template
+     *
+     * @param string $phoneNumber Customer phone number
+     * @param string $serviceType 'taxi', 'delivery', 'cargo', etc.
+     * @param array $tripDetails Trip completion details
+     * @return bool Success status
+     */
+   public function sendCompletedNotification(string $phoneNumber, string $serviceType, array $tripDetails): bool
+{
+    $isCargo = in_array(strtolower(trim($serviceType)), ['delivery', 'cargo', 'logistics', 'courier']);
+
+    Log::info('Sending completed notification', [
+        'phone' => $phoneNumber,
+        'service_type' => $serviceType,
+        'is_cargo' => $isCargo,
+        'trip_details' => $tripDetails // Add this to see what you're sending
+    ]);
+
+    if ($isCargo) {
+        $variables = [
+            'pickup' => $tripDetails['pickup'] ?? 'Not specified',
+            'destination' => $tripDetails['destination'] ?? 'Not specified',
+            'couriername' => $tripDetails['drivername'] ?? $tripDetails['couriername'] ?? 'Courier',
+            'price' => $tripDetails['price'] ?? '0',
+        ];
+
+        Log::info('Using delivery_completed template', [
+            'template_id' => '322642',
+            'variables' => $variables
+        ]);
+
+        $result = $this->sendTemplateMessage($phoneNumber, 'delivery_completed', $variables);
+
+        Log::info('Template result', ['success' => $result]); // Add this
+
+        return $result;
+    } else {
+        $variables = [
+            'pickup' => $tripDetails['pickup'] ?? 'Not specified',
+            'destination' => $tripDetails['destination'] ?? 'Not specified',
+            'price' => $tripDetails['price'] ?? '0',
+            'drivername' => $tripDetails['drivername'] ?? 'Driver',
+        ];
+
+        Log::info('Using service_completed template', [
+            'template_id' => '322290',
+            'variables' => $variables
+        ]);
+
+        $result = $this->sendTemplateMessage($phoneNumber, 'service_completed', $variables);
+
+        Log::info('Template result', ['success' => $result]); // Add this
+
+        return $result;
+    }
+}
+
+    /**
      * Send driver request using the approved driver_latest_request template
      * Template ID: 322728
      * Variables: name, servicetype, pickup, destination, price, instructions
@@ -210,17 +318,21 @@ class WhatChimpService
     protected function getTemplateId(string $templateName): ?string
     {
         $templates = [
-            'driver_latest_request' => '322728',    // Driver notification
-            'trip_cost_confirmation' => '322286',   // Customer price confirmation
-            'driver_assign' => '322288',            // Customer driver assigned notification
-            'service_completed' => '322290',        // Service completed notification
-            'service_notification' => 'service_notification', // Need to find ID
-            'hello_world' => 'hello_world',         // Need to find ID
-            'driver_notification' => 'driver_notification', // Need to find ID
+            'driver_latest_request' => '322728',    // Driver notification (name, servicetype, pickup, destination, price, instructions)
+            'trip_cost_confirmation' => '322286',   // Customer price confirmation (price, pickup, destination)
+
+            // Taxi templates
+            'driver_assign' => '322288',            // Taxi: Driver assigned (driver_name, vehicle_type, plate_number, origin, destination, price)
+            'service_completed' => '322290',        // Taxi: Service completed (pickup, destination, price, drivername)
+
+            // Cargo/Delivery templates
+            'courier_assigned' => '322291',         // Cargo: Courier assigned (couriername, vehicletype, pickup, destination, price)
+            'delivery_completed' => '322642',       // Cargo: Delivery completed (pickup, destination, couriername, price)
         ];
 
         return $templates[$templateName] ?? null;
     }
+
     /**
      * Send trip cost confirmation to customer
      * Template ID: 322286
@@ -243,12 +355,16 @@ class WhatChimpService
     }
 
     /**
-     * Send driver assignment notification to customer
+     * Send driver assignment notification to customer (LEGACY - use sendAssignedNotification instead)
      * Template ID: 322288
      * Variables: driver_name, vehicle_type, plate_number, origin, destination, price
+     *
+     * @deprecated Use sendAssignedNotification() for automatic service type detection
      */
     public function sendDriverAssignNotification(string $phoneNumber, array $tripDetails): bool
     {
+        Log::warning('Using deprecated sendDriverAssignNotification - consider using sendAssignedNotification');
+
         $variables = [
             'driver_name' => $tripDetails['driver_name'] ?? 'Driver',      // templateVariable-driver_name-1
             'vehicle_type' => $tripDetails['vehicle_type'] ?? 'Car',       // templateVariable-vehicle_type-2
@@ -265,13 +381,71 @@ class WhatChimpService
 
         return $this->sendTemplateMessage($phoneNumber, 'driver_assign', $variables);
     }
+
     /**
-     * Send service completed notification to customer
-     * Template ID: 322290 (from your screenshot)
+     * Send courier assigned notification to customer (LEGACY - use sendAssignedNotification instead)
+     * Template ID: 322291
+     * Variables: couriername, vehicletype, pickup, destination, price
+     *
+     * @deprecated Use sendAssignedNotification() for automatic service type detection
+     */
+    public function sendCourierAssignedNotification(string $phoneNumber, array $tripDetails): bool
+    {
+        Log::warning('Using deprecated sendCourierAssignedNotification - consider using sendAssignedNotification');
+
+        $variables = [
+            'couriername' => $tripDetails['couriername'] ?? $tripDetails['driver_name'] ?? 'Driver',  // #!couriername!#
+            'vehicletype' => $tripDetails['vehicletype'] ?? $tripDetails['vehicle_type'] ?? 'Car',      // #!vehicletype!#
+            'pickup' => $tripDetails['pickup'] ?? $tripDetails['origin'] ?? 'Not specified',           // #!pickup!#
+            'destination' => $tripDetails['destination'] ?? 'Not specified',                         // #!destination!#
+            'price' => $tripDetails['price'] ?? '0',                                                 // #!price!#
+        ];
+
+        // Clean variables
+        $variables = array_map(function ($v) {
+            return empty($v) ? 'Not provided' : substr((string)$v, 0, 1024);
+        }, $variables);
+
+        return $this->sendTemplateMessage($phoneNumber, 'courier_assigned', $variables);
+    }
+
+    /**
+     * Send delivery completed notification to customer (LEGACY - use sendCompletedNotification instead)
+     * Template ID: 322642
+     * Variables: pickup, destination, couriername, price
+     *
+     * @deprecated Use sendCompletedNotification() for automatic service type detection
+     */
+    public function sendDeliveryCompletedNotification(string $phoneNumber, array $tripDetails): bool
+    {
+        Log::warning('Using deprecated sendDeliveryCompletedNotification - consider using sendCompletedNotification');
+
+        $variables = [
+            'pickup' => $tripDetails['pickup'] ?? 'Not specified',              // #!pickup!#
+            'destination' => $tripDetails['destination'] ?? 'Not specified',  // #!destination!#
+            'couriername' => $tripDetails['couriername'] ?? $tripDetails['drivername'] ?? 'Driver', // #!couriername!#
+            'price' => $tripDetails['price'] ?? '0',                          // #!price!#
+        ];
+
+        // Clean variables
+        $variables = array_map(function ($v) {
+            return empty($v) ? 'Not provided' : substr((string)$v, 0, 1024);
+        }, $variables);
+
+        return $this->sendTemplateMessage($phoneNumber, 'delivery_completed', $variables);
+    }
+
+    /**
+     * Send service completed notification to customer (LEGACY - use sendCompletedNotification instead)
+     * Template ID: 322290
      * Variables: pickup, destination, price, drivername
+     *
+     * @deprecated Use sendCompletedNotification() for automatic service type detection
      */
     public function sendServiceCompletedNotification(string $phoneNumber, array $tripDetails): bool
     {
+        Log::warning('Using deprecated sendServiceCompletedNotification - consider using sendCompletedNotification');
+
         $variables = [
             'pickup' => $tripDetails['pickup'] ?? 'Not specified',           // templateVariable-pickup-1
             'destination' => $tripDetails['destination'] ?? 'Not specified', // templateVariable-destination-2
@@ -286,6 +460,7 @@ class WhatChimpService
 
         return $this->sendTemplateMessage($phoneNumber, 'service_completed', $variables);
     }
+
     protected function is24HourError(string $error): bool
     {
         $patterns = ['24 hour', '24-hour', '24h', 'outside window', 'session expired', 'not in allowed window'];
@@ -311,7 +486,7 @@ class WhatChimpService
 
         $sentMessages = Cache::get($key, []);
         foreach ($sentMessages as $sent) {
-            if ($sent['hash'] === $hash) return true;
+            if (isset($sent['hash']) && $sent['hash'] === $hash) return true;
         }
 
         return $this->isLikelyBotMessage($message);
@@ -327,11 +502,15 @@ class WhatChimpService
             '/^would you like us to assign/i',
             '/^searching for a driver/i',
             '/^✅ driver assigned/i',
+            '/^✅ courier assigned/i',
             '/^your driver is on the way/i',
+            '/^your courier is on the way/i',
             '/^🚗 your driver has left/i',
             '/^📍 your driver is on the way/i',
+            '/^📍 your courier is on the way/i',
             '/^✅ you have arrived/i',
             '/^🚚 service completed/i',
+            '/^🚚 delivery completed/i',
             '/^thank you for trusting us/i',
             '/^📢 new request/i',
             '/^a new ride request is available/i',

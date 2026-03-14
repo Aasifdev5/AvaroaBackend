@@ -1,7 +1,7 @@
 <?php
 
 namespace App\Services;
-
+// try connect meta whatsapp api directly
 use App\Models\User;
 use App\Models\Trip;
 use App\Models\Driver;
@@ -333,6 +333,7 @@ class WhatsAppService
 
         $session->update([
             'trip_id' => $trip->id,
+            'flow_type' => $service,  // <-- ADD THIS LINE
             'state' => 'ASK_PICKUP'
         ]);
 
@@ -557,9 +558,10 @@ class WhatsAppService
             $driver = Driver::with('user')->find($trip->driver_id);
             $vehicle = \App\Models\Vehicle::where('driver_id', $trip->driver_id)->first();
 
-            // Send driver assign template to customer with CORRECT data
-            $templateSent = $this->whatChimp->sendDriverAssignNotification(
+            // ✅ SMART: Use service-type aware notification
+            $templateSent = $this->whatChimp->sendAssignedNotification(
                 $user->whatsapp_number,
+                $session->flow_type ?? $trip->service_type, // Use flow_type from session
                 [
                     'driver_name' => $driver?->user?->name ?? 'Driver',
                     'vehicle_type' => $vehicle?->type ?? 'Car',
@@ -572,7 +574,7 @@ class WhatsAppService
 
             // Fallback to formatted message if template fails
             if (!$templateSent) {
-                $message = $this->formatDriverAssignedMessage($trip);
+                $message = $this->formatDriverAssignedMessage($trip, $session->flow_type ?? $trip->service_type);
                 $this->sendToUser($user, $message, $session->id, $trip->id);
             } else {
                 $this->logMessage($session->id, $trip->id, 'system', 0, 'Driver assigned notification sent');
@@ -608,8 +610,10 @@ class WhatsAppService
             $driver = Driver::with('user')->find($trip->driver_id);
             $vehicle = \App\Models\Vehicle::where('driver_id', $trip->driver_id)->first();
 
-            $templateSent = $this->whatChimp->sendDriverAssignNotification(
+            // ✅ SMART: Use service-type aware notification
+            $templateSent = $this->whatChimp->sendAssignedNotification(
                 $user->whatsapp_number,
+                $session->flow_type ?? $trip->service_type,
                 [
                     'driver_name' => $driver?->user?->name ?? 'Driver',
                     'vehicle_type' => $vehicle?->type ?? 'Car',
@@ -657,9 +661,10 @@ class WhatsAppService
         $driver = Driver::with('user')->find($trip->driver_id);
         $driverName = $driver?->user?->name ?? 'Not assigned';
 
-        // Try to send service completed template
-        $templateSent = $this->whatChimp->sendServiceCompletedNotification(
+        // ✅ SMART: Use service-type aware notification
+        $templateSent = $this->whatChimp->sendCompletedNotification(
             $user->whatsapp_number,
+            $session->flow_type ?? $trip->service_type,
             [
                 'pickup' => $trip->origin_url ?? 'N/A',
                 'destination' => $trip->destination_url ?? 'N/A',
@@ -670,7 +675,7 @@ class WhatsAppService
 
         // Fallback to formatted message if template fails
         if (!$templateSent) {
-            $message = $this->formatFinalSummary($trip);
+            $message = $this->formatFinalSummary($trip, $session->flow_type ?? $trip->service_type);
             $this->sendToUser($user, $message, $session->id, $trip->id);
         } else {
             $this->logMessage($session->id, $trip->id, 'system', 0, 'Service completed notification sent');
@@ -718,6 +723,7 @@ class WhatsAppService
             $session = ConversationSession::create([
                 'customer_id' => $userId,
                 'state' => 'START',
+                'flow_type' => null  // Will be set when service is chosen
             ]);
         }
 
@@ -782,22 +788,27 @@ class WhatsAppService
         return null;
     }
 
-    protected function formatDriverAssignedMessage(Trip $trip): string
+    protected function formatDriverAssignedMessage(Trip $trip, ?string $serviceType = null): string
     {
         $driver = Driver::with('user')->find($trip->driver_id);
+        $isCargo = in_array(strtolower($serviceType ?? 'taxi'), ['delivery', 'cargo', 'logistics']);
 
         if (!$driver) {
             Log::error('Driver not found for trip', ['trip_id' => $trip->id, 'driver_id' => $trip->driver_id]);
-            return "Driver assigned. On the way! ✅";
+            return $isCargo ? "Courier assigned. On the way! ✅" : "Driver assigned. On the way! ✅";
         }
 
         $vehicle = \App\Models\Vehicle::where('driver_id', $driver->id)->first();
 
-        $message = "Driver assigned! ✅\n" .
-            "Name: " . ($driver->user->name ?? 'Driver') . "\n";
+        // Use appropriate terminology
+        $roleLabel = $isCargo ? 'Courier' : 'Driver';
+        $vehicleLabel = 'Vehicle';
+
+        $message = "{$roleLabel} assigned! ✅\n" .
+            "Name: " . ($driver->user->name ?? $roleLabel) . "\n";
 
         if ($vehicle) {
-            $message .= "Vehicle: " . ($vehicle->type ?? 'Car') . "\n" .
+            $message .= "{$vehicleLabel}: " . ($vehicle->type ?? 'Car') . "\n" .
                 "Plate: " . ($vehicle->plate_number ?? 'N/A') . "\n";
         }
 
@@ -807,36 +818,41 @@ class WhatsAppService
         return $message;
     }
 
-    protected function getTripStatus(int $tripId): string
+    protected function getTripStatus(int $tripId, ?string $serviceType = null): string
     {
         $trip = Trip::find($tripId);
 
         if (!$trip) return "Trip not found.";
 
         $driver = Driver::with('user')->find($trip->driver_id);
-        $driverName = $driver?->user?->name ?? 'Driver';
+        $isCargo = in_array(strtolower($serviceType ?? 'taxi'), ['delivery', 'cargo', 'logistics']);
+        $driverName = $driver?->user?->name ?? ($isCargo ? 'Courier' : 'Driver');
 
         return match ($trip->status) {
-            'assigned' => "Driver {$driverName} assigned and preparing to leave 🚗",
-            'en_route' => "Driver {$driverName} is on the way to pickup 📍",
-            'arrived' => "Driver {$driverName} has arrived at pickup ✅",
+            'assigned' => "{$driverName} assigned and preparing to leave 🚗",
+            'en_route' => "{$driverName} is on the way to pickup 📍",
+            'arrived' => "{$driverName} has arrived at pickup ✅",
             'in_progress' => "Trip in progress to destination 🚗",
             default => "Status: {$trip->status}"
         };
     }
 
-    protected function formatFinalSummary(Trip $trip): string
+    protected function formatFinalSummary(Trip $trip, ?string $serviceType = null): string
     {
         if (!$trip) return "Trip completed. Thank you!";
 
         $driver = Driver::with('user')->find($trip->driver_id);
+        $isCargo = in_array(strtolower($serviceType ?? 'taxi'), ['delivery', 'cargo', 'logistics']);
+
+        $roleLabel = $isCargo ? 'Courier' : 'Driver';
+        $serviceLabel = $isCargo ? 'delivery' : 'trip';
         $driverName = $driver?->user?->name ?? 'Not assigned';
 
-        return "Your trip has been successfully completed.\n\n" .
+        return "Your {$serviceLabel} has been successfully completed.\n\n" .
             "Pickup location:\n" . ($trip->origin_url ?? 'N/A') . "\n\n" .
             "Destination address:\n" . ($trip->destination_url ?? 'N/A') . "\n\n" .
             "Total amount paid:\nBs " . ($trip->price ?? '0') . "\n\n" .
-            "Driver name:\n" . $driverName . "\n\n" .
+            "{$roleLabel} name:\n" . $driverName . "\n\n" .
             "Thank you for choosing our service.";
     }
 
