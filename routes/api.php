@@ -1,9 +1,9 @@
 <?php
 
 use App\Http\Controllers\WhatsAppWebhookController;
-use Illuminate\Support\Facades\Route;
-use App\Services\WhatsAppService;
 
+use Illuminate\Support\Facades\Route;
+use Illuminate\Http\Request;
 
 /*
 |--------------------------------------------------------------------------
@@ -11,8 +11,10 @@ use App\Services\WhatsAppService;
 |--------------------------------------------------------------------------
 */
 
+// Meta WhatsApp Webhook Routes
+Route::get('/whatsapp/webhook', [WhatsAppWebhookController::class, 'verify']);
+Route::post('/whatsapp/webhook', [WhatsAppWebhookController::class, 'receive']);
 
-Route::post('/whatsapp/webhook', [WhatsAppWebhookController::class, 'handle']);
+// Test endpoint (remove in production)
+Route::post('/whatsapp/test-send', [WhatsAppWebhookController::class, 'testSend']);
 
-// Driver response webhook (can be same endpoint with different logic, or separate)
-Route::post('/webhook/driver', [WhatsAppWebhookController::class, 'handleDriverResponse']);

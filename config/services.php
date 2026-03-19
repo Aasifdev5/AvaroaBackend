@@ -40,4 +40,18 @@ return [
         'phone_number_id' => env('WHATCHIMP_PHONE_NUMBER_ID'),
         'base_url' => rtrim(env('WHATCHIMP_BASE_URL', 'https://app.whatchimp.com/api/v1'), '/'),
     ],
+    'meta' => [
+        'whatsapp' => [
+            'access_token' => env('META_WHATSAPP_ACCESS_TOKEN'),
+            'phone_number_id' => env('META_WHATSAPP_PHONE_NUMBER_ID'),
+            'business_account_id' => env('META_WHATSAPP_BUSINESS_ACCOUNT_ID'),
+            'api_version' => env('META_WHATSAPP_API_VERSION', 'v22.0'),
+            'verify_token' => env('META_WHATSAPP_VERIFY_TOKEN'),
+            'webhook_secret' => env('META_WHATSAPP_WEBHOOK_SECRET'),
+        ],
+    ],
+    'openai' => [
+    'api_key' => env('OPENAI_API_KEY'),
+    'model' => env('OPENAI_MODEL', 'gpt-4o-mini'),
+],
 ];

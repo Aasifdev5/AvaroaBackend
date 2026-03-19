@@ -2,115 +2,148 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Controller;
+use App\Services\MetaWhatsAppService;
 use App\Services\WhatsAppService;
-use App\Services\WhatChimpService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 
 class WhatsAppWebhookController extends Controller
 {
+    protected MetaWhatsAppService $metaService;
     protected WhatsAppService $whatsappService;
-    protected WhatChimpService $whatChimp;
 
     public function __construct(
-        WhatsAppService $whatsappService,
-        WhatChimpService $whatChimp
+        MetaWhatsAppService $metaService,
+        WhatsAppService $whatsappService
     ) {
+        $this->metaService = $metaService;
         $this->whatsappService = $whatsappService;
-        $this->whatChimp = $whatChimp;
     }
 
-    public function handle(Request $request)
+    /**
+     * Webhook verification for Meta
+     * GET /api/whatsapp/webhook
+     */
+    public function verify(Request $request)
+    {
+        $mode = $request->get('hub_mode');
+        $token = $request->get('hub_verify_token');
+        $challenge = $request->get('hub_challenge');
+
+        Log::info('Webhook verification attempt', [
+            'mode' => $mode,
+            'token' => $token,
+            'challenge' => $challenge,
+            'ip' => $request->ip()
+        ]);
+
+        // If no params, might be health check
+        if (!$mode && !$token) {
+            return response('OK', 200);
+        }
+
+        $result = $this->metaService->verifyWebhook($mode ?? '', $token ?? '', $challenge ?? '');
+
+        if ($result !== null) {
+            // Must return challenge as plain text
+            return response($result, 200)
+                ->header('Content-Type', 'text/plain');
+        }
+
+        Log::error('Webhook verification failed');
+        return response('Verification failed', 403);
+    }
+
+    /**
+     * Receive messages from Meta
+     * POST /api/whatsapp/webhook
+     */
+    public function receive(Request $request)
     {
         $payload = $request->all();
 
-        // Debug: Log full payload
-        Log::info('WEBHOOK RECEIVED', [
-            'chat_id' => $payload['chat_id'] ?? null,
-            'message' => $payload['user_message'] ?? null,
-            'first_name' => $payload['first_name'] ?? null,
-            'all_keys' => array_keys($payload)
+        Log::info('Webhook received', [
+            'payload_size' => strlen(json_encode($payload)),
+            'keys' => array_keys($payload)
         ]);
 
-        $chatId = $payload['chat_id'] ?? null;
+        // Process webhook
+        $messageData = $this->metaService->processWebhook($payload);
 
-        // ✅ CRITICAL FIX: Extract location from WhatChimp Input Flow or any format
-        $payload = $this->extractLocationData($payload);
-
-        // Handle array messages
-        $rawMessage = $payload['user_message'] ?? '';
-        if (is_array($rawMessage)) {
-            $text = json_encode($rawMessage);
-            $payload['user_message'] = $text;
-        } else {
-            $text = trim($rawMessage);
+        if (!$messageData) {
+            // Might be status update or other event
+            Log::info('No processable message in payload - might be status update');
+            return response()->json(['status' => 'ignored']);
         }
 
-        if (!$chatId) {
-            return response()->json(['status' => 'error', 'message' => 'Missing chat_id'], 400);
-        }
-
-        // Check if this is an echo of our own message
-        if ($this->whatChimp->isEchoMessage($chatId, $text)) {
-            Log::info('Ignoring echo message', ['chat_id' => $chatId]);
-            return response()->json(['status' => 'ignored', 'reason' => 'echo']);
-        }
-
+        // Process message through business logic
         try {
-            $result = $this->whatsappService->processMessage($payload);
-            return response()->json(['status' => 'processed', 'result' => $result]);
+            $result = $this->whatsappService->processMessage($messageData);
+
+            return response()->json(json_decode($result, true));
+
         } catch (\Exception $e) {
-            Log::error('Webhook Error', [
+            Log::error('Error processing message', [
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString()
             ]);
-            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 500);
+
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Processing failed'
+            ], 500);
         }
     }
 
     /**
-     * ✅ NEW: Extract location data from various WhatChimp formats
+     * Test send message
      */
-    protected function extractLocationData(array $payload): array
+    public function testSend(Request $request)
     {
-        // Check for WhatChimp Input Flow data
-        if (isset($payload['input_flow_data']) && is_array($payload['input_flow_data'])) {
-            Log::info('Processing Input Flow data', ['data' => $payload['input_flow_data']]);
+        $request->validate([
+            'phone' => 'required|string',
+            'message' => 'required|string'
+        ]);
 
-            foreach ($payload['input_flow_data'] as $key => $value) {
-                // Look for location data in the flow
-                if (is_array($value)) {
-                    if (isset($value['latitude']) && isset($value['longitude'])) {
-                        $payload['latitude'] = $value['latitude'];
-                        $payload['longitude'] = $value['longitude'];
-                        $payload['location_address'] = $value['address'] ?? $value['name'] ?? 'Shared location';
+        $phone = $request->get('phone');
+        $message = $request->get('message');
 
-                        Log::info('Location found in Input Flow', [
-                            'lat' => $value['latitude'],
-                            'lng' => $value['longitude']
-                        ]);
-                        break;
-                    }
-                }
-            }
-        }
+        $result = $this->metaService->sendMessage($phone, $message);
 
-        // Check for nested location object (some WhatChimp versions)
-        if (isset($payload['location']) && is_array($payload['location'])) {
-            $loc = $payload['location'];
-            if (isset($loc['latitude']) && isset($loc['longitude'])) {
-                $payload['latitude'] = $loc['latitude'];
-                $payload['longitude'] = $loc['longitude'];
-            }
-        }
+        return response()->json([
+            'success' => $result,
+            'phone' => $phone,
+            'message' => $message,
+            'timestamp' => now()->toIso8601String()
+        ]);
+    }
 
-        // Check for direct lat/lng fields
-        if (isset($payload['latitude']) && isset($payload['longitude'])) {
-            // Already have coordinates, ensure they're floats
-            $payload['latitude'] = (float) $payload['latitude'];
-            $payload['longitude'] = (float) $payload['longitude'];
-        }
+    /**
+     * Get templates
+     */
+    public function getTemplates()
+    {
+        $templates = $this->metaService->getTemplates();
 
-        return $payload;
+        return response()->json([
+            'templates' => $templates,
+            'count' => count($templates)
+        ]);
+    }
+
+    /**
+     * Check configuration status
+     */
+    public function status()
+    {
+        $phoneStatus = $this->metaService->getPhoneNumberStatus();
+
+        return response()->json([
+            'configured' => $this->metaService->isConfigured(),
+            'phone_number' => $phoneStatus['display_phone_number'] ?? null,
+            'quality_rating' => $phoneStatus['quality_rating'] ?? null,
+            'verified_name' => $phoneStatus['verified_name'] ?? null,
+        ]);
     }
 }

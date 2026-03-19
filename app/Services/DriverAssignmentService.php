@@ -12,15 +12,15 @@ use Illuminate\Support\Facades\Log;
 
 class DriverAssignmentService
 {
-    protected WhatChimpService $whatChimp;
+    protected MetaWhatsAppService $metaWhatsApp;
 
-    public function __construct(WhatChimpService $whatChimp)
+    public function __construct(MetaWhatsAppService $metaWhatsApp)
     {
-        $this->whatChimp = $whatChimp;
+        $this->metaWhatsApp = $metaWhatsApp;
     }
 
     /**
-     * Process incoming driver message (YES/NO responses)
+     * Process incoming driver message (YES/NO/ARRIVED/START/COMPLETE/LEAVE responses)
      */
     public function processDriverMessage(Driver $driver, array $payload): array
     {
@@ -40,14 +40,28 @@ class DriverAssignmentService
             return $this->handleDriverRejection($driver, $payload);
         }
 
-        // Handle status updates from driver
+        if (in_array($text, ['leave', 'left', 'on my way', 'omw'])) {
+            return $this->handleDriverEnRoute($driver, $payload);
+        }
+
         if ($text === 'arrived') {
             return $this->handleDriverArrived($driver, $payload);
+        }
+
+        if (in_array($text, ['start', 'begin', 'go', 'started'])) {
+            return $this->handleTripStart($driver, $payload);
+        }
+
+        if (in_array($text, ['complete', 'done', 'finished', 'end'])) {
+            return $this->handleTripComplete($driver, $payload);
         }
 
         return ['status' => 'ignored', 'message' => 'Response not recognized: ' . $text];
     }
 
+    /**
+     * Broadcast trip request to available drivers
+     */
     public function broadcastToDrivers(Trip $trip): void
     {
         $trip->update(['status' => 'searching']);
@@ -83,9 +97,7 @@ class DriverAssignmentService
     }
 
     /**
-     * FIXED: Use approved driver_latest_request template with correct WhatChimp API format
-     * Endpoint: /whatsapp/send/template
-     * Template ID: 322728
+     * Send driver request using Meta WhatsApp API template
      */
     protected function sendRequestToDriver(Driver $driver, Trip $trip): void
     {
@@ -99,7 +111,6 @@ class DriverAssignmentService
 
             $customer = $trip->customer;
 
-            // Check if driver has valid WhatsApp number
             if (empty($driver->user->whatsapp_number)) {
                 Log::error('Driver has no WhatsApp number', [
                     'driver_id' => $driver->id,
@@ -111,8 +122,6 @@ class DriverAssignmentService
 
             $phone = $driver->user->whatsapp_number;
 
-            // Prepare ride details for template
-            // Variable names must match WhatChimp template: name, servicetype, pickup, destination, price, instructions
             $rideDetails = [
                 'name' => $customer->name ?? 'Customer',
                 'service_type' => ucfirst($trip->service_type ?? 'Taxi'),
@@ -126,30 +135,18 @@ class DriverAssignmentService
                 'driver_id' => $driver->id,
                 'phone' => $phone,
                 'template' => 'driver_latest_request',
-                'template_id' => '322728',
                 'details' => $rideDetails
             ]);
 
-            // Try 1: Use approved template with correct WhatChimp API format
-            $sent = $this->whatChimp->sendDriverRequestTemplate($phone, $rideDetails);
+            // Try 1: Use Meta template
+            $sent = $this->metaWhatsApp->sendDriverRequestTemplate($phone, $rideDetails);
 
-            // Try 2: Fallback to regular message if template fails (only works within 24h window)
+            // Try 2: Fallback to regular message
             if (!$sent) {
                 Log::warning('Template failed, trying regular message', ['driver_id' => $driver->id]);
 
                 $message = $this->buildDriverMessage($trip, $customer);
-                $sent = $this->whatChimp->sendMessage($phone, $message);
-            }
-
-            // Try 3: Last resort - simple template with single body variable
-            if (!$sent) {
-                Log::warning('Regular message failed, trying simple template', ['driver_id' => $driver->id]);
-
-                $sent = $this->whatChimp->sendSimpleTemplate(
-                    $phone,
-                    'driver_notification',
-                    "You have a new trip request. Open the driver app to view details."
-                );
+                $sent = $this->metaWhatsApp->sendMessage($phone, $message);
             }
 
             if (!$sent) {
@@ -179,13 +176,11 @@ class DriverAssignmentService
     }
 
     /**
-     * Build fallback message (for session messages within 24h window)
+     * Build fallback message for drivers
      */
     protected function buildDriverMessage(Trip $trip, $customer): string
     {
         $instructions = $trip->instructions ?: 'None';
-
-        // Format pickup and destination - use Google Maps URLs
         $pickup = $trip->origin_url ?? 'Not specified';
         $destination = $trip->destination_url ?? 'Not specified';
 
@@ -200,10 +195,12 @@ class DriverAssignmentService
             "Reply NO to reject";
     }
 
+    /**
+     * Handle driver accepting a trip
+     */
     public function handleDriverAcceptance(Driver $driver, array $payload): array
     {
         return DB::transaction(function () use ($driver, $payload) {
-            // Find pending request for this driver
             $request = DriverRequest::where('driver_id', $driver->id)
                 ->where('status', 'pending')
                 ->latest()
@@ -215,7 +212,7 @@ class DriverAssignmentService
                     'user_id' => $driver->user_id
                 ]);
 
-                $this->whatChimp->sendMessage(
+                $this->metaWhatsApp->sendMessage(
                     $driver->user->whatsapp_number,
                     "❌ No pending requests found. You may have already responded or the trip was assigned to another driver."
                 );
@@ -228,7 +225,7 @@ class DriverAssignmentService
             if (!$trip || $trip->status !== 'searching') {
                 $request->update(['status' => 'rejected']);
 
-                $this->whatChimp->sendMessage(
+                $this->metaWhatsApp->sendMessage(
                     $driver->user->whatsapp_number,
                     "❌ Sorry, this trip has already been assigned to another driver."
                 );
@@ -236,12 +233,11 @@ class DriverAssignmentService
                 return ['status' => 'error', 'message' => 'Trip no longer available'];
             }
 
-            // Get vehicle for this driver
             $vehicle = Vehicle::where('driver_id', $driver->id)->first();
 
-            // ✅ CRITICAL FIX: Store drivers.id (not user_id)
+            // Update trip status to assigned
             $trip->update([
-                'driver_id' => $driver->id,  // ✅ Store drivers.id (1)
+                'driver_id' => $driver->id,
                 'vehicle_id' => $vehicle?->id,
                 'status' => 'assigned'
             ]);
@@ -251,30 +247,32 @@ class DriverAssignmentService
                 'responded_at' => now()
             ]);
 
-            // Reject other pending requests
+            // Reject other pending requests for this trip
             DriverRequest::where('trip_id', $trip->id)
                 ->where('id', '!=', $request->id)
                 ->where('status', 'pending')
                 ->update(['status' => 'rejected']);
 
-            // Update conversation session
+            // Update conversation session state
             ConversationSession::where('trip_id', $trip->id)
                 ->update([
                     'state' => 'DRIVER_ASSIGNED',
-                    'flow_type' => $trip->service_type  // <-- ADD THIS to ensure it's set
+                    'flow_type' => $trip->service_type
                 ]);
 
             // Notify customer
             $this->notifyCustomerDriverAssigned($trip, $driver, $vehicle);
 
             // Notify driver
-            $this->whatChimp->sendMessage(
+            $this->metaWhatsApp->sendMessage(
                 $driver->user->whatsapp_number,
                 "✅ TRIP ASSIGNED!\n\n" .
                     "Customer: " . ($trip->customer->name ?? 'Customer') . "\n" .
                     "Phone: " . ($trip->customer->whatsapp_number ?? 'N/A') . "\n" .
                     "Pickup: " . ($trip->origin_url ?? 'Not specified') . "\n\n" .
-                    "Reply ARRIVED when you reach pickup location."
+                    "Reply LEAVE when you start heading to pickup.\n" .
+                    "Reply ARRIVED when you reach pickup location.\n" .
+                    "Reply START when customer is in vehicle."
             );
 
             Log::info('Driver assigned successfully', [
@@ -287,6 +285,38 @@ class DriverAssignmentService
         });
     }
 
+    /**
+     * Handle driver leaving for pickup (en_route status)
+     */
+    protected function handleDriverEnRoute(Driver $driver, array $payload): array
+    {
+        $trip = Trip::where('driver_id', $driver->id)
+            ->where('status', 'assigned')
+            ->latest()
+            ->first();
+
+        if (!$trip) {
+            $this->metaWhatsApp->sendMessage(
+                $driver->user->whatsapp_number,
+                "❌ No assigned trip found. You may need to accept a trip first."
+            );
+            return ['status' => 'error', 'message' => 'No assigned trip found'];
+        }
+
+        // Update to en_route status
+        $this->updateTripStatus($trip->id, 'en_route');
+
+        $this->metaWhatsApp->sendMessage(
+            $driver->user->whatsapp_number,
+            "✅ Status updated: On the way to pickup! 🚗\n\nReply ARRIVED when you reach the pickup location."
+        );
+
+        return ['status' => 'success', 'message' => 'Driver en route'];
+    }
+
+    /**
+     * Handle driver rejecting a trip
+     */
     public function handleDriverRejection(Driver $driver, array $payload): array
     {
         $request = DriverRequest::where('driver_id', $driver->id)
@@ -306,7 +336,7 @@ class DriverAssignmentService
             ]);
         }
 
-        $this->whatChimp->sendMessage(
+        $this->metaWhatsApp->sendMessage(
             $driver->user->whatsapp_number,
             "❌ Request rejected. Waiting for next opportunity..."
         );
@@ -314,6 +344,9 @@ class DriverAssignmentService
         return ['status' => 'success', 'message' => 'Request rejected'];
     }
 
+    /**
+     * Handle driver arriving at pickup
+     */
     protected function handleDriverArrived(Driver $driver, array $payload): array
     {
         $trip = Trip::where('driver_id', $driver->id)
@@ -322,39 +355,124 @@ class DriverAssignmentService
             ->first();
 
         if (!$trip) {
+            $this->metaWhatsApp->sendMessage(
+                $driver->user->whatsapp_number,
+                "❌ No active trip found."
+            );
             return ['status' => 'error', 'message' => 'No active trip found'];
         }
 
+        // Update to arrived status
         $this->updateTripStatus($trip->id, 'arrived');
 
-        $this->whatChimp->sendMessage(
+        $this->metaWhatsApp->sendMessage(
             $driver->user->whatsapp_number,
-            "✅ Arrival confirmed. Waiting for customer..."
+            "✅ Arrival confirmed. Waiting for customer...\n\nReply START when trip begins."
         );
 
         return ['status' => 'success', 'message' => 'Arrival confirmed'];
     }
 
-    protected function notifyCustomerDriverAssigned(Trip $trip, Driver $driver, ?Vehicle $vehicle): void
+    /**
+     * Handle trip start (driver signals customer is in vehicle)
+     */
+    protected function handleTripStart(Driver $driver, array $payload): array
     {
-        $message = "✅ DRIVER ASSIGNED\n" .
-            "👤 Name: " . ($driver->user->name ?? 'Driver') . "\n";
+        $trip = Trip::where('driver_id', $driver->id)
+            ->whereIn('status', ['assigned', 'en_route', 'arrived'])
+            ->latest()
+            ->first();
 
-        if ($vehicle) {
-            $message .= "🚗 Vehicle: " . ($vehicle->type ?? 'Car') . "\n" .
-                "📌 Plate: " . ($vehicle->plate_number ?? 'N/A') . "\n";
+        if (!$trip) {
+            $this->metaWhatsApp->sendMessage(
+                $driver->user->whatsapp_number,
+                "❌ No active trip found to start."
+            );
+            return ['status' => 'error', 'message' => 'No active trip found'];
         }
 
-        $message .= "📱 Phone: " . ($driver->user->whatsapp_number ?? 'N/A') . "\n\n" .
-            "On the way 😄\n\n" .
-            "Send 'status' for updates";
+        // Update to in_progress status
+        $this->updateTripStatus($trip->id, 'in_progress');
 
-        $this->whatChimp->sendMessage($trip->customer->whatsapp_number, $message);
+        $this->metaWhatsApp->sendMessage(
+            $driver->user->whatsapp_number,
+            "✅ Trip started! Drive safely to destination.\n\nReply COMPLETE when you arrive."
+        );
+
+        return ['status' => 'success', 'message' => 'Trip started'];
     }
 
+    /**
+     * Handle trip completion
+     */
+    protected function handleTripComplete(Driver $driver, array $payload): array
+    {
+        $trip = Trip::where('driver_id', $driver->id)
+            ->where('status', 'in_progress')
+            ->latest()
+            ->first();
+
+        if (!$trip) {
+            $this->metaWhatsApp->sendMessage(
+                $driver->user->whatsapp_number,
+                "❌ No active trip found to complete."
+            );
+            return ['status' => 'error', 'message' => 'No active trip found'];
+        }
+
+        // Update to completed status
+        $this->updateTripStatus($trip->id, 'completed');
+
+        $this->metaWhatsApp->sendMessage(
+            $driver->user->whatsapp_number,
+            "✅ Trip completed! Great job.\n\nPayment due: Bs " . ($trip->price ?? '0')
+        );
+
+        return ['status' => 'success', 'message' => 'Trip completed'];
+    }
+
+    /**
+     * Notify customer that driver has been assigned
+     */
+    protected function notifyCustomerDriverAssigned(Trip $trip, Driver $driver, ?Vehicle $vehicle): void
+    {
+        $templateSent = $this->metaWhatsApp->sendAssignedNotification(
+            $trip->customer->whatsapp_number,
+            $trip->service_type,
+            [
+                'driver_name' => $driver->user->name ?? 'Driver',
+                'vehicle_type' => $vehicle?->type ?? 'Car',
+                'plate_number' => $vehicle?->plate_number ?? 'N/A',
+                'origin' => $trip->origin_url ?? 'Not specified',
+                'destination' => $trip->destination_url ?? 'Not specified',
+                'price' => 'Bs ' . ($trip->price ?? '0'),
+            ]
+        );
+
+        // Fallback to formatted message
+        if (!$templateSent) {
+            $message = "✅ DRIVER ASSIGNED\n" .
+                "👤 Name: " . ($driver->user->name ?? 'Driver') . "\n";
+
+            if ($vehicle) {
+                $message .= "🚗 Vehicle: " . ($vehicle->type ?? 'Car') . "\n" .
+                    "📌 Plate: " . ($vehicle->plate_number ?? 'N/A') . "\n";
+            }
+
+            $message .= "📱 Phone: " . ($driver->user->whatsapp_number ?? 'N/A') . "\n\n" .
+                "On the way 😄\n\n" .
+                "Send 'status' for updates";
+
+            $this->metaWhatsApp->sendMessage($trip->customer->whatsapp_number, $message);
+        }
+    }
+
+    /**
+     * Notify customer no drivers available
+     */
     protected function notifyNoDriversAvailable(Trip $trip): void
     {
-        $this->whatChimp->sendMessage(
+        $this->metaWhatsApp->sendMessage(
             $trip->customer->whatsapp_number,
             "Sorry, no drivers available right now. Please try again in a few minutes."
         );
@@ -364,28 +482,61 @@ class DriverAssignmentService
             ->update(['state' => 'COMPLETED']);
     }
 
+    /**
+     * Update trip status and notify customer
+     */
     public function updateTripStatus(int $tripId, string $status): void
     {
         $trip = Trip::find($tripId);
         if (!$trip) return;
 
+        $previousStatus = $trip->status;
+
+        // Validate status transition
+        $validTransitions = [
+            'searching' => ['assigned', 'no_drivers'],
+            'assigned' => ['en_route', 'arrived', 'cancelled'],
+            'en_route' => ['arrived', 'cancelled'],
+            'arrived' => ['in_progress', 'cancelled'],
+            'in_progress' => ['completed', 'cancelled'],
+        ];
+
+        if (isset($validTransitions[$previousStatus]) &&
+            !in_array($status, $validTransitions[$previousStatus])) {
+            Log::warning('Invalid status transition', [
+                'trip_id' => $tripId,
+                'from' => $previousStatus,
+                'to' => $status
+            ]);
+            return;
+        }
+
         $trip->update(['status' => $status]);
 
-        $message = match ($status) {
-            'en_route' => "🚗 Your driver has left and is on the way",
+        Log::info('Trip status updated', [
+            'trip_id' => $tripId,
+            'previous' => $previousStatus,
+            'new' => $status
+        ]);
+
+        // Send appropriate message to customer
+        $customerMessage = match ($status) {
+            'en_route' => "🚗 Your driver is on the way to pickup location",
             'arrived' => "📍 Your driver has arrived at pickup location",
-            'in_progress' => "✅ Trip started. Heading to destination.",
-            'completed' => null,
+            'in_progress' => "✅ Trip started! Heading to destination.",
+            'completed' => null, // Handled separately
             default => null
         };
 
-        if ($message) {
-            $this->whatChimp->sendMessage($trip->customer->whatsapp_number, $message);
+        if ($customerMessage) {
+            $this->metaWhatsApp->sendMessage($trip->customer->whatsapp_number, $customerMessage);
         }
 
+        // Update conversation session state
         $sessionState = match ($status) {
             'en_route' => 'DRIVER_EN_ROUTE',
             'arrived' => 'ARRIVED',
+            'in_progress' => 'COMPLETED', // Customer sees this as active trip
             'completed' => 'COMPLETED',
             default => null
         };
@@ -394,24 +545,27 @@ class DriverAssignmentService
             ConversationSession::where('trip_id', $tripId)
                 ->update([
                     'state' => $sessionState,
-                    'flow_type' => $trip->service_type  // <-- ADD THIS
+                    'flow_type' => $trip->service_type
                 ]);
         }
 
+        // Send completion summary
         if ($status === 'completed') {
             $this->sendFinalSummary($trip);
         }
     }
 
+    /**
+     * Send final trip summary to customer
+     */
     protected function sendFinalSummary(Trip $trip): void
     {
-        // Get driver details
         $driver = Driver::find($trip->driver_id);
         $driverName = $driver?->user?->name ?? 'Not assigned';
 
-        // Try to send service completed template
-        $templateSent = $this->whatChimp->sendServiceCompletedNotification(
+        $templateSent = $this->metaWhatsApp->sendCompletedNotification(
             $trip->customer->whatsapp_number,
+            $trip->service_type,
             [
                 'pickup' => $trip->origin_url ?? 'N/A',
                 'destination' => $trip->destination_url ?? 'N/A',
@@ -420,16 +574,18 @@ class DriverAssignmentService
             ]
         );
 
-        // Fallback to regular message if template fails
         if (!$templateSent) {
-            $message = "🚚 Service completed\n" .
+            $isCargo = in_array(strtolower($trip->service_type ?? 'taxi'), ['delivery', 'cargo', 'logistics']);
+            $serviceLabel = $isCargo ? 'delivery' : 'trip';
+
+            $message = "🚚 {$serviceLabel} completed\n" .
                 "📍 Pickup: " . ($trip->origin_url ?? 'N/A') . "\n" .
                 "🏁 Destination: " . ($trip->destination_url ?? 'N/A') . "\n" .
                 "💰 Cost: Bs " . ($trip->price ?? '0') . "\n" .
                 "👤 Driver: {$driverName}\n\n" .
                 "Thank you for trusting us!";
 
-            $this->whatChimp->sendMessage($trip->customer->whatsapp_number, $message);
+            $this->metaWhatsApp->sendMessage($trip->customer->whatsapp_number, $message);
         }
     }
 }

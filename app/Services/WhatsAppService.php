@@ -1,7 +1,7 @@
 <?php
 
 namespace App\Services;
-// try connect meta whatsapp api directly
+
 use App\Models\User;
 use App\Models\Trip;
 use App\Models\Driver;
@@ -14,16 +14,19 @@ class WhatsAppService
 {
     protected TripFlowService $tripFlow;
     protected DriverAssignmentService $driverService;
-    protected WhatChimpService $whatChimp;
+    protected MetaWhatsAppService $metaWhatsApp;
+    protected OpenAIService $openAI;
 
     public function __construct(
         TripFlowService $tripFlow,
         DriverAssignmentService $driverService,
-        WhatChimpService $whatChimp
+        MetaWhatsAppService $metaWhatsApp,
+        OpenAIService $openAI
     ) {
         $this->tripFlow = $tripFlow;
         $this->driverService = $driverService;
-        $this->whatChimp = $whatChimp;
+        $this->metaWhatsApp = $metaWhatsApp;
+        $this->openAI = $openAI;
     }
 
     public function processMessage(array $payload): string
@@ -36,201 +39,62 @@ class WhatsAppService
             throw new \InvalidArgumentException('Missing chat_id');
         }
 
-        Log::info('FULL PAYLOAD FROM WHATCHIMP', [
-            'keys' => array_keys($payload),
-            'payload' => $payload
+        Log::info('Processing message with AI', [
+            'phone' => $chatId,
+            'message' => $incomingText
         ]);
-
-        // CRITICAL: Check for echo messages first
-        if ($this->whatChimp->isEchoMessage($chatId, $incomingText)) {
-            Log::info('Ignoring echo message', ['phone' => $chatId, 'text' => substr($incomingText, 0, 50)]);
-            return json_encode(['status' => 'ignored', 'reason' => 'echo']);
-        }
 
         // Check if this is a driver
         $driver = $this->getDriverByPhone($chatId);
         if ($driver) {
-            Log::info('Processing driver message', ['driver_id' => $driver->id, 'phone' => $chatId]);
-            $result = $this->driverService->processDriverMessage($driver, $payload);
-            return json_encode($result);
+            return $this->handleDriverMessage($driver, $payload);
         }
 
-        // Parse message and get/create user
-        $message = $this->parseIncomingMessage($payload);
+        // Get or create user and session
         $user = $this->getOrCreateUser($chatId, $firstName);
         $session = $this->getActiveSession($user->id);
 
-        // Log incoming message
-        $this->logMessage($session->id, $session->trip_id, 'customer', $user->id, $message['raw']);
+        // Parse location if present
+        $locationData = $this->parseLocationFromPayload($payload);
 
-        // Handle reset command (before any other processing)
-        if ($message['type'] === 'text' && strtolower(trim($message['text'])) === 'reset') {
-            return $this->handleReset($session);
+        // Log incoming message
+        $this->logMessage($session->id, $session->trip_id, 'customer', $user->id, $incomingText);
+
+        // Handle reset command immediately (before AI processing)
+        if (strtolower(trim($incomingText)) === 'reset') {
+            $this->handleReset($session, $user);
+            return json_encode(['status' => 'reset']);
         }
 
-        // Process through state machine
-        $this->handleStateMachine($session, $user, $message);
+        // Process through state machine with AI integration
+        $this->handleStateMachine($session, $user, [
+            'text' => $incomingText,
+            'location' => $locationData
+        ]);
 
         return json_encode(['status' => 'processed']);
     }
 
-    protected function getDriverByPhone(string $phone): ?Driver
-    {
-        return Driver::whereHas('user', function ($q) use ($phone) {
-            $q->where('whatsapp_number', $phone);
-        })->first();
-    }
-
     /**
-     * Parse incoming message - handles ALL location formats
-     * FIXED: Proper WhatsApp shared location handling
+     * State machine dispatcher with all driver flow states
      */
-    protected function parseIncomingMessage(array $payload): array
-    {
-        // PRIORITY 1: Check for coordinates injected by controller
-        if (!empty($payload['latitude']) && !empty($payload['longitude'])) {
-            $lat = (float) $payload['latitude'];
-            $lng = (float) $payload['longitude'];
-            $coords = "{$lat},{$lng}";
-
-            return [
-                'type' => 'location',
-                'format' => 'coordinates',
-                'text' => $payload['location_name'] ?? $payload['address'] ?? 'Shared location',
-                'raw' => $coords,
-                'coordinates' => $coords,
-                'google_maps_url' => "https://www.google.com/maps?q={$lat},{$lng}",
-                'latitude' => $lat,
-                'longitude' => $lng,
-            ];
-        }
-
-        $text = trim($payload['user_message'] ?? '');
-
-        // PRIORITY 2: Handle WhatChimp attachment format
-        if (str_starts_with($text, '#ATTACHMENT:location#')) {
-            return $this->parseWhatChimpAttachment($text, $payload);
-        }
-
-        // PRIORITY 3: Check for Google Maps URLs
-        if (preg_match('/(maps\.google\.com|goo\.gl\/maps|google\.com\/maps|maps\.app\.goo\.gl)/i', $text)) {
-            $coords = $this->extractCoordsFromGoogleMapsUrl($text);
-
-            return [
-                'type' => 'location',
-                'format' => 'google_maps',
-                'text' => $text,
-                'raw' => $text,
-                'coordinates' => $coords,
-                'google_maps_url' => $text,
-                'latitude' => $coords ? (float) explode(',', $coords)[0] : null,
-                'longitude' => $coords ? (float) explode(',', $coords)[1] : null,
-            ];
-        }
-
-        // DEFAULT: Plain text
-        return [
-            'type' => 'text',
-            'format' => 'plain',
-            'text' => strtolower($text),
-            'raw' => $text,
-            'coordinates' => null,
-            'google_maps_url' => null,
-        ];
-    }
-
-    /**
-     * FIXED: Properly parse WhatChimp attachment with coordinates
-     */
-    protected function parseWhatChimpAttachment(string $text, array $payload): array
-    {
-        Log::info('Parsing WhatChimp attachment', ['text' => $text, 'payload' => $payload]);
-
-        // Try to extract from payload first (newer WhatChimp versions)
-        if (!empty($payload['latitude']) && !empty($payload['longitude'])) {
-            $lat = (float) $payload['latitude'];
-            $lng = (float) $payload['longitude'];
-            $coords = "{$lat},{$lng}";
-
-            return [
-                'type' => 'location',
-                'format' => 'whatsapp_shared',
-                'text' => $payload['location_name'] ?? $payload['address'] ?? 'Shared location',
-                'raw' => $coords,
-                'coordinates' => $coords,
-                'google_maps_url' => "https://www.google.com/maps?q={$lat},{$lng}",
-                'latitude' => $lat,
-                'longitude' => $lng,
-            ];
-        }
-
-        // Parse format: #ATTACHMENT:location#<name>#<lat>#<lng>
-        if (preg_match('/#ATTACHMENT:location#([^#]*)#?(-?\d+\.?\d*)?#?(-?\d+\.?\d*)?/', $text, $matches)) {
-            $name = $matches[1] ?? 'Shared location';
-            $lat = $matches[2] ?? null;
-            $lng = $matches[3] ?? null;
-
-            if ($lat && $lng) {
-                $coords = "{$lat},{$lng}";
-                return [
-                    'type' => 'location',
-                    'format' => 'whatsapp_shared',
-                    'text' => $name,
-                    'raw' => $coords,
-                    'coordinates' => $coords,
-                    'google_maps_url' => "https://www.google.com/maps?q={$lat},{$lng}",
-                    'latitude' => (float)$lat,
-                    'longitude' => (float)$lng,
-                ];
-            }
-        }
-
-        // If we can't parse coordinates, mark as invalid
-        Log::warning('WhatChimp attachment missing coordinates', ['text' => $text]);
-
-        return [
-            'type' => 'text',
-            'format' => 'invalid_location',
-            'text' => 'invalid_location',
-            'raw' => $text,
-            'coordinates' => null,
-            'google_maps_url' => null,
-        ];
-    }
-
-    protected function extractCoordsFromGoogleMapsUrl(string $url): ?string
-    {
-        // Format: https://www.google.com/maps?q=40.7829,-73.9590
-        if (preg_match('/q=(-?\d+\.?\d*),(-?\d+\.?\d*)/', $url, $matches)) {
-            return "{$matches[1]},{$matches[2]}";
-        }
-
-        // Format: https://maps.google.com/?ll=40.7829,-73.9590
-        if (preg_match('/ll=(-?\d+\.?\d*),(-?\d+\.?\d*)/', $url, $matches)) {
-            return "{$matches[1]},{$matches[2]}";
-        }
-
-        // Format: https://maps.app.goo.gl/xyz (short URL - can't extract coords)
-        return null;
-    }
-
-    protected function handleStateMachine($session, $user, $message): void
+    protected function handleStateMachine($session, $user, array $messageData): void
     {
         $state = $session->state;
+        $message = $messageData['text'];
+        $locationData = $messageData['location'] ?? null;
 
         Log::info('State machine transition', [
             'session_id' => $session->id,
             'current_state' => $state,
-            'message_type' => $message['type'],
-            'message_format' => $message['format'],
-            'has_coordinates' => !empty($message['coordinates'])
+            'has_location' => !empty($locationData)
         ]);
 
         match ($state) {
             'START' => $this->handleStart($session, $user),
             'ASK_SERVICE' => $this->handleAskService($session, $user, $message),
-            'ASK_PICKUP' => $this->handleAskPickup($session, $user, $message),
-            'ASK_DESTINATION' => $this->handleAskDestination($session, $user, $message),
+            'ASK_PICKUP' => $this->handleAskPickup($session, $user, $message, $locationData),
+            'ASK_DESTINATION' => $this->handleAskDestination($session, $user, $message, $locationData),
             'CALCULATING_PRICE' => $this->handleCalculatingPrice($session, $user),
             'SHOW_PRICE' => $this->handleShowPrice($session, $user, $message),
             'ASK_INSTRUCTIONS' => $this->handleAskInstructions($session, $user, $message),
@@ -244,87 +108,55 @@ class WhatsAppService
     }
 
     /**
-     * FIXED: Proper template fallback handling
+     * Handle START state - Initialize conversation
      */
-    protected function sendToUser(User $user, string $message, ?int $conversationId = null, ?int $tripId = null): bool
-    {
-        Log::info('sendToUser START', [
-            'phone' => $user->whatsapp_number,
-            'message' => $message,
-            'conversation_id' => $conversationId
-        ]);
-
-        if ($conversationId) {
-            $this->logMessage($conversationId, $tripId, 'system', 0, $message);
-        }
-
-        // Try 1: Regular session message
-        $sent = $this->whatChimp->sendMessage($user->whatsapp_number, $message);
-        $method = 'session';
-
-        // Try 2: Template fallback
-        if (!$sent) {
-            Log::warning('Session message failed, trying template fallback', [
-                'phone' => $user->whatsapp_number,
-                'message' => substr($message, 0, 100)
-            ]);
-
-            $sent = $this->whatChimp->sendTemplateMessage(
-                $user->whatsapp_number,
-                'service_notification',
-                [$message] // Pass as array for {{1}} variable
-            );
-            $method = 'template';
-
-            // Try 3: Simple template
-            if (!$sent) {
-                Log::warning('Template failed, trying simple template');
-                $sent = $this->whatChimp->sendSimpleTemplate(
-                    $user->whatsapp_number,
-                    'hello_world',
-                    $message
-                );
-                $method = 'simple_template';
-            }
-        }
-
-        Log::info('sendToUser RESULT', [
-            'phone' => $user->whatsapp_number,
-            'sent' => $sent,
-            'method' => $method
-        ]);
-
-        if (!$sent) {
-            Log::error('All send attempts failed', ['phone' => $user->whatsapp_number]);
-        }
-
-        return $sent;
-    }
-
     protected function handleStart($session, $user): void
     {
         $session->update(['state' => 'ASK_SERVICE']);
-        $this->sendToUser($user, "Do you need Taxi 🚗 or Delivery 🚚?", $session->id);
+
+        // Use AI for natural greeting with context
+        $history = $this->getConversationHistory($session->id, $user->id);
+        $context = $this->buildContext($session, $user);
+        $aiResponse = $this->openAI->generateResponse($history, $context);
+
+        $responseMessage = $aiResponse['message'] ?? "Hello! Do you need Taxi 🚗 or Delivery 🚚?";
+        $this->sendToUser($user, $responseMessage, $session->id);
+
+        // Log AI action if present
+        if (!empty($aiResponse['action']) && $aiResponse['action'] !== 'none') {
+            Log::info('AI action in START state', ['action' => $aiResponse['action']]);
+        }
     }
 
-    protected function handleAskService($session, $user, $message): void
+    /**
+     * Handle ASK_SERVICE state - Determine service type
+     */
+    protected function handleAskService($session, $user, string $message): void
     {
-        if ($message['type'] !== 'text') {
-            $this->sendToUser($user, "Do you need Taxi 🚗 or Delivery 🚚?", $session->id);
+        // First try AI to understand natural language
+        $history = $this->getConversationHistory($session->id, $user->id);
+        $context = $this->buildContext($session, $user);
+        $aiResponse = $this->openAI->generateResponse($history, $context);
+
+        // Check if AI detected service type
+        if (!empty($aiResponse['service_type'])) {
+            $serviceType = $aiResponse['service_type'];
+        } else {
+            // Fallback to keyword matching
+            $serviceType = $this->normalizeServiceType($message);
+        }
+
+        if (!$serviceType) {
+            $responseMessage = $aiResponse['message'] ?? "Please choose: Taxi 🚗 or Delivery 🚚?";
+            $this->sendToUser($user, $responseMessage, $session->id);
             return;
         }
 
-        $service = $this->normalizeServiceType($message['text']);
-
-        if (!$service) {
-            $this->sendToUser($user, "Please choose: Taxi 🚗 or Delivery 🚚?", $session->id);
-            return;
-        }
-
+        // Create trip
         $trip = Trip::create([
-            'customer_id' => $session->customer_id,
+            'customer_id' => $user->id,
             'conversation_id' => $session->id,
-            'service_type' => $service,
+            'service_type' => $serviceType,
             'status' => 'NEW',
             'payment_method' => 'cash',
             'num_passengers' => 1,
@@ -333,33 +165,55 @@ class WhatsAppService
 
         $session->update([
             'trip_id' => $trip->id,
-            'flow_type' => $service,  // <-- ADD THIS LINE
+            'flow_type' => $serviceType,
             'state' => 'ASK_PICKUP'
         ]);
 
-        Log::info('Trip created', ['trip_id' => $trip->id, 'service' => $service]);
+        Log::info('Service type set', ['trip_id' => $trip->id, 'service' => $serviceType, 'ai_used' => !empty($aiResponse['service_type'])]);
 
-        // Max 1 emoji per message
-        $this->sendToUser($user, "Perfect! Where should we pick you up? 📍", $session->id, $trip->id);
+        // Send AI-generated or fallback message
+        $responseMessage = $aiResponse['message'] ?? "Perfect! Where should we pick you up? 📍";
+        $this->sendToUser($user, $responseMessage, $session->id, $trip->id);
     }
 
     /**
-     * FIXED: Accept WhatsApp shared locations properly
+     * Handle ASK_PICKUP state - Capture pickup location
      */
-    protected function handleAskPickup($session, $user, $message): void
+    protected function handleAskPickup($session, $user, string $message, ?array $locationData): void
     {
-        if (!$this->isValidLocation($message)) {
-            $this->sendToUser(
-                $user,
+        // Try to extract location from message if not already parsed
+        if (!$locationData) {
+            $locationData = $this->extractLocationFromText($message);
+        }
+
+        // Also try AI location extraction for natural language addresses
+        if (!$locationData) {
+            $extracted = $this->openAI->extractLocation($message);
+            if ($extracted && !empty($extracted['has_location'])) {
+                $locationData = [
+                    'type' => $extracted['location_type'] ?? 'text',
+                    'raw' => $extracted['url'] ?? $extracted['address'] ?? $message,
+                    'latitude' => $extracted['coordinates'] ? explode(',', $extracted['coordinates'])[0] : null,
+                    'longitude' => $extracted['coordinates'] ? explode(',', $extracted['coordinates'])[1] : null,
+                ];
+            }
+        }
+
+        if (!$locationData) {
+            // Use AI to ask for location naturally
+            $history = $this->getConversationHistory($session->id, $user->id);
+            $context = $this->buildContext($session, $user);
+            $aiResponse = $this->openAI->generateResponse($history, $context);
+
+            $responseMessage = $aiResponse['message'] ??
                 "Please send your pickup location as a Google Maps link or WhatsApp location. 📍\n\n" .
-                    "How to share:\n" .
-                    "1. Open Google Maps\n" .
-                    "2. Tap your location\n" .
-                    "3. Tap Share\n" .
-                    "4. Select WhatsApp",
-                $session->id,
-                $session->trip_id
-            );
+                "How to share:\n" .
+                "1. Open Google Maps\n" .
+                "2. Tap your location\n" .
+                "3. Tap Share\n" .
+                "4. Select WhatsApp";
+
+            $this->sendToUser($user, $responseMessage, $session->id, $session->trip_id);
             return;
         }
 
@@ -369,43 +223,67 @@ class WhatsAppService
             return;
         }
 
-        $locationUrl = $message['google_maps_url'] ?? $message['raw'];
-        $originLat = $message['latitude'] ?? null;
-        $originLng = $message['longitude'] ?? null;
-
+        // Save pickup location
         $trip->update([
-            'origin_url' => $locationUrl,
-            'origin_lat' => $originLat,
-            'origin_lng' => $originLng,
+            'origin_url' => $locationData['raw'],
+            'origin_lat' => $locationData['latitude'] ?? null,
+            'origin_lng' => $locationData['longitude'] ?? null,
             'status' => 'pickup_set'
-        ]);
-
-        Log::info('Pickup saved', [
-            'trip_id' => $trip->id,
-            'url' => $locationUrl,
-            'coords' => $message['coordinates']
         ]);
 
         $session->update(['state' => 'ASK_DESTINATION']);
 
-        // CORRECT: Ask for destination next (max 1 emoji)
-        $this->sendToUser($user, "Great! Where are we going? 😄", $session->id, $trip->id);
+        Log::info('Pickup saved', [
+            'trip_id' => $trip->id,
+            'location' => $locationData['raw'],
+            'ai_extracted' => !empty($extracted)
+        ]);
+
+        // AI response for next step
+        $history = $this->getConversationHistory($session->id, $user->id);
+        $context = $this->buildContext($session, $user);
+        $aiResponse = $this->openAI->generateResponse($history, $context);
+
+        $responseMessage = $aiResponse['message'] ?? "Great! Where are we going? 😄";
+        $this->sendToUser($user, $responseMessage, $session->id, $trip->id);
     }
 
-    protected function handleAskDestination($session, $user, $message): void
+    /**
+     * Handle ASK_DESTINATION state - Capture destination location
+     */
+    protected function handleAskDestination($session, $user, string $message, ?array $locationData): void
     {
-        if (!$this->isValidLocation($message)) {
-            $this->sendToUser(
-                $user,
+        if (!$locationData) {
+            $locationData = $this->extractLocationFromText($message);
+        }
+
+        // AI location extraction fallback
+        if (!$locationData) {
+            $extracted = $this->openAI->extractLocation($message);
+            if ($extracted && !empty($extracted['has_location'])) {
+                $locationData = [
+                    'type' => $extracted['location_type'] ?? 'text',
+                    'raw' => $extracted['url'] ?? $extracted['address'] ?? $message,
+                    'latitude' => $extracted['coordinates'] ? explode(',', $extracted['coordinates'])[0] : null,
+                    'longitude' => $extracted['coordinates'] ? explode(',', $extracted['coordinates'])[1] : null,
+                ];
+            }
+        }
+
+        if (!$locationData) {
+            $history = $this->getConversationHistory($session->id, $user->id);
+            $context = $this->buildContext($session, $user);
+            $aiResponse = $this->openAI->generateResponse($history, $context);
+
+            $responseMessage = $aiResponse['message'] ??
                 "Please send your destination as a Google Maps link or WhatsApp location. 📍\n\n" .
-                    "How to share:\n" .
-                    "1. Open Google Maps\n" .
-                    "2. Search destination\n" .
-                    "3. Tap Share\n" .
-                    "4. Select WhatsApp",
-                $session->id,
-                $session->trip_id
-            );
+                "How to share:\n" .
+                "1. Open Google Maps\n" .
+                "2. Search destination\n" .
+                "3. Tap Share\n" .
+                "4. Select WhatsApp";
+
+            $this->sendToUser($user, $responseMessage, $session->id, $session->trip_id);
             return;
         }
 
@@ -415,31 +293,42 @@ class WhatsAppService
             return;
         }
 
-        $locationUrl = $message['google_maps_url'] ?? $message['raw'];
-        $destLat = $message['latitude'] ?? null;
-        $destLng = $message['longitude'] ?? null;
-
+        // Save destination
         $trip->update([
-            'destination_url' => $locationUrl,
-            'destination_lat' => $destLat,
-            'destination_lng' => $destLng,
+            'destination_url' => $locationData['raw'],
+            'destination_lat' => $locationData['latitude'] ?? null,
+            'destination_lng' => $locationData['longitude'] ?? null,
             'status' => 'destination_set'
         ]);
 
+        $session->update(['state' => 'CALCULATING_PRICE']);
+
         Log::info('Destination saved', [
             'trip_id' => $trip->id,
-            'url' => $locationUrl,
-            'coords' => $message['coordinates']
+            'location' => $locationData['raw']
         ]);
 
-        $session->update(['state' => 'CALCULATING_PRICE']);
+        // Proceed to price calculation
+        $this->handleCalculatingPrice($session, $user);
+    }
+
+    /**
+     * Handle CALCULATING_PRICE state - Calculate and show price
+     */
+    protected function handleCalculatingPrice($session, $user): void
+    {
+        $trip = Trip::find($session->trip_id);
+        if (!$trip) {
+            $this->sendToUser($user, "Error: Trip not found.", $session->id);
+            return;
+        }
 
         try {
             $price = $this->tripFlow->calculateCost($trip);
             $session->update(['state' => 'SHOW_PRICE']);
 
-            // Try to send template message first
-            $templateSent = $this->whatChimp->sendTripCostConfirmation(
+            // Try template first
+            $templateSent = $this->metaWhatsApp->sendTripCostConfirmation(
                 $user->whatsapp_number,
                 [
                     'price' => 'Bs ' . $price,
@@ -448,17 +337,15 @@ class WhatsAppService
                 ]
             );
 
-            // Fallback to regular message if template fails
             if (!$templateSent) {
-                $this->sendToUser(
-                    $user,
-                    "The service costs Bs {$price}.\n\nWould you like us to assign a driver?",
-                    $session->id,
-                    $trip->id
-                );
+                // Fallback to AI-generated message
+                $history = $this->getConversationHistory($session->id, $user->id);
+                $context = $this->buildContext($session, $user);
+                $aiResponse = $this->openAI->generateResponse($history, $context);
+
+                $this->sendToUser($user, $aiResponse['message'], $session->id, $trip->id);
             } else {
-                // Log the template message
-                $this->logMessage($session->id, $trip->id, 'system', 0, "The service costs Bs {$price}. Would you like us to assign a driver?");
+                $this->logMessage($session->id, $trip->id, 'system', 0, "Price shown: Bs {$price}");
             }
         } catch (\Exception $e) {
             Log::error('Price calculation failed', ['error' => $e->getMessage()]);
@@ -476,38 +363,64 @@ class WhatsAppService
         }
     }
 
-    protected function handleCalculatingPrice($session, $user): void
+    /**
+     * Handle SHOW_PRICE state - Get user confirmation
+     */
+    protected function handleShowPrice($session, $user, string $message): void
     {
-        $this->sendToUser($user, "Please wait while we calculate the cost.", $session->id, $session->trip_id);
-    }
+        // Use AI to understand confirmation
+        $history = $this->getConversationHistory($session->id, $user->id);
+        $context = $this->buildContext($session, $user);
+        $aiResponse = $this->openAI->generateResponse($history, $context);
 
-    protected function handleShowPrice($session, $user, $message): void
-    {
-        if ($message['type'] !== 'text') {
-            $trip = Trip::find($session->trip_id);
-            $price = $trip->price ?? 50;
-            $this->sendToUser($user, "The service costs Bs {$price}.\n\nWould you like us to assign a driver? (Yes/No)", $session->id, $trip->id);
-            return;
+        // Check AI action first
+        if (!empty($aiResponse['action'])) {
+            if ($aiResponse['action'] === 'confirm_booking' ||
+                $aiResponse['action'] === 'set_service' ||
+                (!empty($aiResponse['confirmed']) && $aiResponse['confirmed'] === true)) {
+
+                $session->update(['state' => 'ASK_INSTRUCTIONS']);
+
+                $responseMessage = $aiResponse['message'] ??
+                    "Would you like to send any instructions to the driver? (Type instructions or 'No')";
+
+                $this->sendToUser($user, $responseMessage, $session->id, $session->trip_id);
+                return;
+            }
+
+            if ($aiResponse['action'] === 'cancel') {
+                $this->handleCancel($session, $user);
+                return;
+            }
         }
 
-        $response = strtolower(trim($message['text']));
+        // Fallback to keyword matching
+        $response = strtolower(trim($message));
 
-        if (in_array($response, ['yes', 'si', 'sí', 'ok', 'sure', 'ya', 'yep', 'yeah'])) {
+        if (in_array($response, ['yes', 'si', 'sí', 'ok', 'sure', 'ya', 'yep', 'yeah', 'book', 'confirm'])) {
             $session->update(['state' => 'ASK_INSTRUCTIONS']);
-            $this->sendToUser($user, "Would you like to send any instructions to the driver? (Type instructions or 'No')", $session->id, $session->trip_id);
+
+            $responseMessage = $aiResponse['message'] ??
+                "Would you like to send any instructions to the driver? (Type instructions or 'No')";
+
+            $this->sendToUser($user, $responseMessage, $session->id, $session->trip_id);
             return;
         }
 
-        if (in_array($response, ['no', 'nope', 'cancel', 'no thanks', 'nah'])) {
-            $this->cancelTrip($session);
-            $this->sendToUser($user, "No problem. Your request has been cancelled. Send 'reset' to start over.", $session->id, $session->trip_id);
+        if (in_array($response, ['no', 'nope', 'cancel', 'no thanks', 'nah', 'reject'])) {
+            $this->handleCancel($session, $user);
             return;
         }
 
-        $this->sendToUser($user, "Please reply Yes to book a driver or No to cancel.", $session->id, $session->trip_id);
+        // Unclear response - ask again with AI
+        $responseMessage = $aiResponse['message'] ?? "Please reply Yes to book a driver or No to cancel.";
+        $this->sendToUser($user, $responseMessage, $session->id, $session->trip_id);
     }
 
-    protected function handleAskInstructions($session, $user, $message): void
+    /**
+     * Handle ASK_INSTRUCTIONS state - Get optional instructions
+     */
+    protected function handleAskInstructions($session, $user, string $message): void
     {
         $trip = Trip::find($session->trip_id);
         if (!$trip) {
@@ -515,23 +428,17 @@ class WhatsAppService
             return;
         }
 
-        if ($message['type'] === 'text') {
-            $text = strtolower(trim($message['text']));
+        $text = strtolower(trim($message));
 
-            if (in_array($text, ['no', 'nope', 'none', 'nothing', 'no instructions', 'na'])) {
-                Log::info('No instructions provided', ['trip_id' => $trip->id]);
-                $trip->update(['instructions' => null]);
-            } elseif (in_array($text, ['yes', 'yeah', 'yep', 'ya', 'si', 'sí'])) {
-                $this->sendToUser($user, "Please type your instructions for the driver, or type 'No' if you don't have any.", $session->id, $trip->id);
-                return;
-            } else {
-                $trip->update(['instructions' => $message['text']]);
-                Log::info('Instructions saved', ['trip_id' => $trip->id, 'instructions' => $message['text']]);
-            }
+        // Check if user provided actual instructions or declined
+        if (!in_array($text, ['no', 'nope', 'none', 'nothing', 'na', 'no instructions'])) {
+            $trip->update(['instructions' => $message]);
+            Log::info('Instructions saved', ['trip_id' => $trip->id, 'instructions' => $message]);
         }
 
         $session->update(['state' => 'SEARCHING_DRIVER']);
 
+        // Broadcast to drivers
         try {
             $this->driverService->broadcastToDrivers($trip);
             Log::info('Driver broadcast initiated', ['trip_id' => $trip->id]);
@@ -539,10 +446,19 @@ class WhatsAppService
             Log::error('Driver broadcast failed', ['error' => $e->getMessage()]);
         }
 
-        $this->sendToUser($user, "Searching for a driver... Please hold on a moment. 🚗", $session->id, $trip->id);
+        // Use AI to inform user
+        $history = $this->getConversationHistory($session->id, $user->id);
+        $context = $this->buildContext($session, $user);
+        $aiResponse = $this->openAI->generateResponse($history, $context);
+
+        $responseMessage = $aiResponse['message'] ?? "Searching for a driver... Please hold on a moment. 🚗";
+        $this->sendToUser($user, $responseMessage, $session->id, $trip->id);
     }
 
-    protected function handleSearchingDriver($session, $user, $message): void
+    /**
+     * Handle SEARCHING_DRIVER state - Wait for driver assignment
+     */
+    protected function handleSearchingDriver($session, $user, string $message): void
     {
         $trip = Trip::find($session->trip_id);
 
@@ -551,67 +467,82 @@ class WhatsAppService
             return;
         }
 
-        if ($trip->driver_id && $trip->status === 'assigned') {
-            $session->update(['state' => 'DRIVER_ASSIGNED']);
-
-            // Get driver and vehicle details
-            $driver = Driver::with('user')->find($trip->driver_id);
-            $vehicle = \App\Models\Vehicle::where('driver_id', $trip->driver_id)->first();
-
-            // ✅ SMART: Use service-type aware notification
-            $templateSent = $this->whatChimp->sendAssignedNotification(
-                $user->whatsapp_number,
-                $session->flow_type ?? $trip->service_type, // Use flow_type from session
-                [
-                    'driver_name' => $driver?->user?->name ?? 'Driver',
-                    'vehicle_type' => $vehicle?->type ?? 'Car',
-                    'plate_number' => $vehicle?->plate_number ?? 'N/A',
-                    'origin' => $trip->origin_url ?? 'Not specified',
-                    'destination' => $trip->destination_url ?? 'Not specified',
-                    'price' => 'Bs ' . ($trip->price ?? '0'),
-                ]
-            );
-
-            // Fallback to formatted message if template fails
-            if (!$templateSent) {
-                $message = $this->formatDriverAssignedMessage($trip, $session->flow_type ?? $trip->service_type);
-                $this->sendToUser($user, $message, $session->id, $trip->id);
-            } else {
-                $this->logMessage($session->id, $trip->id, 'system', 0, 'Driver assigned notification sent');
+        // Check if driver has been assigned
+        if ($trip->driver_id && in_array($trip->status, ['assigned', 'en_route', 'arrived', 'in_progress'])) {
+            // Driver found! Transition to appropriate state
+            if ($trip->status === 'assigned') {
+                $session->update(['state' => 'DRIVER_ASSIGNED']);
+            } elseif ($trip->status === 'en_route') {
+                $session->update(['state' => 'DRIVER_EN_ROUTE']);
+            } elseif ($trip->status === 'arrived') {
+                $session->update(['state' => 'ARRIVED']);
+            } elseif ($trip->status === 'in_progress') {
+                $session->update(['state' => 'COMPLETED']);
             }
 
+            // Re-process in new state
+            $this->handleStateMachine($session, $user, ['text' => $message, 'location' => null]);
             return;
         }
 
-        if ($message['type'] === 'text') {
-            $text = strtolower(trim($message['text']));
-
-            if (in_array($text, ['cancel', 'stop', 'abort'])) {
-                $this->cancelTrip($session);
-                $this->sendToUser($user, "Search cancelled. Send 'reset' to start over.", $session->id, $trip->id);
-                return;
-            }
+        // Handle user cancel command
+        $text = strtolower(trim($message));
+        if (in_array($text, ['cancel', 'stop', 'abort', 'end'])) {
+            $this->handleCancel($session, $user);
+            return;
         }
 
-        $this->sendToUser($user, "Still searching for available drivers... 🚗\n\n(Type 'cancel' to stop)", $session->id, $trip->id);
-    }
-
-    protected function handleDriverAssigned($session, $user, $message): void
-    {
-        if ($message['type'] === 'text' && strtolower(trim($message['text'])) === 'status') {
-            $status = $this->getTripStatus($session->trip_id);
+        // Check status command
+        if ($text === 'status') {
+            $status = $this->getTripStatus($session->trip_id, $session->flow_type);
             $this->sendToUser($user, $status, $session->id, $session->trip_id);
             return;
         }
 
-        // Try to send driver assign template
+        // Still searching - use AI to keep user informed
+        $history = $this->getConversationHistory($session->id, $user->id);
+        $context = $this->buildContext($session, $user);
+        $aiResponse = $this->openAI->generateResponse($history, $context);
+
+        $responseMessage = $aiResponse['message'] ?? "Still searching for available drivers... 🚗\n\n(Type 'cancel' to stop)";
+        $this->sendToUser($user, $responseMessage, $session->id, $trip->id);
+    }
+
+    /**
+     * Handle DRIVER_ASSIGNED state - Driver has been assigned
+     */
+    protected function handleDriverAssigned($session, $user, string $message): void
+    {
+        $text = strtolower(trim($message));
+
+        // Check for status request
+        if ($text === 'status') {
+            $status = $this->getTripStatus($session->trip_id, $session->flow_type);
+            $this->sendToUser($user, $status, $session->id, $session->trip_id);
+            return;
+        }
+
         $trip = Trip::find($session->trip_id);
+
+        // Check if status changed
         if ($trip) {
+            if ($trip->status === 'en_route') {
+                $session->update(['state' => 'DRIVER_EN_ROUTE']);
+                $this->handleDriverEnRoute($session, $user, $message);
+                return;
+            }
+
+            if ($trip->status === 'arrived') {
+                $session->update(['state' => 'ARRIVED']);
+                $this->handleArrived($session, $user, $message);
+                return;
+            }
+
+            // Send driver assigned notification
             $driver = Driver::with('user')->find($trip->driver_id);
             $vehicle = \App\Models\Vehicle::where('driver_id', $trip->driver_id)->first();
 
-            // ✅ SMART: Use service-type aware notification
-            $templateSent = $this->whatChimp->sendAssignedNotification(
+            $templateSent = $this->metaWhatsApp->sendAssignedNotification(
                 $user->whatsapp_number,
                 $session->flow_type ?? $trip->service_type,
                 [
@@ -625,35 +556,86 @@ class WhatsAppService
             );
 
             if (!$templateSent) {
-                $this->sendToUser($user, "Your driver is on the way! Send 'status' for updates. 📍", $session->id, $session->trip_id);
+                // Fallback to formatted message
+                $msg = $this->formatDriverAssignedMessage($trip, $session->flow_type ?? $trip->service_type);
+                $this->sendToUser($user, $msg, $session->id, $trip->id);
+            } else {
+                $this->logMessage($session->id, $trip->id, 'system', 0, 'Driver assigned notification sent');
             }
-        } else {
-            $this->sendToUser($user, "Your driver is on the way! Send 'status' for updates. 📍", $session->id, $session->trip_id);
         }
     }
 
-    protected function handleDriverEnRoute($session, $user, $message): void
+    /**
+     * Handle DRIVER_EN_ROUTE state - Driver is on the way
+     */
+    protected function handleDriverEnRoute($session, $user, string $message): void
     {
-        if ($message['type'] === 'text' && strtolower(trim($message['text'])) === 'status') {
-            $status = $this->getTripStatus($session->trip_id);
+        $text = strtolower(trim($message));
+
+        if ($text === 'status') {
+            $status = $this->getTripStatus($session->trip_id, $session->flow_type);
             $this->sendToUser($user, $status, $session->id, $session->trip_id);
             return;
         }
 
-        $this->sendToUser($user, "Your driver is approaching. Send 'status' for updates. 📍", $session->id, $session->trip_id);
+        $trip = Trip::find($session->trip_id);
+
+        // Check if driver arrived
+        if ($trip && $trip->status === 'arrived') {
+            $session->update(['state' => 'ARRIVED']);
+            $this->handleArrived($session, $user, $message);
+            return;
+        }
+
+        // Check if trip started (shouldn't happen but handle gracefully)
+        if ($trip && $trip->status === 'in_progress') {
+            $session->update(['state' => 'COMPLETED']);
+            $this->handleCompleted($session, $user);
+            return;
+        }
+
+        // Use AI for status update
+        $history = $this->getConversationHistory($session->id, $user->id);
+        $context = $this->buildContext($session, $user);
+        $aiResponse = $this->openAI->generateResponse($history, $context);
+
+        $responseMessage = $aiResponse['message'] ?? "Your driver is approaching. Send 'status' for updates. 📍";
+        $this->sendToUser($user, $responseMessage, $session->id, $session->trip_id);
     }
 
-    protected function handleArrived($session, $user, $message): void
+    /**
+     * Handle ARRIVED state - Driver at pickup
+     */
+    protected function handleArrived($session, $user, string $message): void
     {
-        $this->sendToUser($user, "Your driver has arrived. Please meet at the pickup location. ✅", $session->id, $session->trip_id);
+        $trip = Trip::find($session->trip_id);
+
+        // Check if trip has started
+        if ($trip && $trip->status === 'in_progress') {
+            $session->update(['state' => 'COMPLETED']);
+            $this->handleCompleted($session, $user);
+            return;
+        }
+
+        // Use AI to inform user
+        $history = $this->getConversationHistory($session->id, $user->id);
+        $context = $this->buildContext($session, $user);
+        $aiResponse = $this->openAI->generateResponse($history, $context);
+
+        $responseMessage = $aiResponse['message'] ?? "Your driver has arrived. Please meet at the pickup location. ✅";
+        $this->sendToUser($user, $responseMessage, $session->id, $session->trip_id);
     }
 
+    /**
+     * Handle COMPLETED state - Trip finished
+     */
     protected function handleCompleted($session, $user): void
     {
         $trip = Trip::find($session->trip_id);
 
         if (!$trip) {
             $this->sendToUser($user, "Trip completed. Thank you!", $session->id);
+            $session->update(['state' => 'COMPLETED']);
             return;
         }
 
@@ -661,8 +643,8 @@ class WhatsAppService
         $driver = Driver::with('user')->find($trip->driver_id);
         $driverName = $driver?->user?->name ?? 'Not assigned';
 
-        // ✅ SMART: Use service-type aware notification
-        $templateSent = $this->whatChimp->sendCompletedNotification(
+        // Send completion notification
+        $templateSent = $this->metaWhatsApp->sendCompletedNotification(
             $user->whatsapp_number,
             $session->flow_type ?? $trip->service_type,
             [
@@ -673,31 +655,180 @@ class WhatsAppService
             ]
         );
 
-        // Fallback to formatted message if template fails
         if (!$templateSent) {
             $message = $this->formatFinalSummary($trip, $session->flow_type ?? $trip->service_type);
             $this->sendToUser($user, $message, $session->id, $trip->id);
         } else {
             $this->logMessage($session->id, $trip->id, 'system', 0, 'Service completed notification sent');
         }
+
+        // Close session
+        $session->update(['state' => 'COMPLETED']);
     }
 
+    /**
+     * Handle unknown state
+     */
     protected function handleUnknownState($session, $user): void
     {
         Log::warning('Unknown state encountered', ['state' => $session->state, 'session_id' => $session->id]);
-        $this->resetSession($session);
-        $this->sendToUser($user, "Do you need Taxi 🚗 or Delivery 🚚?", $session->id);
+        $this->handleReset($session, $user);
     }
 
-    protected function handleReset($session): string
+    /**
+     * Handle driver messages (YES/NO/ARRIVED)
+     */
+    protected function handleDriverMessage(Driver $driver, array $payload): string
     {
-        Log::info('Resetting session', ['session_id' => $session->id]);
-        $this->resetSession($session);
-        $this->sendToUser($session->customer, "Do you need Taxi 🚗 or Delivery 🚚?", $session->id);
-        return "Session reset";
+        $text = strtolower(trim($payload['user_message'] ?? ''));
+
+        Log::info('Processing driver message', [
+            'driver_id' => $driver->id,
+            'message' => $text
+        ]);
+
+        $result = $this->driverService->processDriverMessage($driver, $payload);
+        return json_encode($result);
     }
 
-    // HELPER METHODS
+    // ============ HELPER METHODS ============
+
+    protected function buildContext($session, $user): array
+    {
+        $trip = $session->trip_id ? Trip::find($session->trip_id) : null;
+
+        $driverInfo = null;
+        if ($trip && $trip->driver_id) {
+            $driver = Driver::with('user')->find($trip->driver_id);
+            $vehicle = \App\Models\Vehicle::where('driver_id', $trip->driver_id)->first();
+            $driverInfo = [
+                'name' => $driver?->user?->name ?? 'Driver',
+                'vehicle' => $vehicle?->type ?? 'Car',
+                'plate' => $vehicle?->plate_number ?? 'N/A'
+            ];
+        }
+
+        return [
+            'state' => $session->state,
+            'service_type' => $trip?->service_type ?? $session->flow_type,
+            'pickup' => $trip?->origin_url,
+            'destination' => $trip?->destination_url,
+            'price' => $trip?->price,
+            'driver' => $driverInfo ? implode(', ', $driverInfo) : null,
+            'user_name' => $user->name,
+        ];
+    }
+
+    protected function handleCancel($session, $user): void
+    {
+        if ($session->trip_id) {
+            Trip::where('id', $session->trip_id)->update(['status' => 'cancelled']);
+        }
+        $session->update(['state' => 'COMPLETED']);
+
+        // Use AI for cancellation message
+        $history = $this->getConversationHistory($session->id, $user->id);
+        $context = $this->buildContext($session, $user);
+        $aiResponse = $this->openAI->generateResponse($history, $context);
+
+        $responseMessage = $aiResponse['message'] ?? "Your request has been cancelled. Send 'reset' to start over.";
+        $this->sendToUser($user, $responseMessage, $session->id);
+    }
+
+    protected function handleReset($session, $user): void
+    {
+        if ($session->trip_id) {
+            Trip::where('id', $session->trip_id)
+                ->whereNotIn('status', ['completed', 'cancelled'])
+                ->update(['status' => 'cancelled']);
+        }
+
+        $session->update([
+            'state' => 'ASK_SERVICE',
+            'trip_id' => null,
+            'flow_type' => null
+        ]);
+
+        $this->sendToUser($user, "Do you need Taxi 🚗 or Delivery 🚚?", $session->id);
+        Log::info('Session reset', ['session_id' => $session->id]);
+    }
+
+    protected function getConversationHistory(int $sessionId, int $userId): array
+    {
+        $messages = Message::where('conversation_id', $sessionId)
+            ->orderBy('created_at', 'desc')
+            ->limit(10)
+            ->get()
+            ->reverse();
+
+        $history = [];
+        foreach ($messages as $msg) {
+            $role = $msg->sender_type === 'customer' ? 'user' : 'assistant';
+            $history[] = [
+                'role' => $role,
+                'content' => $msg->content
+            ];
+        }
+
+        return $history;
+    }
+
+    protected function parseLocationFromPayload(array $payload): ?array
+    {
+        if (!empty($payload['latitude']) && !empty($payload['longitude'])) {
+            $lat = (float) $payload['latitude'];
+            $lng = (float) $payload['longitude'];
+
+            return [
+                'type' => 'coordinates',
+                'coordinates' => "{$lat},{$lng}",
+                'latitude' => $lat,
+                'longitude' => $lng,
+                'location_name' => $payload['location_name'] ?? 'Shared location',
+                'address' => $payload['address'] ?? null,
+                'raw' => "https://www.google.com/maps?q={$lat},{$lng}"
+            ];
+        }
+
+        $text = $payload['user_message'] ?? '';
+        return $this->extractLocationFromText($text);
+    }
+
+    protected function extractLocationFromText(string $text): ?array
+    {
+        if (preg_match('/(maps\.google\.com|goo\.gl\/maps|google\.com\/maps|maps\.app\.goo\.gl)/i', $text)) {
+            $coords = $this->extractCoordsFromGoogleMapsUrl($text);
+            if ($coords) {
+                list($lat, $lng) = explode(',', $coords);
+                return [
+                    'type' => 'google_maps',
+                    'coordinates' => $coords,
+                    'latitude' => (float)$lat,
+                    'longitude' => (float)$lng,
+                    'raw' => $text
+                ];
+            }
+        }
+        return null;
+    }
+
+    protected function extractCoordsFromGoogleMapsUrl(string $url): ?string
+    {
+        if (preg_match('/q=(-?\d+\.?\d*),(-?\d+\.?\d*)/', $url, $matches)) {
+            return "{$matches[1]},{$matches[2]}";
+        }
+        if (preg_match('/ll=(-?\d+\.?\d*),(-?\d+\.?\d*)/', $url, $matches)) {
+            return "{$matches[1]},{$matches[2]}";
+        }
+        return null;
+    }
+
+    protected function getDriverByPhone(string $phone): ?Driver
+    {
+        return Driver::whereHas('user', function ($q) use ($phone) {
+            $q->where('whatsapp_number', $phone);
+        })->first();
+    }
 
     protected function getOrCreateUser(string $phone, string $name): User
     {
@@ -723,51 +854,71 @@ class WhatsAppService
             $session = ConversationSession::create([
                 'customer_id' => $userId,
                 'state' => 'START',
-                'flow_type' => null  // Will be set when service is chosen
+                'flow_type' => null
             ]);
         }
 
         return $session;
     }
 
-    protected function resetSession($session): void
+    protected function sendToUser(User $user, string $message, ?int $conversationId = null, ?int $tripId = null): bool
     {
-        if ($session->trip_id) {
-            Trip::where('id', $session->trip_id)
-                ->whereNotIn('status', ['completed', 'cancelled'])
-                ->update(['status' => 'cancelled']);
+        if ($conversationId) {
+            $this->logMessage($conversationId, $tripId, 'system', 0, $message);
         }
 
-        $session->update([
-            'state' => 'ASK_SERVICE',
-            'trip_id' => null
-        ]);
+        // Try regular message first
+        $sent = $this->metaWhatsApp->sendMessage($user->whatsapp_number, $message);
+
+        // Fallback to template if needed
+        if (!$sent) {
+            $sent = $this->metaWhatsApp->sendTemplateMessage(
+                $user->whatsapp_number,
+                'service_notification',
+                [$message]
+            );
+        }
+
+        return $sent;
     }
 
-    protected function cancelTrip($session): void
+    protected function logMessage(?int $conversationId, ?int $tripId, string $senderType, int $senderId, string $content): void
     {
-        if ($session->trip_id) {
-            Trip::where('id', $session->trip_id)->update(['status' => 'cancelled']);
+        try {
+            Message::create([
+                'conversation_id' => $conversationId,
+                'trip_id' => $tripId,
+                'sender_type' => $senderType,
+                'sender_id' => $senderId,
+                'content' => $content,
+                'type' => 'text',
+                'status' => 'sent'
+            ]);
+        } catch (\Exception $e) {
+            Log::error('Failed to log message', ['error' => $e->getMessage()]);
         }
-        $session->update(['state' => 'COMPLETED']);
     }
 
-    /**
-     * FIXED: Accept all valid location formats including WhatsApp shared
-     */
-    protected function isValidLocation(array $message): bool
+    protected function getTripStatus(?int $tripId, ?string $serviceType): string
     {
-        if ($message['type'] !== 'location') {
-            return false;
-        }
+        if (!$tripId) return "No active trip found.";
 
-        // Reject only explicitly invalid formats
-        if ($message['format'] === 'invalid_location') {
-            return false;
-        }
+        $trip = Trip::find($tripId);
+        if (!$trip) return "Trip not found.";
 
-        // Must have either coordinates or Google Maps URL
-        return !empty($message['google_maps_url']) || !empty($message['coordinates']);
+        $driver = Driver::with('user')->find($trip->driver_id);
+        $isCargo = in_array(strtolower($serviceType ?? 'taxi'), ['delivery', 'cargo', 'logistics']);
+        $driverName = $driver?->user?->name ?? ($isCargo ? 'Courier' : 'Driver');
+
+        return match ($trip->status) {
+            'assigned' => "{$driverName} assigned and preparing to leave 🚗",
+            'en_route' => "{$driverName} is on the way to pickup 📍",
+            'arrived' => "{$driverName} has arrived at pickup ✅",
+            'in_progress' => "Trip in progress to destination 🚗",
+            'priced' => "Waiting for your confirmation. Cost: Bs " . ($trip->price ?? '0'),
+            'searching' => "Searching for available drivers... 🚗",
+            default => "Status: {$trip->status}"
+        };
     }
 
     protected function normalizeServiceType(string $text): ?string
@@ -800,7 +951,6 @@ class WhatsAppService
 
         $vehicle = \App\Models\Vehicle::where('driver_id', $driver->id)->first();
 
-        // Use appropriate terminology
         $roleLabel = $isCargo ? 'Courier' : 'Driver';
         $vehicleLabel = 'Vehicle';
 
@@ -816,25 +966,6 @@ class WhatsAppService
             "On the way! 😄";
 
         return $message;
-    }
-
-    protected function getTripStatus(int $tripId, ?string $serviceType = null): string
-    {
-        $trip = Trip::find($tripId);
-
-        if (!$trip) return "Trip not found.";
-
-        $driver = Driver::with('user')->find($trip->driver_id);
-        $isCargo = in_array(strtolower($serviceType ?? 'taxi'), ['delivery', 'cargo', 'logistics']);
-        $driverName = $driver?->user?->name ?? ($isCargo ? 'Courier' : 'Driver');
-
-        return match ($trip->status) {
-            'assigned' => "{$driverName} assigned and preparing to leave 🚗",
-            'en_route' => "{$driverName} is on the way to pickup 📍",
-            'arrived' => "{$driverName} has arrived at pickup ✅",
-            'in_progress' => "Trip in progress to destination 🚗",
-            default => "Status: {$trip->status}"
-        };
     }
 
     protected function formatFinalSummary(Trip $trip, ?string $serviceType = null): string
@@ -854,22 +985,5 @@ class WhatsAppService
             "Total amount paid:\nBs " . ($trip->price ?? '0') . "\n\n" .
             "{$roleLabel} name:\n" . $driverName . "\n\n" .
             "Thank you for choosing our service.";
-    }
-
-    protected function logMessage(?int $conversationId, ?int $tripId, string $senderType, int $senderId, string $content): void
-    {
-        try {
-            Message::create([
-                'conversation_id' => $conversationId,
-                'trip_id' => $tripId,
-                'sender_type' => $senderType,
-                'sender_id' => $senderId,
-                'content' => $content,
-                'type' => 'text',
-                'status' => 'sent'
-            ]);
-        } catch (\Exception $e) {
-            Log::error('Failed to log message', ['error' => $e->getMessage()]);
-        }
     }
 }
