@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+
 class Driver extends Model
 {
     use HasFactory;
@@ -27,19 +28,20 @@ class Driver extends Model
     ];
 
     // Relationships
-    public function user()
+    // User relationship
+    public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class, 'user_id');
     }
 
     public function vehicles()
     {
-        return $this->hasMany(Vehicle::class);
+        return $this->hasMany(Vehicle::class, 'driver_id');
     }
 
     public function trips(): HasMany
     {
-        return $this->hasMany(Trip::class, 'driver_id');
+        return $this->hasMany(Trip::class, 'driver_id', 'user_id');
     }
     public function driverRequests(): HasMany
     {

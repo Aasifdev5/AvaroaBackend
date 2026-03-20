@@ -54,6 +54,14 @@ class WhatsAppService
         $user = $this->getOrCreateUser($chatId, $firstName);
         $session = $this->getActiveSession($user->id);
 
+        // Detect language on first message or use stored language
+        if (empty($session->language)) {
+            $detectedLanguage = $this->openAI->detectLanguage($incomingText);
+            $session->update(['language' => $detectedLanguage]);
+            Log::info('Language detected', ['session_id' => $session->id, 'language' => $detectedLanguage]);
+        }
+        $language = $session->language ?? 'en';
+
         // Parse location if present
         $locationData = $this->parseLocationFromPayload($payload);
 
@@ -61,7 +69,8 @@ class WhatsAppService
         $this->logMessage($session->id, $session->trip_id, 'customer', $user->id, $incomingText);
 
         // Handle reset command immediately (before AI processing)
-        if (strtolower(trim($incomingText)) === 'reset') {
+        $resetCommands = $language === 'es' ? ['reiniciar', 'reset', 'empezar', 'iniciar'] : ['reset', 'start', 'restart'];
+        if (in_array(strtolower(trim($incomingText)), $resetCommands)) {
             $this->handleReset($session, $user);
             return json_encode(['status' => 'reset']);
         }
@@ -70,7 +79,7 @@ class WhatsAppService
         $this->handleStateMachine($session, $user, [
             'text' => $incomingText,
             'location' => $locationData
-        ]);
+        ], $language);
 
         return json_encode(['status' => 'processed']);
     }
@@ -78,7 +87,7 @@ class WhatsAppService
     /**
      * State machine dispatcher with all driver flow states
      */
-    protected function handleStateMachine($session, $user, array $messageData): void
+    protected function handleStateMachine($session, $user, array $messageData, string $language = 'en'): void
     {
         $state = $session->state;
         $message = $messageData['text'];
@@ -87,40 +96,41 @@ class WhatsAppService
         Log::info('State machine transition', [
             'session_id' => $session->id,
             'current_state' => $state,
-            'has_location' => !empty($locationData)
+            'has_location' => !empty($locationData),
+            'language' => $language
         ]);
 
         match ($state) {
-            'START' => $this->handleStart($session, $user),
-            'ASK_SERVICE' => $this->handleAskService($session, $user, $message),
-            'ASK_PICKUP' => $this->handleAskPickup($session, $user, $message, $locationData),
-            'ASK_DESTINATION' => $this->handleAskDestination($session, $user, $message, $locationData),
-            'CALCULATING_PRICE' => $this->handleCalculatingPrice($session, $user),
-            'SHOW_PRICE' => $this->handleShowPrice($session, $user, $message),
-            'ASK_INSTRUCTIONS' => $this->handleAskInstructions($session, $user, $message),
-            'SEARCHING_DRIVER' => $this->handleSearchingDriver($session, $user, $message),
-            'DRIVER_ASSIGNED' => $this->handleDriverAssigned($session, $user, $message),
-            'DRIVER_EN_ROUTE' => $this->handleDriverEnRoute($session, $user, $message),
-            'ARRIVED' => $this->handleArrived($session, $user, $message),
-            'COMPLETED' => $this->handleCompleted($session, $user),
-            default => $this->handleUnknownState($session, $user),
+            'START' => $this->handleStart($session, $user, $language),
+            'ASK_SERVICE' => $this->handleAskService($session, $user, $message, $language),
+            'ASK_PICKUP' => $this->handleAskPickup($session, $user, $message, $locationData, $language),
+            'ASK_DESTINATION' => $this->handleAskDestination($session, $user, $message, $locationData, $language),
+            'CALCULATING_PRICE' => $this->handleCalculatingPrice($session, $user, $language),
+            'SHOW_PRICE' => $this->handleShowPrice($session, $user, $message, $language),
+            'ASK_INSTRUCTIONS' => $this->handleAskInstructions($session, $user, $message, $language),
+            'SEARCHING_DRIVER' => $this->handleSearchingDriver($session, $user, $message, $language),
+            'DRIVER_ASSIGNED' => $this->handleDriverAssigned($session, $user, $message, $language),
+            'DRIVER_EN_ROUTE' => $this->handleDriverEnRoute($session, $user, $message, $language),
+            'ARRIVED' => $this->handleArrived($session, $user, $message, $language),
+            'COMPLETED' => $this->handleCompleted($session, $user, $language),
+            default => $this->handleUnknownState($session, $user, $language),
         };
     }
 
     /**
      * Handle START state - Initialize conversation
      */
-    protected function handleStart($session, $user): void
+    protected function handleStart($session, $user, string $language = 'en'): void
     {
         $session->update(['state' => 'ASK_SERVICE']);
 
         // Use AI for natural greeting with context
         $history = $this->getConversationHistory($session->id, $user->id);
-        $context = $this->buildContext($session, $user);
+        $context = $this->buildContext($session, $user, $language);
         $aiResponse = $this->openAI->generateResponse($history, $context);
 
-        $responseMessage = $aiResponse['message'] ?? "Hello! Do you need Taxi 🚗 or Delivery 🚚?";
-        $this->sendToUser($user, $responseMessage, $session->id);
+        $responseMessage = $aiResponse['message'] ?? ($language === 'es' ? "¡Hola! ¿Necesitas Taxi 🚗 o Delivery 🚚?" : "Hello! Do you need Taxi 🚗 or Delivery 🚚?");
+        $this->sendToUser($user, $responseMessage, $session->id, null, $language);
 
         // Log AI action if present
         if (!empty($aiResponse['action']) && $aiResponse['action'] !== 'none') {
@@ -131,11 +141,11 @@ class WhatsAppService
     /**
      * Handle ASK_SERVICE state - Determine service type
      */
-    protected function handleAskService($session, $user, string $message): void
+    protected function handleAskService($session, $user, string $message, string $language = 'en'): void
     {
         // First try AI to understand natural language
         $history = $this->getConversationHistory($session->id, $user->id);
-        $context = $this->buildContext($session, $user);
+        $context = $this->buildContext($session, $user, $language);
         $aiResponse = $this->openAI->generateResponse($history, $context);
 
         // Check if AI detected service type
@@ -143,12 +153,12 @@ class WhatsAppService
             $serviceType = $aiResponse['service_type'];
         } else {
             // Fallback to keyword matching
-            $serviceType = $this->normalizeServiceType($message);
+            $serviceType = $this->normalizeServiceType($message, $language);
         }
 
         if (!$serviceType) {
-            $responseMessage = $aiResponse['message'] ?? "Please choose: Taxi 🚗 or Delivery 🚚?";
-            $this->sendToUser($user, $responseMessage, $session->id);
+            $responseMessage = $aiResponse['message'] ?? ($language === 'es' ? "Por favor elige: Taxi 🚗 o Delivery 🚚?" : "Please choose: Taxi 🚗 or Delivery 🚚?");
+            $this->sendToUser($user, $responseMessage, $session->id, null, $language);
             return;
         }
 
@@ -172,14 +182,14 @@ class WhatsAppService
         Log::info('Service type set', ['trip_id' => $trip->id, 'service' => $serviceType, 'ai_used' => !empty($aiResponse['service_type'])]);
 
         // Send AI-generated or fallback message
-        $responseMessage = $aiResponse['message'] ?? "Perfect! Where should we pick you up? 📍";
-        $this->sendToUser($user, $responseMessage, $session->id, $trip->id);
+        $responseMessage = $aiResponse['message'] ?? ($language === 'es' ? "¡Perfecto! ¿Dónde te recogemos? 📍" : "Perfect! Where should we pick you up? 📍");
+        $this->sendToUser($user, $responseMessage, $session->id, $trip->id, $language);
     }
 
     /**
      * Handle ASK_PICKUP state - Capture pickup location
      */
-    protected function handleAskPickup($session, $user, string $message, ?array $locationData): void
+    protected function handleAskPickup($session, $user, string $message, ?array $locationData, string $language = 'en'): void
     {
         // Try to extract location from message if not already parsed
         if (!$locationData) {
@@ -188,7 +198,7 @@ class WhatsAppService
 
         // Also try AI location extraction for natural language addresses
         if (!$locationData) {
-            $extracted = $this->openAI->extractLocation($message);
+            $extracted = $this->openAI->extractLocation($message, $language);
             if ($extracted && !empty($extracted['has_location'])) {
                 $locationData = [
                     'type' => $extracted['location_type'] ?? 'text',
@@ -202,24 +212,22 @@ class WhatsAppService
         if (!$locationData) {
             // Use AI to ask for location naturally
             $history = $this->getConversationHistory($session->id, $user->id);
-            $context = $this->buildContext($session, $user);
+            $context = $this->buildContext($session, $user, $language);
             $aiResponse = $this->openAI->generateResponse($history, $context);
 
-            $responseMessage = $aiResponse['message'] ??
-                "Please send your pickup location as a Google Maps link or WhatsApp location. 📍\n\n" .
-                "How to share:\n" .
-                "1. Open Google Maps\n" .
-                "2. Tap your location\n" .
-                "3. Tap Share\n" .
-                "4. Select WhatsApp";
+            $fallbackMsg = $language === 'es'
+                ? "Por favor envía tu ubicación de recogida como link de Google Maps o ubicación de WhatsApp. 📍\n\nCómo compartir:\n1. Abre Google Maps\n2. Toca tu ubicación\n3. Toca Compartir\n4. Selecciona WhatsApp"
+                : "Please send your pickup location as a Google Maps link or WhatsApp location. 📍\n\nHow to share:\n1. Open Google Maps\n2. Tap your location\n3. Tap Share\n4. Select WhatsApp";
 
-            $this->sendToUser($user, $responseMessage, $session->id, $session->trip_id);
+            $responseMessage = $aiResponse['message'] ?? $fallbackMsg;
+            $this->sendToUser($user, $responseMessage, $session->id, $session->trip_id, $language);
             return;
         }
 
         $trip = Trip::find($session->trip_id);
         if (!$trip) {
-            $this->sendToUser($user, "Error: Trip not found. Please type 'reset' to start over.", $session->id);
+            $errorMsg = $language === 'es' ? "Error: Viaje no encontrado. Escribe 'reiniciar' para empezar de nuevo." : "Error: Trip not found. Please type 'reset' to start over.";
+            $this->sendToUser($user, $errorMsg, $session->id, null, $language);
             return;
         }
 
@@ -241,17 +249,17 @@ class WhatsAppService
 
         // AI response for next step
         $history = $this->getConversationHistory($session->id, $user->id);
-        $context = $this->buildContext($session, $user);
+        $context = $this->buildContext($session, $user, $language);
         $aiResponse = $this->openAI->generateResponse($history, $context);
 
-        $responseMessage = $aiResponse['message'] ?? "Great! Where are we going? 😄";
-        $this->sendToUser($user, $responseMessage, $session->id, $trip->id);
+        $responseMessage = $aiResponse['message'] ?? ($language === 'es' ? "¡Excelente! ¿A dónde vamos? 😄" : "Great! Where are we going? 😄");
+        $this->sendToUser($user, $responseMessage, $session->id, $trip->id, $language);
     }
 
     /**
      * Handle ASK_DESTINATION state - Capture destination location
      */
-    protected function handleAskDestination($session, $user, string $message, ?array $locationData): void
+    protected function handleAskDestination($session, $user, string $message, ?array $locationData, string $language = 'en'): void
     {
         if (!$locationData) {
             $locationData = $this->extractLocationFromText($message);
@@ -259,7 +267,7 @@ class WhatsAppService
 
         // AI location extraction fallback
         if (!$locationData) {
-            $extracted = $this->openAI->extractLocation($message);
+            $extracted = $this->openAI->extractLocation($message, $language);
             if ($extracted && !empty($extracted['has_location'])) {
                 $locationData = [
                     'type' => $extracted['location_type'] ?? 'text',
@@ -272,24 +280,22 @@ class WhatsAppService
 
         if (!$locationData) {
             $history = $this->getConversationHistory($session->id, $user->id);
-            $context = $this->buildContext($session, $user);
+            $context = $this->buildContext($session, $user, $language);
             $aiResponse = $this->openAI->generateResponse($history, $context);
 
-            $responseMessage = $aiResponse['message'] ??
-                "Please send your destination as a Google Maps link or WhatsApp location. 📍\n\n" .
-                "How to share:\n" .
-                "1. Open Google Maps\n" .
-                "2. Search destination\n" .
-                "3. Tap Share\n" .
-                "4. Select WhatsApp";
+            $fallbackMsg = $language === 'es'
+                ? "Por favor envía tu destino como link de Google Maps o ubicación de WhatsApp. 📍\n\nCómo compartir:\n1. Abre Google Maps\n2. Busca el destino\n3. Toca Compartir\n4. Selecciona WhatsApp"
+                : "Please send your destination as a Google Maps link or WhatsApp location. 📍\n\nHow to share:\n1. Open Google Maps\n2. Search destination\n3. Tap Share\n4. Select WhatsApp";
 
-            $this->sendToUser($user, $responseMessage, $session->id, $session->trip_id);
+            $responseMessage = $aiResponse['message'] ?? $fallbackMsg;
+            $this->sendToUser($user, $responseMessage, $session->id, $session->trip_id, $language);
             return;
         }
 
         $trip = Trip::find($session->trip_id);
         if (!$trip) {
-            $this->sendToUser($user, "Error: Trip not found. Please type 'reset' to start over.", $session->id);
+            $errorMsg = $language === 'es' ? "Error: Viaje no encontrado. Escribe 'reiniciar' para empezar de nuevo." : "Error: Trip not found. Please type 'reset' to start over.";
+            $this->sendToUser($user, $errorMsg, $session->id, null, $language);
             return;
         }
 
@@ -309,17 +315,18 @@ class WhatsAppService
         ]);
 
         // Proceed to price calculation
-        $this->handleCalculatingPrice($session, $user);
+        $this->handleCalculatingPrice($session, $user, $language);
     }
 
     /**
      * Handle CALCULATING_PRICE state - Calculate and show price
      */
-    protected function handleCalculatingPrice($session, $user): void
+    protected function handleCalculatingPrice($session, $user, string $language = 'en'): void
     {
         $trip = Trip::find($session->trip_id);
         if (!$trip) {
-            $this->sendToUser($user, "Error: Trip not found.", $session->id);
+            $errorMsg = $language === 'es' ? "Error: Viaje no encontrado." : "Error: Trip not found.";
+            $this->sendToUser($user, $errorMsg, $session->id, null, $language);
             return;
         }
 
@@ -327,23 +334,27 @@ class WhatsAppService
             $price = $this->tripFlow->calculateCost($trip);
             $session->update(['state' => 'SHOW_PRICE']);
 
+            // Determine template name based on language
+            $templateName = $language === 'es' ? 'trip_cost_confirmation_sp' : 'trip_cost_confirmation';
+
             // Try template first
             $templateSent = $this->metaWhatsApp->sendTripCostConfirmation(
                 $user->whatsapp_number,
                 [
                     'price' => 'Bs ' . $price,
-                    'pickup' => $trip->origin_url ?? 'Not specified',
-                    'destination' => $trip->destination_url ?? 'Not specified',
-                ]
+                    'pickup' => $trip->origin_url ?? ($language === 'es' ? 'No especificado' : 'Not specified'),
+                    'destination' => $trip->destination_url ?? ($language === 'es' ? 'No especificado' : 'Not specified'),
+                ],
+                $templateName
             );
 
             if (!$templateSent) {
                 // Fallback to AI-generated message
                 $history = $this->getConversationHistory($session->id, $user->id);
-                $context = $this->buildContext($session, $user);
+                $context = $this->buildContext($session, $user, $language);
                 $aiResponse = $this->openAI->generateResponse($history, $context);
 
-                $this->sendToUser($user, $aiResponse['message'], $session->id, $trip->id);
+                $this->sendToUser($user, $aiResponse['message'], $session->id, $trip->id, $language);
             } else {
                 $this->logMessage($session->id, $trip->id, 'system', 0, "Price shown: Bs {$price}");
             }
@@ -354,84 +365,97 @@ class WhatsAppService
             $trip->update(['price' => $fallbackPrice, 'status' => 'priced']);
             $session->update(['state' => 'SHOW_PRICE']);
 
-            $this->sendToUser(
-                $user,
-                "The service costs Bs {$fallbackPrice}.\n\nWould you like us to assign a driver?",
-                $session->id,
-                $trip->id
-            );
+            $msg = $language === 'es'
+                ? "El servicio cuesta Bs {$fallbackPrice}.\n\n¿Te gustaría que asignemos un conductor?"
+                : "The service costs Bs {$fallbackPrice}.\n\nWould you like us to assign a driver?";
+
+            $this->sendToUser($user, $msg, $session->id, $trip->id, $language);
         }
     }
 
     /**
      * Handle SHOW_PRICE state - Get user confirmation
      */
-    protected function handleShowPrice($session, $user, string $message): void
+    protected function handleShowPrice($session, $user, string $message, string $language = 'en'): void
     {
         // Use AI to understand confirmation
         $history = $this->getConversationHistory($session->id, $user->id);
-        $context = $this->buildContext($session, $user);
+        $context = $this->buildContext($session, $user, $language);
         $aiResponse = $this->openAI->generateResponse($history, $context);
 
         // Check AI action first
         if (!empty($aiResponse['action'])) {
-            if ($aiResponse['action'] === 'confirm_booking' ||
+            if (
+                $aiResponse['action'] === 'confirm_booking' ||
                 $aiResponse['action'] === 'set_service' ||
-                (!empty($aiResponse['confirmed']) && $aiResponse['confirmed'] === true)) {
+                (!empty($aiResponse['confirmed']) && $aiResponse['confirmed'] === true)
+            ) {
 
                 $session->update(['state' => 'ASK_INSTRUCTIONS']);
 
                 $responseMessage = $aiResponse['message'] ??
-                    "Would you like to send any instructions to the driver? (Type instructions or 'No')";
+                    ($language === 'es' ? "¿Te gustaría enviar alguna instrucción al conductor? (Escribe instrucciones o 'No')" : "Would you like to send any instructions to the driver? (Type instructions or 'No')");
 
-                $this->sendToUser($user, $responseMessage, $session->id, $session->trip_id);
+                $this->sendToUser($user, $responseMessage, $session->id, $session->trip_id, $language);
                 return;
             }
 
             if ($aiResponse['action'] === 'cancel') {
-                $this->handleCancel($session, $user);
+                $this->handleCancel($session, $user, $language);
                 return;
             }
         }
 
         // Fallback to keyword matching
         $response = strtolower(trim($message));
+        $yesKeywords = $language === 'es'
+            ? ['sí', 'si', 'ok', 'claro', 'vale', 'ya', 's', 'yes', 'reservar', 'confirmar', 'tomar']
+            : ['yes', 'si', 'sí', 'ok', 'sure', 'ya', 'yep', 'yeah', 'book', 'confirm'];
 
-        if (in_array($response, ['yes', 'si', 'sí', 'ok', 'sure', 'ya', 'yep', 'yeah', 'book', 'confirm'])) {
+        $noKeywords = $language === 'es'
+            ? ['no', 'nope', 'cancelar', 'no gracias', 'nah', 'rechazar', 'n']
+            : ['no', 'nope', 'cancel', 'no thanks', 'nah', 'reject'];
+
+        if (in_array($response, $yesKeywords) || $this->containsAny($response, $yesKeywords)) {
             $session->update(['state' => 'ASK_INSTRUCTIONS']);
 
             $responseMessage = $aiResponse['message'] ??
-                "Would you like to send any instructions to the driver? (Type instructions or 'No')";
+                ($language === 'es' ? "¿Te gustaría enviar alguna instrucción al conductor? (Escribe instrucciones o 'No')" : "Would you like to send any instructions to the driver? (Type instructions or 'No')");
 
-            $this->sendToUser($user, $responseMessage, $session->id, $session->trip_id);
+            $this->sendToUser($user, $responseMessage, $session->id, $session->trip_id, $language);
             return;
         }
 
-        if (in_array($response, ['no', 'nope', 'cancel', 'no thanks', 'nah', 'reject'])) {
-            $this->handleCancel($session, $user);
+        if (in_array($response, $noKeywords) || $this->containsAny($response, $noKeywords)) {
+            $this->handleCancel($session, $user, $language);
             return;
         }
 
         // Unclear response - ask again with AI
-        $responseMessage = $aiResponse['message'] ?? "Please reply Yes to book a driver or No to cancel.";
-        $this->sendToUser($user, $responseMessage, $session->id, $session->trip_id);
+        $responseMessage = $aiResponse['message'] ?? ($language === 'es' ? "Por favor responde Sí para reservar un conductor o No para cancelar." : "Please reply Yes to book a driver or No to cancel.");
+        $this->sendToUser($user, $responseMessage, $session->id, $session->trip_id, $language);
     }
 
     /**
      * Handle ASK_INSTRUCTIONS state - Get optional instructions
      */
-    protected function handleAskInstructions($session, $user, string $message): void
+    protected function handleAskInstructions($session, $user, string $message, string $language = 'en'): void
     {
         $trip = Trip::find($session->trip_id);
         if (!$trip) {
-            $this->sendToUser($user, "Error: Trip not found. Please type 'reset' to start over.", $session->id);
+            $errorMsg = $language === 'es' ? "Error: Viaje no encontrado. Escribe 'reiniciar' para empezar de nuevo." : "Error: Trip not found. Please type 'reset' to start over.";
+            $this->sendToUser($user, $errorMsg, $session->id, null, $language);
             return;
         }
 
         $text = strtolower(trim($message));
 
         // Check if user provided actual instructions or declined
-        if (!in_array($text, ['no', 'nope', 'none', 'nothing', 'na', 'no instructions'])) {
+        $declineKeywords = $language === 'es'
+            ? ['no', 'nada', 'ninguna', 'no hay', 'sin instrucciones', 'no instrucciones']
+            : ['no', 'nope', 'none', 'nothing', 'na', 'no instructions'];
+
+        if (!in_array($text, $declineKeywords)) {
             $trip->update(['instructions' => $message]);
             Log::info('Instructions saved', ['trip_id' => $trip->id, 'instructions' => $message]);
         }
@@ -440,7 +464,7 @@ class WhatsAppService
 
         // Broadcast to drivers
         try {
-            $this->driverService->broadcastToDrivers($trip);
+            $this->driverService->broadcastToDrivers($trip, $language);
             Log::info('Driver broadcast initiated', ['trip_id' => $trip->id]);
         } catch (\Exception $e) {
             Log::error('Driver broadcast failed', ['error' => $e->getMessage()]);
@@ -448,22 +472,23 @@ class WhatsAppService
 
         // Use AI to inform user
         $history = $this->getConversationHistory($session->id, $user->id);
-        $context = $this->buildContext($session, $user);
+        $context = $this->buildContext($session, $user, $language);
         $aiResponse = $this->openAI->generateResponse($history, $context);
 
-        $responseMessage = $aiResponse['message'] ?? "Searching for a driver... Please hold on a moment. 🚗";
-        $this->sendToUser($user, $responseMessage, $session->id, $trip->id);
+        $responseMessage = $aiResponse['message'] ?? ($language === 'es' ? "Buscando un conductor... Por favor espera un momento. 🚗" : "Searching for a driver... Please hold on a moment. 🚗");
+        $this->sendToUser($user, $responseMessage, $session->id, $trip->id, $language);
     }
 
     /**
      * Handle SEARCHING_DRIVER state - Wait for driver assignment
      */
-    protected function handleSearchingDriver($session, $user, string $message): void
+    protected function handleSearchingDriver($session, $user, string $message, string $language = 'en'): void
     {
         $trip = Trip::find($session->trip_id);
 
         if (!$trip) {
-            $this->sendToUser($user, "Error: Trip not found.", $session->id);
+            $errorMsg = $language === 'es' ? "Error: Viaje no encontrado." : "Error: Trip not found.";
+            $this->sendToUser($user, $errorMsg, $session->id, null, $language);
             return;
         }
 
@@ -481,44 +506,52 @@ class WhatsAppService
             }
 
             // Re-process in new state
-            $this->handleStateMachine($session, $user, ['text' => $message, 'location' => null]);
+            $this->handleStateMachine($session, $user, ['text' => $message, 'location' => null], $language);
             return;
         }
 
         // Handle user cancel command
         $text = strtolower(trim($message));
-        if (in_array($text, ['cancel', 'stop', 'abort', 'end'])) {
-            $this->handleCancel($session, $user);
+        $cancelKeywords = $language === 'es' ? ['cancelar', 'detener', 'abortar', 'terminar', 'cancel'] : ['cancel', 'stop', 'abort', 'end'];
+
+        if (in_array($text, $cancelKeywords)) {
+            $this->handleCancel($session, $user, $language);
             return;
         }
 
         // Check status command
-        if ($text === 'status') {
-            $status = $this->getTripStatus($session->trip_id, $session->flow_type);
-            $this->sendToUser($user, $status, $session->id, $session->trip_id);
+        $statusKeywords = $language === 'es' ? ['estado', 'status', 'situación'] : ['status', 'estado'];
+        if (in_array($text, $statusKeywords)) {
+            $status = $this->getTripStatus($session->trip_id, $session->flow_type, $language);
+            $this->sendToUser($user, $status, $session->id, $session->trip_id, $language);
             return;
         }
 
         // Still searching - use AI to keep user informed
         $history = $this->getConversationHistory($session->id, $user->id);
-        $context = $this->buildContext($session, $user);
+        $context = $this->buildContext($session, $user, $language);
         $aiResponse = $this->openAI->generateResponse($history, $context);
 
-        $responseMessage = $aiResponse['message'] ?? "Still searching for available drivers... 🚗\n\n(Type 'cancel' to stop)";
-        $this->sendToUser($user, $responseMessage, $session->id, $trip->id);
+        $fallbackMsg = $language === 'es'
+            ? "Buscando conductores disponibles... 🚗\n\n(Escribe 'cancelar' para detener)"
+            : "Still searching for available drivers... 🚗\n\n(Type 'cancel' to stop)";
+
+        $responseMessage = $aiResponse['message'] ?? $fallbackMsg;
+        $this->sendToUser($user, $responseMessage, $session->id, $trip->id, $language);
     }
 
     /**
      * Handle DRIVER_ASSIGNED state - Driver has been assigned
      */
-    protected function handleDriverAssigned($session, $user, string $message): void
+    protected function handleDriverAssigned($session, $user, string $message, string $language = 'en'): void
     {
         $text = strtolower(trim($message));
 
         // Check for status request
-        if ($text === 'status') {
-            $status = $this->getTripStatus($session->trip_id, $session->flow_type);
-            $this->sendToUser($user, $status, $session->id, $session->trip_id);
+        $statusKeywords = $language === 'es' ? ['estado', 'status', 'situación'] : ['status', 'estado'];
+        if (in_array($text, $statusKeywords)) {
+            $status = $this->getTripStatus($session->trip_id, $session->flow_type, $language);
+            $this->sendToUser($user, $status, $session->id, $session->trip_id, $language);
             return;
         }
 
@@ -528,13 +561,13 @@ class WhatsAppService
         if ($trip) {
             if ($trip->status === 'en_route') {
                 $session->update(['state' => 'DRIVER_EN_ROUTE']);
-                $this->handleDriverEnRoute($session, $user, $message);
+                $this->handleDriverEnRoute($session, $user, $message, $language);
                 return;
             }
 
             if ($trip->status === 'arrived') {
                 $session->update(['state' => 'ARRIVED']);
-                $this->handleArrived($session, $user, $message);
+                $this->handleArrived($session, $user, $message, $language);
                 return;
             }
 
@@ -546,19 +579,20 @@ class WhatsAppService
                 $user->whatsapp_number,
                 $session->flow_type ?? $trip->service_type,
                 [
-                    'driver_name' => $driver?->user?->name ?? 'Driver',
-                    'vehicle_type' => $vehicle?->type ?? 'Car',
+                    'driver_name' => $driver?->user?->name ?? ($language === 'es' ? 'Conductor' : 'Driver'),
+                    'vehicle_type' => $vehicle?->type ?? ($language === 'es' ? 'Auto' : 'Car'),
                     'plate_number' => $vehicle?->plate_number ?? 'N/A',
-                    'origin' => $trip->origin_url ?? 'Not specified',
-                    'destination' => $trip->destination_url ?? 'Not specified',
+                    'origin' => $trip->origin_url ?? ($language === 'es' ? 'No especificado' : 'Not specified'),
+                    'destination' => $trip->destination_url ?? ($language === 'es' ? 'No especificado' : 'Not specified'),
                     'price' => 'Bs ' . ($trip->price ?? '0'),
-                ]
+                ],
+                $language
             );
 
             if (!$templateSent) {
                 // Fallback to formatted message
-                $msg = $this->formatDriverAssignedMessage($trip, $session->flow_type ?? $trip->service_type);
-                $this->sendToUser($user, $msg, $session->id, $trip->id);
+                $msg = $this->formatDriverAssignedMessage($trip, $session->flow_type ?? $trip->service_type, $language);
+                $this->sendToUser($user, $msg, $session->id, $trip->id, $language);
             } else {
                 $this->logMessage($session->id, $trip->id, 'system', 0, 'Driver assigned notification sent');
             }
@@ -568,13 +602,14 @@ class WhatsAppService
     /**
      * Handle DRIVER_EN_ROUTE state - Driver is on the way
      */
-    protected function handleDriverEnRoute($session, $user, string $message): void
+    protected function handleDriverEnRoute($session, $user, string $message, string $language = 'en'): void
     {
         $text = strtolower(trim($message));
 
-        if ($text === 'status') {
-            $status = $this->getTripStatus($session->trip_id, $session->flow_type);
-            $this->sendToUser($user, $status, $session->id, $session->trip_id);
+        $statusKeywords = $language === 'es' ? ['estado', 'status', 'situación'] : ['status', 'estado'];
+        if (in_array($text, $statusKeywords)) {
+            $status = $this->getTripStatus($session->trip_id, $session->flow_type, $language);
+            $this->sendToUser($user, $status, $session->id, $session->trip_id, $language);
             return;
         }
 
@@ -583,81 +618,91 @@ class WhatsAppService
         // Check if driver arrived
         if ($trip && $trip->status === 'arrived') {
             $session->update(['state' => 'ARRIVED']);
-            $this->handleArrived($session, $user, $message);
+            $this->handleArrived($session, $user, $message, $language);
             return;
         }
 
         // Check if trip started (shouldn't happen but handle gracefully)
         if ($trip && $trip->status === 'in_progress') {
             $session->update(['state' => 'COMPLETED']);
-            $this->handleCompleted($session, $user);
+            $this->handleCompleted($session, $user, $language);
             return;
         }
 
         // Use AI for status update
         $history = $this->getConversationHistory($session->id, $user->id);
-        $context = $this->buildContext($session, $user);
+        $context = $this->buildContext($session, $user, $language);
         $aiResponse = $this->openAI->generateResponse($history, $context);
 
-        $responseMessage = $aiResponse['message'] ?? "Your driver is approaching. Send 'status' for updates. 📍";
-        $this->sendToUser($user, $responseMessage, $session->id, $session->trip_id);
+        $fallbackMsg = $language === 'es'
+            ? "Tu conductor se está acercando. Envía 'estado' para actualizaciones. 📍"
+            : "Your driver is approaching. Send 'status' for updates. 📍";
+
+        $responseMessage = $aiResponse['message'] ?? $fallbackMsg;
+        $this->sendToUser($user, $responseMessage, $session->id, $trip->id, $language);
     }
 
     /**
      * Handle ARRIVED state - Driver at pickup
      */
-    protected function handleArrived($session, $user, string $message): void
+    protected function handleArrived($session, $user, string $message, string $language = 'en'): void
     {
         $trip = Trip::find($session->trip_id);
 
         // Check if trip has started
         if ($trip && $trip->status === 'in_progress') {
             $session->update(['state' => 'COMPLETED']);
-            $this->handleCompleted($session, $user);
+            $this->handleCompleted($session, $user, $language);
             return;
         }
 
         // Use AI to inform user
         $history = $this->getConversationHistory($session->id, $user->id);
-        $context = $this->buildContext($session, $user);
+        $context = $this->buildContext($session, $user, $language);
         $aiResponse = $this->openAI->generateResponse($history, $context);
 
-        $responseMessage = $aiResponse['message'] ?? "Your driver has arrived. Please meet at the pickup location. ✅";
-        $this->sendToUser($user, $responseMessage, $session->id, $session->trip_id);
+        $fallbackMsg = $language === 'es'
+            ? "Tu conductor ha llegado. Por favor encuentra la ubicación de recogida. ✅"
+            : "Your driver has arrived. Please meet at the pickup location. ✅";
+
+        $responseMessage = $aiResponse['message'] ?? $fallbackMsg;
+        $this->sendToUser($user, $responseMessage, $session->id, $trip->id, $language);
     }
 
     /**
      * Handle COMPLETED state - Trip finished
      */
-    protected function handleCompleted($session, $user): void
+    protected function handleCompleted($session, $user, string $language = 'en'): void
     {
         $trip = Trip::find($session->trip_id);
 
         if (!$trip) {
-            $this->sendToUser($user, "Trip completed. Thank you!", $session->id);
+            $msg = $language === 'es' ? "Viaje completado. ¡Gracias!" : "Trip completed. Thank you!";
+            $this->sendToUser($user, $msg, $session->id, null, $language);
             $session->update(['state' => 'COMPLETED']);
             return;
         }
 
         // Get driver details
         $driver = Driver::with('user')->find($trip->driver_id);
-        $driverName = $driver?->user?->name ?? 'Not assigned';
+        $driverName = $driver?->user?->name ?? ($language === 'es' ? 'No asignado' : 'Not assigned');
 
         // Send completion notification
         $templateSent = $this->metaWhatsApp->sendCompletedNotification(
-            $user->whatsapp_number,
+            $trip->customer->whatsapp_number,
             $session->flow_type ?? $trip->service_type,
             [
                 'pickup' => $trip->origin_url ?? 'N/A',
                 'destination' => $trip->destination_url ?? 'N/A',
                 'price' => $trip->price ?? '0',
                 'drivername' => $driverName,
-            ]
+            ],
+            $language
         );
 
         if (!$templateSent) {
-            $message = $this->formatFinalSummary($trip, $session->flow_type ?? $trip->service_type);
-            $this->sendToUser($user, $message, $session->id, $trip->id);
+            $message = $this->formatFinalSummary($trip, $session->flow_type ?? $trip->service_type, $language);
+            $this->sendToUser($user, $message, $session->id, $trip->id, $language);
         } else {
             $this->logMessage($session->id, $trip->id, 'system', 0, 'Service completed notification sent');
         }
@@ -669,10 +714,10 @@ class WhatsAppService
     /**
      * Handle unknown state
      */
-    protected function handleUnknownState($session, $user): void
+    protected function handleUnknownState($session, $user, string $language = 'en'): void
     {
         Log::warning('Unknown state encountered', ['state' => $session->state, 'session_id' => $session->id]);
-        $this->handleReset($session, $user);
+        $this->handleReset($session, $user, $language);
     }
 
     /**
@@ -693,7 +738,7 @@ class WhatsAppService
 
     // ============ HELPER METHODS ============
 
-    protected function buildContext($session, $user): array
+    protected function buildContext($session, $user, string $language = 'en'): array
     {
         $trip = $session->trip_id ? Trip::find($session->trip_id) : null;
 
@@ -702,8 +747,8 @@ class WhatsAppService
             $driver = Driver::with('user')->find($trip->driver_id);
             $vehicle = \App\Models\Vehicle::where('driver_id', $trip->driver_id)->first();
             $driverInfo = [
-                'name' => $driver?->user?->name ?? 'Driver',
-                'vehicle' => $vehicle?->type ?? 'Car',
+                'name' => $driver?->user?->name ?? ($language === 'es' ? 'Conductor' : 'Driver'),
+                'vehicle' => $vehicle?->type ?? ($language === 'es' ? 'Auto' : 'Car'),
                 'plate' => $vehicle?->plate_number ?? 'N/A'
             ];
         }
@@ -716,10 +761,11 @@ class WhatsAppService
             'price' => $trip?->price,
             'driver' => $driverInfo ? implode(', ', $driverInfo) : null,
             'user_name' => $user->name,
+            'language' => $language,
         ];
     }
 
-    protected function handleCancel($session, $user): void
+    protected function handleCancel($session, $user, string $language = 'en'): void
     {
         if ($session->trip_id) {
             Trip::where('id', $session->trip_id)->update(['status' => 'cancelled']);
@@ -728,14 +774,18 @@ class WhatsAppService
 
         // Use AI for cancellation message
         $history = $this->getConversationHistory($session->id, $user->id);
-        $context = $this->buildContext($session, $user);
+        $context = $this->buildContext($session, $user, $language);
         $aiResponse = $this->openAI->generateResponse($history, $context);
 
-        $responseMessage = $aiResponse['message'] ?? "Your request has been cancelled. Send 'reset' to start over.";
-        $this->sendToUser($user, $responseMessage, $session->id);
+        $fallbackMsg = $language === 'es'
+            ? "Tu solicitud ha sido cancelada. Envía 'reiniciar' para empezar de nuevo."
+            : "Your request has been cancelled. Send 'reset' to start over.";
+
+        $responseMessage = $aiResponse['message'] ?? $fallbackMsg;
+        $this->sendToUser($user, $responseMessage, $session->id, null, $language);
     }
 
-    protected function handleReset($session, $user): void
+    protected function handleReset($session, $user, string $language = 'en'): void
     {
         if ($session->trip_id) {
             Trip::where('id', $session->trip_id)
@@ -749,7 +799,11 @@ class WhatsAppService
             'flow_type' => null
         ]);
 
-        $this->sendToUser($user, "Do you need Taxi 🚗 or Delivery 🚚?", $session->id);
+        $msg = $language === 'es'
+            ? "¿Necesitas Taxi 🚗 o Delivery 🚚?"
+            : "Do you need Taxi 🚗 or Delivery 🚚?";
+
+        $this->sendToUser($user, $msg, $session->id, null, $language);
         Log::info('Session reset', ['session_id' => $session->id]);
     }
 
@@ -854,14 +908,15 @@ class WhatsAppService
             $session = ConversationSession::create([
                 'customer_id' => $userId,
                 'state' => 'START',
-                'flow_type' => null
+                'flow_type' => null,
+                'language' => null
             ]);
         }
 
         return $session;
     }
 
-    protected function sendToUser(User $user, string $message, ?int $conversationId = null, ?int $tripId = null): bool
+    protected function sendToUser(User $user, string $message, ?int $conversationId = null, ?int $tripId = null, string $language = 'en'): bool
     {
         if ($conversationId) {
             $this->logMessage($conversationId, $tripId, 'system', 0, $message);
@@ -872,9 +927,10 @@ class WhatsAppService
 
         // Fallback to template if needed
         if (!$sent) {
+            $templateName = $language === 'es' ? 'service_notification_sp' : 'service_notification';
             $sent = $this->metaWhatsApp->sendTemplateMessage(
                 $user->whatsapp_number,
-                'service_notification',
+                $templateName,
                 [$message]
             );
         }
@@ -899,34 +955,54 @@ class WhatsAppService
         }
     }
 
-    protected function getTripStatus(?int $tripId, ?string $serviceType): string
+    protected function getTripStatus(?int $tripId, ?string $serviceType, string $language = 'en'): string
     {
-        if (!$tripId) return "No active trip found.";
+        if (!$tripId) return $language === 'es' ? "No se encontró viaje activo." : "No active trip found.";
 
         $trip = Trip::find($tripId);
-        if (!$trip) return "Trip not found.";
+        if (!$trip) return $language === 'es' ? "Viaje no encontrado." : "Trip not found.";
 
         $driver = Driver::with('user')->find($trip->driver_id);
         $isCargo = in_array(strtolower($serviceType ?? 'taxi'), ['delivery', 'cargo', 'logistics']);
-        $driverName = $driver?->user?->name ?? ($isCargo ? 'Courier' : 'Driver');
 
-        return match ($trip->status) {
-            'assigned' => "{$driverName} assigned and preparing to leave 🚗",
-            'en_route' => "{$driverName} is on the way to pickup 📍",
-            'arrived' => "{$driverName} has arrived at pickup ✅",
-            'in_progress' => "Trip in progress to destination 🚗",
-            'priced' => "Waiting for your confirmation. Cost: Bs " . ($trip->price ?? '0'),
-            'searching' => "Searching for available drivers... 🚗",
-            default => "Status: {$trip->status}"
-        };
+        if ($language === 'es') {
+            $driverName = $driver?->user?->name ?? ($isCargo ? 'Mensajero' : 'Conductor');
+
+            return match ($trip->status) {
+                'assigned' => "{$driverName} asignado y preparándose 🚗",
+                'en_route' => "{$driverName} está en camino a la recogida 📍",
+                'arrived' => "{$driverName} ha llegado a la recogida ✅",
+                'in_progress' => "Viaje en progreso hacia el destino 🚗",
+                'priced' => "Esperando tu confirmación. Costo: Bs " . ($trip->price ?? '0'),
+                'searching' => "Buscando conductores disponibles... 🚗",
+                default => "Estado: {$trip->status}"
+            };
+        } else {
+            $driverName = $driver?->user?->name ?? ($isCargo ? 'Courier' : 'Driver');
+
+            return match ($trip->status) {
+                'assigned' => "{$driverName} assigned and preparing 🚗",
+                'en_route' => "{$driverName} is on the way to pickup 📍",
+                'arrived' => "{$driverName} has arrived at pickup ✅",
+                'in_progress' => "Trip in progress to destination 🚗",
+                'priced' => "Waiting for your confirmation. Cost: Bs " . ($trip->price ?? '0'),
+                'searching' => "Searching for available drivers... 🚗",
+                default => "Status: {$trip->status}"
+            };
+        }
     }
 
-    protected function normalizeServiceType(string $text): ?string
+    protected function normalizeServiceType(string $text, string $language = 'en'): ?string
     {
         $text = strtolower($text);
 
-        $taxiKeywords = ['taxi', 'car', 'auto', 'cab', 'taksi'];
-        $deliveryKeywords = ['delivery', 'cargo', 'envío', 'envio', 'paquete', 'package', 'mudanza'];
+        $taxiKeywords = $language === 'es'
+            ? ['taxi', 'carro', 'auto', 'automóvil', 'vehículo', 'taksi', 'coche']
+            : ['taxi', 'car', 'auto', 'cab', 'taksi'];
+
+        $deliveryKeywords = $language === 'es'
+            ? ['delivery', 'envío', 'envio', 'paquete', 'mensajería', 'mensajeria', 'entrega', 'mudanza', 'carga']
+            : ['delivery', 'cargo', 'envío', 'envio', 'paquete', 'package', 'mudanza'];
 
         foreach ($taxiKeywords as $keyword) {
             if (str_contains($text, $keyword)) return 'taxi';
@@ -939,51 +1015,96 @@ class WhatsAppService
         return null;
     }
 
-    protected function formatDriverAssignedMessage(Trip $trip, ?string $serviceType = null): string
+    protected function formatDriverAssignedMessage(Trip $trip, ?string $serviceType = null, string $language = 'en'): string
     {
         $driver = Driver::with('user')->find($trip->driver_id);
         $isCargo = in_array(strtolower($serviceType ?? 'taxi'), ['delivery', 'cargo', 'logistics']);
 
         if (!$driver) {
             Log::error('Driver not found for trip', ['trip_id' => $trip->id, 'driver_id' => $trip->driver_id]);
-            return $isCargo ? "Courier assigned. On the way! ✅" : "Driver assigned. On the way! ✅";
+            return $isCargo
+                ? ($language === 'es' ? "Mensajero asignado. ¡En camino! ✅" : "Courier assigned. On the way! ✅")
+                : ($language === 'es' ? "Conductor asignado. ¡En camino! ✅" : "Driver assigned. On the way! ✅");
         }
 
         $vehicle = \App\Models\Vehicle::where('driver_id', $driver->id)->first();
 
-        $roleLabel = $isCargo ? 'Courier' : 'Driver';
-        $vehicleLabel = 'Vehicle';
+        if ($language === 'es') {
+            $roleLabel = $isCargo ? 'Mensajero' : 'Conductor';
+            $vehicleLabel = 'Vehículo';
+            $message = "¡{$roleLabel} asignado! ✅\n" .
+                "Nombre: " . ($driver->user->name ?? $roleLabel) . "\n";
 
-        $message = "{$roleLabel} assigned! ✅\n" .
-            "Name: " . ($driver->user->name ?? $roleLabel) . "\n";
+            if ($vehicle) {
+                $message .= "{$vehicleLabel}: " . ($vehicle->type ?? 'Auto') . "\n" .
+                    "Placa: " . ($vehicle->plate_number ?? 'N/A') . "\n";
+            }
 
-        if ($vehicle) {
-            $message .= "{$vehicleLabel}: " . ($vehicle->type ?? 'Car') . "\n" .
-                "Plate: " . ($vehicle->plate_number ?? 'N/A') . "\n";
+            $message .= "Teléfono: " . ($driver->user->whatsapp_number ?? 'N/A') . "\n\n" .
+                "¡En camino! 😄";
+
+            return $message;
+        } else {
+            $roleLabel = $isCargo ? 'Courier' : 'Driver';
+            $vehicleLabel = 'Vehicle';
+
+            $message = "{$roleLabel} assigned! ✅\n" .
+                "Name: " . ($driver->user->name ?? $roleLabel) . "\n";
+
+            if ($vehicle) {
+                $message .= "{$vehicleLabel}: " . ($vehicle->type ?? 'Car') . "\n" .
+                    "Plate: " . ($vehicle->plate_number ?? 'N/A') . "\n";
+            }
+
+            $message .= "Phone: " . ($driver->user->whatsapp_number ?? 'N/A') . "\n\n" .
+                "On the way! 😄";
+
+            return $message;
         }
-
-        $message .= "Phone: " . ($driver->user->whatsapp_number ?? 'N/A') . "\n\n" .
-            "On the way! 😄";
-
-        return $message;
     }
 
-    protected function formatFinalSummary(Trip $trip, ?string $serviceType = null): string
+    protected function formatFinalSummary(Trip $trip, ?string $serviceType = null, string $language = 'en'): string
     {
-        if (!$trip) return "Trip completed. Thank you!";
+        if (!$trip) return $language === 'es' ? "Viaje completado. ¡Gracias!" : "Trip completed. Thank you!";
 
         $driver = Driver::with('user')->find($trip->driver_id);
         $isCargo = in_array(strtolower($serviceType ?? 'taxi'), ['delivery', 'cargo', 'logistics']);
 
-        $roleLabel = $isCargo ? 'Courier' : 'Driver';
-        $serviceLabel = $isCargo ? 'delivery' : 'trip';
-        $driverName = $driver?->user?->name ?? 'Not assigned';
+        if ($language === 'es') {
+            $roleLabel = $isCargo ? 'Mensajero' : 'Conductor';
+            $serviceLabel = $isCargo ? 'entrega' : 'viaje';
+            $driverName = $driver?->user?->name ?? 'No asignado';
 
-        return "Your {$serviceLabel} has been successfully completed.\n\n" .
-            "Pickup location:\n" . ($trip->origin_url ?? 'N/A') . "\n\n" .
-            "Destination address:\n" . ($trip->destination_url ?? 'N/A') . "\n\n" .
-            "Total amount paid:\nBs " . ($trip->price ?? '0') . "\n\n" .
-            "{$roleLabel} name:\n" . $driverName . "\n\n" .
-            "Thank you for choosing our service.";
+            return "Tu {$serviceLabel} se ha completado exitosamente.\n\n" .
+                "Ubicación de recogida:\n" . ($trip->origin_url ?? 'N/A') . "\n\n" .
+                "Dirección de destino:\n" . ($trip->destination_url ?? 'N/A') . "\n\n" .
+                "Monto total pagado:\nBs " . ($trip->price ?? '0') . "\n\n" .
+                "Nombre del {$roleLabel}:\n" . $driverName . "\n\n" .
+                "Gracias por elegir nuestro servicio.";
+        } else {
+            $roleLabel = $isCargo ? 'Courier' : 'Driver';
+            $serviceLabel = $isCargo ? 'delivery' : 'trip';
+            $driverName = $driver?->user?->name ?? 'Not assigned';
+
+            return "Your {$serviceLabel} has been successfully completed.\n\n" .
+                "Pickup location:\n" . ($trip->origin_url ?? 'N/A') . "\n\n" .
+                "Destination address:\n" . ($trip->destination_url ?? 'N/A') . "\n\n" .
+                "Total amount paid:\nBs " . ($trip->price ?? '0') . "\n\n" .
+                "{$roleLabel} name:\n" . $driverName . "\n\n" .
+                "Thank you for choosing our service.";
+        }
+    }
+
+    /**
+     * Check if string contains any of the keywords
+     */
+    protected function containsAny(string $text, array $keywords): bool
+    {
+        foreach ($keywords as $keyword) {
+            if (str_contains($text, $keyword)) {
+                return true;
+            }
+        }
+        return false;
     }
 }

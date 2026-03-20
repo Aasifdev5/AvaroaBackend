@@ -15,18 +15,23 @@ use Illuminate\Support\Facades\Session;
 class TripController extends Controller
 {
     public function index()
-    {
-        if (!Session::has('LoggedIn')) {
-            return redirect('Userlogin')->with('fail', 'Please login first.');
-        }
-
-        $user_session = User::findOrFail(Session::get('LoggedIn'));
-        $trips = Trip::with(['customer', 'driver', 'quote'])
-            ->latest()
-            ->paginate(15);
-
-        return view('admin.trips.index', compact('trips', 'user_session'));
+{
+    if (!Session::has('LoggedIn')) {
+        return redirect('Userlogin')->with('fail', 'Please login first.');
     }
+
+    $user_session = User::findOrFail(Session::get('LoggedIn'));
+
+   $trips = Trip::with([
+    'customer:id,name',
+    'driver:id,user_id',
+    'driver.user:id,name,whatsapp_number',
+    'driver.vehicles:id,driver_id,plate_number,type',
+    'quote'
+])->latest()->paginate(150);
+
+    return view('admin.trips.index', compact('trips', 'user_session'));
+}
 
     public function create()
     {

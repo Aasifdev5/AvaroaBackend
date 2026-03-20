@@ -43,6 +43,26 @@ class Trip extends Model
         'payment_id',
         'pod_id', // proof of delivery
     ];
+    // Add to Trip model
+    protected $appends = ['status_color'];
+
+    public function getStatusColorAttribute(): string
+    {
+        return match ($this->status) {
+            'NEW' => 'info',
+            'COLLECTING_DATA' => 'secondary',
+            'QUOTED' => 'primary',
+            'CONFIRMED' => 'success',
+            'DISPATCHING' => 'warning',
+            'ASSIGNED' => 'success',
+            'PICKUP' => 'info',
+            'IN_TRIP' => 'primary',
+            'COMPLETED' => 'success',
+            'CANCELLED' => 'danger',
+            'FAILED' => 'dark',
+            default => 'secondary'
+        };
+    }
 
     // Relationships
     public function customer()
@@ -52,7 +72,7 @@ class Trip extends Model
 
     public function driver()
     {
-        return $this->belongsTo(User::class, 'driver_id');
+        return $this->belongsTo(Driver::class, 'driver_id');
     }
 
     public function vehicle()

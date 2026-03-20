@@ -9,6 +9,12 @@ use Illuminate\Support\Facades\Log;
 
 class TripFlowService
 {
+    // Average speed for time estimation (km/h)
+    protected const AVERAGE_SPEED_KMH = 25;
+
+    // Time-based fare rate (Bs per minute)
+    protected const FARE_PER_MINUTE = 1.20;
+
     /**
      * Create a new draft trip
      */
@@ -26,7 +32,8 @@ class TripFlowService
     }
 
     /**
-     * Calculate trip cost with distance estimation
+     * Calculate trip cost with time-based fare (1.20 Bs per minute)
+     * Uses real distance to estimate time, then calculates fare
      */
     public function calculateCost(Trip $trip): float
     {
@@ -41,38 +48,40 @@ class TripFlowService
                 throw new \Exception('Missing pickup or destination');
             }
 
-            // Calculate distance
-            $distance = $this->calculateDistance($trip->origin_url, $trip->destination_url);
+            // Calculate real distance using Google Maps or Haversine
+            $distanceKm = $this->calculateDistance($trip->origin_url, $trip->destination_url);
 
-            // Pricing logic: Base fare + per km rate
-            $baseFare = 15.00;
-            $perKmRate = 5.00;
-            $estimatedPrice = $baseFare + ($distance * $perKmRate);
+            // Calculate estimated time in minutes based on distance and average speed
+            $estimatedMinutes = $this->estimateTime($distanceKm);
 
-            // Round to 2 decimal places
-            $finalPrice = round($estimatedPrice, 2);
+            // Calculate fare: minutes * 1.20 Bs, round up, no decimals
+            $fareRaw = $estimatedMinutes * self::FARE_PER_MINUTE;
+            $finalPrice = ceil($fareRaw); // Always round up, no decimals
 
-            // Update trip with price and distance
+            // Update trip with price, distance, and time
             $trip->update([
                 'price' => $finalPrice,
                 'status' => 'priced',
-                'distance' => round($distance, 2),
-                'eta' => $this->estimateTime($distance)
+                'distance' => round($distanceKm, 2),
+                'eta' => $estimatedMinutes
             ]);
 
             // Create pricing quote record
             PricingQuote::create([
                 'trip_id' => $trip->id,
-                'distance' => round($distance, 2),
-                'duration' => round($distance * 2.5), // Rough estimate: 2.5 min per km
-                'base_fare' => $baseFare,
+                'distance' => round($distanceKm, 2),
+                'duration' => $estimatedMinutes,
+                'base_fare' => 0, // No base fare in time-based system
+                'per_minute_rate' => self::FARE_PER_MINUTE,
                 'total_fare' => $finalPrice,
             ]);
 
-            Log::info('Price calculated successfully', [
+            Log::info('Time-based fare calculated successfully', [
                 'trip_id' => $trip->id,
-                'distance' => $distance,
-                'price' => $finalPrice
+                'distance_km' => $distanceKm,
+                'estimated_minutes' => $estimatedMinutes,
+                'fare_raw' => $fareRaw,
+                'fare_rounded' => $finalPrice
             ]);
 
             return $finalPrice;
@@ -83,11 +92,14 @@ class TripFlowService
                 'error' => $e->getMessage()
             ]);
 
-            // Fallback price
-            $fallbackPrice = 50.00;
+            // Fallback price using minimum time estimate (10 minutes)
+            $fallbackMinutes = 10;
+            $fallbackPrice = ceil($fallbackMinutes * self::FARE_PER_MINUTE); // 12 Bs
+
             $trip->update([
                 'price' => $fallbackPrice,
-                'status' => 'priced'
+                'status' => 'priced',
+                'eta' => $fallbackMinutes
             ]);
 
             return $fallbackPrice;
@@ -134,10 +146,11 @@ class TripFlowService
 
     /**
      * Calculate distance between origin and destination
+     * Uses Google Maps Distance Matrix API first, falls back to Haversine
      */
     protected function calculateDistance(string $origin, string $destination): float
     {
-        // Try Google Maps API first
+        // Try Google Maps Distance Matrix API first for real driving distance
         $apiKey = config('services.google.maps_api_key') ?? env('GOOGLE_MAPS_API_KEY');
 
         $originCoords = $this->extractCoords($origin);
@@ -155,9 +168,19 @@ class TripFlowService
                 if ($response->successful()) {
                     $data = $response->json();
 
+                    // Check if we got valid distance data
                     if (isset($data['rows'][0]['elements'][0]['distance']['value'])) {
                         $meters = $data['rows'][0]['elements'][0]['distance']['value'];
                         $distance = $meters / 1000; // Convert to km
+
+                        // Also get duration from Google if available (in seconds)
+                        if (isset($data['rows'][0]['elements'][0]['duration']['value'])) {
+                            $durationSeconds = $data['rows'][0]['elements'][0]['duration']['value'];
+                            $durationMinutes = ceil($durationSeconds / 60);
+                            Log::info('Google Maps duration available', [
+                                'duration_minutes' => $durationMinutes
+                            ]);
+                        }
 
                         Log::info('Google Maps distance calculated', [
                             'origin' => $originCoords,
@@ -181,23 +204,23 @@ class TripFlowService
 
         // Fallback: Haversine formula for straight-line distance
         if ($originCoords && $destCoords) {
-            $distance = $this->calculateHaversineDistance($originCoords, $destCoords);
+            $straightLineDistance = $this->calculateHaversineDistance($originCoords, $destCoords);
 
-            // Add 30% for actual road distance
-            $adjustedDistance = $distance * 1.3;
+            // Add 30% for actual road distance (more realistic than straight line)
+            $adjustedDistance = $straightLineDistance * 1.3;
 
             Log::info('Haversine distance calculated', [
-                'straight_line' => $distance,
-                'adjusted' => $adjustedDistance
+                'straight_line_km' => $straightLineDistance,
+                'adjusted_km' => $adjustedDistance
             ]);
 
             return $adjustedDistance;
         }
 
-        // Final fallback: mock distance
-        $mockDistance = mt_rand(30, 250) / 10; // 3.0 to 25.0 km
+        // Final fallback: mock distance based on typical urban trip
+        $mockDistance = mt_rand(50, 150) / 10; // 5.0 to 15.0 km (more realistic urban range)
 
-        Log::info('Using mock distance', ['distance' => $mockDistance]);
+        Log::info('Using mock distance fallback', ['distance_km' => $mockDistance]);
 
         return $mockDistance;
     }
@@ -256,23 +279,30 @@ class TripFlowService
     }
 
     /**
-     * Check if string contains valid coordinates
-     */
-    protected function isValidCoordinate(string $str): bool
-    {
-        return preg_match('/^[-+]?([1-8]?\d(\.\d+)?|90(\.0+)?),\s*[-+]?(180(\.0+)?|((1[0-7]\d)|([1-9]?\d))(\.\d+)?)$/', $str) ||
-               preg_match('/q=(-?\d+\.?\d*),(-?\d+\.?\d*)/', $str) ||
-               preg_match('/ll=(-?\d+\.?\d*),(-?\d+\.?\d*)/', $str) ||
-               preg_match('/@(-?\d+\.?\d*),(-?\d+\.?\d*)/', $str);
-    }
-
-    /**
-     * Estimate trip time in minutes
+     * Estimate trip time in minutes based on distance and average speed
+     * Formula: time (hours) = distance (km) / speed (km/h)
+     * Then convert to minutes and round up
      */
     protected function estimateTime(float $distance): int
     {
-        // Average speed 25km/h in city traffic + 5 min buffer
-        return ceil(($distance / 25) * 60) + 5;
+        // Calculate time in hours: distance / speed
+        $timeHours = $distance / self::AVERAGE_SPEED_KMH;
+
+        // Convert to minutes
+        $timeMinutes = $timeHours * 60;
+
+        // Round up to nearest integer (ceil)
+        $estimatedMinutes = (int) ceil($timeMinutes);
+
+        Log::info('Time estimated from distance', [
+            'distance_km' => $distance,
+            'average_speed_kmh' => self::AVERAGE_SPEED_KMH,
+            'time_hours' => $timeHours,
+            'time_minutes_raw' => $timeMinutes,
+            'time_minutes_rounded' => $estimatedMinutes
+        ]);
+
+        return $estimatedMinutes;
     }
 
     /**

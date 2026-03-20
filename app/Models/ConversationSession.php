@@ -12,6 +12,7 @@ class ConversationSession extends Model
     protected $fillable = [
         'customer_id',
         'flow_type',
+        'language',
         'state',
         'missing_data',
         'trip_id',

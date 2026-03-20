@@ -12,6 +12,7 @@ class PricingQuote extends Model
     protected $fillable = [
         'trip_id',
         'distance',
+        'per_minute_rate',
         'duration',
         'base_fare',
         'total_fare',

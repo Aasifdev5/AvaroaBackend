@@ -62,11 +62,11 @@ class DriverAssignmentService
     /**
      * Broadcast trip request to available drivers
      */
-    public function broadcastToDrivers(Trip $trip): void
+    public function broadcastToDrivers(Trip $trip, string $language = 'en'): void
     {
         $trip->update(['status' => 'searching']);
 
-        Log::info('Starting driver broadcast', ['trip_id' => $trip->id]);
+        Log::info('Starting driver broadcast', ['trip_id' => $trip->id, 'language' => $language]);
 
         $drivers = Driver::where('status', 'available')
             ->where(function ($q) {
@@ -87,19 +87,19 @@ class DriverAssignmentService
         ]);
 
         if ($drivers->isEmpty()) {
-            $this->notifyNoDriversAvailable($trip);
+            $this->notifyNoDriversAvailable($trip, $language);
             return;
         }
 
         foreach ($drivers as $driver) {
-            $this->sendRequestToDriver($driver, $trip);
+            $this->sendRequestToDriver($driver, $trip, $language);
         }
     }
 
     /**
      * Send driver request using Meta WhatsApp API template
      */
-    protected function sendRequestToDriver(Driver $driver, Trip $trip): void
+    protected function sendRequestToDriver(Driver $driver, Trip $trip, string $language = 'en'): void
     {
         try {
             $driverRequest = DriverRequest::create([
@@ -145,7 +145,7 @@ class DriverAssignmentService
             if (!$sent) {
                 Log::warning('Template failed, trying regular message', ['driver_id' => $driver->id]);
 
-                $message = $this->buildDriverMessage($trip, $customer);
+                $message = $this->buildDriverMessage($trip, $customer, $language);
                 $sent = $this->metaWhatsApp->sendMessage($phone, $message);
             }
 
@@ -178,7 +178,7 @@ class DriverAssignmentService
     /**
      * Build fallback message for drivers
      */
-    protected function buildDriverMessage(Trip $trip, $customer): string
+    protected function buildDriverMessage(Trip $trip, $customer, string $language = 'en'): string
     {
         $instructions = $trip->instructions ?: 'None';
         $pickup = $trip->origin_url ?? 'Not specified';
@@ -253,15 +253,20 @@ class DriverAssignmentService
                 ->where('status', 'pending')
                 ->update(['status' => 'rejected']);
 
+            // Get language from session
+            $session = ConversationSession::where('trip_id', $trip->id)->first();
+            $language = $session?->language ?? 'en';
+
             // Update conversation session state
-            ConversationSession::where('trip_id', $trip->id)
-                ->update([
+            if ($session) {
+                $session->update([
                     'state' => 'DRIVER_ASSIGNED',
                     'flow_type' => $trip->service_type
                 ]);
+            }
 
             // Notify customer
-            $this->notifyCustomerDriverAssigned($trip, $driver, $vehicle);
+            $this->notifyCustomerDriverAssigned($trip, $driver, $vehicle, $language);
 
             // Notify driver
             $this->metaWhatsApp->sendMessage(
@@ -434,34 +439,53 @@ class DriverAssignmentService
     /**
      * Notify customer that driver has been assigned
      */
-    protected function notifyCustomerDriverAssigned(Trip $trip, Driver $driver, ?Vehicle $vehicle): void
+    protected function notifyCustomerDriverAssigned(Trip $trip, Driver $driver, ?Vehicle $vehicle, string $language = 'en'): void
     {
         $templateSent = $this->metaWhatsApp->sendAssignedNotification(
             $trip->customer->whatsapp_number,
             $trip->service_type,
             [
-                'driver_name' => $driver->user->name ?? 'Driver',
-                'vehicle_type' => $vehicle?->type ?? 'Car',
+                'driver_name' => $driver->user->name ?? ($language === 'es' ? 'Conductor' : 'Driver'),
+                'vehicle_type' => $vehicle?->type ?? ($language === 'es' ? 'Auto' : 'Car'),
                 'plate_number' => $vehicle?->plate_number ?? 'N/A',
-                'origin' => $trip->origin_url ?? 'Not specified',
-                'destination' => $trip->destination_url ?? 'Not specified',
+                'origin' => $trip->origin_url ?? ($language === 'es' ? 'No especificado' : 'Not specified'),
+                'destination' => $trip->destination_url ?? ($language === 'es' ? 'No especificado' : 'Not specified'),
                 'price' => 'Bs ' . ($trip->price ?? '0'),
-            ]
+            ],
+            $language
         );
 
         // Fallback to formatted message
         if (!$templateSent) {
-            $message = "✅ DRIVER ASSIGNED\n" .
-                "👤 Name: " . ($driver->user->name ?? 'Driver') . "\n";
+            $isCargo = in_array(strtolower($trip->service_type ?? 'taxi'), ['delivery', 'cargo', 'logistics']);
 
-            if ($vehicle) {
-                $message .= "🚗 Vehicle: " . ($vehicle->type ?? 'Car') . "\n" .
-                    "📌 Plate: " . ($vehicle->plate_number ?? 'N/A') . "\n";
+            if ($language === 'es') {
+                $roleLabel = $isCargo ? 'Mensajero' : 'Conductor';
+                $message = "✅ {$roleLabel} ASIGNADO\n" .
+                    "Nombre: " . ($driver->user->name ?? $roleLabel) . "\n";
+
+                if ($vehicle) {
+                    $message .= "Vehículo: " . ($vehicle->type ?? 'Auto') . "\n" .
+                        "Placa: " . ($vehicle->plate_number ?? 'N/A') . "\n";
+                }
+
+                $message .= "Teléfono: " . ($driver->user->whatsapp_number ?? 'N/A') . "\n\n" .
+                    "¡En camino! 😄\n\n" .
+                    "Envía 'estado' para actualizaciones";
+            } else {
+                $roleLabel = $isCargo ? 'Courier' : 'Driver';
+                $message = "✅ {$roleLabel} ASSIGNED\n" .
+                    "Name: " . ($driver->user->name ?? $roleLabel) . "\n";
+
+                if ($vehicle) {
+                    $message .= "Vehicle: " . ($vehicle->type ?? 'Car') . "\n" .
+                        "Plate: " . ($vehicle->plate_number ?? 'N/A') . "\n";
+                }
+
+                $message .= "Phone: " . ($driver->user->whatsapp_number ?? 'N/A') . "\n\n" .
+                    "On the way! 😄\n\n" .
+                    "Send 'status' for updates";
             }
-
-            $message .= "📱 Phone: " . ($driver->user->whatsapp_number ?? 'N/A') . "\n\n" .
-                "On the way 😄\n\n" .
-                "Send 'status' for updates";
 
             $this->metaWhatsApp->sendMessage($trip->customer->whatsapp_number, $message);
         }
@@ -470,11 +494,15 @@ class DriverAssignmentService
     /**
      * Notify customer no drivers available
      */
-    protected function notifyNoDriversAvailable(Trip $trip): void
+    protected function notifyNoDriversAvailable(Trip $trip, string $language = 'en'): void
     {
+        $message = $language === 'es'
+            ? "Lo sentimos, no hay conductores disponibles ahora. Por favor intenta de nuevo en unos minutos."
+            : "Sorry, no drivers available right now. Please try again in a few minutes.";
+
         $this->metaWhatsApp->sendMessage(
             $trip->customer->whatsapp_number,
-            "Sorry, no drivers available right now. Please try again in a few minutes."
+            $message
         );
 
         $trip->update(['status' => 'no_drivers']);
@@ -519,11 +547,15 @@ class DriverAssignmentService
             'new' => $status
         ]);
 
+        // Get language from session
+        $session = ConversationSession::where('trip_id', $tripId)->first();
+        $language = $session?->language ?? 'en';
+
         // Send appropriate message to customer
         $customerMessage = match ($status) {
-            'en_route' => "🚗 Your driver is on the way to pickup location",
-            'arrived' => "📍 Your driver has arrived at pickup location",
-            'in_progress' => "✅ Trip started! Heading to destination.",
+            'en_route' => $language === 'es' ? "🚗 Tu conductor está en camino a la recogida" : "🚗 Your driver is on the way to pickup location",
+            'arrived' => $language === 'es' ? "📍 Tu conductor ha llegado a la recogida" : "📍 Your driver has arrived at pickup location",
+            'in_progress' => $language === 'es' ? "✅ ¡Viaje iniciado! Yendo al destino." : "✅ Trip started! Heading to destination.",
             'completed' => null, // Handled separately
             default => null
         };
@@ -541,27 +573,26 @@ class DriverAssignmentService
             default => null
         };
 
-        if ($sessionState) {
-            ConversationSession::where('trip_id', $tripId)
-                ->update([
-                    'state' => $sessionState,
-                    'flow_type' => $trip->service_type
-                ]);
+        if ($sessionState && $session) {
+            $session->update([
+                'state' => $sessionState,
+                'flow_type' => $trip->service_type
+            ]);
         }
 
         // Send completion summary
         if ($status === 'completed') {
-            $this->sendFinalSummary($trip);
+            $this->sendFinalSummary($trip, $language);
         }
     }
 
     /**
      * Send final trip summary to customer
      */
-    protected function sendFinalSummary(Trip $trip): void
+    protected function sendFinalSummary(Trip $trip, string $language = 'en'): void
     {
         $driver = Driver::find($trip->driver_id);
-        $driverName = $driver?->user?->name ?? 'Not assigned';
+        $driverName = $driver?->user?->name ?? ($language === 'es' ? 'No asignado' : 'Not assigned');
 
         $templateSent = $this->metaWhatsApp->sendCompletedNotification(
             $trip->customer->whatsapp_number,
@@ -571,19 +602,34 @@ class DriverAssignmentService
                 'destination' => $trip->destination_url ?? 'N/A',
                 'price' => $trip->price ?? '0',
                 'drivername' => $driverName,
-            ]
+            ],
+            $language
         );
 
         if (!$templateSent) {
             $isCargo = in_array(strtolower($trip->service_type ?? 'taxi'), ['delivery', 'cargo', 'logistics']);
-            $serviceLabel = $isCargo ? 'delivery' : 'trip';
 
-            $message = "🚚 {$serviceLabel} completed\n" .
-                "📍 Pickup: " . ($trip->origin_url ?? 'N/A') . "\n" .
-                "🏁 Destination: " . ($trip->destination_url ?? 'N/A') . "\n" .
-                "💰 Cost: Bs " . ($trip->price ?? '0') . "\n" .
-                "👤 Driver: {$driverName}\n\n" .
-                "Thank you for trusting us!";
+            if ($language === 'es') {
+                $serviceLabel = $isCargo ? 'entrega' : 'viaje';
+                $roleLabel = $isCargo ? 'Mensajero' : 'Conductor';
+
+                $message = "🚚 {$serviceLabel} completada\n" .
+                    "📍 Recogida: " . ($trip->origin_url ?? 'N/A') . "\n" .
+                    "🏁 Destino: " . ($trip->destination_url ?? 'N/A') . "\n" .
+                    "💰 Costo: Bs " . ($trip->price ?? '0') . "\n" .
+                    "👤 {$roleLabel}: {$driverName}\n\n" .
+                    "¡Gracias por confiar en nosotros!";
+            } else {
+                $serviceLabel = $isCargo ? 'delivery' : 'trip';
+                $roleLabel = $isCargo ? 'Courier' : 'Driver';
+
+                $message = "🚚 {$serviceLabel} completed\n" .
+                    "📍 Pickup: " . ($trip->origin_url ?? 'N/A') . "\n" .
+                    "🏁 Destination: " . ($trip->destination_url ?? 'N/A') . "\n" .
+                    "💰 Cost: Bs " . ($trip->price ?? '0') . "\n" .
+                    "👤 {$roleLabel}: {$driverName}\n\n" .
+                    "Thank you for trusting us!";
+            }
 
             $this->metaWhatsApp->sendMessage($trip->customer->whatsapp_number, $message);
         }
