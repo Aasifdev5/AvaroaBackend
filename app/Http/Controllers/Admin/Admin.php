@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Helpers\FirebaseHelper;
 use App\Http\Controllers\Controller;
-
+use Illuminate\Support\Facades\Auth;
 use App\Mail\SendMailreset;
 use App\Models\BackgroundCertificate;
 
@@ -34,7 +34,7 @@ use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
-use Kreait\Firebase\Auth;
+
 
 
 
@@ -96,37 +96,36 @@ class Admin extends Controller
 
     public function login(Request $request)
     {
-        $user = new user();
         $request->validate([
             'email' => 'required',
             'password' => 'required'
-
         ]);
 
-        $data = user::where('email', $request->email)->first();
-        // print_r($data->password);
+        $user = User::where('email', $request->email)->first();
 
-        // die;
-        if ($data) {
-            if (FacadesHash::check($request->password, $data->password)) {
-
-                $session = $request->session()->all();
-                $data->update(['is_online' => 1, 'last_seen' => Carbon::now()]);
-                session()->put('LoggedIn', $data->id);
-                session()->put('LoggedInTimestamp', now());
-
-                $request->session()->put('user_session', $data);
-                if ($data->is_super_admin == 1) {
-                    return redirect('admin/dashboard');
-                } else {
-                    return redirect()->route('clients.index');
-                }
-            } else {
-                return back()->with('fail', 'Password does not match');
-            }
-        } else {
-            return back()->with('fail', 'Email is not register');
+        if (!$user) {
+            return back()->with('fail', 'Email is not registered');
         }
+
+        if (!Hash::check($request->password, $user->password)) {
+            return back()->with('fail', 'Password does not match');
+        }
+
+        // ✅ IMPORTANT (THIS FIXES user_id in sessions)
+        Auth::login($user);
+
+        // Optional custom session
+        session()->put('LoggedIn', $user->id);
+
+        $user->update([
+            'is_online' => 1,
+            'last_seen' => now()
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'redirect' => url('admin/dashboard')
+        ]);
     }
     public function getMessages()
     {
@@ -736,40 +735,31 @@ class Admin extends Controller
     }
     public function unlocked(Request $request)
     {
-        // Validate the password input
         $request->validate([
             'password' => 'required',
         ]);
 
-        // Retrieve the user using query builder
-        $user = DB::table('users')->where('custom_password', $request->password)->first();
+        $user = User::where('custom_password', $request->password)->first();
 
-        // Check if the user exists
-        if ($user) {
-            // Check the password against the stored hashed password
-            if (FacadesHash::check($request->password, $user->password)) {
-                // Manually update user status to online and last seen time
-                DB::table('users')
-                    ->where('id', $user->id)
-                    ->update([
-                        'is_online' => 1,
-                        'last_seen' => Carbon::now(),
-                    ]);
-
-                // Store the user id in the session as "LoggedIn"
-                session()->put('LoggedIn', $user->id);
-                session()->put('LoggedInTimestamp', now());
-                $request->session()->put('user_session', $user);
-                // Redirect to the dashboard
-                return redirect('admin/dashboard');
-            } else {
-                // Password is incorrect, show failure message
-                return back()->with('fail', 'Password does not match.');
-            }
+        if (!$user) {
+            return back()->with('fail', 'User not found.');
         }
 
-        // User not found, show failure message
-        return back()->with('fail', 'User not found.');
+        if (!Hash::check($request->password, $user->password)) {
+            return back()->with('fail', 'Password does not match.');
+        }
+
+        // ✅ IMPORTANT
+        Auth::login($user);
+
+        session()->put('LoggedIn', $user->id);
+
+        $user->update([
+            'is_online' => 1,
+            'last_seen' => now(),
+        ]);
+
+        return redirect('admin/dashboard');
     }
     public function bulkDelete(Request $request)
     {
