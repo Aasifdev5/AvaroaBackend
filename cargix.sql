@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Mar 20, 2026 at 01:04 PM
+-- Generation Time: Mar 23, 2026 at 05:58 AM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -1042,7 +1042,13 @@ INSERT INTO `messages` (`id`, `conversation_id`, `trip_id`, `sender_type`, `send
 (560, 1, 19, 'customer', 14, 'Las brisas', 'text', 'sent', NULL, '2026-03-20 11:06:40', '2026-03-20 11:06:40'),
 (561, 1, 19, 'system', 0, '¡Genial! Déjame calcular el costo para ti. Un momento por favor.', 'text', 'sent', NULL, '2026-03-20 11:06:43', '2026-03-20 11:06:43'),
 (562, 2, 18, 'customer', 11, 'Delivery', 'text', 'sent', NULL, '2026-03-20 11:54:35', '2026-03-20 11:54:35'),
-(563, 2, 18, 'system', 0, 'Your delivery is confirmed! A refrigerator will be picked up from Shanti Furniture and Electronics and delivered to Takliwala Glass House. 🚚', 'text', 'sent', NULL, '2026-03-20 11:54:40', '2026-03-20 11:54:40');
+(563, 2, 18, 'system', 0, 'Your delivery is confirmed! A refrigerator will be picked up from Shanti Furniture and Electronics and delivered to Takliwala Glass House. 🚚', 'text', 'sent', NULL, '2026-03-20 11:54:40', '2026-03-20 11:54:40'),
+(564, 1, 19, 'customer', 14, 'delivery', 'text', 'sent', NULL, '2026-03-20 12:37:22', '2026-03-20 12:37:22'),
+(565, 1, 19, 'system', 0, '¡No hay problema! ¿Dónde te recogemos? 📍', 'text', 'sent', NULL, '2026-03-20 12:37:26', '2026-03-20 12:37:26'),
+(566, 1, 19, 'customer', 14, 'hola', 'text', 'sent', NULL, '2026-03-20 14:43:20', '2026-03-20 14:43:20'),
+(567, 1, 19, 'system', 0, '¡Hola! ¿Necesitas Taxi 🚗 o Delivery 🚚?', 'text', 'sent', NULL, '2026-03-20 14:43:25', '2026-03-20 14:43:25'),
+(568, 1, 19, 'customer', 14, 'delivery', 'text', 'sent', NULL, '2026-03-20 14:43:36', '2026-03-20 14:43:36'),
+(569, 1, 19, 'system', 0, '¡Perfecto! ¿Dónde te recogemos? 📍', 'text', 'sent', NULL, '2026-03-20 14:43:40', '2026-03-20 14:43:40');
 
 -- --------------------------------------------------------
 
@@ -1204,7 +1210,8 @@ INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES
 (96, '2026_01_31_111325_create_pricing_rules_table', 58),
 (97, '2026_01_31_121219_make_location_fields_nullable_in_trips', 59),
 (98, '2026_02_06_212555_create_driver_requests_table', 60),
-(99, '2026_02_06_220030_fix_pricing_quotes_table', 61);
+(99, '2026_02_06_220030_fix_pricing_quotes_table', 61),
+(100, '2026_03_20_205025_create_sessions_table', 62);
 
 -- --------------------------------------------------------
 
@@ -1657,6 +1664,21 @@ CREATE TABLE `referral_settings` (
 
 INSERT INTO `referral_settings` (`id`, `referral_enabled`, `referral_bonus_amount`, `bonus_currency`, `bonus_type`, `referral_percentage`, `minimum_deposit_for_bonus`, `bonus_expiry_days`, `max_referrals_per_user`, `terms_conditions`, `created_at`, `updated_at`) VALUES
 (1, 1, 500.00, 'INR', 'fixed', 10.00, 1000, 30, 0, 'Get ₹500 bonus for every friend you refer who deposits minimum ₹1000. Bonus expires in 30 days. Only for Indian users.', '2025-11-30 22:15:06', '2025-11-30 22:15:06');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `sessions`
+--
+
+CREATE TABLE `sessions` (
+  `id` varchar(255) NOT NULL,
+  `user_id` bigint(20) UNSIGNED DEFAULT NULL,
+  `ip_address` varchar(45) DEFAULT NULL,
+  `user_agent` text DEFAULT NULL,
+  `payload` longtext NOT NULL,
+  `last_activity` int(11) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
@@ -2293,6 +2315,7 @@ CREATE TABLE `trips` (
   `destination_url` varchar(255) DEFAULT NULL,
   `destination_lat` decimal(10,8) DEFAULT NULL,
   `destination_lng` decimal(11,8) DEFAULT NULL,
+  `price` decimal(10,2) DEFAULT NULL,
   `scheduled_time` varchar(255) DEFAULT NULL,
   `payment_method` varchar(255) DEFAULT NULL,
   `num_passengers` int(11) NOT NULL DEFAULT 1,
@@ -2319,25 +2342,25 @@ CREATE TABLE `trips` (
 -- Dumping data for table `trips`
 --
 
-INSERT INTO `trips` (`id`, `customer_id`, `conversation_id`, `driver_id`, `vehicle_id`, `service_type`, `origin_url`, `origin_lat`, `origin_lng`, `destination_url`, `destination_lat`, `destination_lng`, `scheduled_time`, `payment_method`, `num_passengers`, `trunk_required`, `stops`, `cargo_type`, `weight`, `volume`, `photos`, `notes`, `status`, `eta`, `actual_time_to_pickup`, `cancellation_reason`, `quote_id`, `payment_id`, `pod_id`, `deleted_at`, `created_at`, `updated_at`) VALUES
-(2, 11, 2, 1, 2, 'Taxi', 'https://maps.app.goo.gl/o1XdWsfnGb7GQhBEA', NULL, NULL, 'https://maps.app.goo.gl/q38vP3DkzFcwU7Y37', NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'completed', 11, NULL, NULL, NULL, NULL, NULL, NULL, '2026-03-07 11:12:07', '2026-03-07 11:13:44'),
-(3, 11, 3, NULL, NULL, 'Taxi', 'https://www.google.com/maps?q=21.31457867,76.2236937', 21.31457867, 76.22369370, 'https://www.google.com/maps?q=21.31507389,76.22400741', 21.31507389, 76.22400741, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'priced', 11, NULL, NULL, NULL, NULL, NULL, NULL, '2026-03-18 05:58:44', '2026-03-18 05:59:25'),
-(4, 11, 3, NULL, NULL, 'Taxi', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'NEW', NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-03-19 11:51:17', '2026-03-19 11:51:17'),
-(5, 11, 1, 1, 2, 'Taxi', 'https://www.google.com/maps?q=21.31457867,76.2236937', 21.31457867, 76.22369370, 'https://www.google.com/maps?q=21.31507389,76.22400741', 21.31507389, 76.22400741, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'arrived', 6, NULL, NULL, NULL, NULL, NULL, NULL, '2026-03-19 12:40:49', '2026-03-19 13:03:30'),
-(6, 14, 2, 1, 2, 'Taxi', 'https://www.google.com/maps?q=-17.8044386,-63.1567916', -17.80443860, -63.15679160, 'https://www.google.com/maps?q=-17.80414296,-63.15668512', -17.80414296, -63.15668512, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'en_route', 6, NULL, NULL, NULL, NULL, NULL, NULL, '2026-03-19 14:01:06', '2026-03-20 10:02:39'),
-(7, 11, 2, NULL, NULL, 'Delivery', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'NEW', NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-03-20 10:58:58', '2026-03-20 10:58:58'),
-(8, 11, 2, NULL, NULL, 'Delivery', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'NEW', NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-03-20 10:59:01', '2026-03-20 10:59:01'),
-(9, 11, 2, NULL, NULL, 'Delivery', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'NEW', NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-03-20 10:59:05', '2026-03-20 10:59:05'),
-(10, 11, 2, NULL, NULL, 'Delivery', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'NEW', NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-03-20 10:59:08', '2026-03-20 10:59:08'),
-(11, 11, 2, NULL, NULL, 'Delivery', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'NEW', NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-03-20 10:59:17', '2026-03-20 10:59:17'),
-(12, 11, 2, NULL, NULL, 'Delivery', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'NEW', NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-03-20 10:59:44', '2026-03-20 10:59:44'),
-(13, 11, 2, NULL, NULL, 'Delivery', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'NEW', NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-03-20 10:59:47', '2026-03-20 10:59:47'),
-(14, 11, 2, NULL, NULL, 'Delivery', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'NEW', NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-03-20 10:59:50', '2026-03-20 10:59:50'),
-(15, 11, 2, NULL, NULL, 'Delivery', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'NEW', NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-03-20 10:59:55', '2026-03-20 10:59:55'),
-(16, 11, 2, NULL, NULL, 'Delivery', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'NEW', NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-03-20 10:59:57', '2026-03-20 10:59:57'),
-(17, 11, 2, NULL, NULL, 'Delivery', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'NEW', NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-03-20 11:00:01', '2026-03-20 11:00:01'),
-(18, 11, 2, 1, 2, 'Delivery', 'https://www.google.com/maps?q=21.31457867,76.2236937', 21.31457867, 76.22369370, 'https://www.google.com/maps?q=21.31507389,76.22400741', 21.31507389, 76.22400741, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'arrived', 1, NULL, NULL, NULL, NULL, NULL, NULL, '2026-03-20 11:01:13', '2026-03-20 11:07:12'),
-(19, 14, 1, NULL, NULL, 'Delivery', 'Cuarto anillo radial 10', NULL, NULL, NULL, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'pickup_set', NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-03-20 11:06:05', '2026-03-20 11:06:22');
+INSERT INTO `trips` (`id`, `customer_id`, `conversation_id`, `driver_id`, `vehicle_id`, `service_type`, `origin_url`, `origin_lat`, `origin_lng`, `destination_url`, `destination_lat`, `destination_lng`, `price`, `scheduled_time`, `payment_method`, `num_passengers`, `trunk_required`, `stops`, `cargo_type`, `weight`, `volume`, `photos`, `notes`, `status`, `eta`, `actual_time_to_pickup`, `cancellation_reason`, `quote_id`, `payment_id`, `pod_id`, `deleted_at`, `created_at`, `updated_at`) VALUES
+(2, 11, 2, 1, 2, 'Taxi', 'https://maps.app.goo.gl/o1XdWsfnGb7GQhBEA', NULL, NULL, 'https://maps.app.goo.gl/q38vP3DkzFcwU7Y37', NULL, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'completed', 11, NULL, NULL, NULL, NULL, NULL, NULL, '2026-03-07 11:12:07', '2026-03-07 11:13:44'),
+(3, 11, 3, NULL, NULL, 'Taxi', 'https://www.google.com/maps?q=21.31457867,76.2236937', 21.31457867, 76.22369370, 'https://www.google.com/maps?q=21.31507389,76.22400741', 21.31507389, 76.22400741, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'priced', 11, NULL, NULL, NULL, NULL, NULL, NULL, '2026-03-18 05:58:44', '2026-03-18 05:59:25'),
+(4, 11, 3, NULL, NULL, 'Taxi', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'NEW', NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-03-19 11:51:17', '2026-03-19 11:51:17'),
+(5, 11, 1, 1, 2, 'Taxi', 'https://www.google.com/maps?q=21.31457867,76.2236937', 21.31457867, 76.22369370, 'https://www.google.com/maps?q=21.31507389,76.22400741', 21.31507389, 76.22400741, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'arrived', 6, NULL, NULL, NULL, NULL, NULL, NULL, '2026-03-19 12:40:49', '2026-03-19 13:03:30'),
+(6, 14, 2, 1, 2, 'Taxi', 'https://www.google.com/maps?q=-17.8044386,-63.1567916', -17.80443860, -63.15679160, 'https://www.google.com/maps?q=-17.80414296,-63.15668512', -17.80414296, -63.15668512, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'en_route', 6, NULL, NULL, NULL, NULL, NULL, NULL, '2026-03-19 14:01:06', '2026-03-20 10:02:39'),
+(7, 11, 2, NULL, NULL, 'Delivery', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'NEW', NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-03-20 10:58:58', '2026-03-20 10:58:58'),
+(8, 11, 2, NULL, NULL, 'Delivery', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'NEW', NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-03-20 10:59:01', '2026-03-20 10:59:01'),
+(9, 11, 2, NULL, NULL, 'Delivery', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'NEW', NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-03-20 10:59:05', '2026-03-20 10:59:05'),
+(10, 11, 2, NULL, NULL, 'Delivery', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'NEW', NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-03-20 10:59:08', '2026-03-20 10:59:08'),
+(11, 11, 2, NULL, NULL, 'Delivery', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'NEW', NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-03-20 10:59:17', '2026-03-20 10:59:17'),
+(12, 11, 2, NULL, NULL, 'Delivery', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'NEW', NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-03-20 10:59:44', '2026-03-20 10:59:44'),
+(13, 11, 2, NULL, NULL, 'Delivery', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'NEW', NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-03-20 10:59:47', '2026-03-20 10:59:47'),
+(14, 11, 2, NULL, NULL, 'Delivery', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'NEW', NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-03-20 10:59:50', '2026-03-20 10:59:50'),
+(15, 11, 2, NULL, NULL, 'Delivery', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'NEW', NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-03-20 10:59:55', '2026-03-20 10:59:55'),
+(16, 11, 2, NULL, NULL, 'Delivery', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'NEW', NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-03-20 10:59:57', '2026-03-20 10:59:57'),
+(17, 11, 2, NULL, NULL, 'Delivery', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'NEW', NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-03-20 11:00:01', '2026-03-20 11:00:01'),
+(18, 11, 2, 1, 2, 'Delivery', 'https://www.google.com/maps?q=21.31457867,76.2236937', 21.31457867, 76.22369370, 'https://www.google.com/maps?q=21.31507389,76.22400741', 21.31507389, 76.22400741, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'arrived', 1, NULL, NULL, NULL, NULL, NULL, NULL, '2026-03-20 11:01:13', '2026-03-20 11:07:12'),
+(19, 14, 1, NULL, NULL, 'Delivery', 'Cuarto anillo radial 10', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'pickup_set', NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-03-20 11:06:05', '2026-03-20 11:06:22');
 
 -- --------------------------------------------------------
 
@@ -2803,6 +2826,14 @@ ALTER TABLE `referral_settings`
   ADD PRIMARY KEY (`id`);
 
 --
+-- Indexes for table `sessions`
+--
+ALTER TABLE `sessions`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `sessions_user_id_index` (`user_id`),
+  ADD KEY `sessions_last_activity_index` (`last_activity`);
+
+--
 -- Indexes for table `settings`
 --
 ALTER TABLE `settings`
@@ -3090,7 +3121,7 @@ ALTER TABLE `languages`
 -- AUTO_INCREMENT for table `messages`
 --
 ALTER TABLE `messages`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=564;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=570;
 
 --
 -- AUTO_INCREMENT for table `metas`
@@ -3102,7 +3133,7 @@ ALTER TABLE `metas`
 -- AUTO_INCREMENT for table `migrations`
 --
 ALTER TABLE `migrations`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=100;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=101;
 
 --
 -- AUTO_INCREMENT for table `news`
