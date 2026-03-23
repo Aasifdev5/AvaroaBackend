@@ -165,102 +165,62 @@ class MetaWhatsAppService
     }
 
     /**
-     * ✅ SMART: Send driver/courier assigned notification based on service type and language
+     * ✅ DELIVERY ONLY: Send courier assigned notification
      */
     public function sendAssignedNotification(string $phoneNumber, string $serviceType, array $tripDetails, string $language = 'en'): bool
     {
-        $isCargo = in_array(strtolower(trim($serviceType)), ['delivery', 'cargo', 'logistics', 'courier']);
-
-        Log::info('Sending assigned notification', [
+        // DELIVERY ONLY - Always use courier template
+        Log::info('Sending courier assigned notification', [
             'phone' => $phoneNumber,
-            'service_type' => $serviceType,
-            'is_cargo' => $isCargo,
             'language' => $language
         ]);
 
-        if ($isCargo) {
-            // Use courier_assigned template (with _sp suffix for Spanish)
-            $templateName = $language === 'es' ? 'courier_assigned_sp' : 'courier_assigned';
+        $templateName = $language === 'es' ? 'courier_assigned_sp' : 'courier_assigned';
 
-            // Variables: {{1}}=couriername, {{2}}=vehicletype, {{3}}=pickup, {{4}}=destination, {{5}}=price
-            $parameters = [
-                $tripDetails['driver_name'] ?? $tripDetails['couriername'] ?? ($language === 'es' ? 'Mensajero' : 'Courier'),
-                $tripDetails['vehicle_type'] ?? $tripDetails['vehicletype'] ?? ($language === 'es' ? 'Vehículo' : 'Vehicle'),
-                $tripDetails['origin'] ?? $tripDetails['pickup'] ?? ($language === 'es' ? 'No especificado' : 'Not specified'),
-                $tripDetails['destination'] ?? ($language === 'es' ? 'No especificado' : 'Not specified'),
-                $tripDetails['price'] ?? '0',
-            ];
+        // Variables: {{1}}=couriername, {{2}}=vehicletype, {{3}}=pickup, {{4}}=destination, {{5}}=price
+        $parameters = [
+            $tripDetails['driver_name'] ?? $tripDetails['couriername'] ?? ($language === 'es' ? 'Mensajero' : 'Courier'),
+            $tripDetails['vehicle_type'] ?? $tripDetails['vehicletype'] ?? ($language === 'es' ? 'Vehículo' : 'Vehicle'),
+            $tripDetails['origin'] ?? $tripDetails['pickup'] ?? ($language === 'es' ? 'No especificado' : 'Not specified'),
+            $tripDetails['destination'] ?? ($language === 'es' ? 'No especificado' : 'Not specified'),
+            $tripDetails['price'] ?? '0',
+        ];
 
-            return $this->sendTemplateMessage($phoneNumber, $templateName, $parameters);
-        } else {
-            // Use driver_assign template (with _sp suffix for Spanish)
-            $templateName = $language === 'es' ? 'driver_assign_sp' : 'driver_assign';
-
-            // Variables: {{1}}=driver_name, {{2}}=vehicle_type, {{3}}=plate_number, {{4}}=origin, {{5}}=destination, {{6}}=price
-            $parameters = [
-                $tripDetails['driver_name'] ?? ($language === 'es' ? 'Conductor' : 'Driver'),
-                $tripDetails['vehicle_type'] ?? ($language === 'es' ? 'Auto' : 'Car'),
-                $tripDetails['plate_number'] ?? 'N/A',
-                $tripDetails['origin'] ?? ($language === 'es' ? 'No especificado' : 'Not specified'),
-                $tripDetails['destination'] ?? ($language === 'es' ? 'No especificado' : 'Not specified'),
-                $tripDetails['price'] ?? '0',
-            ];
-
-            return $this->sendTemplateMessage($phoneNumber, $templateName, $parameters);
-        }
+        return $this->sendTemplateMessage($phoneNumber, $templateName, $parameters);
     }
 
     /**
-     * ✅ SMART: Send service completed notification based on service type and language
+     * ✅ DELIVERY ONLY: Send delivery completed notification
      */
     public function sendCompletedNotification(string $phoneNumber, string $serviceType, array $tripDetails, string $language = 'en'): bool
     {
-        $isCargo = in_array(strtolower(trim($serviceType)), ['delivery', 'cargo', 'logistics', 'courier']);
-
-        Log::info('Sending completed notification', [
+        // DELIVERY ONLY
+        Log::info('Sending delivery completed notification', [
             'phone' => $phoneNumber,
-            'service_type' => $serviceType,
-            'is_cargo' => $isCargo,
             'language' => $language
         ]);
 
-        if ($isCargo) {
-            // Use delivery_completed template (with _sp suffix for Spanish)
-            $templateName = $language === 'es' ? 'delivery_completed_sp' : 'delivery_completed';
+        $templateName = $language === 'es' ? 'delivery_completed_sp' : 'delivery_completed';
 
-            // Variables: {{1}}=pickup, {{2}}=destination, {{3}}=couriername, {{4}}=price
-            $parameters = [
-                $tripDetails['pickup'] ?? ($language === 'es' ? 'No especificado' : 'Not specified'),
-                $tripDetails['destination'] ?? ($language === 'es' ? 'No especificado' : 'Not specified'),
-                $tripDetails['drivername'] ?? $tripDetails['couriername'] ?? ($language === 'es' ? 'Mensajero' : 'Courier'),
-                $tripDetails['price'] ?? '0',
-            ];
+        // Variables: {{1}}=pickup, {{2}}=destination, {{3}}=couriername, {{4}}=price
+        $parameters = [
+            $tripDetails['pickup'] ?? ($language === 'es' ? 'No especificado' : 'Not specified'),
+            $tripDetails['destination'] ?? ($language === 'es' ? 'No especificado' : 'Not specified'),
+            $tripDetails['drivername'] ?? $tripDetails['couriername'] ?? ($language === 'es' ? 'Mensajero' : 'Courier'),
+            $tripDetails['price'] ?? '0',
+        ];
 
-            return $this->sendTemplateMessage($phoneNumber, $templateName, $parameters);
-        } else {
-            // Use service_completed template (with _sp suffix for Spanish)
-            $templateName = $language === 'es' ? 'service_completed_sp' : 'service_completed';
-
-            // Variables: {{1}}=pickup, {{2}}=destination, {{3}}=price, {{4}}=drivername
-            $parameters = [
-                $tripDetails['pickup'] ?? ($language === 'es' ? 'No especificado' : 'Not specified'),
-                $tripDetails['destination'] ?? ($language === 'es' ? 'No especificado' : 'Not specified'),
-                $tripDetails['price'] ?? '0',
-                $tripDetails['drivername'] ?? ($language === 'es' ? 'Conductor' : 'Driver'),
-            ];
-
-            return $this->sendTemplateMessage($phoneNumber, $templateName, $parameters);
-        }
+        return $this->sendTemplateMessage($phoneNumber, $templateName, $parameters);
     }
 
     /**
-     * Send driver request template to driver (always in local language - Spanish for Latin America)
+     * Send courier request template to courier (always in local language - Spanish for Latin America)
      */
     public function sendDriverRequestTemplate(string $phoneNumber, array $rideDetails): bool
     {
         $parameters = [
             $rideDetails['name'] ?? 'Customer',
-            $rideDetails['service_type'] ?? 'Taxi',
+            'Delivery', // DELIVERY ONLY
             $rideDetails['pickup'] ?? 'Not specified',
             $rideDetails['destination'] ?? 'Not specified',
             $rideDetails['price'] ?? '0',
@@ -272,13 +232,14 @@ class MetaWhatsAppService
             return empty($v) ? 'Not provided' : substr((string)$v, 0, 1024);
         }, $parameters);
 
-        return $this->sendTemplateMessage($phoneNumber, 'driver_latest_request', $parameters);
+        // DELIVERY ONLY - Use courier template
+        return $this->sendTemplateMessage($phoneNumber, 'driver_latest_request_sp', $parameters);
     }
 
     /**
-     * Send trip cost confirmation to customer with language support
+     * Send delivery cost confirmation to customer with language support
      */
-    public function sendTripCostConfirmation(string $phoneNumber, array $tripDetails, string $templateName = 'trip_cost_confirmation'): bool
+    public function sendTripCostConfirmation(string $phoneNumber, array $tripDetails, string $templateName = 'trip_cost_confirmation_sp'): bool
     {
         $parameters = [
             $tripDetails['price'] ?? '0',
@@ -453,46 +414,35 @@ class MetaWhatsAppService
     protected function isLikelyBotMessage(string $text): bool
     {
         $botPatterns = [
-            '/^do you need taxi/i',
-            '/^perfect ✅/i',
-            '/^great 😄/i',
-            '/^the service costs bs/i',
-            '/^would you like us to assign/i',
-            '/^searching for a driver/i',
-            '/^✅ driver assigned/i',
+            // English patterns - DELIVERY ONLY
+            '/^hello! welcome to delivery avaroa/i',
+            '/^where should we pick up your package/i',
+            '/^great! where should we deliver your package/i',
+            '/^the delivery service costs bs/i',
+            '/^would you like us to assign a courier/i',
+            '/^searching for a courier/i',
             '/^✅ courier assigned/i',
-            '/^your driver is on the way/i',
             '/^your courier is on the way/i',
-            '/^🚗 your driver has left/i',
-            '/^📍 your driver is on the way/i',
-            '/^📍 your courier is on the way/i',
-            '/^✅ you have arrived/i',
-            '/^🚚 service completed/i',
+            '/^your courier has arrived/i',
             '/^🚚 delivery completed/i',
-            '/^thank you for trusting us/i',
-            '/^📢 new request/i',
-            '/^a new ride request is available/i',
-            // Spanish patterns
-            '/^¿necesitas taxi/i',
-            '/^¿necesitas delivery/i',
-            '/^perfecto ✅/i',
-            '/^excelente 😄/i',
-            '/^el servicio cuesta bs/i',
-            '/^¿te gustaría que asignemos/i',
-            '/^buscando un conductor/i',
-            '/^✅ conductor asignado/i',
+            '/^thank you for choosing our service/i',
+            '/^📢 new delivery request/i',
+            '/^a new delivery request is available/i',
+            // Spanish patterns - DELIVERY ONLY
+            '/^¡hola! bienvenido a cargoflow delivery/i',
+            '/^¿dónde recogemos tu paquete/i',
+            '/^¡excelente! ¿a dónde entregamos tu paquete/i',
+            '/^el servicio de entrega cuesta bs/i',
+            '/^¿te gustaría que asignemos un mensajero/i',
+            '/^buscando un mensajero/i',
+            '/^buscando mensajeros disponibles/i',
             '/^✅ mensajero asignado/i',
-            '/^tu conductor está en camino/i',
             '/^tu mensajero está en camino/i',
-            '/^🚗 tu conductor ha salido/i',
-            '/^📍 tu conductor está en camino/i',
-            '/^📍 tu mensajero está en camino/i',
-            '/^✅ has llegado/i',
-            '/^🚚 servicio completado/i',
+            '/^tu mensajero ha llegado/i',
             '/^🚚 entrega completada/i',
-            '/^gracias por confiar en nosotros/i',
-            '/^📢 nueva solicitud/i',
-            '/^hay una nueva solicitud de viaje/i',
+            '/^gracias por elegir nuestro servicio/i',
+            '/^📢 nueva solicitud de entrega/i',
+            '/^hay una nueva solicitud de entrega/i',
         ];
 
         $lowerText = strtolower($text);

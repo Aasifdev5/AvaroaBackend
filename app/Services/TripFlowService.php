@@ -15,6 +15,9 @@ class TripFlowService
     // Time-based fare rate (Bs per minute)
     protected const FARE_PER_MINUTE = 1.20;
 
+    // Minimum price in Bs
+    protected const MINIMUM_PRICE = 15.00;
+
     /**
      * Create a new draft trip
      */
@@ -45,18 +48,41 @@ class TripFlowService
                     'origin' => $trip->origin_url,
                     'destination' => $trip->destination_url
                 ]);
-                throw new \Exception('Missing pickup or destination');
+                // Don't throw exception, use fallback with warning
+                return $this->getFallbackPrice($trip);
             }
 
             // Calculate real distance using Google Maps or Haversine
             $distanceKm = $this->calculateDistance($trip->origin_url, $trip->destination_url);
 
+            // Validate distance is reasonable
+            if ($distanceKm <= 0) {
+                Log::warning('Invalid distance calculated', [
+                    'trip_id' => $trip->id,
+                    'distance_km' => $distanceKm
+                ]);
+                return $this->getFallbackPrice($trip);
+            }
+
             // Calculate estimated time in minutes based on distance and average speed
             $estimatedMinutes = $this->estimateTime($distanceKm);
 
-            // Calculate fare: minutes * 1.20 Bs, round up, no decimals
+            // Ensure minimum time of 5 minutes
+            if ($estimatedMinutes < 5) {
+                $estimatedMinutes = 5;
+                Log::info('Adjusted minimum time', ['trip_id' => $trip->id, 'minutes' => $estimatedMinutes]);
+            }
+
+            // Calculate fare: minutes * 1.20 Bs
             $fareRaw = $estimatedMinutes * self::FARE_PER_MINUTE;
-            $finalPrice = ceil($fareRaw); // Always round up, no decimals
+
+            // Ensure minimum price
+            if ($fareRaw < self::MINIMUM_PRICE) {
+                $fareRaw = self::MINIMUM_PRICE;
+                Log::info('Applied minimum price', ['trip_id' => $trip->id, 'min_price' => self::MINIMUM_PRICE]);
+            }
+
+            $finalPrice = round($fareRaw, 2); // Round to 2 decimal places
 
             // Update trip with price, distance, and time
             $trip->update([
@@ -89,21 +115,33 @@ class TripFlowService
         } catch (\Exception $e) {
             Log::error('Price calculation failed', [
                 'trip_id' => $trip->id,
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
             ]);
 
-            // Fallback price using minimum time estimate (10 minutes)
-            $fallbackMinutes = 10;
-            $fallbackPrice = ceil($fallbackMinutes * self::FARE_PER_MINUTE); // 12 Bs
-
-            $trip->update([
-                'price' => $fallbackPrice,
-                'status' => 'priced',
-                'eta' => $fallbackMinutes
-            ]);
-
-            return $fallbackPrice;
+            return $this->getFallbackPrice($trip);
         }
+    }
+
+    /**
+     * Get fallback price when calculation fails
+     */
+    protected function getFallbackPrice(Trip $trip): float
+    {
+        $fallbackPrice = self::MINIMUM_PRICE;
+
+        $trip->update([
+            'price' => $fallbackPrice,
+            'status' => 'priced',
+            'eta' => 10 // Default 10 minutes
+        ]);
+
+        Log::info('Using fallback price', [
+            'trip_id' => $trip->id,
+            'price' => $fallbackPrice
+        ]);
+
+        return $fallbackPrice;
     }
 
     /**
@@ -158,7 +196,7 @@ class TripFlowService
 
         if ($apiKey && $originCoords && $destCoords) {
             try {
-                $response = Http::get('https://maps.googleapis.com/maps/api/distancematrix/json', [
+                $response = Http::timeout(10)->get('https://maps.googleapis.com/maps/api/distancematrix/json', [
                     'origins' => $originCoords,
                     'destinations' => $destCoords,
                     'key' => $apiKey,
@@ -173,22 +211,13 @@ class TripFlowService
                         $meters = $data['rows'][0]['elements'][0]['distance']['value'];
                         $distance = $meters / 1000; // Convert to km
 
-                        // Also get duration from Google if available (in seconds)
-                        if (isset($data['rows'][0]['elements'][0]['duration']['value'])) {
-                            $durationSeconds = $data['rows'][0]['elements'][0]['duration']['value'];
-                            $durationMinutes = ceil($durationSeconds / 60);
-                            Log::info('Google Maps duration available', [
-                                'duration_minutes' => $durationMinutes
-                            ]);
-                        }
-
                         Log::info('Google Maps distance calculated', [
                             'origin' => $originCoords,
                             'destination' => $destCoords,
                             'distance_km' => $distance
                         ]);
 
-                        return $distance;
+                        return max($distance, 0.5); // Minimum 0.5 km
                     }
 
                     if (isset($data['rows'][0]['elements'][0]['status'])) {
@@ -206,19 +235,19 @@ class TripFlowService
         if ($originCoords && $destCoords) {
             $straightLineDistance = $this->calculateHaversineDistance($originCoords, $destCoords);
 
-            // Add 30% for actual road distance (more realistic than straight line)
-            $adjustedDistance = $straightLineDistance * 1.3;
+            // Add 40% for actual road distance (more realistic than straight line)
+            $adjustedDistance = $straightLineDistance * 1.4;
 
             Log::info('Haversine distance calculated', [
                 'straight_line_km' => $straightLineDistance,
                 'adjusted_km' => $adjustedDistance
             ]);
 
-            return $adjustedDistance;
+            return max($adjustedDistance, 0.5);
         }
 
-        // Final fallback: mock distance based on typical urban trip
-        $mockDistance = mt_rand(50, 150) / 10; // 5.0 to 15.0 km (more realistic urban range)
+        // Final fallback: mock distance based on typical urban trip (3-8 km)
+        $mockDistance = mt_rand(30, 80) / 10; // 3.0 to 8.0 km
 
         Log::info('Using mock distance fallback', ['distance_km' => $mockDistance]);
 
@@ -293,6 +322,11 @@ class TripFlowService
 
         // Round up to nearest integer (ceil)
         $estimatedMinutes = (int) ceil($timeMinutes);
+
+        // Ensure minimum of 5 minutes
+        if ($estimatedMinutes < 5) {
+            $estimatedMinutes = 5;
+        }
 
         Log::info('Time estimated from distance', [
             'distance_km' => $distance,

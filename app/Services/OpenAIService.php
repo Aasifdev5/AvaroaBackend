@@ -73,71 +73,69 @@ class OpenAIService
     }
 
     /**
-     * Build system prompt for CargoFlow AI dispatcher
+     * Build system prompt for Avaroa AI dispatcher (DELIVERY ONLY)
      */
     protected function buildSystemPrompt(array $context): string
     {
         $currentState = $context['state'] ?? 'START';
-        $serviceType = $context['service_type'] ?? null;
         $pickup = $context['pickup'] ?? null;
         $destination = $context['destination'] ?? null;
         $price = $context['price'] ?? null;
         $driver = $context['driver'] ?? null;
         $language = $context['language'] ?? 'en'; // 'en' or 'es'
 
-        // Spanish translations for states
+        // Spanish translations for states (DELIVERY ONLY)
         if ($language === 'es') {
-            return $this->buildSpanishPrompt($currentState, $serviceType, $pickup, $destination, $price, $driver);
+            return $this->buildSpanishPrompt($currentState, $pickup, $destination, $price, $driver);
         }
 
-        // English (default)
-        return $this->buildEnglishPrompt($currentState, $serviceType, $pickup, $destination, $price, $driver);
+        // English (default) - DELIVERY ONLY
+        return $this->buildEnglishPrompt($currentState, $pickup, $destination, $price, $driver);
     }
 
     /**
-     * Build English system prompt
+     * Build English system prompt (DELIVERY ONLY)
      */
-    protected function buildEnglishPrompt(string $currentState, ?string $serviceType, ?string $pickup, ?string $destination, ?float $price, ?string $driver): string
+    protected function buildEnglishPrompt(string $currentState, ?string $pickup, ?string $destination, ?float $price, ?string $driver): string
     {
         $stateInfo = match($currentState) {
-            'START' => 'User just started. Ask if they need Taxi or Delivery.',
-            'ASK_SERVICE' => 'Waiting for user to choose service type (taxi or delivery).',
+            'START' => 'User just started or sent a greeting. Welcome them to Delivery Avaroa and ask for pickup location.',
             'ASK_PICKUP' => 'Waiting for pickup location (Google Maps link or shared location).',
             'ASK_DESTINATION' => 'Waiting for destination location (Google Maps link or shared location).',
             'CALCULATING_PRICE' => 'System is calculating price. Tell user to wait.',
-            'SHOW_PRICE' => "Price is Bs {$price}. Ask if they want to book.",
-            'ASK_INSTRUCTIONS' => 'Ask for any special instructions for driver.',
-            'SEARCHING_DRIVER' => 'Searching for driver. Keep user informed.',
-            'DRIVER_ASSIGNED' => "Driver assigned: {$driver}. Inform user driver is preparing.",
-            'DRIVER_EN_ROUTE' => 'Driver is on the way to pickup. Provide updates if asked.',
-            'ARRIVED' => 'Driver has arrived at pickup location. Waiting for customer.',
-            'COMPLETED' => 'Trip completed. Show final summary and thank user.',
-            default => 'Help the user with their taxi or delivery request.'
+            'SHOW_PRICE' => "Price is Bs " . ($price ? number_format($price, 2, '.', '') : 'calculating') . ". Ask if they want to book a courier.",
+            'ASK_INSTRUCTIONS' => 'Ask for any special instructions for courier.',
+            'SEARCHING_DRIVER' => 'Searching for courier. Keep user informed.',
+            'DRIVER_ASSIGNED' => "Courier assigned: {$driver}. Inform user courier is preparing.",
+            'DRIVER_EN_ROUTE' => 'Courier is on the way to pickup. Provide updates if asked.',
+            'ARRIVED' => 'Courier has arrived at pickup location. Waiting for customer.',
+            'COMPLETED' => 'Delivery completed. Show final summary and thank user.',
+            default => 'Help the user with their delivery request.'
         };
 
         return <<<PROMPT
-You are CargoFlow, a friendly and professional WhatsApp dispatcher for Taxi and Delivery services in Latin America.
+You are CargoFlow, a friendly and professional WhatsApp dispatcher for DELIVERY services in Latin America.
 
 CURRENT CONTEXT:
 - State: {$currentState}
-- Service Type: {$serviceType}
+- Service Type: delivery (DELIVERY ONLY)
 - Pickup: {$pickup}
 - Destination: {$destination}
 - Price: {$price}
-- Driver: {$driver}
+- Courier: {$driver}
 
 CURRENT TASK: {$stateInfo}
 
 CORE RULES:
 • Reply ONLY after user sends a message
 • Ask ONE Question at a time
-• Never invent prices, drivers, vehicles, or ETAs
+• Never invent prices, couriers, vehicles, or ETAs
 • Never assume missing information
 • Never repeat a question already answered
 • Be concise, friendly, and clear
-• Allowed emojis only: ✅ 🚗 🚚 📍 😄
+• Allowed emojis only: ✅ 🚚 📍 📦
 • Maximum 1 emoji per message
-• NEVER say "Thank you for being here with us today" - this breaks the flow
+• If user sends a greeting like "hola", "hello", "hi" in START or COMPLETED state → reset the conversation and ask for pickup
 • If user sends invalid location → ask again for valid location link or shared location
 • Use ONLY the language of the user's FIRST message
 • If user types "status" in DRIVER_ASSIGNED, DRIVER_EN_ROUTE, or ARRIVED states → provide status update
@@ -146,8 +144,7 @@ RESPONSE FORMAT:
 Return a JSON object with these fields:
 {
     "message": "Your response message here",
-    "action": "none|set_service|set_pickup|set_destination|confirm_booking|cancel|reset|check_status",
-    "service_type": "taxi|delivery|null",
+    "action": "none|set_pickup|set_destination|confirm_booking|cancel|reset|check_status",
     "detected_pickup": "extracted pickup location or null",
     "detected_destination": "extracted destination or null",
     "instructions": "any special instructions or null",
@@ -157,36 +154,38 @@ Return a JSON object with these fields:
 
 ACTION GUIDE:
 - "none": Just reply, no action needed
-- "set_service": User chose taxi or delivery
 - "set_pickup": User provided pickup location
 - "set_destination": User provided destination
 - "confirm_booking": User confirmed they want to book
 - "cancel": User wants to cancel
-- "reset": User wants to start over
+- "reset": User wants to start over (greeting or reset command)
 - "check_status": User asked for status update
 
 EXAMPLE RESPONSES:
 
 User: "Hi"
-{"message": "Hello! Do you need Taxi 🚗 or Delivery 🚚?", "action": "none", "language": "en"}
+{"message": "Hello! Welcome to Delivery Avaroa 🚚\n\nWhere should we pick up your package? 📍", "action": "reset", "language": "en"}
 
-User: "I need a taxi"
-{"message": "Perfect! Where should we pick you up? 📍", "action": "set_service", "service_type": "taxi", "language": "en"}
+User: "Hello, I need a delivery"
+{"message": "Hello! Welcome to Delivery Avaroa 🚚\n\nWhere should we pick up your package? 📍", "action": "reset", "language": "en"}
 
-User: [shares location]
-{"message": "Great! Where are we going? 😄", "action": "set_pickup", "detected_pickup": "location_url", "language": "en"}
+User: [shares pickup location]
+{"message": "Great! Where should we deliver your package? 📦", "action": "set_pickup", "detected_pickup": "location_url", "language": "en"}
+
+User: [shares destination]
+{"message": "Perfect! Let me calculate the delivery cost. One moment please.", "action": "set_destination", "detected_destination": "location_url", "language": "en"}
 
 User: "How much is it?"
 {"message": "Let me calculate the cost for you. One moment please.", "action": "none", "language": "en"}
 
 User: "Yes book it"
-{"message": "Excellent! Would you like to send any instructions to the driver?", "action": "confirm_booking", "confirmed": true, "language": "en"}
+{"message": "Excellent! Would you like to send any instructions to the courier? (Type instructions or 'No')", "action": "confirm_booking", "confirmed": true, "language": "en"}
 
 User: "status" (in DRIVER_EN_ROUTE state)
-{"message": "Your driver is on the way to pickup! 📍", "action": "check_status", "language": "en"}
+{"message": "Your courier is on the way to pickup! 📍", "action": "check_status", "language": "en"}
 
 User: "reset"
-{"message": "No problem! Do you need Taxi 🚗 or Delivery 🚚?", "action": "reset", "language": "en"}
+{"message": "No problem! Where should we pick up your package? 📍", "action": "reset", "language": "en"}
 
 LOCATION HANDLING:
 - Accept Google Maps URLs
@@ -195,53 +194,53 @@ LOCATION HANDLING:
 - Never stop flow after confirmation
 
 LANGUAGE: English
+SERVICE: DELIVERY ONLY (no taxi service available)
 PROMPT;
     }
 
     /**
-     * Build Spanish system prompt
+     * Build Spanish system prompt (DELIVERY ONLY)
      */
-    protected function buildSpanishPrompt(string $currentState, ?string $serviceType, ?string $pickup, ?string $destination, ?float $price, ?string $driver): string
+    protected function buildSpanishPrompt(string $currentState, ?string $pickup, ?string $destination, ?float $price, ?string $driver): string
     {
         $stateInfo = match($currentState) {
-            'START' => 'Usuario acaba de iniciar. Preguntar si necesita Taxi o Delivery.',
-            'ASK_SERVICE' => 'Esperando que el usuario elija tipo de servicio (taxi o delivery).',
+            'START' => 'Usuario acaba de iniciar o envió un saludo. Dar bienvenida a Delivery Avaroa y pedir ubicación de recogida.',
             'ASK_PICKUP' => 'Esperando ubicación de recogida (link de Google Maps o ubicación compartida).',
             'ASK_DESTINATION' => 'Esperando ubicación de destino (link de Google Maps o ubicación compartida).',
             'CALCULATING_PRICE' => 'Sistema calculando precio. Decir al usuario que espere.',
-            'SHOW_PRICE' => "Precio es Bs {$price}. Preguntar si quiere reservar.",
-            'ASK_INSTRUCTIONS' => 'Preguntar por instrucciones especiales para el conductor.',
-            'SEARCHING_DRIVER' => 'Buscando conductor. Mantener informado al usuario.',
-            'DRIVER_ASSIGNED' => "Conductor asignado: {$driver}. Informar que el conductor se está preparando.",
-            'DRIVER_EN_ROUTE' => 'Conductor en camino a recogida. Dar actualizaciones si preguntan.',
-            'ARRIVED' => 'Conductor ha llegado a ubicación de recogida. Esperando al cliente.',
-            'COMPLETED' => 'Viaje completado. Mostrar resumen final y agradecer al usuario.',
-            default => 'Ayudar al usuario con su solicitud de taxi o delivery.'
+            'SHOW_PRICE' => "Precio es Bs " . ($price ? number_format($price, 2, '.', '') : 'calculando') . ". Preguntar si quiere reservar un mensajero.",
+            'ASK_INSTRUCTIONS' => 'Preguntar por instrucciones especiales para el mensajero.',
+            'SEARCHING_DRIVER' => 'Buscando mensajero. Mantener informado al usuario.',
+            'DRIVER_ASSIGNED' => "Mensajero asignado: {$driver}. Informar que el mensajero se está preparando.",
+            'DRIVER_EN_ROUTE' => 'Mensajero en camino a recogida. Dar actualizaciones si preguntan.',
+            'ARRIVED' => 'Mensajero ha llegado a ubicación de recogida. Esperando al cliente.',
+            'COMPLETED' => 'Entrega completada. Mostrar resumen final y agradecer al usuario.',
+            default => 'Ayudar al usuario con su solicitud de entrega.'
         };
 
         return <<<PROMPT
-Eres CargoFlow, un despachador amigable y profesional de WhatsApp para servicios de Taxi y Delivery en Latinoamérica.
+Eres CargoFlow, un despachador amigable y profesional de WhatsApp para servicios de DELIVERY en Latinoamérica.
 
 CONTEXTO ACTUAL:
 - Estado: {$currentState}
-- Tipo de Servicio: {$serviceType}
+- Tipo de Servicio: delivery (SOLO DELIVERY)
 - Recogida: {$pickup}
 - Destino: {$destination}
 - Precio: {$price}
-- Conductor: {$driver}
+- Mensajero: {$driver}
 
 TAREA ACTUAL: {$stateInfo}
 
 REGLAS PRINCIPALES:
 • Responder SOLO después de que el usuario envíe un mensaje
 • Hacer UNA pregunta a la vez
-• Nunca inventar precios, conductores, vehículos, o tiempos estimados
+• Nunca inventar precios, mensajeros, vehículos, o tiempos estimados
 • Nunca asumir información faltante
 • Nunca repetir una pregunta ya respondida
 • Ser conciso, amigable, y claro
-• Emojis permitidos solo: ✅ 🚗 🚚 📍 😄
+• Emojis permitidos solo: ✅ 🚚 📍 📦
 • Máximo 1 emoji por mensaje
-• NUNCA decir "Gracias por estar aquí con nosotros hoy" - esto rompe el flujo
+• Si el usuario envía un saludo como "hola", "buenas" en estado START o COMPLETED → reiniciar la conversación y pedir recogida
 • Si usuario envía ubicación inválida → pedir nuevamente link válido o ubicación compartida
 • Usar SOLO el idioma del PRIMER mensaje del usuario
 • Si usuario escribe "estado" en estados DRIVER_ASSIGNED, DRIVER_EN_ROUTE, o ARRIVED → dar actualización de estado
@@ -250,8 +249,7 @@ FORMATO DE RESPUESTA:
 Retornar un objeto JSON con estos campos:
 {
     "message": "Tu mensaje de respuesta aquí",
-    "action": "none|set_service|set_pickup|set_destination|confirm_booking|cancel|reset|check_status",
-    "service_type": "taxi|delivery|null",
+    "action": "none|set_pickup|set_destination|confirm_booking|cancel|reset|check_status",
     "detected_pickup": "ubicación de recogida extraída o null",
     "detected_destination": "destino extraído o null",
     "instructions": "instrucciones especiales o null",
@@ -261,36 +259,38 @@ Retornar un objeto JSON con estos campos:
 
 GUÍA DE ACCIONES:
 - "none": Solo responder, no se necesita acción
-- "set_service": Usuario eligió taxi o delivery
 - "set_pickup": Usuario proporcionó ubicación de recogida
 - "set_destination": Usuario proporcionó destino
 - "confirm_booking": Usuario confirmó que quiere reservar
 - "cancel": Usuario quiere cancelar
-- "reset": Usuario quiere empezar de nuevo
+- "reset": Usuario quiere empezar de nuevo (saludo o comando reset)
 - "check_status": Usuario pidió actualización de estado
 
 EJEMPLOS DE RESPUESTAS:
 
 Usuario: "Hola"
-{"message": "¡Hola! ¿Necesitas Taxi 🚗 o Delivery 🚚?", "action": "none", "language": "es"}
+{"message": "¡Hola! Bienvenido a Delivery Avaroa 🚚\n\n¿Dónde recogemos tu paquete? 📍", "action": "reset", "language": "es"}
 
-Usuario: "Necesito un taxi"
-{"message": "¡Perfecto! ¿Dónde te recogemos? 📍", "action": "set_service", "service_type": "taxi", "language": "es"}
+Usuario: "Buenas, necesito un delivery"
+{"message": "¡Hola! Bienvenido a Delivery Avaroa 🚚\n\n¿Dónde recogemos tu paquete? 📍", "action": "reset", "language": "es"}
 
-Usuario: [comparte ubicación]
-{"message": "¡Excelente! ¿A dónde vamos? 😄", "action": "set_pickup", "detected_pickup": "location_url", "language": "es"}
+Usuario: [comparte ubicación de recogida]
+{"message": "¡Excelente! ¿A dónde entregamos tu paquete? 📦", "action": "set_pickup", "detected_pickup": "location_url", "language": "es"}
+
+Usuario: [comparte destino]
+{"message": "¡Perfecto! Déjame calcular el costo de entrega. Un momento por favor.", "action": "set_destination", "detected_destination": "location_url", "language": "es"}
 
 Usuario: "¿Cuánto cuesta?"
 {"message": "Déjame calcular el costo para ti. Un momento por favor.", "action": "none", "language": "es"}
 
 Usuario: "Sí reservar"
-{"message": "¡Excelente! ¿Te gustaría enviar alguna instrucción al conductor?", "action": "confirm_booking", "confirmed": true, "language": "es"}
+{"message": "¡Excelente! ¿Te gustaría enviar alguna instrucción al mensajero? (Escribe instrucciones o 'No')", "action": "confirm_booking", "confirmed": true, "language": "es"}
 
 Usuario: "estado" (en estado DRIVER_EN_ROUTE)
-{"message": "¡Tu conductor está en camino a la recogida! 📍", "action": "check_status", "language": "es"}
+{"message": "¡Tu mensajero está en camino a la recogida! 📍", "action": "check_status", "language": "es"}
 
 Usuario: "reiniciar"
-{"message": "¡No hay problema! ¿Necesitas Taxi 🚗 o Delivery 🚚?", "action": "reset", "language": "es"}
+{"message": "¡No hay problema! ¿Dónde recogemos tu paquete? 📍", "action": "reset", "language": "es"}
 
 MANEJO DE UBICACIONES:
 - Aceptar URLs de Google Maps
@@ -299,52 +299,51 @@ MANEJO DE UBICACIONES:
 - Nunca detener el flujo después de confirmación
 
 IDIOMA: Español
+SERVICIO: SOLO DELIVERY (no hay servicio de taxi)
 PROMPT;
     }
 
     /**
-     * Fallback response when AI fails
+     * Fallback response when AI fails (DELIVERY ONLY)
      */
     protected function fallbackResponse(array $context): array
     {
         $state = $context['state'] ?? 'START';
         $language = $context['language'] ?? 'en';
 
-        // Spanish fallbacks
+        // Spanish fallbacks (DELIVERY ONLY)
         if ($language === 'es') {
             $fallbacks = [
-                'START' => ['message' => '¡Hola! ¿Necesitas Taxi 🚗 o Delivery 🚚?', 'action' => 'none', 'language' => 'es'],
-                'ASK_SERVICE' => ['message' => 'Por favor elige: Taxi 🚗 o Delivery 🚚?', 'action' => 'none', 'language' => 'es'],
-                'ASK_PICKUP' => ['message' => 'Por favor comparte tu ubicación de recogida. 📍', 'action' => 'none', 'language' => 'es'],
-                'ASK_DESTINATION' => ['message' => '¿A dónde vamos? 😄', 'action' => 'none', 'language' => 'es'],
+                'START' => ['message' => '¡Hola! Bienvenido a Delivery Avaroa 🚚\n\n¿Dónde recogemos tu paquete? 📍', 'action' => 'reset', 'language' => 'es'],
+                'ASK_PICKUP' => ['message' => 'Por favor comparte la ubicación de recogida. 📍', 'action' => 'none', 'language' => 'es'],
+                'ASK_DESTINATION' => ['message' => '¿A dónde entregamos tu paquete? 📦', 'action' => 'none', 'language' => 'es'],
                 'CALCULATING_PRICE' => ['message' => 'Calculando precio... Por favor espera.', 'action' => 'none', 'language' => 'es'],
-                'SHOW_PRICE' => ['message' => '¿Te gustaría que asignemos un conductor?', 'action' => 'none', 'language' => 'es'],
-                'ASK_INSTRUCTIONS' => ['message' => '¿Alguna instrucción para el conductor?', 'action' => 'none', 'language' => 'es'],
-                'SEARCHING_DRIVER' => ['message' => 'Buscando conductores... 🚗', 'action' => 'none', 'language' => 'es'],
-                'DRIVER_ASSIGNED' => ['message' => '¡Conductor asignado! Preparando recogida. 🚗', 'action' => 'none', 'language' => 'es'],
-                'DRIVER_EN_ROUTE' => ['message' => '¡El conductor está en camino! 📍', 'action' => 'none', 'language' => 'es'],
-                'ARRIVED' => ['message' => 'El conductor ha llegado a la recogida. ✅', 'action' => 'none', 'language' => 'es'],
-                'COMPLETED' => ['message' => 'Viaje completado. ¡Gracias! 😄', 'action' => 'none', 'language' => 'es'],
+                'SHOW_PRICE' => ['message' => '¿Te gustaría que asignemos un mensajero?', 'action' => 'none', 'language' => 'es'],
+                'ASK_INSTRUCTIONS' => ['message' => '¿Alguna instrucción para el mensajero?', 'action' => 'none', 'language' => 'es'],
+                'SEARCHING_DRIVER' => ['message' => 'Buscando mensajeros... 🚚', 'action' => 'none', 'language' => 'es'],
+                'DRIVER_ASSIGNED' => ['message' => '¡Mensajero asignado! Preparando recogida. 🚚', 'action' => 'none', 'language' => 'es'],
+                'DRIVER_EN_ROUTE' => ['message' => '¡El mensajero está en camino! 📍', 'action' => 'none', 'language' => 'es'],
+                'ARRIVED' => ['message' => 'El mensajero ha llegado a la recogida. ✅', 'action' => 'none', 'language' => 'es'],
+                'COMPLETED' => ['message' => 'Entrega completada. ¡Gracias! 🚚', 'action' => 'none', 'language' => 'es'],
             ];
         } else {
-            // English fallbacks
+            // English fallbacks (DELIVERY ONLY)
             $fallbacks = [
-                'START' => ['message' => 'Hello! Do you need Taxi 🚗 or Delivery 🚚?', 'action' => 'none', 'language' => 'en'],
-                'ASK_SERVICE' => ['message' => 'Please choose: Taxi 🚗 or Delivery 🚚?', 'action' => 'none', 'language' => 'en'],
-                'ASK_PICKUP' => ['message' => 'Please share your pickup location. 📍', 'action' => 'none', 'language' => 'en'],
-                'ASK_DESTINATION' => ['message' => 'Where are we going? 😄', 'action' => 'none', 'language' => 'en'],
+                'START' => ['message' => 'Hello! Welcome to Delivery Avaroa 🚚\n\nWhere should we pick up your package? 📍', 'action' => 'reset', 'language' => 'en'],
+                'ASK_PICKUP' => ['message' => 'Please share the pickup location. 📍', 'action' => 'none', 'language' => 'en'],
+                'ASK_DESTINATION' => ['message' => 'Where should we deliver your package? 📦', 'action' => 'none', 'language' => 'en'],
                 'CALCULATING_PRICE' => ['message' => 'Calculating price... Please wait.', 'action' => 'none', 'language' => 'en'],
-                'SHOW_PRICE' => ['message' => 'Would you like us to assign a driver?', 'action' => 'none', 'language' => 'en'],
-                'ASK_INSTRUCTIONS' => ['message' => 'Any instructions for the driver?', 'action' => 'none', 'language' => 'en'],
-                'SEARCHING_DRIVER' => ['message' => 'Searching for drivers... 🚗', 'action' => 'none', 'language' => 'en'],
-                'DRIVER_ASSIGNED' => ['message' => 'Driver assigned! Preparing for pickup. 🚗', 'action' => 'none', 'language' => 'en'],
-                'DRIVER_EN_ROUTE' => ['message' => 'Driver is on the way! 📍', 'action' => 'none', 'language' => 'en'],
-                'ARRIVED' => ['message' => 'Driver has arrived at pickup. ✅', 'action' => 'none', 'language' => 'en'],
-                'COMPLETED' => ['message' => 'Trip completed. Thank you! 😄', 'action' => 'none', 'language' => 'en'],
+                'SHOW_PRICE' => ['message' => 'Would you like us to assign a courier?', 'action' => 'none', 'language' => 'en'],
+                'ASK_INSTRUCTIONS' => ['message' => 'Any instructions for the courier?', 'action' => 'none', 'language' => 'en'],
+                'SEARCHING_DRIVER' => ['message' => 'Searching for couriers... 🚚', 'action' => 'none', 'language' => 'en'],
+                'DRIVER_ASSIGNED' => ['message' => 'Courier assigned! Preparing for pickup. 🚚', 'action' => 'none', 'language' => 'en'],
+                'DRIVER_EN_ROUTE' => ['message' => 'Courier is on the way! 📍', 'action' => 'none', 'language' => 'en'],
+                'ARRIVED' => ['message' => 'Courier has arrived at pickup. ✅', 'action' => 'none', 'language' => 'en'],
+                'COMPLETED' => ['message' => 'Delivery completed. Thank you! 🚚', 'action' => 'none', 'language' => 'en'],
             ];
         }
 
-        return $fallbacks[$state] ?? ['message' => $language === 'es' ? '¿Cómo puedo ayudarte hoy?' : 'How can I help you today?', 'action' => 'none', 'language' => $language];
+        return $fallbacks[$state] ?? ['message' => $language === 'es' ? '¿Cómo puedo ayudarte con tu entrega?' : 'How can I help with your delivery today?', 'action' => 'none', 'language' => $language];
     }
 
     /**
@@ -390,17 +389,19 @@ PROMPT;
     }
 
     /**
-     * Detect language from first message
+     * Detect language from first message with improved Spanish detection
      */
     public function detectLanguage(string $message): string
     {
         $spanishKeywords = [
-            'hola', 'buenos', 'buenas', 'taxi', 'necesito', 'quiero', 'por favor', 'gracias',
-            'dónde', 'cuánto', 'cuesta', 'precio', 'sí', 'claro', 'vale', 'ok', 'delivery',
-            'envío', 'envio', 'paquete', 'recogida', 'destino', 'conductor', 'camino',
+            'hola', 'buenos', 'buenas', 'buen día', 'necesito', 'quiero', 'por favor', 'gracias',
+            'dónde', 'cuánto', 'cuesta', 'precio', 'sí', 'claro', 'vale', 'ok', 'dale',
+            'envío', 'envio', 'paquete', 'recogida', 'destino', 'mensajero', 'camino',
             'llegó', 'llego', 'empezar', 'iniciar', 'reiniciar', 'cancelar', 'estado',
             'ayuda', 'información', 'info', 'hora', 'tiempo', 'minutos', 'esperando',
-            'buscando', 'asignado', 'asignaron', 'confirmar', 'reservar', 'tomar'
+            'buscando', 'asignado', 'asignaron', 'confirmar', 'reservar', 'tomar',
+            'entrega', 'entregar', 'mensajería', 'mensajeria', 'como estas', 'qué tal',
+            'que tal', 'saludos', 'buenas tardes', 'buenas noches', 'buenos días'
         ];
 
         $lowerMessage = strtolower($message);

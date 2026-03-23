@@ -26,6 +26,7 @@ class Trip extends Model
         'destination_lng',
         'type', // now, scheduled
         'scheduled_time',
+        'price',
         'payment_method', // cash, QR, card, etc.
         'num_passengers',
         'trunk_required',
