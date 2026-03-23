@@ -9,14 +9,17 @@ use Illuminate\Support\Facades\Log;
 
 class TripFlowService
 {
-    // Average speed for time estimation (km/h)
+    // Average speed for time estimation (km/h) - Urban delivery average
     protected const AVERAGE_SPEED_KMH = 25;
 
-    // Time-based fare rate (Bs per minute)
+    // Time-based fare rate (Bs per minute) - CLIENT REQUIREMENT: 1.20 Bs per minute
     protected const FARE_PER_MINUTE = 1.20;
 
-    // Minimum price in Bs
+    // Minimum price in Bs (12.5 minutes × 1.20 Bs/min = 15 Bs)
     protected const MINIMUM_PRICE = 15.00;
+
+    // Minimum distance to charge (km) - prevents abuse
+    protected const MINIMUM_DISTANCE_KM = 0.5;
 
     /**
      * Create a new draft trip
@@ -37,6 +40,7 @@ class TripFlowService
     /**
      * Calculate trip cost with time-based fare (1.20 Bs per minute)
      * Uses real distance to estimate time, then calculates fare
+     * NO RANDOM FALLBACKS - Always uses real calculations
      */
     public function calculateCost(Trip $trip): float
     {
@@ -48,8 +52,7 @@ class TripFlowService
                     'origin' => $trip->origin_url,
                     'destination' => $trip->destination_url
                 ]);
-                // Don't throw exception, use fallback with warning
-                return $this->getFallbackPrice($trip);
+                throw new \Exception('Pickup and destination locations are required');
             }
 
             // Calculate real distance using Google Maps or Haversine
@@ -57,91 +60,272 @@ class TripFlowService
 
             // Validate distance is reasonable
             if ($distanceKm <= 0) {
-                Log::warning('Invalid distance calculated', [
+                Log::error('Invalid distance calculated', [
                     'trip_id' => $trip->id,
                     'distance_km' => $distanceKm
                 ]);
-                return $this->getFallbackPrice($trip);
+                throw new \Exception('Could not calculate valid distance between locations');
+            }
+
+            // Ensure minimum distance
+            if ($distanceKm < self::MINIMUM_DISTANCE_KM) {
+                $distanceKm = self::MINIMUM_DISTANCE_KM;
+                Log::info('Applied minimum distance', ['trip_id' => $trip->id, 'distance_km' => $distanceKm]);
             }
 
             // Calculate estimated time in minutes based on distance and average speed
             $estimatedMinutes = $this->estimateTime($distanceKm);
 
-            // Ensure minimum time of 5 minutes
-            if ($estimatedMinutes < 5) {
-                $estimatedMinutes = 5;
-                Log::info('Adjusted minimum time', ['trip_id' => $trip->id, 'minutes' => $estimatedMinutes]);
+            // Ensure minimum time of 12.5 minutes (15 Bs / 1.20 Bs per minute)
+            if ($estimatedMinutes < 12.5) {
+                $estimatedMinutes = 12.5;
+                Log::info('Applied minimum time for pricing', ['trip_id' => $trip->id, 'minutes' => $estimatedMinutes]);
             }
 
-            // Calculate fare: minutes * 1.20 Bs
+            // Calculate fare: minutes × 1.20 Bs - CLIENT REQUIREMENT
             $fareRaw = $estimatedMinutes * self::FARE_PER_MINUTE;
 
-            // Ensure minimum price
-            if ($fareRaw < self::MINIMUM_PRICE) {
-                $fareRaw = self::MINIMUM_PRICE;
-                Log::info('Applied minimum price', ['trip_id' => $trip->id, 'min_price' => self::MINIMUM_PRICE]);
-            }
-
-            $finalPrice = round($fareRaw, 2); // Round to 2 decimal places
+            // Round to 2 decimal places
+            $finalPrice = round($fareRaw, 2);
 
             // Update trip with price, distance, and time
             $trip->update([
                 'price' => $finalPrice,
                 'status' => 'priced',
                 'distance' => round($distanceKm, 2),
-                'eta' => $estimatedMinutes
+                'eta' => (int) ceil($estimatedMinutes)
             ]);
 
-            // Create pricing quote record
+            // Create pricing quote record for transparency
             PricingQuote::create([
                 'trip_id' => $trip->id,
                 'distance' => round($distanceKm, 2),
                 'duration' => $estimatedMinutes,
-                'base_fare' => 0, // No base fare in time-based system
+                'base_fare' => 0,
                 'per_minute_rate' => self::FARE_PER_MINUTE,
                 'total_fare' => $finalPrice,
+                'calculation_method' => $this->getCalculationMethod(),
             ]);
 
             Log::info('Time-based fare calculated successfully', [
                 'trip_id' => $trip->id,
                 'distance_km' => $distanceKm,
                 'estimated_minutes' => $estimatedMinutes,
-                'fare_raw' => $fareRaw,
-                'fare_rounded' => $finalPrice
+                'fare_per_minute' => self::FARE_PER_MINUTE,
+                'calculated_fare' => $fareRaw,
+                'final_price' => $finalPrice
             ]);
 
             return $finalPrice;
 
         } catch (\Exception $e) {
-            Log::error('Price calculation failed', [
+            Log::error('Price calculation failed - using minimum', [
                 'trip_id' => $trip->id,
-                'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString()
+                'error' => $e->getMessage()
             ]);
 
-            return $this->getFallbackPrice($trip);
+            // ONLY use minimum price (15 Bs) when calculation completely fails
+            // This represents 12.5 minutes of service
+            return $this->applyMinimumPrice($trip);
         }
     }
 
     /**
-     * Get fallback price when calculation fails
+     * Apply minimum price when calculation fails
      */
-    protected function getFallbackPrice(Trip $trip): float
+    protected function applyMinimumPrice(Trip $trip): float
     {
-        $fallbackPrice = self::MINIMUM_PRICE;
+        $minimumPrice = self::MINIMUM_PRICE;
+        $minimumMinutes = 12.5; // 15 Bs / 1.20 Bs per minute
 
         $trip->update([
-            'price' => $fallbackPrice,
+            'price' => $minimumPrice,
             'status' => 'priced',
-            'eta' => 10 // Default 10 minutes
+            'distance' => 5.0, // Assume 5km as reasonable minimum
+            'eta' => (int) ceil($minimumMinutes)
         ]);
 
-        Log::info('Using fallback price', [
+        PricingQuote::create([
             'trip_id' => $trip->id,
-            'price' => $fallbackPrice
+            'distance' => 5.0,
+            'duration' => $minimumMinutes,
+            'base_fare' => 0,
+            'per_minute_rate' => self::FARE_PER_MINUTE,
+            'total_fare' => $minimumPrice,
+            'calculation_method' => 'minimum_fallback',
         ]);
 
-        return $fallbackPrice;
+        Log::info('Applied minimum price due to calculation failure', [
+            'trip_id' => $trip->id,
+            'price' => $minimumPrice,
+            'equivalent_minutes' => $minimumMinutes
+        ]);
+
+        return $minimumPrice;
+    }
+
+    /**
+     * Calculate distance between origin and destination
+     * Uses Google Maps Distance Matrix API first, falls back to Haversine
+     * NO RANDOM MOCK DISTANCE - Always calculates real distance
+     */
+    protected function calculateDistance(string $origin, string $destination): float
+    {
+        $apiKey = config('services.google.maps_api_key') ?? env('GOOGLE_MAPS_API_KEY');
+
+        $originCoords = $this->extractCoords($origin);
+        $destCoords = $this->extractCoords($destination);
+
+        // Try Google Maps Distance Matrix API first for real driving distance
+        if ($apiKey && $originCoords && $destCoords) {
+            try {
+                $response = Http::timeout(10)->get('https://maps.googleapis.com/maps/api/distancematrix/json', [
+                    'origins' => $originCoords,
+                    'destinations' => $destCoords,
+                    'key' => $apiKey,
+                    'mode' => 'driving'
+                ]);
+
+                if ($response->successful()) {
+                    $data = $response->json();
+
+                    // Check if we got valid distance data
+                    if (isset($data['rows'][0]['elements'][0]['distance']['value'])) {
+                        $meters = $data['rows'][0]['elements'][0]['distance']['value'];
+                        $distance = $meters / 1000; // Convert to km
+
+                        Log::info('Google Maps distance calculated', [
+                            'origin' => $originCoords,
+                            'destination' => $destCoords,
+                            'distance_km' => $distance,
+                            'method' => 'google_maps_api'
+                        ]);
+
+                        return max($distance, self::MINIMUM_DISTANCE_KM);
+                    }
+
+                    if (isset($data['rows'][0]['elements'][0]['status'])) {
+                        Log::warning('Google Maps API element status', [
+                            'status' => $data['rows'][0]['elements'][0]['status']
+                        ]);
+                    }
+                }
+            } catch (\Exception $e) {
+                Log::error('Google Maps API failed', ['error' => $e->getMessage()]);
+            }
+        }
+
+        // Fallback: Haversine formula for straight-line distance
+        if ($originCoords && $destCoords) {
+            $straightLineDistance = $this->calculateHaversineDistance($originCoords, $destCoords);
+
+            // Add 40% for actual road distance (more realistic than straight line)
+            $adjustedDistance = $straightLineDistance * 1.4;
+
+            Log::info('Haversine distance calculated', [
+                'straight_line_km' => $straightLineDistance,
+                'adjusted_km' => $adjustedDistance,
+                'method' => 'haversine_formula'
+            ]);
+
+            return max($adjustedDistance, self::MINIMUM_DISTANCE_KM);
+        }
+
+        // If we cannot extract coordinates, throw exception
+        // NO RANDOM MOCK DISTANCE ALLOWED
+        Log::error('Could not extract coordinates from locations', [
+            'origin' => $origin,
+            'destination' => $destination,
+            'origin_coords' => $originCoords,
+            'dest_coords' => $destCoords
+        ]);
+
+        throw new \Exception('Unable to extract valid coordinates from pickup or destination locations');
+    }
+
+    /**
+     * Get the calculation method used for logging
+     */
+    protected function getCalculationMethod(): string
+    {
+        $apiKey = config('services.google.maps_api_key') ?? env('GOOGLE_MAPS_API_KEY');
+        return $apiKey ? 'google_maps_api' : 'haversine_formula';
+    }
+
+    /**
+     * Extract coordinates from various location formats
+     */
+    protected function extractCoords(string $str): ?string
+    {
+        $str = trim($str);
+
+        // Direct coordinates: "-17.7833,-63.1833"
+        if (preg_match('/^(-?\d+\.?\d*),\s*(-?\d+\.?\d*)$/', $str, $matches)) {
+            return "{$matches[1]},{$matches[2]}";
+        }
+
+        // Google Maps URL with q parameter: maps.google.com?q=-17.7833,-63.1833
+        if (preg_match('/[?&]q=(-?\d+\.?\d*),(-?\d+\.?\d*)/', $str, $matches)) {
+            return "{$matches[1]},{$matches[2]}";
+        }
+
+        // Google Maps URL with ll parameter: maps.google.com?ll=-17.7833,-63.1833
+        if (preg_match('/[?&]ll=(-?\d+\.?\d*),(-?\d+\.?\d*)/', $str, $matches)) {
+            return "{$matches[1]},{$matches[2]}";
+        }
+
+        // Google Maps URL with @lat,lng: google.com/maps/@-17.7833,-63.1833
+        if (preg_match('/@(-?\d+\.?\d*),(-?\d+\.?\d*)/', $str, $matches)) {
+            return "{$matches[1]},{$matches[2]}";
+        }
+
+        // Short URL or place name - can't extract coordinates
+        return null;
+    }
+
+    /**
+     * Calculate haversine distance between two coordinates
+     */
+    protected function calculateHaversineDistance(string $origin, string $destination): float
+    {
+        list($lat1, $lng1) = array_map('floatval', explode(',', $origin));
+        list($lat2, $lng2) = array_map('floatval', explode(',', $destination));
+
+        $earthRadius = 6371; // km
+
+        $dLat = deg2rad($lat2 - $lat1);
+        $dLng = deg2rad($lng2 - $lng1);
+
+        $a = sin($dLat / 2) * sin($dLat / 2) +
+             cos(deg2rad($lat1)) * cos(deg2rad($lat2)) *
+             sin($dLng / 2) * sin($dLng / 2);
+
+        $c = 2 * atan2(sqrt($a), sqrt(1 - $a));
+
+        return round($earthRadius * $c, 2);
+    }
+
+    /**
+     * Estimate trip time in minutes based on distance and average speed
+     * Formula: time (hours) = distance (km) / speed (km/h)
+     * Then convert to minutes
+     */
+    protected function estimateTime(float $distance): float
+    {
+        // Calculate time in hours: distance / speed
+        $timeHours = $distance / self::AVERAGE_SPEED_KMH;
+
+        // Convert to minutes
+        $timeMinutes = $timeHours * 60;
+
+        Log::info('Time estimated from distance', [
+            'distance_km' => $distance,
+            'average_speed_kmh' => self::AVERAGE_SPEED_KMH,
+            'time_hours' => $timeHours,
+            'time_minutes' => $timeMinutes
+        ]);
+
+        return $timeMinutes;
     }
 
     /**
@@ -180,163 +364,6 @@ class TripFlowService
             'url' => $loc['raw'],
             'coords' => ($loc['latitude'] ?? null) . ',' . ($loc['longitude'] ?? null)
         ]);
-    }
-
-    /**
-     * Calculate distance between origin and destination
-     * Uses Google Maps Distance Matrix API first, falls back to Haversine
-     */
-    protected function calculateDistance(string $origin, string $destination): float
-    {
-        // Try Google Maps Distance Matrix API first for real driving distance
-        $apiKey = config('services.google.maps_api_key') ?? env('GOOGLE_MAPS_API_KEY');
-
-        $originCoords = $this->extractCoords($origin);
-        $destCoords = $this->extractCoords($destination);
-
-        if ($apiKey && $originCoords && $destCoords) {
-            try {
-                $response = Http::timeout(10)->get('https://maps.googleapis.com/maps/api/distancematrix/json', [
-                    'origins' => $originCoords,
-                    'destinations' => $destCoords,
-                    'key' => $apiKey,
-                    'mode' => 'driving'
-                ]);
-
-                if ($response->successful()) {
-                    $data = $response->json();
-
-                    // Check if we got valid distance data
-                    if (isset($data['rows'][0]['elements'][0]['distance']['value'])) {
-                        $meters = $data['rows'][0]['elements'][0]['distance']['value'];
-                        $distance = $meters / 1000; // Convert to km
-
-                        Log::info('Google Maps distance calculated', [
-                            'origin' => $originCoords,
-                            'destination' => $destCoords,
-                            'distance_km' => $distance
-                        ]);
-
-                        return max($distance, 0.5); // Minimum 0.5 km
-                    }
-
-                    if (isset($data['rows'][0]['elements'][0]['status'])) {
-                        Log::warning('Google Maps API element status', [
-                            'status' => $data['rows'][0]['elements'][0]['status']
-                        ]);
-                    }
-                }
-            } catch (\Exception $e) {
-                Log::error('Google Maps API failed', ['error' => $e->getMessage()]);
-            }
-        }
-
-        // Fallback: Haversine formula for straight-line distance
-        if ($originCoords && $destCoords) {
-            $straightLineDistance = $this->calculateHaversineDistance($originCoords, $destCoords);
-
-            // Add 40% for actual road distance (more realistic than straight line)
-            $adjustedDistance = $straightLineDistance * 1.4;
-
-            Log::info('Haversine distance calculated', [
-                'straight_line_km' => $straightLineDistance,
-                'adjusted_km' => $adjustedDistance
-            ]);
-
-            return max($adjustedDistance, 0.5);
-        }
-
-        // Final fallback: mock distance based on typical urban trip (3-8 km)
-        $mockDistance = mt_rand(30, 80) / 10; // 3.0 to 8.0 km
-
-        Log::info('Using mock distance fallback', ['distance_km' => $mockDistance]);
-
-        return $mockDistance;
-    }
-
-    /**
-     * Extract coordinates from various location formats
-     */
-    protected function extractCoords(string $str): ?string
-    {
-        $str = trim($str);
-
-        // Direct coordinates: "40.7128,-74.0060"
-        if (preg_match('/^(-?\d+\.?\d*),\s*(-?\d+\.?\d*)$/', $str, $matches)) {
-            return "{$matches[1]},{$matches[2]}";
-        }
-
-        // Google Maps URL with q parameter: maps.google.com?q=40.7128,-74.0060
-        if (preg_match('/[?&]q=(-?\d+\.?\d*),(-?\d+\.?\d*)/', $str, $matches)) {
-            return "{$matches[1]},{$matches[2]}";
-        }
-
-        // Google Maps URL with ll parameter: maps.google.com?ll=40.7128,-74.0060
-        if (preg_match('/[?&]ll=(-?\d+\.?\d*),(-?\d+\.?\d*)/', $str, $matches)) {
-            return "{$matches[1]},{$matches[2]}";
-        }
-
-        // Google Maps URL with @lat,lng: google.com/maps/@40.7128,-74.0060
-        if (preg_match('/@(-?\d+\.?\d*),(-?\d+\.?\d*)/', $str, $matches)) {
-            return "{$matches[1]},{$matches[2]}";
-        }
-
-        // Short URL or place name - can't extract coordinates
-        return null;
-    }
-
-    /**
-     * Calculate haversine distance between two coordinates
-     */
-    protected function calculateHaversineDistance(string $origin, string $destination): float
-    {
-        list($lat1, $lng1) = array_map('floatval', explode(',', $origin));
-        list($lat2, $lng2) = array_map('floatval', explode(',', $destination));
-
-        $earthRadius = 6371; // km
-
-        $dLat = deg2rad($lat2 - $lat1);
-        $dLng = deg2rad($lng2 - $lng1);
-
-        $a = sin($dLat / 2) * sin($dLat / 2) +
-             cos(deg2rad($lat1)) * cos(deg2rad($lat2)) *
-             sin($dLng / 2) * sin($dLng / 2);
-
-        $c = 2 * atan2(sqrt($a), sqrt(1 - $a));
-
-        return round($earthRadius * $c, 2);
-    }
-
-    /**
-     * Estimate trip time in minutes based on distance and average speed
-     * Formula: time (hours) = distance (km) / speed (km/h)
-     * Then convert to minutes and round up
-     */
-    protected function estimateTime(float $distance): int
-    {
-        // Calculate time in hours: distance / speed
-        $timeHours = $distance / self::AVERAGE_SPEED_KMH;
-
-        // Convert to minutes
-        $timeMinutes = $timeHours * 60;
-
-        // Round up to nearest integer (ceil)
-        $estimatedMinutes = (int) ceil($timeMinutes);
-
-        // Ensure minimum of 5 minutes
-        if ($estimatedMinutes < 5) {
-            $estimatedMinutes = 5;
-        }
-
-        Log::info('Time estimated from distance', [
-            'distance_km' => $distance,
-            'average_speed_kmh' => self::AVERAGE_SPEED_KMH,
-            'time_hours' => $timeHours,
-            'time_minutes_raw' => $timeMinutes,
-            'time_minutes_rounded' => $estimatedMinutes
-        ]);
-
-        return $estimatedMinutes;
     }
 
     /**
