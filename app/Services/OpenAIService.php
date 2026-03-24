@@ -99,8 +99,8 @@ class OpenAIService
     {
         $stateInfo = match ($currentState) {
             'START' => 'User just started or sent a greeting. Welcome them to Delivery Avaroa and ask for pickup location.',
-            'ASK_PICKUP' => 'Waiting for pickup location (Google Maps link or shared location).',
-            'ASK_DESTINATION' => 'Waiting for destination location (Google Maps link or shared location).',
+            'ASK_PICKUP' => 'Waiting for pickup location (shared location).',
+            'ASK_DESTINATION' => 'Waiting for destination location (shared location).',
             'CALCULATING_PRICE' => 'System is calculating price. Tell user to wait.',
             'SHOW_PRICE' => "Price is Bs " . ($price ? number_format($price, 2, '.', '') : 'calculating') . ". Ask if they want to book a courier.",
             'ASK_INSTRUCTIONS' => 'Ask for any special instructions for courier.',

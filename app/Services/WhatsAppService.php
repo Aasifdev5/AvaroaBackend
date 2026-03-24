@@ -87,10 +87,20 @@ class WhatsAppService
             $trip = null;
         }
 
-        // IMPORTANT: Parse location based on current state to avoid reusing pickup location for destination
+        // ✅ CRITICAL FIX: Parse location FIRST before any AI processing
+        // This ensures WhatsApp native locations are handled immediately without AI
         $locationData = null;
-        if ($session->state === 'ASK_PICKUP' || $session->state === 'START') {
+        $isNativeLocation = $this->isNativeLocationPayload($payload);
+
+        if ($isNativeLocation) {
+            // Native WhatsApp location - parse immediately, skip AI
             $locationData = $this->parseLocationFromPayload($payload);
+            Log::info('Native WhatsApp location detected', ['coords' => $locationData['coordinates'] ?? 'none']);
+        } elseif ($session->state === 'ASK_PICKUP' || $session->state === 'START') {
+            $locationData = $this->parseLocationFromPayload($payload);
+            if (!$locationData) {
+                $locationData = $this->extractLocationFromText($incomingText);
+            }
         } elseif ($session->state === 'ASK_DESTINATION') {
             // For destination, only parse if it's a new location message, not text
             if ($this->isLocationPayload($payload)) {
@@ -111,7 +121,8 @@ class WhatsAppService
 
         $this->handleStateMachine($session, $user, [
             'text' => $incomingText,
-            'location' => $locationData
+            'location' => $locationData,
+            'is_native_location' => $isNativeLocation // ✅ Pass this flag
         ], $language);
 
         return json_encode(['status' => 'processed']);
@@ -121,6 +132,16 @@ class WhatsAppService
     {
         return !empty($payload['latitude']) && !empty($payload['longitude']) ||
                preg_match('/(maps\.google\.com|goo\.gl\/maps|google\.com\/maps|maps\.app\.goo\.gl)/i', $payload['user_message'] ?? '');
+    }
+
+    /**
+     * ✅ NEW: Check if this is a native WhatsApp location share
+     */
+    protected function isNativeLocationPayload(array $payload): bool
+    {
+        return !empty($payload['latitude']) &&
+               !empty($payload['longitude']) &&
+               empty($payload['user_message']); // Native locations have empty or minimal text
     }
 
     protected function isGreetingMessage(string $message): bool
@@ -139,18 +160,20 @@ class WhatsAppService
         $state = $session->state;
         $message = $messageData['text'];
         $locationData = $messageData['location'] ?? null;
+        $isNativeLocation = $messageData['is_native_location'] ?? false;
 
         Log::info('State machine transition', [
             'session_id' => $session->id,
             'current_state' => $state,
             'has_location' => !empty($locationData),
+            'is_native_location' => $isNativeLocation,
             'message' => $message
         ]);
 
         match ($state) {
             'START' => $this->handleStart($session, $user, $language),
-            'ASK_PICKUP' => $this->handleAskPickup($session, $user, $message, $locationData, $language),
-            'ASK_DESTINATION' => $this->handleAskDestination($session, $user, $message, $locationData, $language),
+            'ASK_PICKUP' => $this->handleAskPickup($session, $user, $message, $locationData, $language, $isNativeLocation),
+            'ASK_DESTINATION' => $this->handleAskDestination($session, $user, $message, $locationData, $language, $isNativeLocation),
             'CALCULATING_PRICE' => $this->handleCalculatingPrice($session, $user, $language),
             'SHOW_PRICE' => $this->handleShowPrice($session, $user, $message, $language),
             'ASK_INSTRUCTIONS' => $this->handleAskInstructions($session, $user, $message, $language),
@@ -172,15 +195,19 @@ class WhatsAppService
         $this->sendToUser($user, $responseMessage, $session->id, null, $language);
     }
 
-    protected function handleAskPickup($session, $user, string $message, ?array $locationData, string $language = 'es'): void
+    /**
+     * ✅ FIXED: Added $isNativeLocation parameter to skip AI
+     */
+    protected function handleAskPickup($session, $user, string $message, ?array $locationData, string $language = 'es', bool $isNativeLocation = false): void
     {
         // Try to extract from text if not from payload
         if (!$locationData) {
             $locationData = $this->extractLocationFromText($message);
         }
 
-        // Try AI extraction as last resort
-        if (!$locationData) {
+        // ✅ SKIP AI if native location - we already have coordinates
+        if (!$locationData && !$isNativeLocation) {
+            // Try AI extraction as last resort for text-only
             $extracted = $this->openAI->extractLocation($message, $language);
             if ($extracted && !empty($extracted['has_location'])) {
                 $locationData = [
@@ -193,7 +220,7 @@ class WhatsAppService
         }
 
         if (!$locationData) {
-            $responseMessage = "Por favor envía la ubicación de recogida como link de Google Maps o ubicación de WhatsApp. 📍\n\nCómo compartir:\n1. Abre Google Maps\n2. Toca la ubicación\n3. Toca Compartir\n4. Selecciona WhatsApp";
+            $responseMessage = "Por favor envía la ubicación de recogida usando la ubicación de WhatsApp. 📍\n\nCómo compartir:\n1. Abre WhatsApp\n2. Toca el ícono de adjuntar (📎)\n3. Selecciona Ubicación\n4. Envía tu ubicación actual";
             $this->sendToUser($user, $responseMessage, $session->id, $session->trip_id, $language);
             return;
         }
@@ -209,6 +236,7 @@ class WhatsAppService
             'trunk_required' => false
         ]);
 
+        // ✅ Save coordinates properly
         $trip->update([
             'origin_url' => $locationData['raw'],
             'origin_lat' => $locationData['latitude'] ?? null,
@@ -222,16 +250,23 @@ class WhatsAppService
             'state' => 'ASK_DESTINATION'
         ]);
 
-        Log::info('Pickup saved', ['trip_id' => $trip->id, 'location' => $locationData['raw']]);
+        Log::info('Pickup saved', [
+            'trip_id' => $trip->id,
+            'location' => $locationData['raw'],
+            'lat' => $locationData['latitude'] ?? null,
+            'lng' => $locationData['longitude'] ?? null
+        ]);
 
-        // SPANISH ONLY - No AI call to avoid English responses like "Thank you for sharing..."
-        $responseMessage = "Por favor envía la ubicación de destino como link de Google Maps o ubicación de WhatsApp. 📍";
+        // ✅ HARDcoded Spanish response - NO AI CALL
+        $responseMessage = "Por favor envía la ubicación de destino usando la ubicación de WhatsApp. 📍\n\nCómo compartir:\n1. Abre WhatsApp\n2. Toca el ícono de adjuntar (📎)\n3. Selecciona Ubicación\n4. Envía la ubicación de destino";
         $this->sendToUser($user, $responseMessage, $session->id, $trip->id, $language);
     }
 
-    protected function handleAskDestination($session, $user, string $message, ?array $locationData, string $language = 'es'): void
+    /**
+     * ✅ FIXED: Better duplicate detection and native location handling
+     */
+    protected function handleAskDestination($session, $user, string $message, ?array $locationData, string $language = 'es', bool $isNativeLocation = false): void
     {
-        // CRITICAL FIX: If locationData is the same as pickup, ignore it (it's stale data from previous message)
         $trip = Trip::find($session->trip_id);
         if (!$trip) {
             $errorMsg = "Error: Entrega no encontrada. Escribe 'reiniciar' para empezar de nuevo.";
@@ -239,22 +274,23 @@ class WhatsAppService
             return;
         }
 
-        // Check if passed location is same as pickup (prevents skipping destination)
-        if ($locationData && $trip->origin_url === $locationData['raw']) {
+        // ✅ CRITICAL FIX: Check for duplicate location by coordinates, not just URL
+        if ($locationData && $this->isSameLocation($trip, $locationData, 'origin')) {
             Log::warning('Ignoring duplicate pickup location in destination handler', [
                 'trip_id' => $trip->id,
-                'location' => $locationData['raw']
+                'location' => $locationData['raw'],
+                'coords' => ($locationData['latitude'] ?? 'null') . ',' . ($locationData['longitude'] ?? 'null')
             ]);
             $locationData = null;
         }
 
         // Try to extract from text
-        if (!$locationData) {
+        if (!$locationData && !$isNativeLocation) {
             $locationData = $this->extractLocationFromText($message);
         }
 
-        // Try AI extraction
-        if (!$locationData) {
+        // ✅ SKIP AI if native location
+        if (!$locationData && !$isNativeLocation) {
             $extracted = $this->openAI->extractLocation($message, $language);
             if ($extracted && !empty($extracted['has_location'])) {
                 $locationData = [
@@ -267,12 +303,12 @@ class WhatsAppService
         }
 
         if (!$locationData) {
-            $responseMessage = "Por favor envía el destino como link de Google Maps o ubicación de WhatsApp. 📍\n\nCómo compartir:\n1. Abre Google Maps\n2. Busca el destino\n3. Toca Compartir\n4. Selecciona WhatsApp";
+            $responseMessage = "Por favor envía la ubicación de destino usando la ubicación de WhatsApp. 📍\n\nCómo compartir:\n1. Abre WhatsApp\n2. Toca el ícono de adjuntar (📎)\n3. Selecciona Ubicación\n4. Envía la ubicación de destino";
             $this->sendToUser($user, $responseMessage, $session->id, $session->trip_id, $language);
             return;
         }
 
-        // Save destination
+        // ✅ Save destination coordinates
         $trip->update([
             'destination_url' => $locationData['raw'],
             'destination_lat' => $locationData['latitude'] ?? null,
@@ -282,10 +318,56 @@ class WhatsAppService
 
         $session->update(['state' => 'CALCULATING_PRICE']);
 
-        Log::info('Destination saved', ['trip_id' => $trip->id, 'location' => $locationData['raw']]);
+        Log::info('Destination saved', [
+            'trip_id' => $trip->id,
+            'location' => $locationData['raw'],
+            'lat' => $locationData['latitude'] ?? null,
+            'lng' => $locationData['longitude'] ?? null
+        ]);
 
         // Proceed to price calculation
         $this->handleCalculatingPrice($session, $user, $language);
+    }
+
+    /**
+     * ✅ NEW: Check if location is same as pickup by coordinates or URL
+     */
+    protected function isSameLocation(Trip $trip, array $locationData, string $compareTo = 'origin'): bool
+    {
+        // Compare by coordinates if available
+        if ($compareTo === 'origin' && $trip->origin_lat !== null && $trip->origin_lng !== null) {
+            if (isset($locationData['latitude']) && isset($locationData['longitude'])) {
+                // Calculate distance between points (if less than 50m, consider same)
+                $distance = $this->calculateDistanceBetweenPoints(
+                    $trip->origin_lat,
+                    $trip->origin_lng,
+                    $locationData['latitude'],
+                    $locationData['longitude']
+                );
+                if ($distance < 0.05) { // 50 meters
+                    return true;
+                }
+            }
+        }
+
+        // Fallback to URL comparison
+        if (isset($locationData['raw']) && $trip->origin_url === $locationData['raw']) {
+            return true;
+        }
+
+        return false;
+    }
+
+    /**
+     * ✅ NEW: Calculate distance between two coordinates in km
+     */
+    protected function calculateDistanceBetweenPoints(float $lat1, float $lng1, float $lat2, float $lng2): float
+    {
+        $R = 6371;
+        $dLat = deg2rad($lat2 - $lat1);
+        $dLng = deg2rad($lng2 - $lng1);
+        $a = sin($dLat/2)**2 + cos(deg2rad($lat1)) * cos(deg2rad($lat2)) * sin($dLng/2)**2;
+        return $R * 2 * atan2(sqrt($a), sqrt(1-$a));
     }
 
     protected function handleCalculatingPrice($session, $user, string $language = 'es'): void
@@ -298,6 +380,17 @@ class WhatsAppService
         }
 
         try {
+            // ✅ Ensure trip has coordinates before calculating
+            $trip->refresh();
+
+            Log::info('Starting price calculation', [
+                'trip_id' => $trip->id,
+                'origin_lat' => $trip->origin_lat,
+                'origin_lng' => $trip->origin_lng,
+                'dest_lat' => $trip->destination_lat,
+                'dest_lng' => $trip->destination_lng,
+            ]);
+
             $price = $this->tripFlow->calculateCost($trip);
 
             if ($price <= 0) {
@@ -309,11 +402,12 @@ class WhatsAppService
 
             // Show price to user and ask for confirmation
             $priceFormatted = number_format($price, 2);
-            $msg = "El costo del servicio es: Bs {$priceFormatted}\n\n¿Deseas confirmar el envío? (Responde Sí o No)";
+            $distanceFormatted = $trip->distance ? number_format($trip->distance, 1) : '0';
+            $msg = "📍 Distancia: {$distanceFormatted} km\n💰 Costo del servicio: Bs {$priceFormatted}\n\n¿Deseas confirmar el envío? (Responde Sí o No)";
             $this->sendToUser($user, $msg, $session->id, $trip->id, $language);
 
         } catch (\Exception $e) {
-            Log::error('Price calculation failed', ['error' => $e->getMessage()]);
+            Log::error('Price calculation failed in handler', ['error' => $e->getMessage()]);
             $fallbackPrice = 15.00;
             $trip->update(['price' => $fallbackPrice, 'status' => 'priced']);
             $session->update(['state' => 'SHOW_PRICE']);
@@ -762,7 +856,7 @@ class WhatsAppService
         return $sent;
     }
 
-       protected function logMessage(?int $conversationId, ?int $tripId, string $senderType, int $senderId, string $content): void
+    protected function logMessage(?int $conversationId, ?int $tripId, string $senderType, int $senderId, string $content): void
     {
         try {
             Message::create([
