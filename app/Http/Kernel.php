@@ -55,6 +55,7 @@ class Kernel extends HttpKernel
      */
     protected $routeMiddleware = [
         'super.admin' => \App\Http\Middleware\SuperAdminMiddleware::class,
+        'driver.active' => \App\Http\Middleware\EnsureDriverIsActive::class,
         'AdminAlreadyLoggedIn' => \App\Http\Middleware\AdminAlreadyLoggedIn::class,
         'AdminIsLoggedIn' => \App\Http\Middleware\AdminIsLoggedIn::class,
         'alreadyLoggedIn' => \App\Http\Middleware\AlreadyLoggedIn::class,

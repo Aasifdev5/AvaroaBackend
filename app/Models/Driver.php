@@ -16,35 +16,72 @@ class Driver extends Model
         'is_online',
         'license_number',
         'profile_photo',
-        'status', // available, busy, offline
+        'status',
+        'is_verified',
         'current_lat',
         'current_long',
+        'last_location_update',
         'score',
+        'total_ratings',
         'penalties',
         'acceptance_rate',
-        'cooldown_end', // for penalties
+        'cooldown_end',
         'online_since',
-        'utilization_rate', // calculated
+        'utilization_rate',
     ];
 
-    // Relationships
-    // User relationship
+    protected $casts = [
+        'is_online' => 'boolean',
+        'is_verified' => 'boolean',
+        'current_lat' => 'float',
+        'current_long' => 'float',
+        'score' => 'float',
+        'acceptance_rate' => 'float',
+        'utilization_rate' => 'float',
+        'last_location_update' => 'datetime',
+        'cooldown_end' => 'datetime',
+        'online_since' => 'datetime',
+    ];
+
+    // 🔗 Relationships
+
     public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'user_id');
+        return $this->belongsTo(User::class);
     }
 
-    public function vehicles()
+    // One driver → many vehicles
+    public function vehicles(): HasMany
     {
         return $this->hasMany(Vehicle::class, 'driver_id');
     }
 
+    // Correct relation (FIXED ❗)
     public function trips(): HasMany
     {
-        return $this->hasMany(Trip::class, 'driver_id', 'user_id');
+        return $this->hasMany(Trip::class, 'driver_id');
+    }
+    public function documents()
+    {
+        return $this->hasMany(DriverDocument::class);
     }
     public function driverRequests(): HasMany
     {
         return $this->hasMany(DriverRequest::class, 'driver_id');
+    }
+    public function scopeAvailable($query)
+    {
+        return $query->where('status', 'available')->where('is_online', true);
+    }
+
+    public function scopePending($query)
+    {
+        return $query->where('status', 'pending');
+    }
+
+    public function getAvailabilityStatusAttribute()
+    {
+        if (!$this->is_online) return 'offline';
+        return $this->status;
     }
 }

@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1:3306
--- Generation Time: Mar 26, 2026 at 09:42 AM
+-- Generation Time: Mar 26, 2026 at 11:43 AM
 -- Server version: 11.8.6-MariaDB-log
 -- PHP Version: 7.2.34
 
@@ -684,28 +684,55 @@ INSERT INTO `currencies` (`id`, `currency_code`, `symbol`, `currency_placement`,
 CREATE TABLE `drivers` (
   `id` bigint(20) UNSIGNED NOT NULL,
   `user_id` bigint(20) UNSIGNED NOT NULL,
-  `is_online` varchar(255) DEFAULT NULL,
+  `is_online` tinyint(1) DEFAULT 0,
   `license_number` varchar(255) NOT NULL,
   `profile_photo` varchar(255) DEFAULT NULL,
   `status` enum('available','busy','offline') NOT NULL DEFAULT 'offline',
+  `is_verified` tinyint(1) NOT NULL DEFAULT 0,
   `current_lat` decimal(10,7) DEFAULT NULL,
   `current_long` decimal(10,7) DEFAULT NULL,
+  `last_location_update` timestamp NULL DEFAULT NULL,
   `score` double(8,2) NOT NULL DEFAULT 0.00,
+  `total_ratings` int(11) NOT NULL DEFAULT 0,
   `penalties` int(11) NOT NULL DEFAULT 0,
   `acceptance_rate` double(8,2) NOT NULL DEFAULT 0.00,
   `cooldown_end` timestamp NULL DEFAULT NULL,
   `online_since` timestamp NULL DEFAULT NULL,
   `utilization_rate` double(8,2) NOT NULL DEFAULT 0.00,
   `created_at` timestamp NULL DEFAULT NULL,
-  `updated_at` timestamp NULL DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `vehicle_id` bigint(20) UNSIGNED DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 
 --
 -- Dumping data for table `drivers`
 --
 
-INSERT INTO `drivers` (`id`, `user_id`, `is_online`, `license_number`, `profile_photo`, `status`, `current_lat`, `current_long`, `score`, `penalties`, `acceptance_rate`, `cooldown_end`, `online_since`, `utilization_rate`, `created_at`, `updated_at`) VALUES
-(1, 10, '1', 'LIC-6704-XYZ', NULL, 'available', -17.3895000, -66.1568000, 5.00, 0, 100.00, NULL, '2026-02-07 05:54:07', 0.00, '2026-02-07 05:54:07', '2026-02-07 05:54:07');
+INSERT INTO `drivers` (`id`, `user_id`, `is_online`, `license_number`, `profile_photo`, `status`, `is_verified`, `current_lat`, `current_long`, `last_location_update`, `score`, `total_ratings`, `penalties`, `acceptance_rate`, `cooldown_end`, `online_since`, `utilization_rate`, `created_at`, `updated_at`, `vehicle_id`) VALUES
+(1, 10, 1, 'LIC-6704-XYZ', NULL, 'available', 0, -17.3895000, -66.1568000, NULL, 5.00, 0, 0, 100.00, NULL, '2026-02-07 05:54:07', 0.00, '2026-02-07 05:54:07', '2026-02-07 05:54:07', NULL);
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `driver_documents`
+--
+
+CREATE TABLE `driver_documents` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `driver_id` bigint(20) UNSIGNED NOT NULL,
+  `type` enum('license_front','license_back','vehicle_registration','insurance_certificate','profile_photo') NOT NULL,
+  `file_path` varchar(255) NOT NULL,
+  `original_name` varchar(255) NOT NULL,
+  `file_size` int(11) NOT NULL,
+  `mime_type` varchar(255) NOT NULL,
+  `status` enum('pending','verified','rejected') NOT NULL DEFAULT 'pending',
+  `rejection_reason` text DEFAULT NULL,
+  `verified_at` timestamp NULL DEFAULT NULL,
+  `verified_by` bigint(20) UNSIGNED DEFAULT NULL,
+  `expiry_date` date DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
@@ -2781,12 +2808,19 @@ CREATE TABLE `user_logins` (
 CREATE TABLE `vehicles` (
   `id` bigint(20) UNSIGNED NOT NULL,
   `driver_id` bigint(20) UNSIGNED NOT NULL,
+  `is_active` tinyint(1) NOT NULL DEFAULT 1,
+  `is_verified` tinyint(1) NOT NULL DEFAULT 0,
   `plate_number` varchar(255) NOT NULL,
+  `registration_number` varchar(100) DEFAULT NULL,
+  `color` varchar(50) DEFAULT NULL,
   `type` varchar(255) NOT NULL,
+  `fuel_type` enum('petrol','diesel','electric','cng') DEFAULT NULL,
+  `current_status` enum('idle','on_trip','maintenance','inactive') NOT NULL DEFAULT 'idle',
   `capacity_weight` double(8,2) DEFAULT NULL,
   `capacity_volume` double(8,2) DEFAULT NULL,
   `documents` text DEFAULT NULL,
   `expiration_date` date DEFAULT NULL,
+  `last_used_at` timestamp NULL DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -2795,8 +2829,8 @@ CREATE TABLE `vehicles` (
 -- Dumping data for table `vehicles`
 --
 
-INSERT INTO `vehicles` (`id`, `driver_id`, `plate_number`, `type`, `capacity_weight`, `capacity_volume`, `documents`, `expiration_date`, `created_at`, `updated_at`) VALUES
-(2, 1, '4567-ABCD', 'car', 400.00, 2.00, NULL, '2027-12-31', '2026-02-07 05:54:11', '2026-02-12 10:57:06');
+INSERT INTO `vehicles` (`id`, `driver_id`, `is_active`, `is_verified`, `plate_number`, `registration_number`, `color`, `type`, `fuel_type`, `current_status`, `capacity_weight`, `capacity_volume`, `documents`, `expiration_date`, `last_used_at`, `created_at`, `updated_at`) VALUES
+(2, 1, 1, 0, '4567-ABCD', NULL, NULL, 'car', NULL, 'idle', 400.00, 2.00, NULL, '2027-12-31', NULL, '2026-02-07 05:54:11', '2026-02-12 10:57:06');
 
 -- --------------------------------------------------------
 
@@ -2984,7 +3018,15 @@ ALTER TABLE `currencies`
 -- Indexes for table `drivers`
 --
 ALTER TABLE `drivers`
-  ADD PRIMARY KEY (`id`);
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `idx_vehicle_id` (`vehicle_id`);
+
+--
+-- Indexes for table `driver_documents`
+--
+ALTER TABLE `driver_documents`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `driver_documents_driver_id_foreign` (`driver_id`);
 
 --
 -- Indexes for table `driver_requests`
@@ -3396,6 +3438,12 @@ ALTER TABLE `drivers`
   MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
+-- AUTO_INCREMENT for table `driver_documents`
+--
+ALTER TABLE `driver_documents`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
 -- AUTO_INCREMENT for table `driver_requests`
 --
 ALTER TABLE `driver_requests`
@@ -3633,6 +3681,12 @@ ALTER TABLE `withdrawals`
 ALTER TABLE `audit_logs`
   ADD CONSTRAINT `audit_logs_conversation_id_foreign` FOREIGN KEY (`conversation_id`) REFERENCES `conversation_sessions` (`id`) ON DELETE SET NULL,
   ADD CONSTRAINT `audit_logs_trip_id_foreign` FOREIGN KEY (`trip_id`) REFERENCES `trips` (`id`) ON DELETE SET NULL;
+
+--
+-- Constraints for table `driver_documents`
+--
+ALTER TABLE `driver_documents`
+  ADD CONSTRAINT `driver_documents_driver_id_foreign` FOREIGN KEY (`driver_id`) REFERENCES `drivers` (`id`) ON DELETE CASCADE;
 
 --
 -- Constraints for table `driver_requests`
