@@ -38,6 +38,7 @@ class Trip extends Model
         'notes',
         'status', // NEW, COLLECTING_DATA, QUOTED, CONFIRMED, DISPATCHING, ASSIGNED, PICKUP, IN_TRIP, COMPLETED, CANCELLED, FAILED
         'eta',
+        'distance',
         'actual_time_to_pickup',
         'cancellation_reason',
         'quote_id',

@@ -295,7 +295,6 @@ class MetaWhatsAppService
     public function processWebhook(array $payload): ?array
     {
         try {
-            // Meta webhook structure: entry -> changes -> value -> messages
             if (empty($payload['entry'])) {
                 return null;
             }
@@ -308,6 +307,26 @@ class MetaWhatsAppService
             }
 
             $value = $changes['value'] ?? [];
+
+            /**
+             * ✅ NEW: Handle STATUS updates (sent, delivered, read)
+             */
+            if (!empty($value['statuses'])) {
+                $status = $value['statuses'][0];
+
+                Log::info('Message status update', $status);
+
+                return [
+                    'type' => 'status',
+                    'status' => $status['status'] ?? null,
+                    'message_id' => $status['id'] ?? null,
+                    'recipient' => $status['recipient_id'] ?? null,
+                ];
+            }
+
+            /**
+             * ⛔ KEEP YOUR ORIGINAL LOGIC BELOW (UNCHANGED)
+             */
             $messages = $value['messages'] ?? [];
 
             if (empty($messages)) {
@@ -318,7 +337,6 @@ class MetaWhatsAppService
             $contacts = $value['contacts'] ?? [];
             $contact = $contacts[0] ?? [];
 
-            // Extract phone number (wa_id)
             $phoneNumber = $contact['wa_id'] ?? $message['from'] ?? null;
             $profileName = $contact['profile']['name'] ?? 'Guest';
 
@@ -327,13 +345,12 @@ class MetaWhatsAppService
                 return null;
             }
 
-            // Format phone number to match your existing format
             $phoneNumber = $this->formatIncomingPhoneNumber($phoneNumber);
 
-            // Extract message content based on type
             $messageData = $this->extractMessageContent($message);
 
             return [
+                'type' => 'message', // ✅ added (safe, won't break anything)
                 'chat_id' => $phoneNumber,
                 'first_name' => $profileName,
                 'user_message' => $messageData['text'] ?? '',
@@ -533,6 +550,84 @@ class MetaWhatsAppService
         } catch (\Exception $e) {
             Log::error('Phone status failed', ['error' => $e->getMessage()]);
             return [];
+        }
+    }
+    protected function handleIncomingMessages(array $value): ?array
+    {
+        $messages = $value['messages'] ?? [];
+        $statuses = $value['statuses'] ?? [];
+        $contacts = $value['contacts'] ?? [];
+
+        /**
+         * ✅ DELIVERY STATUS (sent, delivered, read)
+         */
+        if (!empty($statuses)) {
+            $status = $statuses[0];
+
+            Log::info('Message status update', $status);
+
+            return [
+                'type' => 'status',
+                'status' => $status['status'] ?? null,
+                'message_id' => $status['id'] ?? null,
+                'recipient' => $status['recipient_id'] ?? null,
+            ];
+        }
+
+        /**
+         * ✅ INCOMING USER MESSAGE
+         */
+        if (empty($messages)) {
+            return null;
+        }
+
+        $message = $messages[0];
+        $contact = $contacts[0] ?? [];
+
+        $phoneNumber = $contact['wa_id'] ?? $message['from'] ?? null;
+        $profileName = $contact['profile']['name'] ?? 'Guest';
+
+        if (!$phoneNumber) {
+            Log::error('No phone number in webhook payload');
+            return null;
+        }
+
+        $phoneNumber = $this->formatIncomingPhoneNumber($phoneNumber);
+
+        $messageData = $this->extractMessageContent($message);
+
+        return [
+            'type' => 'message',
+            'chat_id' => $phoneNumber,
+            'first_name' => $profileName,
+            'user_message' => $messageData['text'] ?? '',
+            'message_type' => $messageData['type'],
+            'latitude' => $messageData['latitude'] ?? null,
+            'longitude' => $messageData['longitude'] ?? null,
+            'location_name' => $messageData['location_name'] ?? null,
+            'address' => $messageData['address'] ?? null,
+            'message_id' => $message['id'] ?? null, // ✅ IMPORTANT
+            'raw_payload' => $message
+        ];
+    }
+    public function markAsRead(string $messageId): bool
+    {
+        if (!$this->configured || !$messageId) return false;
+
+        try {
+            $response = Http::withHeaders([
+                'Authorization' => 'Bearer ' . $this->accessToken,
+                'Content-Type' => 'application/json',
+            ])->post("https://graph.facebook.com/{$this->apiVersion}/{$this->phoneNumberId}/messages", [
+                'messaging_product' => 'whatsapp',
+                'status' => 'read',
+                'message_id' => $messageId
+            ]);
+
+            return $response->successful();
+        } catch (\Exception $e) {
+            Log::error('Mark as read failed', ['error' => $e->getMessage()]);
+            return false;
         }
     }
 }

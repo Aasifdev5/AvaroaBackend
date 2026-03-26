@@ -721,7 +721,7 @@ class WhatsAppService
         ]);
 
         $msg = "¡Hola! Bienvenido a Delivery Avaroa 🚚\n\n¿Dónde recogemos tu paquete? 📍";
-        $this->sendToUser($user, $msg, $session->id, null, $language);
+
     }
 
     protected function getConversationHistory(int $sessionId, int $userId): array

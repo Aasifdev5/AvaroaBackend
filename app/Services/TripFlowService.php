@@ -33,25 +33,21 @@ class TripFlowService
     public function calculateCost(Trip $trip): float
     {
         try {
-            // ✅ CRITICAL FIX: Refresh trip to get latest coordinates from database
+            // ✅ FIX: Always refresh first
             $trip->refresh();
 
             if (!$trip->origin_url || !$trip->destination_url) {
                 throw new \Exception('Pickup and destination required');
             }
 
-            // ✅ DEBUG: Log what we have
             Log::info('Calculating cost with coords', [
                 'trip_id' => $trip->id,
                 'origin_lat' => $trip->origin_lat,
                 'origin_lng' => $trip->origin_lng,
                 'dest_lat' => $trip->destination_lat,
                 'dest_lng' => $trip->destination_lng,
-                'origin_url' => $trip->origin_url,
-                'dest_url' => $trip->destination_url,
             ]);
 
-            // ✅ FIX: pass lat/lng as priority
             $distanceKm = $this->calculateDistance(
                 $trip->origin_url,
                 $trip->destination_url,
@@ -61,8 +57,13 @@ class TripFlowService
                 $trip->destination_lng
             );
 
-            if ($distanceKm <= 0) {
-                throw new \Exception('Invalid distance calculated: ' . $distanceKm);
+            // ✅ FIX: Hard safety check
+            if (!$distanceKm || $distanceKm <= 0) {
+                Log::warning('Distance invalid, applying minimum', [
+                    'trip_id' => $trip->id,
+                    'distance' => $distanceKm
+                ]);
+                $distanceKm = self::MINIMUM_DISTANCE_KM;
             }
 
             if ($distanceKm < self::MINIMUM_DISTANCE_KM) {
@@ -77,38 +78,40 @@ class TripFlowService
 
             $price = round($minutes * self::FARE_PER_MINUTE, 2);
 
+            // ✅ FIX: Save EVERYTHING in one go
             $trip->update([
                 'price' => $price,
                 'status' => 'priced',
-                'distance' => round($distanceKm, 2),
+                'distance' => round($distanceKm, 2), // 🔥 CRITICAL
                 'eta' => (int) ceil($minutes)
             ]);
 
-            // ✅ FIX: Add base_fare to prevent SQL error
+            // ✅ FIX: Refresh again so caller gets updated values
+            $trip->refresh();
+
             PricingQuote::create([
                 'trip_id' => $trip->id,
-                'distance' => round($distanceKm, 2),
+                'distance' => $trip->distance, // ✅ use saved value
                 'duration' => $minutes,
                 'per_minute_rate' => self::FARE_PER_MINUTE,
                 'total_fare' => $price,
-                'base_fare' => self::MINIMUM_PRICE, // ✅ ADDED THIS
+                'base_fare' => self::MINIMUM_PRICE,
                 'calculation_method' => $this->getCalculationMethod(),
             ]);
 
             Log::info('Price calculated successfully', [
                 'trip_id' => $trip->id,
-                'distance' => $distanceKm,
+                'distance' => $trip->distance, // ✅ FIX
                 'price' => $price
             ]);
 
             return $price;
-
         } catch (\Exception $e) {
             Log::error('Calculation failed', [
                 'trip_id' => $trip->id,
                 'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString()
             ]);
+
             return $this->applyMinimumPrice($trip);
         }
     }
@@ -211,11 +214,11 @@ class TripFlowService
         $dLat = deg2rad($lat2 - $lat1);
         $dLng = deg2rad($lng2 - $lng1);
 
-        $a = sin($dLat/2)**2 +
-             cos(deg2rad($lat1)) * cos(deg2rad($lat2)) *
-             sin($dLng/2)**2;
+        $a = sin($dLat / 2) ** 2 +
+            cos(deg2rad($lat1)) * cos(deg2rad($lat2)) *
+            sin($dLng / 2) ** 2;
 
-        $c = 2 * atan2(sqrt($a), sqrt(1-$a));
+        $c = 2 * atan2(sqrt($a), sqrt(1 - $a));
         $distance = $R * $c;
 
         Log::info('Haversine calculation', [

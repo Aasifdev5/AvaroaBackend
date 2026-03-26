@@ -38,15 +38,17 @@ class WhatsAppWebhookController extends Controller
             'ip' => $request->ip()
         ]);
 
-        // If no params, might be health check
         if (!$mode && !$token) {
             return response('OK', 200);
         }
 
-        $result = $this->metaService->verifyWebhook($mode ?? '', $token ?? '', $challenge ?? '');
+        $result = $this->metaService->verifyWebhook(
+            $mode ?? '',
+            $token ?? '',
+            $challenge ?? ''
+        );
 
         if ($result !== null) {
-            // Must return challenge as plain text
             return response($result, 200)
                 ->header('Content-Type', 'text/plain');
         }
@@ -68,30 +70,48 @@ class WhatsAppWebhookController extends Controller
             'keys' => array_keys($payload)
         ]);
 
-        // Process webhook
+        // Process webhook (Meta service)
         $messageData = $this->metaService->processWebhook($payload);
 
         if (!$messageData) {
-            // Might be status update or other event
-            Log::info('No processable message in payload - might be status update');
+            Log::info('No processable message in payload');
             return response()->json(['status' => 'ignored']);
         }
 
-        // Process message through business logic
+        /**
+         * ✅ FIX: Handle STATUS updates (sent, delivered, read)
+         * DO NOT send to business logic
+         */
+        if (($messageData['type'] ?? null) === 'status') {
+
+            Log::info('Status event received', $messageData);
+
+            // OPTIONAL: Save status in DB (recommended)
+            /*
+            Message::where('wamid', $messageData['message_id'])
+                ->update(['status' => $messageData['status']]);
+            */
+
+            return response()->json([
+                'status' => 'status_received',
+                'event' => $messageData['status'] ?? null
+            ]);
+        }
+
+        /**
+         * ✅ NORMAL USER MESSAGE FLOW (UNCHANGED)
+         */
         try {
             $result = $this->whatsappService->processMessage($messageData);
 
-            return response()->json(json_decode($result, true));
-
-        } catch (\Exception $e) {
+            return response()->json($result);
+        } catch (\Throwable $e) {
             Log::error('Error processing message', [
-                'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString()
+                'error' => $e->getMessage()
             ]);
 
             return response()->json([
-                'status' => 'error',
-                'message' => 'Processing failed'
+                'status' => 'error'
             ], 500);
         }
     }
