@@ -45,7 +45,13 @@ class WhatsAppService
             throw new \InvalidArgumentException('Missing chat_id');
         }
 
-        Log::info('Processing message', ['phone' => $chatId, 'message' => $incomingText, 'payload' => $payload]);
+        Log::info('Processing message', [
+            'phone' => $chatId,
+            'message' => $incomingText,
+            'has_latitude' => !empty($payload['latitude']),
+            'has_longitude' => !empty($payload['longitude']),
+            'type' => $payload['type'] ?? 'unknown'
+        ]);
 
         // Check if this is a driver
         $driver = $this->getDriverByPhone($chatId);
@@ -87,29 +93,23 @@ class WhatsAppService
             $trip = null;
         }
 
-        // ✅ CRITICAL FIX: Parse location FIRST before any AI processing
-        // This ensures WhatsApp native locations are handled immediately without AI
+        // ✅ CRITICAL FIX: Strict location validation - ONLY accept real GPS coordinates
         $locationData = null;
         $isNativeLocation = $this->isNativeLocationPayload($payload);
 
         if ($isNativeLocation) {
-            // Native WhatsApp location - parse immediately, skip AI
+            // Native WhatsApp location - has real GPS coordinates
             $locationData = $this->parseLocationFromPayload($payload);
-            Log::info('Native WhatsApp location detected', ['coords' => $locationData['coordinates'] ?? 'none']);
-        } elseif ($session->state === 'ASK_PICKUP' || $session->state === 'START') {
-            $locationData = $this->parseLocationFromPayload($payload);
-            if (!$locationData) {
-                $locationData = $this->extractLocationFromText($incomingText);
-            }
-        } elseif ($session->state === 'ASK_DESTINATION') {
-            // For destination, only parse if it's a new location message, not text
-            if ($this->isLocationPayload($payload)) {
-                $locationData = $this->parseLocationFromPayload($payload);
-            } else {
-                $locationData = $this->extractLocationFromText($incomingText);
-            }
+            Log::info('Native WhatsApp location detected', [
+                'coords' => ($locationData['latitude'] ?? 'null') . ',' . ($locationData['longitude'] ?? 'null')
+            ]);
+        } elseif ($this->isGoogleMapsUrlWithCoords($incomingText)) {
+            // Google Maps URL with embedded coordinates - acceptable
+            $locationData = $this->extractLocationFromText($incomingText);
+            Log::info('Google Maps URL with coordinates detected', ['url' => $incomingText]);
         }
 
+        // Log the message for history
         $this->logMessage($session->id, $session->trip_id, 'customer', $user->id, $incomingText);
 
         // Spanish only reset commands
@@ -122,26 +122,69 @@ class WhatsAppService
         $this->handleStateMachine($session, $user, [
             'text' => $incomingText,
             'location' => $locationData,
-            'is_native_location' => $isNativeLocation // ✅ Pass this flag
+            'is_native_location' => $isNativeLocation,
+            'has_valid_coords' => $locationData !== null &&
+                                  !empty($locationData['latitude']) &&
+                                  !empty($locationData['longitude'])
         ], $language);
 
         return json_encode(['status' => 'processed']);
     }
 
-    protected function isLocationPayload(array $payload): bool
-    {
-        return !empty($payload['latitude']) && !empty($payload['longitude']) ||
-               preg_match('/(maps\.google\.com|goo\.gl\/maps|google\.com\/maps|maps\.app\.goo\.gl)/i', $payload['user_message'] ?? '');
-    }
-
     /**
-     * ✅ NEW: Check if this is a native WhatsApp location share
+     * ✅ CRITICAL: Check if this is a native WhatsApp location with real GPS coordinates
      */
     protected function isNativeLocationPayload(array $payload): bool
     {
-        return !empty($payload['latitude']) &&
-               !empty($payload['longitude']) &&
-               empty($payload['user_message']); // Native locations have empty or minimal text
+        // Must have actual latitude and longitude numbers (not empty, not null)
+        $hasLat = isset($payload['latitude']) &&
+                  is_numeric($payload['latitude']) &&
+                  $payload['latitude'] !== '' &&
+                  $payload['latitude'] !== null;
+
+        $hasLng = isset($payload['longitude']) &&
+                  is_numeric($payload['longitude']) &&
+                  $payload['longitude'] !== '' &&
+                  $payload['longitude'] !== null;
+
+        // Also check if message type is explicitly location
+        $isLocationType = ($payload['type'] ?? '') === 'location';
+
+        Log::info('Location validation check', [
+            'has_lat' => $hasLat,
+            'has_lng' => $hasLng,
+            'is_location_type' => $isLocationType,
+            'lat_value' => $payload['latitude'] ?? 'null',
+            'lng_value' => $payload['longitude'] ?? 'null'
+        ]);
+
+        return $hasLat && $hasLng;
+    }
+
+    /**
+     * ✅ CRITICAL: Check if text is a Google Maps URL with actual coordinates
+     */
+    protected function isGoogleMapsUrlWithCoords(string $text): bool
+    {
+        // Must be a maps URL AND contain coordinate parameters
+        $isMapsUrl = preg_match('/(maps\.google\.com|goo\.gl\/maps|google\.com\/maps|maps\.app\.goo\.gl)/i', $text);
+
+        if (!$isMapsUrl) {
+            return false;
+        }
+
+        // Must have actual coordinates in the URL (q=, ll=, @lat,lng)
+        $hasCoords = preg_match('/[?&]q=(-?\d+\.\d+),(-?\d+\.\d+)/', $text) ||
+                     preg_match('/[?&]ll=(-?\d+\.\d+),(-?\d+\.\d+)/', $text) ||
+                     preg_match('/@(-?\d+\.\d+),(-?\d+\.\d+)/', $text);
+
+        Log::info('Google Maps URL check', [
+            'is_maps_url' => $isMapsUrl,
+            'has_coords' => $hasCoords,
+            'text_preview' => substr($text, 0, 50)
+        ]);
+
+        return $hasCoords;
     }
 
     protected function isGreetingMessage(string $message): bool
@@ -160,20 +203,20 @@ class WhatsAppService
         $state = $session->state;
         $message = $messageData['text'];
         $locationData = $messageData['location'] ?? null;
-        $isNativeLocation = $messageData['is_native_location'] ?? false;
+        $hasValidCoords = $messageData['has_valid_coords'] ?? false;
 
         Log::info('State machine transition', [
             'session_id' => $session->id,
             'current_state' => $state,
-            'has_location' => !empty($locationData),
-            'is_native_location' => $isNativeLocation,
+            'has_valid_coords' => $hasValidCoords,
+            'location_data_exists' => $locationData !== null,
             'message' => $message
         ]);
 
         match ($state) {
             'START' => $this->handleStart($session, $user, $language),
-            'ASK_PICKUP' => $this->handleAskPickup($session, $user, $message, $locationData, $language, $isNativeLocation),
-            'ASK_DESTINATION' => $this->handleAskDestination($session, $user, $message, $locationData, $language, $isNativeLocation),
+            'ASK_PICKUP' => $this->handleAskPickup($session, $user, $message, $locationData, $hasValidCoords, $language),
+            'ASK_DESTINATION' => $this->handleAskDestination($session, $user, $message, $locationData, $hasValidCoords, $language),
             'CALCULATING_PRICE' => $this->handleCalculatingPrice($session, $user, $language),
             'SHOW_PRICE' => $this->handleShowPrice($session, $user, $message, $language),
             'ASK_INSTRUCTIONS' => $this->handleAskInstructions($session, $user, $message, $language),
@@ -191,36 +234,42 @@ class WhatsAppService
         $session->update(['state' => 'ASK_PICKUP']);
 
         // SPANISH ONLY - Hardcoded to avoid AI generating English
-        $responseMessage = "¡Hola! Bienvenido a Delivery Avaroa 🚚\n\n¿Dónde recogemos tu paquete? 📍";
+        $responseMessage = "¡Hola! Bienvenido a Delivery Avaroa 🚚\n\n¿Dónde recogemos tu paquete? 📍\n\n*IMPORTANTE:* Debes enviar tu ubicación usando el botón de WhatsApp.\n\nCómo hacerlo:\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación*\n3. Envía tu ubicación actual";
+
         $this->sendToUser($user, $responseMessage, $session->id, null, $language);
     }
 
     /**
-     * ✅ FIXED: Added $isNativeLocation parameter to skip AI
+     * ✅ FIXED: Strict validation - ONLY accept real GPS coordinates, reject text
      */
-    protected function handleAskPickup($session, $user, string $message, ?array $locationData, string $language = 'es', bool $isNativeLocation = false): void
+    protected function handleAskPickup($session, $user, string $message, ?array $locationData, bool $hasValidCoords, string $language = 'es'): void
     {
-        // Try to extract from text if not from payload
-        if (!$locationData) {
-            $locationData = $this->extractLocationFromText($message);
+        // ✅ CRITICAL: Reject any text that isn't a valid geolocation
+        if (!$hasValidCoords || !$locationData) {
+            Log::warning('REJECTED invalid pickup location', [
+                'session_id' => $session->id,
+                'message' => $message,
+                'reason' => 'No valid GPS coordinates found'
+            ]);
+
+            // Force user to send real location
+            $responseMessage = "❌ *Ubicación no válida*\n\nNo puedo calcular una entrega desde \"{$message}\" porque no es un lugar geolocalizado real.\n\nPor favor envía una *ubicación real* usando WhatsApp:\n\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación* 📍\n3. Envía tu ubicación actual o selecciona un punto en el mapa\n\n⚠️ No escribas nombres de lugares. Debe ser una ubicación GPS real.";
+
+            $this->sendToUser($user, $responseMessage, $session->id, $session->trip_id, $language);
+            return;
         }
 
-        // ✅ SKIP AI if native location - we already have coordinates
-        if (!$locationData && !$isNativeLocation) {
-            // Try AI extraction as last resort for text-only
-            $extracted = $this->openAI->extractLocation($message, $language);
-            if ($extracted && !empty($extracted['has_location'])) {
-                $locationData = [
-                    'type' => $extracted['location_type'] ?? 'text',
-                    'raw' => $extracted['url'] ?? $extracted['address'] ?? $message,
-                    'latitude' => $extracted['coordinates'] ? explode(',', $extracted['coordinates'])[0] : null,
-                    'longitude' => $extracted['coordinates'] ? explode(',', $extracted['coordinates'])[1] : null,
-                ];
-            }
-        }
+        // ✅ Validate coordinates are in reasonable range (Bolivia/South America)
+        $lat = $locationData['latitude'];
+        $lng = $locationData['longitude'];
 
-        if (!$locationData) {
-            $responseMessage = "Por favor envía la ubicación de recogida usando la ubicación de WhatsApp. 📍\n\nCómo compartir:\n1. Abre WhatsApp\n2. Toca el ícono de adjuntar (📎)\n3. Selecciona Ubicación\n4. Envía tu ubicación actual";
+        if (!$this->isValidCoordinateRange($lat, $lng)) {
+            Log::warning('REJECTED coordinates out of valid range', [
+                'lat' => $lat,
+                'lng' => $lng
+            ]);
+
+            $responseMessage = "❌ *Ubicación fuera de rango*\n\nLas coordenadas recibidas no parecen estar en Bolivia o áreas de servicio válidas.\n\nPor favor envía una ubicación dentro del área de servicio de Delivery Avaroa.";
             $this->sendToUser($user, $responseMessage, $session->id, $session->trip_id, $language);
             return;
         }
@@ -239,8 +288,8 @@ class WhatsAppService
         // ✅ Save coordinates properly
         $trip->update([
             'origin_url' => $locationData['raw'],
-            'origin_lat' => $locationData['latitude'] ?? null,
-            'origin_lng' => $locationData['longitude'] ?? null,
+            'origin_lat' => $lat,
+            'origin_lng' => $lng,
             'status' => 'pickup_set'
         ]);
 
@@ -250,22 +299,22 @@ class WhatsAppService
             'state' => 'ASK_DESTINATION'
         ]);
 
-        Log::info('Pickup saved', [
+        Log::info('✅ VALID Pickup saved with GPS coordinates', [
             'trip_id' => $trip->id,
-            'location' => $locationData['raw'],
-            'lat' => $locationData['latitude'] ?? null,
-            'lng' => $locationData['longitude'] ?? null
+            'lat' => $lat,
+            'lng' => $lng,
+            'raw' => $locationData['raw']
         ]);
 
-        // ✅ HARDcoded Spanish response - NO AI CALL
-        $responseMessage = "Por favor envía la ubicación de destino usando la ubicación de WhatsApp. 📍\n\nCómo compartir:\n1. Abre WhatsApp\n2. Toca el ícono de adjuntar (📎)\n3. Selecciona Ubicación\n4. Envía la ubicación de destino";
+        // Success message - ask for destination
+        $responseMessage = "✅ *Recogida registrada*\n\n📍 Lat: {$lat}, Lng: {$lng}\n\nAhora envía la ubicación de *DESTINO* usando el mismo método:\n\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación* 📍\n3. Envía la ubicación de entrega";
         $this->sendToUser($user, $responseMessage, $session->id, $trip->id, $language);
     }
 
     /**
-     * ✅ FIXED: Better duplicate detection and native location handling
+     * ✅ FIXED: Strict validation for destination - ONLY accept real GPS coordinates
      */
-    protected function handleAskDestination($session, $user, string $message, ?array $locationData, string $language = 'es', bool $isNativeLocation = false): void
+    protected function handleAskDestination($session, $user, string $message, ?array $locationData, bool $hasValidCoords, string $language = 'es'): void
     {
         $trip = Trip::find($session->trip_id);
         if (!$trip) {
@@ -274,36 +323,39 @@ class WhatsAppService
             return;
         }
 
-        // ✅ CRITICAL FIX: Check for duplicate location by coordinates, not just URL
-        if ($locationData && $this->isSameLocation($trip, $locationData, 'origin')) {
-            Log::warning('Ignoring duplicate pickup location in destination handler', [
+        // ✅ CRITICAL: Reject any text that isn't a valid geolocation
+        if (!$hasValidCoords || !$locationData) {
+            Log::warning('REJECTED invalid destination location', [
                 'trip_id' => $trip->id,
-                'location' => $locationData['raw'],
-                'coords' => ($locationData['latitude'] ?? 'null') . ',' . ($locationData['longitude'] ?? 'null')
+                'message' => $message,
+                'reason' => 'No valid GPS coordinates found'
             ]);
-            $locationData = null;
+
+            // Force user to send real location
+            $responseMessage = "❌ *Destino no válido*\n\n\"{$message}\" no es una ubicación geolocalizada real.\n\nNo puedo calcular el precio desde Narnia, Disneylandia, o direcciones inventadas. 😊\n\nPor favor envía una *ubicación real* usando WhatsApp:\n\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación* 📍\n3. Envía la ubicación de destino en el mapa\n\n⚠️ El cálculo solo funciona desde un punto GPS real A a un punto GPS real B.";
+
+            $this->sendToUser($user, $responseMessage, $session->id, $session->trip_id, $language);
+            return;
         }
 
-        // Try to extract from text
-        if (!$locationData && !$isNativeLocation) {
-            $locationData = $this->extractLocationFromText($message);
+        $lat = $locationData['latitude'];
+        $lng = $locationData['longitude'];
+
+        // ✅ Check for duplicate location (same as pickup)
+        if ($this->isSameLocation($trip, $locationData, 'origin')) {
+            Log::warning('REJECTED destination same as pickup', [
+                'trip_id' => $trip->id,
+                'coords' => "{$lat},{$lng}"
+            ]);
+
+            $responseMessage = "❌ *Destino inválido*\n\nLa ubicación de destino es igual a la recogida. Por favor envía una ubicación diferente.";
+            $this->sendToUser($user, $responseMessage, $session->id, $session->trip_id, $language);
+            return;
         }
 
-        // ✅ SKIP AI if native location
-        if (!$locationData && !$isNativeLocation) {
-            $extracted = $this->openAI->extractLocation($message, $language);
-            if ($extracted && !empty($extracted['has_location'])) {
-                $locationData = [
-                    'type' => $extracted['location_type'] ?? 'text',
-                    'raw' => $extracted['url'] ?? $extracted['address'] ?? $message,
-                    'latitude' => $extracted['coordinates'] ? explode(',', $extracted['coordinates'])[0] : null,
-                    'longitude' => $extracted['coordinates'] ? explode(',', $extracted['coordinates'])[1] : null,
-                ];
-            }
-        }
-
-        if (!$locationData) {
-            $responseMessage = "Por favor envía la ubicación de destino usando la ubicación de WhatsApp. 📍\n\nCómo compartir:\n1. Abre WhatsApp\n2. Toca el ícono de adjuntar (📎)\n3. Selecciona Ubicación\n4. Envía la ubicación de destino";
+        // ✅ Validate coordinates are in reasonable range
+        if (!$this->isValidCoordinateRange($lat, $lng)) {
+            $responseMessage = "❌ *Ubicación fuera de rango*\n\nLas coordenadas no están en el área de servicio válida.";
             $this->sendToUser($user, $responseMessage, $session->id, $session->trip_id, $language);
             return;
         }
@@ -311,18 +363,17 @@ class WhatsAppService
         // ✅ Save destination coordinates
         $trip->update([
             'destination_url' => $locationData['raw'],
-            'destination_lat' => $locationData['latitude'] ?? null,
-            'destination_lng' => $locationData['longitude'] ?? null,
+            'destination_lat' => $lat,
+            'destination_lng' => $lng,
             'status' => 'destination_set'
         ]);
 
         $session->update(['state' => 'CALCULATING_PRICE']);
 
-        Log::info('Destination saved', [
+        Log::info('✅ VALID Destination saved with GPS coordinates', [
             'trip_id' => $trip->id,
-            'location' => $locationData['raw'],
-            'lat' => $locationData['latitude'] ?? null,
-            'lng' => $locationData['longitude'] ?? null
+            'lat' => $lat,
+            'lng' => $lng
         ]);
 
         // Proceed to price calculation
@@ -330,21 +381,34 @@ class WhatsAppService
     }
 
     /**
-     * ✅ NEW: Check if location is same as pickup by coordinates or URL
+     * ✅ NEW: Validate coordinates are in reasonable range (South America/Bolivia focus)
+     */
+    protected function isValidCoordinateRange(float $lat, float $lng): bool
+    {
+        // Rough bounds for South America (adjust as needed for your service area)
+        // Bolivia roughly: -22.9 to -9.7 lat, -69.6 to -57.5 lng
+        $validLat = $lat >= -35.0 && $lat <= 15.0;  // South America roughly
+        $validLng = $lng >= -85.0 && $lng <= -35.0; // South America roughly
+
+        return $validLat && $validLng;
+    }
+
+    /**
+     * ✅ NEW: Check if location is same as pickup by coordinates
      */
     protected function isSameLocation(Trip $trip, array $locationData, string $compareTo = 'origin'): bool
     {
         // Compare by coordinates if available
         if ($compareTo === 'origin' && $trip->origin_lat !== null && $trip->origin_lng !== null) {
             if (isset($locationData['latitude']) && isset($locationData['longitude'])) {
-                // Calculate distance between points (if less than 50m, consider same)
+                // Calculate distance between points (if less than 100m, consider same)
                 $distance = $this->calculateDistanceBetweenPoints(
                     $trip->origin_lat,
                     $trip->origin_lng,
                     $locationData['latitude'],
                     $locationData['longitude']
                 );
-                if ($distance < 0.05) { // 50 meters
+                if ($distance < 0.1) { // 100 meters
                     return true;
                 }
             }
@@ -363,13 +427,16 @@ class WhatsAppService
      */
     protected function calculateDistanceBetweenPoints(float $lat1, float $lng1, float $lat2, float $lng2): float
     {
-        $R = 6371;
+        $R = 6371; // Earth's radius in km
         $dLat = deg2rad($lat2 - $lat1);
         $dLng = deg2rad($lng2 - $lng1);
         $a = sin($dLat/2)**2 + cos(deg2rad($lat1)) * cos(deg2rad($lat2)) * sin($dLng/2)**2;
         return $R * 2 * atan2(sqrt($a), sqrt(1-$a));
     }
 
+    /**
+     * ✅ FIXED: Handle null return from calculateCost when coordinates are invalid
+     */
     protected function handleCalculatingPrice($session, $user, string $language = 'es'): void
     {
         $trip = Trip::find($session->trip_id);
@@ -383,15 +450,25 @@ class WhatsAppService
             // ✅ Ensure trip has coordinates before calculating
             $trip->refresh();
 
-            Log::info('Starting price calculation', [
+            // ✅ CRITICAL: Verify we have real coordinates before calculating
+            if (empty($trip->origin_lat) || empty($trip->origin_lng) ||
+                empty($trip->destination_lat) || empty($trip->destination_lng)) {
+                throw new \Exception('Missing GPS coordinates for price calculation');
+            }
+
+            Log::info('Starting price calculation with REAL coordinates', [
                 'trip_id' => $trip->id,
-                'origin_lat' => $trip->origin_lat,
-                'origin_lng' => $trip->origin_lng,
-                'dest_lat' => $trip->destination_lat,
-                'dest_lng' => $trip->destination_lng,
+                'origin' => "{$trip->origin_lat},{$trip->origin_lng}",
+                'destination' => "{$trip->destination_lat},{$trip->destination_lng}",
             ]);
 
             $price = $this->tripFlow->calculateCost($trip);
+
+            // ✅ CRITICAL: Check if calculation failed (returned null)
+            if ($price === null) {
+                Log::error('Price calculation returned null - invalid coordinates');
+                throw new \Exception('INVALID_COORDINATES: Calculation failed due to invalid GPS coordinates');
+            }
 
             if ($price <= 0) {
                 $price = 15.00;
@@ -403,17 +480,19 @@ class WhatsAppService
             // Show price to user and ask for confirmation
             $priceFormatted = number_format($price, 2);
             $distanceFormatted = $trip->distance ? number_format($trip->distance, 1) : '0';
-            $msg = "📍 Distancia: {$distanceFormatted} km\n💰 Costo del servicio: Bs {$priceFormatted}\n\n¿Deseas confirmar el envío? (Responde Sí o No)";
+            $msg = "📊 *Cálculo realizado desde punto GPS real A a punto GPS real B*\n\n📍 Distancia: {$distanceFormatted} km\n💰 Costo del servicio: Bs {$priceFormatted}\n\n¿Deseas confirmar el envío? (Responde Sí o No)";
             $this->sendToUser($user, $msg, $session->id, $trip->id, $language);
 
         } catch (\Exception $e) {
-            Log::error('Price calculation failed in handler', ['error' => $e->getMessage()]);
-            $fallbackPrice = 15.00;
-            $trip->update(['price' => $fallbackPrice, 'status' => 'priced']);
-            $session->update(['state' => 'SHOW_PRICE']);
+            Log::error('Price calculation failed - likely invalid coordinates', ['error' => $e->getMessage()]);
 
-            $msg = "El servicio de entrega cuesta Bs {$fallbackPrice}.\n\n¿Te gustaría que asignemos un mensajero?";
-            $this->sendToUser($user, $msg, $session->id, $trip->id, $language);
+            // Don't offer fallback - force user to provide real locations
+            $errorMsg = "❌ *Error de cálculo*\n\nNo se pudo calcular la ruta. Asegúrate de haber enviado ubicaciones GPS reales válidas.\n\nEscribe 'reiniciar' para comenzar de nuevo con ubicaciones reales.";
+            $this->sendToUser($user, $errorMsg, $session->id, $trip->id, $language);
+
+            // Cancel the trip since we can't calculate without real locations
+            $trip->update(['status' => 'cancelled']);
+            $session->update(['state' => 'START', 'trip_id' => null]);
         }
     }
 
@@ -435,7 +514,7 @@ class WhatsAppService
             return;
         }
 
-        $responseMessage = "Por favor responde Sí para reservar un mensajero o No para cancelar.";
+        $responseMessage = "Por favor responde *Sí* para reservar un mensajero o *No* para cancelar.";
         $this->sendToUser($user, $responseMessage, $session->id, $session->trip_id, $language);
     }
 
@@ -493,7 +572,7 @@ class WhatsAppService
                 $session->update(['state' => 'COMPLETED']);
             }
 
-            $this->handleStateMachine($session, $user, ['text' => $message, 'location' => null], $language);
+            $this->handleStateMachine($session, $user, ['text' => $message, 'location' => null, 'has_valid_coords' => false], $language);
             return;
         }
 
@@ -720,8 +799,9 @@ class WhatsAppService
             'language' => $language
         ]);
 
-        $msg = "¡Hola! Bienvenido a Delivery Avaroa 🚚\n\n¿Dónde recogemos tu paquete? 📍";
+        $msg = "¡Hola! Bienvenido a Delivery Avaroa 🚚\n\n¿Dónde recogemos tu paquete? 📍\n\n*IMPORTANTE:* Envía tu ubicación GPS real usando WhatsApp (botón adjuntar 📎 → Ubicación 📍)";
 
+        $this->sendToUser($user, $msg, $session->id, null, $language);
     }
 
     protected function getConversationHistory(int $sessionId, int $userId): array
@@ -744,11 +824,23 @@ class WhatsAppService
         return $history;
     }
 
+    /**
+     * ✅ FIXED: Only parse if real GPS coordinates exist
+     */
     protected function parseLocationFromPayload(array $payload): ?array
     {
-        if (!empty($payload['latitude']) && !empty($payload['longitude'])) {
+        // STRICT: Must have numeric latitude and longitude
+        if (!empty($payload['latitude']) && !empty($payload['longitude']) &&
+            is_numeric($payload['latitude']) && is_numeric($payload['longitude'])) {
+
             $lat = (float) $payload['latitude'];
             $lng = (float) $payload['longitude'];
+
+            // Additional validation: coordinates must be valid numbers
+            if ($lat === 0.0 && $lng === 0.0) {
+                Log::warning('Rejected 0,0 coordinates');
+                return null;
+            }
 
             return [
                 'type' => 'coordinates',
@@ -761,34 +853,49 @@ class WhatsAppService
             ];
         }
 
-        $text = $payload['user_message'] ?? '';
-        return $this->extractLocationFromText($text);
+        return null;
     }
 
+    /**
+     * ✅ FIXED: Only extract from Google Maps URLs with actual coordinates
+     */
     protected function extractLocationFromText(string $text): ?array
     {
-        if (preg_match('/(maps\.google\.com|goo\.gl\/maps|google\.com\/maps|maps\.app\.goo\.gl)/i', $text)) {
-            $coords = $this->extractCoordsFromGoogleMapsUrl($text);
-            if ($coords) {
-                list($lat, $lng) = explode(',', $coords);
-                return [
-                    'type' => 'google_maps',
-                    'coordinates' => $coords,
-                    'latitude' => (float)$lat,
-                    'longitude' => (float)$lng,
-                    'raw' => $text
-                ];
+        // Must have coordinates in the URL
+        $coords = $this->extractCoordsFromGoogleMapsUrl($text);
+
+        if ($coords) {
+            list($lat, $lng) = explode(',', $coords);
+
+            // Validate extracted coordinates
+            if (!is_numeric($lat) || !is_numeric($lng)) {
+                return null;
             }
+
+            return [
+                'type' => 'google_maps',
+                'coordinates' => $coords,
+                'latitude' => (float)$lat,
+                'longitude' => (float)$lng,
+                'raw' => $text
+            ];
         }
+
         return null;
     }
 
     protected function extractCoordsFromGoogleMapsUrl(string $url): ?string
     {
-        if (preg_match('/q=(-?\d+\.?\d*),(-?\d+\.?\d*)/', $url, $matches)) {
+        // q=lat,lng
+        if (preg_match('/[?&]q=(-?\d+\.\d+),(-?\d+\.\d+)/', $url, $matches)) {
             return "{$matches[1]},{$matches[2]}";
         }
-        if (preg_match('/ll=(-?\d+\.?\d*),(-?\d+\.?\d*)/', $url, $matches)) {
+        // ll=lat,lng
+        if (preg_match('/[?&]ll=(-?\d+\.\d+),(-?\d+\.\d+)/', $url, $matches)) {
+            return "{$matches[1]},{$matches[2]}";
+        }
+        // @lat,lng
+        if (preg_match('/@(-?\d+\.\d+),(-?\d+\.\d+)/', $url, $matches)) {
             return "{$matches[1]},{$matches[2]}";
         }
         return null;

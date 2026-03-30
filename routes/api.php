@@ -1,69 +1,101 @@
 <?php
 
-use App\Http\Controllers\WhatsAppWebhookController;
+use App\Http\Controllers\Api\Auth\ForgotPasswordController;
 use App\Http\Controllers\Api\Auth\LoginController;
 use App\Http\Controllers\Api\Auth\RegistrationController;
+
+use App\Http\Controllers\Api\DeliveryController;
 use App\Http\Controllers\Api\Driver\DocumentController;
 use App\Http\Controllers\Api\Driver\DriverController;
-use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Api\EarningsController;
+use App\Http\Controllers\Api\WalletController;
+use App\Http\Controllers\WhatsAppWebhookController;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Broadcast;
+use Illuminate\Support\Facades\Route;
+
+
+
 
 /*
 |--------------------------------------------------------------------------
-| Public Instrument APIs
+| Public APIs
 |--------------------------------------------------------------------------
 */
 
-// Meta WhatsApp Webhook Routes
+// Meta WhatsApp Webhook
 Route::get('/whatsapp/webhook', [WhatsAppWebhookController::class, 'verify']);
 Route::post('/whatsapp/webhook', [WhatsAppWebhookController::class, 'receive']);
-
-// Test endpoint (remove in production)
 Route::post('/whatsapp/test-send', [WhatsAppWebhookController::class, 'testSend']);
 
-// Public routes (Registration flow - no auth required initially)
+// Auth Routes
 Route::prefix('auth')->group(function () {
-    // Step 1: Personal Info
     Route::post('/register/personal', [RegistrationController::class, 'registerPersonalInfo']);
-
-    // Step 2: Vehicle Info (requires registration token from step 1)
     Route::post('/register/vehicle', [RegistrationController::class, 'registerVehicleInfo'])
         ->middleware('auth:sanctum');
-
-    // Step 3: Documents (requires registration token)
     Route::post('/register/documents', [RegistrationController::class, 'uploadDocuments'])
         ->middleware('auth:sanctum');
-
-    // Check registration status
     Route::get('/register/status/{driverId}', [RegistrationController::class, 'checkStatus']);
 
-    // Login
     Route::post('/login', [LoginController::class, 'login']);
+
+    // Forgot Password
+    Route::post('/forgot-password/send-otp', [ForgotPasswordController::class, 'sendOtp']);
+    Route::post('/forgot-password/verify-otp', [ForgotPasswordController::class, 'verifyOtp']);
+    Route::post('/forgot-password/reset', [ForgotPasswordController::class, 'resetPassword']);
+    Route::post('/forgot-password/resend-otp', [ForgotPasswordController::class, 'resendOtp']);
 });
 
-// Protected driver routes
+/*
+|--------------------------------------------------------------------------
+| Protected Driver Routes
+|--------------------------------------------------------------------------
+*/
 Route::middleware(['auth:sanctum', 'driver.active'])->group(function () {
 
     // Auth
     Route::post('/auth/logout', [LoginController::class, 'logout']);
     Route::post('/auth/refresh', [LoginController::class, 'refreshToken']);
 
-    // Driver Profile & Status (matches DriverNotifier in Flutter)
+    // Driver Profile & Status
     Route::get('/driver/profile', [DriverController::class, 'profile']);
     Route::put('/driver/profile', [DriverController::class, 'updateProfile']);
     Route::post('/driver/availability', [DriverController::class, 'setAvailability']);
     Route::post('/driver/location', [DriverController::class, 'updateLocation']);
     Route::get('/driver/stats', [DriverController::class, 'stats']);
+    Route::post('/driver/online', [DriverController::class, 'goOnline']);
+    Route::post('/driver/offline', [DriverController::class, 'goOffline']);
+    Route::get('/driver/status', [DriverController::class, 'status']);
 
-    // Documents (matches DriverNotifier updateDocumentStatus)
+    // Documents (DocumentsScreen)
     Route::get('/driver/documents', [DocumentController::class, 'index']);
     Route::post('/driver/documents', [DocumentController::class, 'upload']);
     Route::delete('/driver/documents/{id}', [DocumentController::class, 'destroy']);
-});
 
-// Admin routes (for document verification)
-Route::middleware(['auth:sanctum', 'admin'])->prefix('admin')->group(function () {
-    Route::get('/drivers/pending', [RegistrationController::class, 'listPending']);
-    Route::post('/drivers/{id}/verify', [RegistrationController::class, 'verifyDriver']);
-    Route::post('/documents/{id}/verify', [RegistrationController::class, 'verifyDocument']);
+    // Deliveries & POD (PodScreen)
+    Route::get('/deliveries/available', [DeliveryController::class, 'available']);
+    Route::get('/deliveries/active', [DeliveryController::class, 'active']);
+    Route::get('/deliveries/history', [DeliveryController::class, 'history']);
+    Route::post('/deliveries/{trip}/accept', [DeliveryController::class, 'accept']);
+    Route::post('/deliveries/{trip}/reject', [DeliveryController::class, 'reject']);
+    Route::post('/deliveries/{trip}/status', [DeliveryController::class, 'updateStatus']);
+    Route::post('/deliveries/{trip}/complete', [DeliveryController::class, 'completeWithPod']);
+    Route::get('/deliveries/{trip}/pod', [DeliveryController::class, 'getPod']);
+
+    // ==================== WALLET & EARNINGS APIs ====================
+    Route::get('/driver/wallet', [WalletController::class, 'show']);
+    Route::get('/driver/wallet/transactions', [WalletController::class, 'transactions']);
+    Route::post('/driver/wallet/topup-request', [WalletController::class, 'requestTopUp']);
+
+    // Earnings APIs
+    Route::get('/driver/earnings', [EarningsController::class, 'summary']);
+    Route::get('/driver/earnings/daily', [EarningsController::class, 'dailyBreakdown']);
+    Route::get('/driver/earnings/transactions', [EarningsController::class, 'transactions']);
+
+    // Driver Stats (for HomeScreen)
+    Route::get('/driver/dashboard', [DriverController::class, 'dashboard']);
+    // Broadcasting
+    Route::post('/broadcasting/auth', function (Request $request) {
+        return Broadcast::auth($request);
+    });
 });

@@ -41,6 +41,8 @@
                                 <option value="available" {{ old('status','available')=='available'?'selected':'' }}>Available</option>
                                 <option value="busy" {{ old('status')=='busy'?'selected':'' }}>Busy</option>
                                 <option value="offline" {{ old('status')=='offline'?'selected':'' }}>Offline</option>
+                                <option value="pending" {{ old('status')=='pending'?'selected':'' }}>Pending</option>
+                                <option value="under_review" {{ old('status')=='under_review'?'selected':'' }}>Under Review</option>
                             </select>
                         </div>
                         <div class="col-md-4 mb-3">

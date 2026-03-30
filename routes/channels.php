@@ -1,45 +1,74 @@
 <?php
 
+use App\Models\Driver;
+use App\Models\Trip;
+use App\Models\User;
 use Illuminate\Support\Facades\Broadcast;
 
 /*
 |--------------------------------------------------------------------------
 | Broadcast Channels
 |--------------------------------------------------------------------------
-|
-| Here you may register all of the event broadcasting channels that your
-| application supports. The given channel authorization callbacks are
-| used to check if an authenticated user can listen to the channel.
-|
 */
 
-// 🔹 User Chat (Private)
-Broadcast::channel('chat.{userId}', function ($user, $userId) {
-    return (int) $user->id === (int) $userId;
+// Driver private channel - for individual driver notifications
+Broadcast::channel('driver.{driverId}', function (User $user, int $driverId) {
+    return $user->driver && $user->driver->id === $driverId;
 });
 
-// 🔹 User Orders (Private) - 🔥 FIXES YOUR 403 ERROR
-Broadcast::channel('orders.{userId}', function ($user, $userId) {
-    // Only allow the user to listen to their own orders
-    return (int) $user->id === (int) $userId;
+// Customer private channel
+Broadcast::channel('customer.{customerId}', function ($user, int $customerId) {
+    return $user->id === $customerId || $user->isAdmin();
 });
 
-// 🔹 Market Data
-// Note: If frontend uses .channel() (Public), these are ignored.
-// If frontend uses .private() (Authenticated), these allow any logged-in user.
-Broadcast::channel('market.underlying.{symbol}', function ($user) {
-    return true; // Any logged-in user can listen
+// Trip tracking channel
+Broadcast::channel('trip.{tripId}.tracking', function ($user, int $tripId) {
+    $trip = Trip::find($tripId);
+    if (!$trip) return false;
+
+    return $user->id === $trip->customer_id ||
+           ($user->driver && $user->driver->id === $trip->driver_id) ||
+           $user->isAdmin();
 });
 
-Broadcast::channel('market.futures.{symbol}', function ($user) {
-    return true;
+// Admin channels
+Broadcast::channel('admin.drivers', function (User $user) {
+    return $user->isAdmin() || $user->role === 'dispatcher';
 });
 
-Broadcast::channel('market.options.{symbol}', function ($user) {
-    return true;
+Broadcast::channel('admin.deliveries', function (User $user) {
+    return $user->isAdmin() || $user->role === 'dispatcher';
 });
-// 🔹 Psychometric Updates (Private)
-Broadcast::channel('user.psychometrics.{userId}', function ($user, $userId) {
-    // Only allow the user to listen to their own psychological profile updates
-    return (int) $user->id === (int) $userId;
+
+// Presence channel for online drivers - tracks who's online
+Broadcast::channel('drivers.online', function (User $user) {
+    if ($user->driver && $user->driver->is_online) {
+        return [
+            'id' => $user->driver->id,
+            'user_id' => $user->id,
+            'name' => $user->name,
+            'vehicle_type' => $user->driver->vehicle_type ?? 'pickup',
+            'lat' => $user->driver->current_lat,
+            'lng' => $user->driver->current_lng,
+        ];
+    }
+    return false;
+});
+
+// PUBLIC channel for ALL delivery requests - ALL online drivers can listen
+Broadcast::channel('delivery.requests.all', function (User $user) {
+    // Any authenticated driver can listen to new jobs
+    return $user->driver !== null;
+});
+
+// PRIVATE channel for specific trip updates (accepted/rejected)
+Broadcast::channel('delivery.trip.{tripId}', function (User $user, int $tripId) {
+    // Only drivers who received this trip can listen for updates
+    $trip = Trip::find($tripId);
+    if (!$trip) return false;
+
+    // Driver who accepted, or any driver who was notified (check driver_requests table)
+    return \App\Models\DriverRequest::where('trip_id', $tripId)
+        ->where('driver_id', $user->driver?->id)
+        ->exists() || $trip->driver_id === $user->driver?->id;
 });

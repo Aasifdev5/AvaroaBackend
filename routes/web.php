@@ -272,9 +272,28 @@ Route::group(['prefix' => 'admin', 'middleware' => ['check.session']], function 
 
     Route::group(['middleware' => 'admin-prevent-back-history', SetLocale::class], function () {
 
-        // Drivers
-        Route::resource('drivers', DriverController::class)->except(['show']);
-        Route::post('drivers/bulk-delete', [DriverController::class, 'bulkDelete'])->name('drivers.bulk.delete');
+        // Driver Management
+        Route::get('/drivers', [DriverController::class, 'index'])->name('drivers.index');
+        Route::get('/drivers/pending', [DriverController::class, 'listPending'])->name('drivers.pending');
+        Route::get('/drivers/create', [DriverController::class, 'create'])->name('drivers.create');
+        Route::post('/drivers', [DriverController::class, 'store'])->name('drivers.store');
+        Route::get('/drivers/{driver}', [DriverController::class, 'show'])->name('drivers.show');
+        Route::get('/drivers/{driver}/edit', [DriverController::class, 'edit'])->name('drivers.edit');
+        Route::put('/drivers/{driver}', [DriverController::class, 'update'])->name('drivers.update');
+        Route::delete('/drivers/{driver}', [DriverController::class, 'destroy'])->name('drivers.destroy');
+        Route::post('/drivers/bulk-delete', [DriverController::class, 'bulkDelete'])->name('drivers.bulk.delete');
+
+        // Verification APIs
+        Route::post('/drivers/{id}/verify', [DriverController::class, 'verifyDriver'])->name('drivers.verify');
+        Route::post('/drivers/{id}/reject', [DriverController::class, 'rejectDriver'])->name('drivers.reject');
+
+        // Document Management
+        Route::post('/drivers/{driverId}/documents', [DriverController::class, 'uploadDocument'])->name('drivers.documents.upload');
+        Route::post('/documents/{id}/verify', [DriverController::class, 'verifyDocument'])->name('documents.verify');
+        Route::post('/documents/{id}/reject', [DriverController::class, 'rejectDocument'])->name('documents.reject');
+        Route::delete('/documents/{id}', [DriverController::class, 'deleteDocument'])->name('documents.delete');
+        Route::get('/documents/{id}/preview', [DriverController::class, 'previewDocument'])->name('documents.preview');
+        Route::get('/documents/{id}/download', [DriverController::class, 'downloadDocument'])->name('documents.download');
 
         // Vehicles
         Route::resource('vehicles', VehicleController::class)->except(['show']);

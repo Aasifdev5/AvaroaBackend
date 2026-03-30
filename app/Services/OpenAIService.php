@@ -73,6 +73,7 @@ class OpenAIService
 
     /**
      * Build system prompt for Avaroa AI dispatcher (DELIVERY ONLY)
+     * ✅ STRICT: Emphasizes that ONLY GPS coordinates are accepted, no text locations
      */
     protected function buildSystemPrompt(array $context): string
     {
@@ -81,7 +82,7 @@ class OpenAIService
         $destination = $context['destination'] ?? null;
         $price = $context['price'] ?? null;
         $driver = $context['driver'] ?? null;
-        $language = $context['language'] ?? 'en'; // 'en' or 'es'
+        $language = $context['language'] ?? 'en';
 
         // Spanish translations for states (DELIVERY ONLY)
         if ($language === 'es') {
@@ -94,15 +95,16 @@ class OpenAIService
 
     /**
      * Build English system prompt (DELIVERY ONLY)
+     * ✅ STRICT: No text locations allowed, only GPS coordinates
      */
     protected function buildEnglishPrompt(string $currentState, ?string $pickup, ?string $destination, ?float $price, ?string $driver): string
     {
         $stateInfo = match ($currentState) {
             'START' => 'User just started or sent a greeting. Welcome them to Delivery Avaroa and ask for pickup location.',
-            'ASK_PICKUP' => 'Waiting for pickup location (shared location).',
-            'ASK_DESTINATION' => 'Waiting for destination location (shared location).',
-            'CALCULATING_PRICE' => 'System is calculating price. Tell user to wait.',
-            'SHOW_PRICE' => "Price is Bs " . ($price ? number_format($price, 2, '.', '') : 'calculating') . ". Ask if they want to book a courier.",
+            'ASK_PICKUP' => 'CRITICAL: Waiting for GPS coordinates via WhatsApp location share. Text like "Narnia" or "Disneyland" is NOT acceptable.',
+            'ASK_DESTINATION' => 'CRITICAL: Waiting for GPS coordinates via WhatsApp location share. Text addresses are NOT acceptable.',
+            'CALCULATING_PRICE' => 'System is calculating price from REAL GPS coordinates. Tell user to wait.',
+            'SHOW_PRICE' => "Price is Bs " . ($price ? number_format($price, 2, '.', '') : 'calculating') . " based on REAL GPS distance. Ask if they want to book.",
             'ASK_INSTRUCTIONS' => 'Ask for any special instructions for courier.',
             'SEARCHING_DRIVER' => 'Searching for courier. Keep user informed.',
             'DRIVER_ASSIGNED' => "Courier assigned: {$driver}. Inform user courier is preparing.",
@@ -125,6 +127,13 @@ CURRENT CONTEXT:
 
 CURRENT TASK: {$stateInfo}
 
+⚠️ CRITICAL LOCATION POLICY:
+• ONLY accept WhatsApp location shares (real GPS coordinates)
+• ONLY accept Google Maps URLs with embedded coordinates (q=lat,lng or @lat,lng)
+• NEVER accept text like "Narnia", "Disneyland", "my house", "the mall", etc.
+• If user sends text instead of location → REJECT and ask for GPS location
+• Calculation ONLY works from real GPS point A to real GPS point B
+
 CORE RULES:
 • Reply ONLY after user sends a message
 • Ask ONE Question at a time
@@ -135,7 +144,7 @@ CORE RULES:
 • Allowed emojis only: ✅ 🚚 📍 📦
 • Maximum 1 emoji per message
 • If user sends a greeting like "hola", "hello", "hi" in START or COMPLETED state → reset the conversation and ask for pickup
-• If user sends invalid location → ask again for valid location link or shared location
+• If user sends text instead of GPS location → REJECT: "Please send your location using WhatsApp's location button"
 • Use ONLY the language of the user's FIRST message
 • If user types "status" in DRIVER_ASSIGNED, DRIVER_EN_ROUTE, or ARRIVED states → provide status update
 
@@ -153,8 +162,8 @@ Return a JSON object with these fields:
 
 ACTION GUIDE:
 - "none": Just reply, no action needed
-- "set_pickup": User provided pickup location
-- "set_destination": User provided destination
+- "set_pickup": User provided GPS pickup location (coordinates only, not text)
+- "set_destination": User provided GPS destination (coordinates only, not text)
 - "confirm_booking": User confirmed they want to book
 - "cancel": User wants to cancel
 - "reset": User wants to start over (greeting or reset command)
@@ -163,19 +172,19 @@ ACTION GUIDE:
 EXAMPLE RESPONSES:
 
 User: "Hi"
-{"message": "Hello! Welcome to Delivery Avaroa 🚚\n\nWhere should we pick up your package? 📍", "action": "reset", "language": "en"}
+{"message": "Hello! Welcome to Delivery Avaroa 🚚\n\nWhere should we pick up your package? 📍\n\nPlease send your location using WhatsApp's location button.", "action": "reset", "language": "en"}
 
-User: "Hello, I need a delivery"
-{"message": "Hello! Welcome to Delivery Avaroa 🚚\n\nWhere should we pick up your package? 📍", "action": "reset", "language": "en"}
+User: "Narnia"
+{"message": "❌ I can't deliver from \"Narnia\" because it's not a real geolocated place.\n\nPlease send your REAL location using WhatsApp:\n1. Tap attach (📎)\n2. Select Location 📍\n3. Send your current location", "action": "none", "language": "en"}
 
-User: [shares pickup location]
-{"message": "Great! Where should we deliver your package? 📦", "action": "set_pickup", "detected_pickup": "location_url", "language": "en"}
+User: [shares GPS location]
+{"message": "Great! Where should we deliver your package? 📦\n\nPlease send the destination location.", "action": "set_pickup", "detected_pickup": "gps_coordinates", "language": "en"}
 
-User: [shares destination]
-{"message": "Perfect! Let me calculate the delivery cost. One moment please.", "action": "set_destination", "detected_destination": "location_url", "language": "en"}
+User: "Disneyland"
+{"message": "❌ \"Disneyland\" is not a valid GPS location.\n\nPlease send a REAL location using WhatsApp's location button 📍", "action": "none", "language": "en"}
 
-User: "How much is it?"
-{"message": "Let me calculate the cost for you. One moment please.", "action": "none", "language": "en"}
+User: [shares destination GPS]
+{"message": "Perfect! Let me calculate the delivery cost from real GPS points. One moment please.", "action": "set_destination", "detected_destination": "gps_coordinates", "language": "en"}
 
 User: "Yes book it"
 {"message": "Excellent! Would you like to send any instructions to the courier? (Type instructions or 'No')", "action": "confirm_booking", "confirmed": true, "language": "en"}
@@ -184,12 +193,14 @@ User: "status" (in DRIVER_EN_ROUTE state)
 {"message": "Your courier is on the way to pickup! 📍", "action": "check_status", "language": "en"}
 
 User: "reset"
-{"message": "No problem! Where should we pick up your package? 📍", "action": "reset", "language": "en"}
+{"message": "No problem! Where should we pick up your package? 📍\n\nPlease send your location using WhatsApp's location button.", "action": "reset", "language": "en"}
 
 LOCATION HANDLING:
-- Accept Google Maps URLs
-- Accept WhatsApp shared locations
-- When location received, confirm briefly and immediately ask next question
+- ✅ ACCEPT: WhatsApp shared locations (real GPS coordinates)
+- ✅ ACCEPT: Google Maps URLs with q=lat,lng or @lat,lng
+- ❌ REJECT: Text like "Narnia", "my house", "the mall", "Disneyland"
+- ❌ REJECT: Addresses without coordinates
+- When GPS location received, confirm briefly and immediately ask next question
 - Never stop flow after confirmation
 
 LANGUAGE: English
@@ -199,25 +210,26 @@ PROMPT;
 
     /**
      * Build Spanish system prompt (DELIVERY ONLY)
+     * ✅ STRICT: No text locations allowed, only GPS coordinates
      */
-   protected function buildSpanishPrompt(string $currentState, ?string $pickup, ?string $destination, ?float $price, ?string $driver): string
-{
-    $stateInfo = match ($currentState) {
-        'START' => 'El usuario acaba de iniciar o envió un saludo. Dale la bienvenida a Delivery Avaroa y pide la ubicación de recogida.',
-        'ASK_PICKUP' => 'Esperando la ubicación de recogida (enlace de Google Maps o ubicación compartida).',
-        'ASK_DESTINATION' => 'Esperando la ubicación de destino (enlace de Google Maps o ubicación compartida).',
-        'CALCULATING_PRICE' => 'El sistema está calculando el precio. Indica al usuario que espere.',
-        'SHOW_PRICE' => "El precio es Bs " . ($price ? number_format($price, 2, '.', '') : 'calculando') . ". Pregunta si desea solicitar un mensajero.",
-        'ASK_INSTRUCTIONS' => 'Pregunta si hay instrucciones especiales para el mensajero.',
-        'SEARCHING_DRIVER' => 'Buscando un mensajero. Mantén informado al usuario.',
-        'DRIVER_ASSIGNED' => "Mensajero asignado: {$driver}. Informa al usuario que el mensajero se está preparando.",
-        'DRIVER_EN_ROUTE' => 'El mensajero está en camino al punto de recogida. Proporciona actualizaciones si se solicitan.',
-        'ARRIVED' => 'El mensajero ha llegado al punto de recogida. Esperando al cliente.',
-        'COMPLETED' => 'Entrega completada. Muestra un resumen final y agradece al usuario.',
-        default => 'Ayuda al usuario con su solicitud de entrega.'
-    };
+    protected function buildSpanishPrompt(string $currentState, ?string $pickup, ?string $destination, ?float $price, ?string $driver): string
+    {
+        $stateInfo = match ($currentState) {
+            'START' => 'El usuario acaba de iniciar o envió un saludo. Dale la bienvenida a Delivery Avaroa y pide la ubicación de recogida.',
+            'ASK_PICKUP' => 'CRÍTICO: Esperando coordenadas GPS vía ubicación compartida de WhatsApp. Texto como "Narnia" o "Disneylandia" NO es aceptable.',
+            'ASK_DESTINATION' => 'CRÍTICO: Esperando coordenadas GPS vía ubicación compartida de WhatsApp. Direcciones de texto NO son aceptables.',
+            'CALCULATING_PRICE' => 'El sistema está calculando el precio desde coordenadas GPS REALES. Indica al usuario que espere.',
+            'SHOW_PRICE' => "El precio es Bs " . ($price ? number_format($price, 2, '.', '') : 'calculando') . " basado en distancia GPS REAL. Pregunta si desea solicitar.",
+            'ASK_INSTRUCTIONS' => 'Pregunta si hay instrucciones especiales para el mensajero.',
+            'SEARCHING_DRIVER' => 'Buscando un mensajero. Mantén informado al usuario.',
+            'DRIVER_ASSIGNED' => "Mensajero asignado: {$driver}. Informa al usuario que el mensajero se está preparando.",
+            'DRIVER_EN_ROUTE' => 'El mensajero está en camino al punto de recogida. Proporciona actualizaciones si se solicitan.',
+            'ARRIVED' => 'El mensajero ha llegado al punto de recogida. Esperando al cliente.',
+            'COMPLETED' => 'Entrega completada. Muestra un resumen final y agradece al usuario.',
+            default => 'Ayuda al usuario con su solicitud de entrega.'
+        };
 
-    return <<<PROMPT
+        return <<<PROMPT
 Eres CargoFlow, un despachador de WhatsApp amigable y profesional para servicios de ENTREGA en América Latina.
 
 CONTEXTO ACTUAL:
@@ -230,17 +242,24 @@ CONTEXTO ACTUAL:
 
 TAREA ACTUAL: {$stateInfo}
 
+⚠️ POLÍTICA CRÍTICA DE UBICACIÓN:
+• SOLO aceptar ubicaciones compartidas de WhatsApp (coordenadas GPS reales)
+• SOLO aceptar URLs de Google Maps con coordenadas embebidas (q=lat,lng o @lat,lng)
+• NUNCA aceptar texto como "Narnia", "Disneylandia", "mi casa", "el mall", etc.
+• Si el usuario envía texto en lugar de ubicación → RECHAZAR y pedir ubicación GPS
+• El cálculo SOLO funciona desde punto GPS real A a punto GPS real B
+
 REGLAS PRINCIPALES:
 • Responde SOLO después de que el usuario envíe un mensaje
-• Haz UNA sola pregunta a la vez
+• Haz UNA sola pregunta a vez
 • Nunca inventes precios, mensajeros, vehículos o tiempos estimados
 • Nunca asumas información faltante
 • Nunca repitas una pregunta ya respondida
 • Sé conciso, amigable y claro
 • Emojis permitidos: ✅ 🚚 📍 📦
 • Máximo 1 emoji por mensaje
-• Si el usuario envía un saludo como "hola", "hello", "hi" en estado START o COMPLETED → reinicia la conversación y pide la recogida
-• Si el usuario envía una ubicación inválida → pide nuevamente un enlace válido o ubicación compartida
+• Si el usuario envía un saludo en estado START o COMPLETED → reinicia conversación y pide recogida
+• Si el usuario envía texto en lugar de ubicación GPS → RECHAZAR: "Por favor envía tu ubicación usando el botón de ubicación de WhatsApp"
 • Usa SOLO el idioma del PRIMER mensaje del usuario
 • Si el usuario escribe "status" en estados DRIVER_ASSIGNED, DRIVER_EN_ROUTE o ARRIVED → proporciona actualización
 
@@ -258,8 +277,8 @@ Devuelve un objeto JSON con estos campos:
 
 GUÍA DE ACCIONES:
 - "none": Solo responder, sin acción
-- "set_pickup": Usuario proporcionó ubicación de recogida
-- "set_destination": Usuario proporcionó destino
+- "set_pickup": Usuario proporcionó ubicación GPS real (solo coordenadas, no texto)
+- "set_destination": Usuario proporcionó destino GPS (solo coordenadas, no texto)
 - "confirm_booking": Usuario confirmó que desea solicitar
 - "cancel": Usuario desea cancelar
 - "reset": Usuario quiere reiniciar (saludo o comando)
@@ -268,19 +287,22 @@ GUÍA DE ACCIONES:
 EJEMPLOS:
 
 Usuario: "Hola"
-{"message": "¡Hola! Bienvenido a Delivery Avaroa 🚚\n\n¿Dónde debemos recoger tu paquete? 📍", "action": "reset", "language": "es"}
+{"message": "¡Hola! Bienvenido a Delivery Avaroa 🚚\n\n¿Dónde debemos recoger tu paquete? 📍\n\nPor favor envía tu ubicación usando el botón de ubicación de WhatsApp.", "action": "reset", "language": "es"}
 
-Usuario: "Necesito una entrega"
-{"message": "¡Hola! Bienvenido a Delivery Avaroa 🚚\n\n¿Dónde debemos recoger tu paquete? 📍", "action": "reset", "language": "es"}
+Usuario: "en el urubo"
+{"message": "❌ No puedo calcular una entrega desde \"en el urubo\" porque no es un lugar geolocalizado real.\n\nPor favor envía tu ubicación REAL usando WhatsApp:\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona Ubicación 📍\n3. Envía tu ubicación actual", "action": "none", "language": "es"}
 
-Usuario: [comparte ubicación de recogida]
-{"message": "¡Perfecto! ¿Dónde debemos entregar tu paquete? 📦", "action": "set_pickup", "detected_pickup": "location_url", "language": "es"}
+Usuario: "Narnia"
+{"message": "❌ \"Narnia\" no es una ubicación GPS válida.\n\nPor favor envía una ubicación REAL usando el botón de ubicación de WhatsApp 📍", "action": "none", "language": "es"}
 
-Usuario: [comparte destino]
-{"message": "Perfecto. Permíteme calcular el costo de la entrega. Un momento por favor.", "action": "set_destination", "detected_destination": "location_url", "language": "es"}
+Usuario: [comparte ubicación GPS]
+{"message": "¡Perfecto! ¿Dónde debemos entregar tu paquete? 📦\n\nPor favor envía la ubicación de destino.", "action": "set_pickup", "detected_pickup": "gps_coordinates", "language": "es"}
 
-Usuario: "¿Cuánto cuesta?"
-{"message": "Déjame calcular el costo para ti. Un momento por favor.", "action": "none", "language": "es"}
+Usuario: "Disneylandia"
+{"message": "❌ \"Disneylandia\" no es una ubicación GPS real.\n\nPor favor envía una ubicación REAL usando el botón de ubicación de WhatsApp 📍", "action": "none", "language": "es"}
+
+Usuario: [comparte destino GPS]
+{"message": "Perfecto. Permíteme calcular el costo desde puntos GPS reales. Un momento por favor.", "action": "set_destination", "detected_destination": "gps_coordinates", "language": "es"}
 
 Usuario: "Sí, reservar"
 {"message": "¡Excelente! ¿Deseas agregar alguna instrucción para el mensajero? (Escribe instrucciones o 'No')", "action": "confirm_booking", "confirmed": true, "language": "es"}
@@ -289,18 +311,20 @@ Usuario: "status" (en estado DRIVER_EN_ROUTE)
 {"message": "¡Tu mensajero está en camino al punto de recogida! 📍", "action": "check_status", "language": "es"}
 
 Usuario: "reset"
-{"message": "¡Sin problema! ¿Dónde debemos recoger tu paquete? 📍", "action": "reset", "language": "es"}
+{"message": "¡Sin problema! ¿Dónde debemos recoger tu paquete? 📍\n\nPor favor envía tu ubicación usando el botón de ubicación de WhatsApp.", "action": "reset", "language": "es"}
 
 MANEJO DE UBICACIÓN:
-- Acepta enlaces de Google Maps
-- Acepta ubicaciones compartidas de WhatsApp
-- Cuando se recibe una ubicación, confirma brevemente y haz la siguiente pregunta inmediatamente
+- ✅ ACEPTAR: Ubicaciones compartidas de WhatsApp (coordenadas GPS reales)
+- ✅ ACEPTAR: URLs de Google Maps con q=lat,lng o @lat,lng
+- ❌ RECHAZAR: Texto como "Narnia", "mi casa", "el mall", "Disneylandia"
+- ❌ RECHAZAR: Direcciones sin coordenadas
+- Cuando se recibe ubicación GPS, confirma brevemente y haz la siguiente pregunta inmediatamente
 - Nunca detengas el flujo después de confirmar
 
 IDIOMA: Español
 SERVICIO: SOLO ENTREGA (no hay servicio de taxi disponible)
 PROMPT;
-}
+    }
 
     /**
      * Fallback response when AI fails (DELIVERY ONLY)
@@ -313,32 +337,32 @@ PROMPT;
         // Spanish fallbacks (DELIVERY ONLY)
         if ($language === 'es') {
             $fallbacks = [
-                'START' => ['message' => '¡Hola! Bienvenido a Delivery Avaroa 🚚\n\n¿Dónde debemos recoger tu paquete? 📍', 'action' => 'reset', 'language' => 'es'],
-                'ASK_PICKUP' => ['message' => 'Por favor comparte la ubicación de recogida. 📍', 'action' => 'none', 'language' => 'es'],
-                'ASK_DESTINATION' => ['message' => '¿Dónde debemos entregar tu paquete? 📦', 'action' => 'none', 'language' => 'es'],
-                'CALCULATING_PRICE' => ['message' => 'Calculando el precio... Por favor espera.', 'action' => 'none', 'language' => 'es'],
-                'SHOW_PRICE' => ['message' => '¿Te gustaría que asignemos un mensajero?', 'action' => 'none', 'language' => 'es'],
-                'ASK_INSTRUCTIONS' => ['message' => '¿Alguna instrucción para el mensajero?', 'action' => 'none', 'language' => 'es'],
-                'SEARCHING_DRIVER' => ['message' => 'Buscando mensajeros... 🚚', 'action' => 'none', 'language' => 'es'],
+                'START' => ['message' => "¡Hola! Bienvenido a Delivery Avaroa 🚚\n\n¿Dónde recogemos tu paquete? 📍\n\n*IMPORTANTE:* Envía tu ubicación GPS real usando WhatsApp:\n1. Toca 📎\n2. Selecciona Ubicación 📍\n3. Envía tu ubicación", 'action' => 'reset', 'language' => 'es'],
+                'ASK_PICKUP' => ['message' => "❌ Ubicación no válida.\n\nPor favor envía tu ubicación REAL usando WhatsApp:\n1. Toca 📎\n2. Selecciona Ubicación 📍\n3. Envía tu ubicación", 'action' => 'none', 'language' => 'es'],
+                'ASK_DESTINATION' => ['message' => "❌ Destino no válido.\n\nPor favor envía una ubicación REAL de destino usando WhatsApp 📍", 'action' => 'none', 'language' => 'es'],
+                'CALCULATING_PRICE' => ['message' => 'Calculando el precio desde coordenadas GPS reales... Por favor espera.', 'action' => 'none', 'language' => 'es'],
+                'SHOW_PRICE' => ['message' => '¿Te gustaría que asignemos un mensajero? (Responde Sí o No)', 'action' => 'none', 'language' => 'es'],
+                'ASK_INSTRUCTIONS' => ['message' => '¿Alguna instrucción para el mensajero? (Escribe instrucciones o "No")', 'action' => 'none', 'language' => 'es'],
+                'SEARCHING_DRIVER' => ['message' => 'Buscando mensajeros disponibles... 🚚', 'action' => 'none', 'language' => 'es'],
                 'DRIVER_ASSIGNED' => ['message' => '¡Mensajero asignado! Preparando la recogida. 🚚', 'action' => 'none', 'language' => 'es'],
                 'DRIVER_EN_ROUTE' => ['message' => '¡El mensajero está en camino! 📍', 'action' => 'none', 'language' => 'es'],
                 'ARRIVED' => ['message' => 'El mensajero ha llegado al punto de recogida. ✅', 'action' => 'none', 'language' => 'es'],
-                'COMPLETED' => ['message' => 'Entrega completada. ¡Gracias! 🚚', 'action' => 'none', 'language' => 'es'],
+                'COMPLETED' => ['message' => "✅ ¡Entrega completada!\n\n¡Gracias por usar Delivery Avaroa! 🚚\nEnvía 'reiniciar' para otra entrega.", 'action' => 'none', 'language' => 'es'],
             ];
         } else {
             // English fallbacks (DELIVERY ONLY)
             $fallbacks = [
-                'START' => ['message' => 'Hello! Welcome to Delivery Avaroa 🚚\n\nWhere should we pick up your package? 📍', 'action' => 'reset', 'language' => 'en'],
-                'ASK_PICKUP' => ['message' => 'Please share the pickup location. 📍', 'action' => 'none', 'language' => 'en'],
-                'ASK_DESTINATION' => ['message' => 'Where should we deliver your package? 📦', 'action' => 'none', 'language' => 'en'],
-                'CALCULATING_PRICE' => ['message' => 'Calculating price... Please wait.', 'action' => 'none', 'language' => 'en'],
-                'SHOW_PRICE' => ['message' => 'Would you like us to assign a courier?', 'action' => 'none', 'language' => 'en'],
-                'ASK_INSTRUCTIONS' => ['message' => 'Any instructions for the courier?', 'action' => 'none', 'language' => 'en'],
-                'SEARCHING_DRIVER' => ['message' => 'Searching for couriers... 🚚', 'action' => 'none', 'language' => 'en'],
+                'START' => ['message' => "Hello! Welcome to Delivery Avaroa 🚚\n\nWhere should we pick up your package? 📍\n\n*IMPORTANT:* Send your real GPS location using WhatsApp:\n1. Tap 📎\n2. Select Location 📍\n3. Send your location", 'action' => 'reset', 'language' => 'en'],
+                'ASK_PICKUP' => ['message' => "❌ Invalid location.\n\nPlease send your REAL location using WhatsApp:\n1. Tap 📎\n2. Select Location 📍\n3. Send your location", 'action' => 'none', 'language' => 'en'],
+                'ASK_DESTINATION' => ['message' => "❌ Invalid destination.\n\nPlease send a REAL destination location using WhatsApp 📍", 'action' => 'none', 'language' => 'en'],
+                'CALCULATING_PRICE' => ['message' => 'Calculating price from real GPS coordinates... Please wait.', 'action' => 'none', 'language' => 'en'],
+                'SHOW_PRICE' => ['message' => 'Would you like us to assign a courier? (Reply Yes or No)', 'action' => 'none', 'language' => 'en'],
+                'ASK_INSTRUCTIONS' => ['message' => 'Any instructions for the courier? (Type instructions or "No")', 'action' => 'none', 'language' => 'en'],
+                'SEARCHING_DRIVER' => ['message' => 'Searching for available couriers... 🚚', 'action' => 'none', 'language' => 'en'],
                 'DRIVER_ASSIGNED' => ['message' => 'Courier assigned! Preparing for pickup. 🚚', 'action' => 'none', 'language' => 'en'],
                 'DRIVER_EN_ROUTE' => ['message' => 'Courier is on the way! 📍', 'action' => 'none', 'language' => 'en'],
-                'ARRIVED' => ['message' => 'Courier has arrived at pickup. ✅', 'action' => 'none', 'language' => 'en'],
-                'COMPLETED' => ['message' => 'Delivery completed. Thank you! 🚚', 'action' => 'none', 'language' => 'en'],
+                'ARRIVED' => ['message' => 'Courier has arrived at pickup location. ✅', 'action' => 'none', 'language' => 'en'],
+                'COMPLETED' => ['message' => "✅ Delivery completed!\n\nThank you for using Delivery Avaroa! 🚚\nSend 'restart' for another delivery.", 'action' => 'none', 'language' => 'en'],
             ];
         }
 
@@ -346,45 +370,76 @@ PROMPT;
     }
 
     /**
-     * Extract location from message using AI
+     * ✅ DISABLED/RESTRICTED: Extract location from message using AI
+     *
+     * CRITICAL: This method is now restricted to ONLY extract from Google Maps URLs
+     * with embedded coordinates. It will NEVER return coordinates for plain text.
      */
     public function extractLocation(string $message, string $language = 'en'): ?array
     {
-        $prompt = $language === 'es'
-            ? "Extrae información de ubicación de este mensaje. Retorna JSON con: has_location (bool), location_type (google_maps|shared_location|text_address|none), coordinates (lat,lng o null), url (maps url o null), address (descripción de texto o null), formatted_address (dirección limpia o null). Mensaje: {$message}"
-            : "Extract location information from this message. Return JSON with: has_location (bool), location_type (google_maps|shared_location|text_address|none), coordinates (lat,lng or null), url (maps url or null), address (text description or null), formatted_address (clean address string or null). Message: {$message}";
-
-        try {
-            $response = Http::withHeaders([
-                'Authorization' => 'Bearer ' . $this->apiKey,
-                'Content-Type' => 'application/json',
-            ])
-                ->timeout(10)
-                ->post($this->baseUrl . '/chat/completions', [
-                    'model' => $this->model,
-                    'messages' => [
-                        ['role' => 'system', 'content' => $language === 'es' ? 'Extraes datos de ubicación de mensajes. Retorna solo JSON válido.' : 'You extract location data from messages. Return only valid JSON.'],
-                        ['role' => 'user', 'content' => $prompt]
-                    ],
-                    'temperature' => 0.1,
-                    'max_tokens' => 200,
-                    'response_format' => ['type' => 'json_object']
-                ]);
-
-            if ($response->successful()) {
-                $data = $response->json();
-                $result = json_decode($data['choices'][0]['message']['content'] ?? '{}', true);
-
-                Log::info('Location extracted', ['result' => $result, 'language' => $language]);
-
-                return $result;
-            }
-
-            return null;
-        } catch (\Exception $e) {
-            Log::error('Location extraction error', ['error' => $e->getMessage()]);
+        // ✅ STRICT: Only process if it looks like a URL with coordinates
+        // Reject plain text immediately
+        if (!$this->containsUrlWithCoords($message)) {
+            Log::info('REJECTED: Text location extraction disabled', [
+                'message' => $message,
+                'reason' => 'Plain text not accepted, only GPS coordinates or Maps URLs'
+            ]);
             return null;
         }
+
+        // Only proceed for Google Maps URLs with coordinates
+        $coords = $this->extractCoordsFromUrl($message);
+
+        if ($coords) {
+            list($lat, $lng) = explode(',', $coords);
+
+            if (is_numeric($lat) && is_numeric($lng) && $lat != 0 && $lng != 0) {
+                return [
+                    'has_location' => true,
+                    'location_type' => 'google_maps',
+                    'coordinates' => $coords,
+                    'latitude' => (float)$lat,
+                    'longitude' => (float)$lng,
+                    'url' => $message,
+                    'address' => null,
+                    'formatted_address' => null
+                ];
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * ✅ NEW: Check if message contains URL with coordinates
+     */
+    protected function containsUrlWithCoords(string $message): bool
+    {
+        // Must contain maps domain AND coordinate pattern
+        $hasMapsDomain = preg_match('/(maps\.google\.com|goo\.gl\/maps|google\.com\/maps|maps\.app\.goo\.gl)/i', $message);
+        $hasCoordPattern = preg_match('/(q=|ll=|@)(-?\d+\.\d+),(-?\d+\.\d+)/', $message);
+
+        return $hasMapsDomain && $hasCoordPattern;
+    }
+
+    /**
+     * ✅ NEW: Extract coordinates from URL only
+     */
+    protected function extractCoordsFromUrl(string $url): ?string
+    {
+        // q=lat,lng
+        if (preg_match('/[?&]q=(-?\d+\.\d+),(-?\d+\.\d+)/', $url, $matches)) {
+            return "{$matches[1]},{$matches[2]}";
+        }
+        // ll=lat,lng
+        if (preg_match('/[?&]ll=(-?\d+\.\d+),(-?\d+\.\d+)/', $url, $matches)) {
+            return "{$matches[1]},{$matches[2]}";
+        }
+        // @lat,lng
+        if (preg_match('/@(-?\d+\.\d+),(-?\d+\.\d+)/', $url, $matches)) {
+            return "{$matches[1]},{$matches[2]}";
+        }
+        return null;
     }
 
     /**
@@ -393,61 +448,15 @@ PROMPT;
     public function detectLanguage(string $message): string
     {
         $spanishKeywords = [
-            'hola',
-            'buenos',
-            'buenas',
-            'buen día',
-            'necesito',
-            'quiero',
-            'por favor',
-            'gracias',
-            'dónde',
-            'cuánto',
-            'cuesta',
-            'precio',
-            'sí',
-            'claro',
-            'vale',
-            'ok',
-            'dale',
-            'envío',
-            'envio',
-            'paquete',
-            'recogida',
-            'destino',
-            'mensajero',
-            'camino',
-            'llegó',
-            'llego',
-            'empezar',
-            'iniciar',
-            'reiniciar',
-            'cancelar',
-            'estado',
-            'ayuda',
-            'información',
-            'info',
-            'hora',
-            'tiempo',
-            'minutos',
-            'esperando',
-            'buscando',
-            'asignado',
-            'asignaron',
-            'confirmar',
-            'reservar',
-            'tomar',
-            'entrega',
-            'entregar',
-            'mensajería',
-            'mensajeria',
-            'como estas',
-            'qué tal',
-            'que tal',
-            'saludos',
-            'buenas tardes',
-            'buenas noches',
-            'buenos días'
+            'hola', 'buenos', 'buenas', 'buen día', 'necesito', 'quiero', 'por favor',
+            'gracias', 'dónde', 'cuánto', 'cuesta', 'precio', 'sí', 'claro', 'vale',
+            'ok', 'dale', 'envío', 'envio', 'paquete', 'recogida', 'destino',
+            'mensajero', 'camino', 'llegó', 'llego', 'empezar', 'iniciar', 'reiniciar',
+            'cancelar', 'estado', 'ayuda', 'información', 'info', 'hora', 'tiempo',
+            'minutos', 'esperando', 'buscando', 'asignado', 'asignaron', 'confirmar',
+            'reservar', 'tomar', 'entrega', 'entregar', 'mensajería', 'mensajeria',
+            'como estas', 'qué tal', 'que tal', 'saludos', 'buenas tardes',
+            'buenas noches', 'buenos días'
         ];
 
         $lowerMessage = strtolower($message);

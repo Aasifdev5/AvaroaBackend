@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 
+
 class User extends Authenticatable
 {
     use HasApiTokens, HasFactory, Notifiable;
@@ -110,7 +111,10 @@ class User extends Authenticatable
     {
         return $this->hasMany(Trip::class, 'customer_id');
     }
-
+public function driver(): HasOne
+{
+    return $this->hasOne(Driver::class);
+}
     public function driverProfile()
     {
         return $this->hasOne(Driver::class);

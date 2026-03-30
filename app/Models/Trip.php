@@ -21,12 +21,16 @@ class Trip extends Model
         'origin_url',
         'origin_lat',
         'origin_lng',
+        'origin_address',
         'destination_url',
         'destination_lat',
         'destination_lng',
+        'destination_address',
         'type', // now, scheduled
         'scheduled_time',
         'price',
+        'estimated_fare',
+        'currency',
         'payment_method', // cash, QR, card, etc.
         'num_passengers',
         'trunk_required',
@@ -44,6 +48,7 @@ class Trip extends Model
         'quote_id',
         'payment_id',
         'pod_id', // proof of delivery
+        'cancelled_by'
     ];
     // Add to Trip model
     protected $appends = ['status_color'];
@@ -96,7 +101,10 @@ class Trip extends Model
     {
         return $this->belongsTo(ProofOfDelivery::class, 'pod_id');
     }
-
+    public function proofOfDelivery()
+    {
+        return $this->belongsTo(ProofOfDelivery::class, 'pod_id');
+    }
     public function messages()
     {
         return $this->hasMany(Message::class);

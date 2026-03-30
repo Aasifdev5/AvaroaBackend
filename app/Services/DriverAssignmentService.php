@@ -2,6 +2,10 @@
 
 namespace App\Services;
 
+use App\Events\DeliveryAccepted;
+use App\Events\DeliveryExpired;
+use App\Events\NewDeliveryRequest;
+use App\Events\TripStatusChanged;
 use App\Models\Trip;
 use App\Models\Driver;
 use App\Models\DriverRequest;
@@ -121,14 +125,15 @@ class DriverAssignmentService
     }
 
     /**
-     * Broadcast delivery request to available couriers
+     * ✅ UPDATED: Broadcast delivery request to ALL online drivers (no nearby logic)
      */
     public function broadcastToDrivers(Trip $trip, string $language = 'en'): void
     {
         $trip->update(['status' => 'searching']);
 
-        Log::info('Starting courier broadcast', ['trip_id' => $trip->id, 'language' => $language]);
+        Log::info('Starting broadcast to ALL online drivers', ['trip_id' => $trip->id, 'language' => $language]);
 
+        // ✅ Get ALL online drivers (no location filter)
         $drivers = Driver::where('status', 'available')
             ->where(function ($q) {
                 $q->where('is_online', true)->orWhereNull('is_online');
@@ -140,11 +145,10 @@ class DriverAssignmentService
             ->with('user')
             ->get();
 
-        Log::info('Found couriers', [
+        Log::info('Found online drivers', [
             'trip_id' => $trip->id,
             'count' => $drivers->count(),
-            'driver_ids' => $drivers->pluck('id')->toArray(),
-            'user_ids' => $drivers->pluck('user_id')->toArray()
+            'driver_ids' => $drivers->pluck('id')->toArray()
         ]);
 
         if ($drivers->isEmpty()) {
@@ -152,9 +156,62 @@ class DriverAssignmentService
             return;
         }
 
+        $driverIds = [];
+
+        // Create driver requests for ALL drivers
         foreach ($drivers as $driver) {
+            DriverRequest::create([
+                'trip_id' => $trip->id,
+                'driver_id' => $driver->id,
+                'status' => 'pending',
+                'sent_at' => now()
+            ]);
+
+            $driverIds[] = $driver->id;
+
+            // Send WhatsApp notification
             $this->sendRequestToDriver($driver, $trip, $language);
         }
+
+        // ✅ Single WebSocket broadcast to ALL drivers
+        broadcast(new NewDeliveryRequest($trip, $driverIds, 30));
+
+        // Schedule expiration check after 30 seconds
+        dispatch(function () use ($trip, $driverIds) {
+            $this->checkExpiration($trip->id, $driverIds);
+        })->delay(now()->addSeconds(30));
+    }
+
+    /**
+     * ✅ NEW: Check if trip expired (no one accepted)
+     */
+    protected function checkExpiration(int $tripId, array $notifiedDriverIds): void
+    {
+        $trip = Trip::find($tripId);
+
+        if (!$trip || $trip->status !== 'searching') {
+            return; // Already assigned or cancelled
+        }
+
+        Log::info('Trip expired - no driver accepted', ['trip_id' => $tripId]);
+
+        // Update all pending requests to expired
+        DriverRequest::where('trip_id', $tripId)
+            ->where('status', 'pending')
+            ->update(['status' => 'expired']);
+
+        $trip->update(['status' => 'no_drivers']);
+
+        // Notify all drivers that it expired
+        broadcast(new DeliveryExpired($tripId));
+
+        // Notify customer
+        $language = ConversationSession::where('trip_id', $tripId)->value('language') ?? 'es';
+        $message = $language === 'es'
+            ? "Lo sentimos, ningún mensajero aceptó tu solicitud. Intenta de nuevo."
+            : "Sorry, no driver accepted your request. Please try again.";
+
+        $this->metaWhatsApp->sendMessage($trip->customer->whatsapp_number, $message);
     }
 
     /**
@@ -163,13 +220,6 @@ class DriverAssignmentService
     protected function sendRequestToDriver(Driver $driver, Trip $trip, string $language = 'en'): void
     {
         try {
-            $driverRequest = DriverRequest::create([
-                'trip_id' => $trip->id,
-                'driver_id' => $driver->id,
-                'status' => 'pending',
-                'sent_at' => now()
-            ]);
-
             $customer = $trip->customer;
 
             if (empty($driver->user->whatsapp_number)) {
@@ -177,7 +227,6 @@ class DriverAssignmentService
                     'driver_id' => $driver->id,
                     'user_id' => $driver->user_id
                 ]);
-                $driverRequest->update(['status' => 'failed', 'notes' => 'No WhatsApp number']);
                 return;
             }
 
@@ -188,7 +237,7 @@ class DriverAssignmentService
 
             $rideDetails = [
                 'name' => $customer->name ?? 'Customer',
-                'service_type' => 'Delivery', // DELIVERY ONLY
+                'service_type' => 'Delivery',
                 'pickup' => $trip->origin_url ?? 'Not specified',
                 'destination' => $trip->destination_url ?? 'Not specified',
                 'price' => $priceFormatted,
@@ -202,13 +251,12 @@ class DriverAssignmentService
                 'details' => $rideDetails
             ]);
 
-            // Try 1: Use Meta template (DELIVERY ONLY)
+            // Try 1: Use Meta template
             $sent = $this->metaWhatsApp->sendDriverRequestTemplate($phone, $rideDetails);
 
-            // Try 2: Fallback to regular message with bilingual support
+            // Try 2: Fallback to regular message
             if (!$sent) {
                 Log::warning('Template failed, trying regular message', ['driver_id' => $driver->id]);
-
                 $message = $this->buildDriverMessage($trip, $customer, $language);
                 $sent = $this->metaWhatsApp->sendMessage($phone, $message);
             }
@@ -218,7 +266,6 @@ class DriverAssignmentService
                     'driver_id' => $driver->id,
                     'phone' => $phone
                 ]);
-                $driverRequest->update(['status' => 'failed', 'notes' => 'All send attempts failed']);
             } else {
                 Log::info('Courier message sent successfully', [
                     'driver_id' => $driver->id,
@@ -230,12 +277,8 @@ class DriverAssignmentService
             Log::error('Failed to send courier request', [
                 'trip_id' => $trip->id,
                 'driver_id' => $driver->id,
-                'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString()
+                'error' => $e->getMessage()
             ]);
-            if (isset($driverRequest)) {
-                $driverRequest->update(['status' => 'failed', 'notes' => $e->getMessage()]);
-            }
         }
     }
 
@@ -273,11 +316,12 @@ class DriverAssignmentService
     }
 
     /**
-     * Handle courier accepting a delivery
+     * ✅ UPDATED: Handle courier accepting a delivery (FIRST COME FIRST SERVED)
      */
     public function handleDriverAcceptance(Driver $driver, array $payload): array
     {
         return DB::transaction(function () use ($driver, $payload) {
+            // Find the pending request for this driver
             $request = DriverRequest::where('driver_id', $driver->id)
                 ->where('status', 'pending')
                 ->latest()
@@ -299,7 +343,8 @@ class DriverAssignmentService
                 return ['status' => 'error', 'message' => 'No pending request'];
             }
 
-            $trip = Trip::find($request->trip_id);
+            // ✅ CRITICAL: Lock trip row to prevent race conditions
+            $trip = Trip::lockForUpdate()->find($request->trip_id);
 
             if (!$trip || $trip->status !== 'searching') {
                 $request->update(['status' => 'rejected']);
@@ -315,7 +360,7 @@ class DriverAssignmentService
 
             $vehicle = Vehicle::where('driver_id', $driver->id)->first();
 
-            // Update trip status to assigned
+            // ✅ Assign driver (FIRST COME FIRST SERVED)
             $trip->update([
                 'driver_id' => $driver->id,
                 'vehicle_id' => $vehicle?->id,
@@ -327,7 +372,14 @@ class DriverAssignmentService
                 'responded_at' => now()
             ]);
 
-            // Reject other pending requests for this trip
+            // ✅ Get ALL other driver IDs who were notified
+            $otherDriverIds = DriverRequest::where('trip_id', $trip->id)
+                ->where('id', '!=', $request->id)
+                ->where('status', 'pending')
+                ->pluck('driver_id')
+                ->toArray();
+
+            // ✅ Reject all other pending requests
             DriverRequest::where('trip_id', $trip->id)
                 ->where('id', '!=', $request->id)
                 ->where('status', 'pending')
@@ -341,9 +393,16 @@ class DriverAssignmentService
             if ($session) {
                 $session->update([
                     'state' => 'DRIVER_ASSIGNED',
-                    'flow_type' => 'delivery' // DELIVERY ONLY
+                    'flow_type' => 'delivery'
                 ]);
             }
+
+            // ✅ Broadcast to ALL drivers - winner and losers
+            broadcast(new DeliveryAccepted($trip, $driver, $otherDriverIds));
+            broadcast(new TripStatusChanged($trip, 'searching', [
+                'accepted_by' => $driver->id,
+                'accepted_at' => now()->toIso8601String(),
+            ]));
 
             // Notify customer
             $this->notifyCustomerDriverAssigned($trip, $driver, $vehicle, $language);
@@ -351,7 +410,7 @@ class DriverAssignmentService
             // Format price for display
             $priceFormatted = $trip->price ? 'Bs ' . number_format($trip->price, 2, '.', '') : 'Bs 0';
 
-            // Notify courier with bilingual message
+            // Notify winner driver
             $message = "✅ DELIVERY ASSIGNED! / ¡ENTREGA ASIGNADA!\n\n" .
                 "👤 Customer / Cliente: " . ($trip->customer->name ?? 'Customer') . "\n" .
                 "📞 Phone / Teléfono: " . ($trip->customer->whatsapp_number ?? 'N/A') . "\n" .
@@ -368,7 +427,8 @@ class DriverAssignmentService
             Log::info('Courier assigned successfully', [
                 'trip_id' => $trip->id,
                 'driver_id' => $driver->id,
-                'user_id' => $driver->user_id
+                'user_id' => $driver->user_id,
+                'rejected_drivers' => $otherDriverIds
             ]);
 
             return ['status' => 'success', 'message' => 'Delivery assigned'];
@@ -555,7 +615,7 @@ class DriverAssignmentService
 
         $templateSent = $this->metaWhatsApp->sendAssignedNotification(
             $trip->customer->whatsapp_number,
-            'delivery', // DELIVERY ONLY
+            'delivery',
             [
                 'driver_name' => $driver->user->name ?? ($language === 'es' ? 'Mensajero' : 'Courier'),
                 'vehicle_type' => $vehicle?->type ?? ($language === 'es' ? 'Vehículo' : 'Vehicle'),
@@ -567,7 +627,7 @@ class DriverAssignmentService
             $language
         );
 
-        // Fallback to formatted message (DELIVERY ONLY)
+        // Fallback to formatted message
         if (!$templateSent) {
             $roleLabel = $language === 'es' ? 'Mensajero' : 'Courier';
 
@@ -663,12 +723,12 @@ class DriverAssignmentService
         $session = ConversationSession::where('trip_id', $tripId)->first();
         $language = $session?->language ?? 'en';
 
-        // Send appropriate message to customer (DELIVERY ONLY - Courier terminology)
+        // Send appropriate message to customer
         $customerMessage = match ($status) {
             'en_route' => $language === 'es' ? "🚚 Tu mensajero está en camino a la recogida" : "🚚 Your courier is on the way to pickup location",
             'arrived' => $language === 'es' ? "📍 Tu mensajero ha llegado a la recogida" : "📍 Your courier has arrived at pickup location",
             'in_progress' => $language === 'es' ? "✅ ¡Entrega iniciada! Yendo al destino." : "✅ Delivery started! Heading to destination.",
-            'completed' => null, // Handled separately
+            'completed' => null,
             default => null
         };
 
@@ -680,7 +740,7 @@ class DriverAssignmentService
         $sessionState = match ($status) {
             'en_route' => 'DRIVER_EN_ROUTE',
             'arrived' => 'ARRIVED',
-            'in_progress' => 'COMPLETED', // Customer sees this as active delivery
+            'in_progress' => 'COMPLETED',
             'completed' => 'COMPLETED',
             default => null
         };
@@ -688,10 +748,9 @@ class DriverAssignmentService
         if ($sessionState && $session) {
             $session->update([
                 'state' => $sessionState,
-                'flow_type' => 'delivery' // DELIVERY ONLY
+                'flow_type' => 'delivery'
             ]);
 
-            // If completed, clear trip_id for new conversations
             if ($status === 'completed') {
                 $session->update(['trip_id' => null]);
             }
@@ -704,7 +763,7 @@ class DriverAssignmentService
     }
 
     /**
-     * Send final delivery summary to customer (DELIVERY ONLY)
+     * Send final delivery summary to customer
      */
     protected function sendFinalSummary(Trip $trip, string $language = 'en'): void
     {
@@ -714,7 +773,7 @@ class DriverAssignmentService
 
         $templateSent = $this->metaWhatsApp->sendCompletedNotification(
             $trip->customer->whatsapp_number,
-            'delivery', // DELIVERY ONLY
+            'delivery',
             [
                 'pickup' => $trip->origin_url ?? 'N/A',
                 'destination' => $trip->destination_url ?? 'N/A',
@@ -725,7 +784,6 @@ class DriverAssignmentService
         );
 
         if (!$templateSent) {
-            // DELIVERY ONLY
             $roleLabel = $language === 'es' ? 'Mensajero' : 'Courier';
 
             if ($language === 'es') {

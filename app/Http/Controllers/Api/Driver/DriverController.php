@@ -16,7 +16,86 @@ class DriverController extends Controller
     {
         $this->fileUploadService = $fileUploadService;
     }
+/**
+ * Get dashboard stats for HomeScreen
+ * GET /api/driver/dashboard
+ */
+public function dashboard()
+{
+    $driver = Auth::user()->driver;
 
+    if (!$driver) {
+        return response()->json(['error' => 'Driver not found'], 404);
+    }
+
+    // Today's earnings
+    $todayEarnings = \App\Models\Trip::where('driver_id', $driver->id)
+        ->where('status', 'completed')
+        ->whereDate('completed_at', today())
+        ->sum('price') ?? 0;
+
+    // Today's trips
+    $todayTrips = \App\Models\Trip::where('driver_id', $driver->id)
+        ->where('status', 'completed')
+        ->whereDate('completed_at', today())
+        ->count();
+
+    // Online time today
+    $todayOnlineSeconds = \App\Models\DriverAvailability::where('driver_id', $driver->id)
+        ->whereDate('went_online_at', today())
+        ->sum('total_online_seconds') ?? 0;
+
+    // Recent completed trips (last 5)
+    $recentTrips = \App\Models\Trip::where('driver_id', $driver->id)
+        ->where('status', 'completed')
+        ->orderBy('completed_at', 'desc')
+        ->take(5)
+        ->get()
+        ->map(function ($trip) {
+            return [
+                'id' => 'JOB_' . $trip->id,
+                'createdAt' => $trip->created_at->toIso8601String(),
+                'fareTotal' => round($trip->price ?? 0, 0),
+                'distance' => $trip->distance ?? 0,
+                'weight' => $trip->weight ?? 0,
+            ];
+        });
+
+    // Active/Pending trip
+    $activeTrip = \App\Models\Trip::where('driver_id', $driver->id)
+        ->whereIn('status', ['accepted', 'picked_up', 'in_progress', 'driver_arrived'])
+        ->first();
+
+    return response()->([
+        'success' => true,
+        'data' => [
+            'profile' => [
+                'fullName' => Auth::user()->name,
+                'photoUrl' => $driver->photo_url ?? 'https://i.pravatar.cc/300',
+            ],
+            'stats' => [
+                'todayEarnings' => round($todayEarnings, 0),
+                'todayTrips' => $todayTrips,
+                'onlineHours' => round($todayOnlineSeconds / 3600, 1),
+                'onlineMinutes' => round($todayOnlineSeconds / 60, 0),
+            ],
+            'wallet' => [
+                'balance' => Auth::user()->wallet?->balance ?? 0,
+                'isBlocked' => Auth::user()->wallet?->is_blocked ?? false,
+            ],
+            'activeJob' => $activeTrip ? [
+                'id' => 'JOB_' . $activeTrip->id,
+                'status' => $activeTrip->status,
+                'pickupAddress' => $activeTrip->origin_address ?? $activeTrip->origin_url,
+                'deliveryAddress' => $activeTrip->destination_address ?? $activeTrip->destination_url,
+                'fareTotal' => round($activeTrip->price ?? 0, 0),
+                'distance' => $activeTrip->distance ?? 0,
+                'weight' => $activeTrip->weight ?? 0,
+            ] : null,
+            'recentActivity' => $recentTrips,
+        ],
+    ]);
+}
     /**
      * Get driver profile
      */

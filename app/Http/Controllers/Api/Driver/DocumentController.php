@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Validator;
 
 class DocumentController extends Controller
 {
-    protected $fileUploadService;
+    protected FileUploadService $fileUploadService;
 
     public function __construct(FileUploadService $fileUploadService)
     {
@@ -24,15 +24,20 @@ class DocumentController extends Controller
     {
         $driver = $request->user()->driver;
 
-        $documents = $driver->documents->map(function ($doc) {
+        if (!$driver) {
+            return response()->json(['error' => 'Driver profile not found'], 404);
+        }
+
+        $documents = $driver->documents()->get()->map(function ($doc) {
             return [
                 'id' => $doc->id,
                 'type' => $doc->type,
                 'name' => $this->getDocumentLabel($doc->type),
                 'status' => $doc->status,
                 'expiryDate' => $doc->expiry_date?->toIso8601String(),
-                'url' => $doc->file_url,
+                'url' => $this->fileUploadService->getUrl($doc->file_path),
                 'uploadedAt' => $doc->created_at->toIso8601String(),
+                'rejectionReason' => $doc->rejection_reason,
             ];
         });
 
@@ -43,7 +48,7 @@ class DocumentController extends Controller
     }
 
     /**
-     * Upload or update document
+     * Upload or replace document
      */
     public function upload(Request $request)
     {
@@ -61,24 +66,27 @@ class DocumentController extends Controller
         }
 
         $driver = $request->user()->driver;
+
+        if (!$driver) {
+            return response()->json(['error' => 'Driver profile not found'], 404);
+        }
+
         $file = $request->file('document');
 
-        // 📁 Folder mapping
         $folder = match($request->type) {
             'license_front' => 'licencias/frente',
             'license_back' => 'licencias/reverso',
             'vehicle_registration' => 'vehiculos/registro',
             'insurance_certificate' => 'vehiculos/seguro',
             'profile_photo' => 'fotos',
+            default => 'documents',
         };
 
-        // 🔍 Check existing document
         $existing = $driver->documents()
             ->where('type', $request->type)
             ->first();
 
         if ($existing) {
-            // 🔁 UPDATE (delete old + upload new)
             $path = $this->fileUploadService->update(
                 $file,
                 $existing->file_path,
@@ -92,12 +100,11 @@ class DocumentController extends Controller
                 'mime_type' => $file->getMimeType(),
                 'status' => 'pending',
                 'expiry_date' => $request->expiry_date,
+                'rejection_reason' => null,
             ]);
 
             $document = $existing;
-
         } else {
-            // 📤 NEW upload
             $path = $this->fileUploadService->upload(
                 $file,
                 "drivers/{$driver->id}/{$folder}"
@@ -122,7 +129,7 @@ class DocumentController extends Controller
                 'id' => $document->id,
                 'type' => $document->type,
                 'status' => $document->status,
-                'url' => $document->file_url,
+                'url' => $this->fileUploadService->getUrl($document->file_path),
             ],
         ], 201);
     }
@@ -134,11 +141,13 @@ class DocumentController extends Controller
     {
         $driver = $request->user()->driver;
 
+        if (!$driver) {
+            return response()->json(['error' => 'Driver profile not found'], 404);
+        }
+
         $document = $driver->documents()->findOrFail($id);
 
-        // 🗑️ Delete file safely
         $this->fileUploadService->delete($document->file_path);
-
         $document->delete();
 
         return response()->json([
@@ -147,15 +156,15 @@ class DocumentController extends Controller
         ]);
     }
 
-    private function getDocumentLabel($type)
+    private function getDocumentLabel($type): string
     {
         return match($type) {
-            'license_front' => 'Driver License Front',
-            'license_back' => 'Driver License Back',
-            'vehicle_registration' => 'Vehicle Registration',
-            'insurance_certificate' => 'Insurance Certificate',
-            'profile_photo' => 'Profile Photo',
-            default => 'Document',
+            'license_front' => 'Licencia de Conducir (Frente)',
+            'license_back' => 'Licencia de Conducir (Reverso)',
+            'vehicle_registration' => 'Registro de Vehículo',
+            'insurance_certificate' => 'Certificado de Seguro',
+            'profile_photo' => 'Foto de Perfil',
+            default => 'Documento',
         };
     }
 }

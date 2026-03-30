@@ -84,4 +84,17 @@ class Driver extends Model
         if (!$this->is_online) return 'offline';
         return $this->status;
     }
+    public function primaryVehicle(): ?Vehicle
+    {
+        return $this->vehicles()->where('is_active', true)->first()
+            ?? $this->vehicles()->first();
+    }
+
+    /**
+     * Alias for backward compatibility in views
+     */
+    public function getVehicleAttribute(): ?Vehicle
+    {
+        return $this->primaryVehicle();
+    }
 }
