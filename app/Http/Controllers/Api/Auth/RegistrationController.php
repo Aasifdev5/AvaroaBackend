@@ -31,7 +31,7 @@
             $validator = Validator::make($request->all(), [
                 'full_name' => 'required|string|max:255',
                 'email' => 'required|email|unique:users,email',
-                'phone' => 'required|string|min:8|max:20|unique:users,phone',
+                'phone' => 'required|string|min:8|max:20',
                 'password' => 'required|string|min:6',
             ], [
                 'full_name.required' => 'El nombre completo es requerido',
@@ -60,17 +60,18 @@
                 $user = User::create([
                     'name' => $request->full_name,
                     'email' => $request->email,
-                    'phone' => $request->phone,
+                    'whatsapp_number' => $request->phone,
                     'password' => Hash::make($request->password),
                     'role' => 'driver',
-                    'account_type' => 'individual',
+                    'account_type' => 'driver',
                     'is_active' => false, // Inactive until verified
                 ]);
 
                 // Create driver profile (pending status)
                 $driver = Driver::create([
                     'user_id' => $user->id,
-                    'status' => 'pending',
+                    'status' => 'offline',
+                    'is_verified' => 0,
                     'is_online' => false,
                     'score' => 5.00,
                     'acceptance_rate' => 100.00,
@@ -256,7 +257,7 @@
                 }
 
                 // Update driver status to under_review
-                $driver->update(['status' => 'under_review']);
+                $driver->update(['status' => 'offline','approval_status' => 'under_review']);
 
                 // Revoke registration token and create auth token (inactive until approved)
                 $driver->user->tokens()->delete();
@@ -318,47 +319,52 @@
          * Helper: Upload single document
          */
         private function uploadDocument($file, $driverId, $type, $folder)
-        {
-            // Check if document already exists (avoid duplicate type)
-            $existing = DriverDocument::where('driver_id', $driverId)
-                ->where('type', $type)
-                ->first();
+{
+    // ⚠️ CRITICAL: Get file metadata BEFORE upload (temp file gets deleted after move)
+    $originalName = $file->getClientOriginalName();
+    $fileSize = $file->getSize();        // Get size NOW before upload
+    $mimeType = $file->getMimeType();    // Get mime NOW before upload
 
-            if ($existing) {
-                // 🔁 UPDATE (delete old + upload new)
-                $path = $this->fileUploadService->update(
-                    $file,
-                    $existing->file_path,
-                    "drivers/{$driverId}/{$folder}"
-                );
+    // Check if document already exists
+    $existing = DriverDocument::where('driver_id', $driverId)
+        ->where('type', $type)
+        ->first();
 
-                $existing->update([
-                    'file_path' => $path,
-                    'original_name' => $file->getClientOriginalName(),
-                    'file_size' => $file->getSize(),
-                    'mime_type' => $file->getMimeType(),
-                    'status' => 'pending', // re-review
-                ]);
+    if ($existing) {
+        // Update existing
+        $path = $this->fileUploadService->update(
+            $file,
+            $existing->file_path,
+            "drivers/{$driverId}/{$folder}"
+        );
 
-                return $existing;
-            }
+        $existing->update([
+            'file_path' => $path,
+            'original_name' => $originalName,
+            'file_size' => $fileSize,      // Use stored value, not $file->getSize()
+            'mime_type' => $mimeType,
+            'status' => 'pending',
+        ]);
 
-            // 📤 NEW upload
-            $path = $this->fileUploadService->upload(
-                $file,
-                "drivers/{$driverId}/{$folder}"
-            );
+        return $existing;
+    }
 
-            return DriverDocument::create([
-                'driver_id' => $driverId,
-                'type' => $type,
-                'file_path' => $path,
-                'original_name' => $file->getClientOriginalName(),
-                'file_size' => $file->getSize(),
-                'mime_type' => $file->getMimeType(),
-                'status' => 'pending',
-            ]);
-        }
+    // New upload
+    $path = $this->fileUploadService->upload(
+        $file,
+        "drivers/{$driverId}/{$folder}"
+    );
+
+    return DriverDocument::create([
+        'driver_id' => $driverId,
+        'type' => $type,
+        'file_path' => $path,
+        'original_name' => $originalName,
+        'file_size' => $fileSize,          // Use stored value
+        'mime_type' => $mimeType,
+        'status' => 'pending',
+    ]);
+}
 
         /**
          * Helper: Get default capacity by vehicle type

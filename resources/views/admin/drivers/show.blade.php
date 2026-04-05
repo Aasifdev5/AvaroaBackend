@@ -120,7 +120,7 @@
                     <div class="card-body">
                         <div class="list-group">
                             @foreach($driver->vehicles as $vehicle)
-                                <div class="list-group-item d-flex justify-content-between align-items-center {{ $vehicle->is_active ? '' : 'bg-light' }}">
+                                <div class="list-group-item d-flex justify-content-between align-items-center {{ $vehicle->is_active ? '' : '' }}">
                                     <div>
                                         <span class="fw-bold">{{ ucfirst($vehicle->type) }}</span>
                                         <small class="text-muted d-block">{{ $vehicle->plate_number }}</small>
@@ -194,7 +194,7 @@
 
                                             <div class="card-body">
                                                 {{-- Document Preview --}}
-                                                <div class="mb-3 text-center bg-light rounded p-2" style="height: 200px; overflow: hidden;">
+                                                <div class="mb-3 text-center  rounded p-2" style="height: 200px; overflow: hidden;">
                                                     @if(in_array($document->mime_type, ['image/jpeg', 'image/png', 'image/jpg']))
                                                         <img src="{{ route('documents.preview', $document) }}"
                                                              class="img-fluid h-100" style="object-fit: contain; cursor: pointer;"
@@ -250,7 +250,7 @@
 
                                             {{-- Actions --}}
                                             @if($document->status == 'pending')
-                                                <div class="card-footer bg-white">
+                                                <div class="card-footer ">
                                                     <div class="d-grid gap-2">
                                                         <button class="btn btn-success btn-sm btn-verify-doc"
                                                                 data-doc-id="{{ $document->id }}">
@@ -264,7 +264,7 @@
                                                 </div>
                                             @endif
 
-                                            <div class="card-footer bg-white border-top-0 pt-0">
+                                            <div class="card-footer  border-top-0 pt-0">
                                                 <a href="{{ route('documents.download', $document) }}"
                                                    class="btn btn-outline-primary btn-sm w-100">
                                                     <i class="fas fa-download me-1"></i>Download

@@ -1,0 +1,97 @@
+APP_NAME=AVAROA
+APP_ENV=local
+APP_KEY=base64:x+O2UPdDf3HfHbJUH39Tu41N6rSUAP4QLfYKoInP8JI=
+APP_DEBUG=true
+APP_URL=https://deliveryavaroa.info
+
+LOG_CHANNEL=stack
+LOG_LEVEL=error
+
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=deliveryavaroa_app
+DB_USERNAME=deliveryavaroa_user
+DB_PASSWORD=".BK%cBdRd%wGOpj)"
+
+BROADCAST_DRIVER=reverb
+CACHE_DRIVER=file
+FILESYSTEM_DISK=local
+QUEUE_CONNECTION=sync
+SESSION_DRIVER=file
+SESSION_LIFETIME=120
+
+# ❌ REMOVE SESSION_DOMAIN (IMPORTANT)
+
+# ----------------------------
+# 🔐 API KEYS (KEEP SAFE)
+# ----------------------------
+ OPENAI_API_KEY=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
+
+
+META_WHATSAPP_ACCESS_TOKEN=EAAZBhNbZA0A48BQ3VwCAupKr6UFxynkq82YgaBvSSJ7nTZCYMebVgqaYRKShAYneuG3dcDIoS9Q2JjbAOz8yz7tplu36oAetPTYffs1A0P5uXXzByE1kyY1ewAsQ3QGVidHopxRSHyFAwtJ25hfZAVSgKZA2F3NNiLiON54SrCZBDUxZAj2O9EGKCcONY3p7gZDZD
+    META_WHATSAPP_BUSINESS_ACCOUNT_ID=939824411915845
+    META_WHATSAPP_API_VERSION=v22.0
+    META_WHATSAPP_VERIFY_TOKEN=DeliveryAvaroa2024SecureToken
+    META_WHATSAPP_WEBHOOK_SECRET=your_webhook_secret_optional
+
+    META_WHATSAPP_PHONE_NUMBER_ID=1008703472332306
+
+# IMPORTANT: CHANGE TO LIVE DOMAIN (NO NGROK)
+WHATSAPP_WEBHOOK_URL=https://deliveryavaroa.info/api/whatsapp/webhook
+
+# ----------------------------
+# ⚡ REDIS (OPTIONAL)
+# ----------------------------
+REDIS_HOST=127.0.0.1
+REDIS_PASSWORD=null
+REDIS_PORT=6379
+
+# ----------------------------
+# 📩 MAIL
+# ----------------------------
+ MAIL_MAILER=smtp
+    MAIL_HOST=smtp.hostinger.com
+    MAIL_PORT=465
+    MAIL_USERNAME=admin@deliveryavaroa.info
+    MAIL_PASSWORD="n@0Ffne$sDeB"
+    MAIL_ENCRYPTION=ssl
+    MAIL_FROM_ADDRESS=admin@deliveryavaroa.info
+    MAIL_FROM_NAME="Delivery AVAROA"
+
+# ----------------------------
+# REVERB BACKEND
+# ----------------------------
+REVERB_APP_ID=333742
+REVERB_APP_KEY=i9lcnrvujqjbvvmv6cyn
+REVERB_APP_SECRET=rniilsdsx86geccqmzaz
+
+REVERB_HOST=127.0.0.1
+REVERB_PORT=8080
+REVERB_SCHEME=http
+
+# ----------------------------
+# REVERB FRONTEND
+# ----------------------------
+VITE_REVERB_APP_KEY=i9lcnrvujqjbvvmv6cyn
+VITE_REVERB_HOST=deliveryavaroa.info
+VITE_REVERB_PORT=8080
+VITE_REVERB_SCHEME=http
+
+# ----------------------------
+# 🌐 ASSETS
+# ----------------------------
+ASSET_URL=https://deliveryavaroa.info
+FORCE_HTTPS=true
+TIMEZONE=UTC
+
+# ----------------------------
+# 🔐 AUTH PROVIDERS
+# ----------------------------
+GOOGLE_LOGIN_STATUS=1
+GOOGLE_CLIENT_ID=71875387439-2jqa28abnf9hfeq68i57jg899l4o6u72.apps.googleusercontent.com
+GOOGLE_CLIENT_SECRET=your_secret
+GOOGLE_REDIRECT_URL=https://deliveryavaroa.info/api/google-login
+
+FACEBOOK_LOGIN_STATUS=0
+TWITTER_LOGIN_STATUS=0

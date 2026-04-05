@@ -27,13 +27,13 @@ class LoginController extends Controller
         }
 
         $user = User::where('email', $request->email)
-                    ->where('role', 'driver')
+                    ->where('account_type', 'driver')
                     ->first();
 
         if (!$user || !Hash::check($request->password, $user->password)) {
             return response()->json([
                 'success' => false,
-                'message' => 'Credenciales inválidas',
+                'message' => 'Credenciales inv谩lidas',
             ], 401);
         }
 
@@ -51,7 +51,7 @@ class LoginController extends Controller
         if ($driver->status === 'pending' || $driver->status === 'under_review') {
             return response()->json([
                 'success' => false,
-                'message' => 'Su cuenta está en revisión. Espere la aprobación.',
+                'message' => 'Su cuenta est谩 en revisi贸n. Espere la aprobaci贸n.',
                 'status' => $driver->status,
                 'driver_id' => $driver->id,
             ], 403);
