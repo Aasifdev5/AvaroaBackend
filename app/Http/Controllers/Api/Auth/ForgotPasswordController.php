@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Api\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\PasswordResetOtp;
 use App\Models\User;
-use App\Services\MetaWhatsAppService; // Use your existing service
+use App\Services\MetaWhatsAppService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
@@ -23,7 +23,8 @@ class ForgotPasswordController extends Controller
     }
 
     /**
-     * Step 1: Send OTP to WhatsApp (Primary) or Email (Fallback)
+     * Step 1: Send OTP to BOTH WhatsApp AND Email
+     * WhatsApp uses Template (works outside 24h window) + Free-form (if inside window)
      */
     public function sendOtp(Request $request)
     {
@@ -54,40 +55,68 @@ class ForgotPasswordController extends Controller
                 ->update(['is_used' => true]);
 
             // Create new OTP
-            $resetOtp = PasswordResetOtp::create([
+            PasswordResetOtp::create([
                 'email' => $request->email,
                 'otp' => $otp,
                 'token' => $token,
                 'expires_at' => now()->addMinutes(10),
             ]);
 
-            // Get user
             $user = User::where('email', $request->email)->first();
 
-            // Send OTP via WhatsApp using your existing MetaWhatsAppService
-            $sent = $this->sendOtpViaWhatsApp($user, $otp);
+            // Send to BOTH channels (independent of each other)
+            $whatsappSent = false;
+            $emailSent = false;
+            $errors = [];
 
-            if (!$sent) {
-                // Fallback to email
-                $sent = $this->sendOtpViaEmail($user, $otp);
+            // 1. Send WhatsApp (Template first - works 24/7)
+            try {
+                $whatsappSent = $this->sendOtpViaWhatsAppTemplate($user, $otp);
+            } catch (\Exception $e) {
+                $errors[] = 'WhatsApp: ' . $e->getMessage();
+                Log::error('WhatsApp OTP exception', ['error' => $e->getMessage()]);
             }
 
-            if (!$sent) {
+            // 2. Send Email (Always try, regardless of WhatsApp)
+            try {
+                $emailSent = $this->sendOtpViaEmail($user, $otp);
+            } catch (\Exception $e) {
+                $errors[] = 'Email: ' . $e->getMessage();
+                Log::error('Email OTP exception', ['error' => $e->getMessage()]);
+            }
+
+            Log::info('OTP delivery attempt', [
+                'user_id' => $user->id,
+                'whatsapp_sent' => $whatsappSent,
+                'email_sent' => $emailSent,
+                'errors' => $errors,
+            ]);
+
+            // Build channels array
+            $channels = [];
+            if ($whatsappSent) $channels[] = 'whatsapp';
+            if ($emailSent) $channels[] = 'email';
+
+            // Fail only if BOTH failed
+            if (empty($channels)) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Error al enviar el código. Intente nuevamente.',
+                    'message' => 'Error al enviar el código por ambos canales. Intente nuevamente.',
+                    'debug' => config('app.debug') ? $errors : null,
                 ], 500);
             }
 
+            // Success if at least one worked
             return response()->json([
                 'success' => true,
-                'message' => 'Código enviado exitosamente',
+                'message' => 'Código enviado a ' . implode(' y ', $channels),
                 'data' => [
                     'email' => $request->email,
                     'mask' => $this->maskEmail($request->email),
                     'expires_in' => 600,
                     'countdown' => 60,
-                    'channel' => $user->whatsapp_number ? 'whatsapp' : 'email',
+                    'channels' => $channels,
+                    'delivered_via' => $channels,
                 ],
             ]);
 
@@ -101,46 +130,72 @@ class ForgotPasswordController extends Controller
     }
 
     /**
-     * Send OTP via WhatsApp using MetaWhatsAppService
+     * Send OTP via WhatsApp Template (Works outside 24h window)
      */
-    protected function sendOtpViaWhatsApp(User $user, string $otp): bool
+    protected function sendOtpViaWhatsAppTemplate(User $user, string $otp): bool
     {
-        // Check if user has WhatsApp number
         $phone = $user->whatsapp_number ?? $user->phone;
 
         if (empty($phone)) {
-            Log::info('No WhatsApp number for user', ['user_id' => $user->id]);
+            Log::info('No phone number for WhatsApp', ['user_id' => $user->id]);
             return false;
         }
 
         try {
-            $message = "🔐 *Recuperación de Contraseña - Delivery Avaroa*\n\n"
-                     . "Hola {$user->name},\n\n"
-                     . "Tu código de verificación es:\n"
-                     . "*{$otp}*\n\n"
-                     . "⏱️ Válido por 10 minutos\n\n"
-                     . "Si no solicitaste esto, ignora este mensaje.";
+            // Use template message - works even outside 24h window
+            // Template format: Hello {{1}}, your code is {{2}}. Valid for {{3}}.
+            $templateSent = $this->metaWhatsApp->sendTemplateMessage(
+                $phone,
+                'otp_verification_sp', // Your template name
+                [
+                    $user->name ?? 'Usuario',  // {{1}} - Name
+                    $otp,                       // {{2}} - OTP Code
+                    '10 minutos'               // {{3}} - Expiry
+                ]
+            );
 
-            // Use your existing MetaWhatsAppService
-            $sent = $this->metaWhatsApp->sendMessage($phone, $message);
-
-            if ($sent) {
-                Log::info('OTP sent via WhatsApp', [
+            if ($templateSent) {
+                Log::info('OTP sent via WhatsApp Template', [
                     'user_id' => $user->id,
                     'phone' => $phone
                 ]);
                 return true;
             }
 
-            // Fallback to template if regular message fails (outside 24h window)
-            $templateSent = $this->metaWhatsApp->sendTemplateMessage(
-                $phone,
-                'otp_verification_sp', // Spanish template
-                [$user->name, $otp, '10 minutos']
-            );
+            // If template fails, try free-form as fallback (only works inside 24h)
+            return $this->sendOtpViaWhatsAppFreeForm($user, $otp);
 
-            if ($templateSent) {
-                Log::info('OTP sent via WhatsApp template', [
+        } catch (\Exception $e) {
+            Log::error('WhatsApp Template failed', [
+                'error' => $e->getMessage(),
+                'user_id' => $user->id,
+                'phone' => $phone
+            ]);
+
+            // Try free-form fallback
+            return $this->sendOtpViaWhatsAppFreeForm($user, $otp);
+        }
+    }
+
+    /**
+     * Send OTP via WhatsApp Free-form (Only works inside 24h window)
+     */
+    protected function sendOtpViaWhatsAppFreeForm(User $user, string $otp): bool
+    {
+        $phone = $user->whatsapp_number ?? $user->phone;
+
+        if (empty($phone)) return false;
+
+        try {
+            $message = "🔐 *Recuperación de Contraseña*\n\n"
+                     . "Hola {$user->name},\n\n"
+                     . "Tu código es: *{$otp}*\n"
+                     . "⏱️ Válido por 10 minutos";
+
+            $sent = $this->metaWhatsApp->sendMessage($phone, $message);
+
+            if ($sent) {
+                Log::info('OTP sent via WhatsApp Free-form', [
                     'user_id' => $user->id,
                     'phone' => $phone
                 ]);
@@ -150,41 +205,53 @@ class ForgotPasswordController extends Controller
             return false;
 
         } catch (\Exception $e) {
-            Log::error('WhatsApp OTP failed', [
+            Log::error('WhatsApp Free-form failed', [
                 'error' => $e->getMessage(),
-                'user_id' => $user->id,
-                'phone' => $phone
+                'user_id' => $user->id
             ]);
             return false;
         }
     }
 
     /**
-     * Fallback: Send OTP via Email
+     * Send OTP via Email (Always works if SMTP configured)
      */
     protected function sendOtpViaEmail(User $user, string $otp): bool
     {
         try {
-            $subject = 'Código de Recuperación de Contraseña - Delivery Avaroa';
+            $subject = '🔐 Código de Recuperación - Delivery Avaroa';
 
             $body = "Hola {$user->name},\n\n"
-                  . "Tu código de verificación para recuperar tu contraseña es: {$otp}\n\n"
+                  . "Tu código de verificación es: {$otp}\n\n"
                   . "Este código es válido por 10 minutos.\n\n"
-                  . "Si no solicitaste este código, por favor ignora este correo.\n\n"
+                  . "Si no solicitaste este código, ignora este correo.\n\n"
                   . "Saludos,\nEquipo Delivery Avaroa";
 
-            Mail::raw($body, function ($message) use ($user, $subject) {
-                $message->to($user->email)
-                        ->subject($subject);
-            });
+            // Try multiple mail methods if one fails
+            try {
+                Mail::raw($body, function ($message) use ($user, $subject) {
+                    $message->to($user->email)
+                            ->subject($subject);
+                });
+            } catch (\Exception $e) {
+                // If Laravel mail fails, try direct SMTP or log for queue
+                Log::error('Laravel mail failed, trying alternative', ['error' => $e->getMessage()]);
 
-            Log::info('OTP sent via email', ['user_id' => $user->id, 'email' => $user->email]);
+                // You can implement alternative mail logic here
+                throw $e;
+            }
+
+            Log::info('OTP sent via email', [
+                'user_id' => $user->id,
+                'email' => $user->email
+            ]);
             return true;
 
         } catch (\Exception $e) {
             Log::error('Email OTP failed', [
                 'error' => $e->getMessage(),
-                'user_id' => $user->id
+                'user_id' => $user->id,
+                'email' => $user->email
             ]);
             return false;
         }
@@ -226,7 +293,6 @@ class ForgotPasswordController extends Controller
             ], 400);
         }
 
-        // Extend expiry for password reset step
         $resetOtp->update(['expires_at' => now()->addMinutes(15)]);
 
         return response()->json([
@@ -275,7 +341,7 @@ class ForgotPasswordController extends Controller
         if (!$resetOtp) {
             return response()->json([
                 'success' => false,
-                'message' => 'Token inválido o expirado. Solicite un nuevo código.',
+                'message' => 'Token inválido o expirado',
                 'error' => 'invalid_token',
             ], 400);
         }
@@ -283,21 +349,13 @@ class ForgotPasswordController extends Controller
         try {
             $user = User::where('email', $request->email)->first();
 
-            // Update password
-            $user->update([
-                'password' => Hash::make($request->password),
-            ]);
-
-            // Mark OTP as used
+            $user->update(['password' => Hash::make($request->password)]);
             $resetOtp->markAsUsed();
-
-            // Revoke all tokens
             $user->tokens()->delete();
 
-            // Send confirmation via WhatsApp if available
-            $this->sendPasswordResetConfirmation($user);
+            // Notify both channels
+            $this->notifyPasswordChanged($user);
 
-            // Create new auth token
             $newToken = $user->createToken('password_reset', ['driver:access'])->plainTextToken;
 
             return response()->json([
@@ -323,31 +381,45 @@ class ForgotPasswordController extends Controller
     }
 
     /**
-     * Send password reset confirmation
+     * Notify both channels of password change
      */
-    protected function sendPasswordResetConfirmation(User $user): void
+    protected function notifyPasswordChanged(User $user): void
     {
         $phone = $user->whatsapp_number ?? $user->phone;
 
-        if (empty($phone)) {
-            return;
+        // WhatsApp notification (template if outside 24h)
+        if (!empty($phone)) {
+            try {
+                $message = "✅ *Contraseña Actualizada*\n\nHola {$user->name},\nTu contraseña fue cambiada exitosamente.";
+                $sent = $this->metaWhatsApp->sendMessage($phone, $message);
+
+                if (!$sent) {
+                    // Try template
+                    $this->metaWhatsApp->sendTemplateMessage(
+                        $phone,
+                        'password_changed_notification',
+                        [$user->name]
+                    );
+                }
+            } catch (\Exception $e) {
+                Log::error('Password change WhatsApp notify failed', ['error' => $e->getMessage()]);
+            }
         }
 
+        // Email notification
         try {
-            $message = "✅ *Contraseña Actualizada*\n\n"
-                     . "Hola {$user->name},\n\n"
-                     . "Tu contraseña ha sido cambiada exitosamente.\n\n"
-                     . "Si no realizaste este cambio, contacta soporte inmediatamente.";
-
-            $this->metaWhatsApp->sendMessage($phone, $message);
-
+            Mail::raw("Hola {$user->name},\n\nTu contraseña ha sido cambiada exitosamente.\n\nSi no fuiste tú, contacta soporte.",
+                function ($message) use ($user) {
+                    $message->to($user->email)
+                            ->subject('Contraseña Actualizada - Delivery Avaroa');
+                });
         } catch (\Exception $e) {
-            Log::error('Failed to send reset confirmation', ['error' => $e->getMessage()]);
+            Log::error('Password change email notify failed', ['error' => $e->getMessage()]);
         }
     }
 
     /**
-     * Resend OTP with rate limiting
+     * Resend OTP
      */
     public function resendOtp(Request $request)
     {
@@ -362,7 +434,7 @@ class ForgotPasswordController extends Controller
             ], 422);
         }
 
-        // Check cooldown (60 seconds)
+        // Check cooldown
         $recentOtp = PasswordResetOtp::where('email', $request->email)
             ->where('is_used', false)
             ->where('created_at', '>', now()->subSeconds(60))
@@ -380,17 +452,12 @@ class ForgotPasswordController extends Controller
         return $this->sendOtp($request);
     }
 
-    /**
-     * Mask email for display
-     */
     protected function maskEmail(string $email): string
     {
         $parts = explode('@', $email);
         $name = $parts[0];
         $domain = $parts[1] ?? '';
-
         $maskedName = substr($name, 0, 2) . str_repeat('*', max(0, strlen($name) - 2));
-
         return $maskedName . '@' . $domain;
     }
 }

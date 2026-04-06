@@ -51,7 +51,7 @@ Route::prefix('auth')->group(function () {
 | Protected Driver Routes
 |--------------------------------------------------------------------------
 */
-Route::middleware(['auth:sanctum', 'driver.active'])->group(function () {
+Route::middleware(['auth:sanctum'])->group(function () {
 
     // Auth
     Route::post('/auth/logout', [LoginController::class, 'logout']);
@@ -59,13 +59,16 @@ Route::middleware(['auth:sanctum', 'driver.active'])->group(function () {
 
     // Driver Profile & Status
     Route::get('/driver/profile', [DriverController::class, 'profile']);
-    Route::put('/driver/profile', [DriverController::class, 'updateProfile']);
+    Route::match(['put', 'post'], '/driver/profile', [DriverController::class, 'updateProfile']);
+    // Availability & Status
     Route::post('/driver/availability', [DriverController::class, 'setAvailability']);
-    Route::post('/driver/location', [DriverController::class, 'updateLocation']);
-    Route::get('/driver/stats', [DriverController::class, 'stats']);
     Route::post('/driver/online', [DriverController::class, 'goOnline']);
     Route::post('/driver/offline', [DriverController::class, 'goOffline']);
     Route::get('/driver/status', [DriverController::class, 'status']);
+
+    // Location & Stats
+    Route::post('/driver/location', [DriverController::class, 'updateLocation']);
+    Route::get('/driver/stats', [DriverController::class, 'stats']);
 
     // Documents (DocumentsScreen)
     Route::get('/driver/documents', [DocumentController::class, 'index']);

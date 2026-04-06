@@ -4,42 +4,48 @@ namespace App\Services;
 
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Log;
 
 class FileUploadService
 {
     /**
-     * Upload file
+     * Upload file to public/uploads directory
      */
     public function upload(UploadedFile $file, string $folder): string
     {
-        $destination = 'uploads/' . trim($folder, '/');
+        $folder = trim($folder, '/');
+
+        // Final destination: public_html/public/uploads/{folder}
+        $destination = public_path("uploads/{$folder}");
+
+        Log::info('Upload destination: ' . $destination);
 
         // Create directory if not exists
-        if (!file_exists(public_path($destination))) {
-            mkdir(public_path($destination), 0777, true);
+        if (!File::exists($destination)) {
+            File::makeDirectory($destination, 0775, true, true);
+            Log::info('Created directory: ' . $destination);
         }
 
         // Generate unique filename
-        $filename = time() . '-' . Str::random(10) . '.' . $file->getClientOriginalExtension();
+        $extension = $file->getClientOriginalExtension();
+        $filename = time() . '-' . Str::random(10) . '.' . $extension;
+
+        Log::info('Filename: ' . $filename);
 
         // Move file
-        $file->move(public_path($destination), $filename);
+        $file->move($destination, $filename);
 
-        return $destination . '/' . $filename;
-    }
-
-    /**
-     * Update file (delete old + upload new)
-     */
-    public function update(UploadedFile $file, ?string $oldPath, string $folder): string
-    {
-        // Delete old file if exists
-        if ($oldPath && file_exists(public_path($oldPath))) {
-            unlink(public_path($oldPath));
+        // Verify file was moved
+        $fullPath = $destination . '/' . $filename;
+        if (!File::exists($fullPath)) {
+            throw new \Exception('File was not moved successfully to: ' . $fullPath);
         }
 
-        // Upload new file
-        return $this->upload($file, $folder);
+        Log::info('File moved to: ' . $fullPath);
+
+        // Return relative path (stored in DB)
+        return "uploads/{$folder}/{$filename}";
     }
 
     /**
@@ -47,18 +53,30 @@ class FileUploadService
      */
     public function delete(?string $path): bool
     {
-        if ($path && file_exists(public_path($path))) {
-            return unlink(public_path($path));
+        if (!$path) return false;
+
+        $fullPath = public_path($path);
+
+        if (File::exists($fullPath)) {
+            return File::delete($fullPath);
         }
 
         return false;
     }
 
     /**
-     * Get full URL of file
+     * Get public URL
      */
     public function getUrl(?string $path): ?string
     {
-        return $path ? asset($path) : null;
+        if (!$path) return null;
+
+        // If already a full URL, return as-is
+        if (filter_var($path, FILTER_VALIDATE_URL)) {
+            return $path;
+        }
+
+        // Return asset URL
+        return asset($path);
     }
 }

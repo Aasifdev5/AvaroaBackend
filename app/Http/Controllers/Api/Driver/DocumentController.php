@@ -7,6 +7,7 @@ use App\Models\DriverDocument;
 use App\Services\FileUploadService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\Log; // Add this
 
 class DocumentController extends Controller
 {
@@ -52,86 +53,145 @@ class DocumentController extends Controller
      */
     public function upload(Request $request)
     {
-        $validator = Validator::make($request->all(), [
-            'type' => 'required|in:license_front,license_back,vehicle_registration,insurance_certificate,profile_photo',
-            'document' => 'required|file|mimes:jpg,jpeg,png,pdf|max:10240',
-            'expiry_date' => 'nullable|date|after:today',
-        ]);
+        try {
+            // Log request details for debugging
+            Log::info('Document upload request', [
+                'content_type' => $request->header('Content-Type'),
+                'has_files' => $request->hasFile('document'),
+                'all_files' => array_keys($request->allFiles()),
+                'type' => $request->input('type'),
+            ]);
 
-        if ($validator->fails()) {
+            $validator = Validator::make($request->all(), [
+                'type' => 'required|in:license_front,license_back,vehicle_registration,insurance_certificate,profile_photo',
+                'document' => 'required|file|mimes:jpg,jpeg,png,pdf|max:10240',
+                'expiry_date' => 'nullable|date|after:today',
+            ]);
+
+            if ($validator->fails()) {
+                return response()->json([
+                    'success' => false,
+                    'errors' => $validator->errors(),
+                ], 422);
+            }
+
+            $driver = $request->user()->driver;
+
+            if (!$driver) {
+                return response()->json(['error' => 'Driver profile not found'], 404);
+            }
+
+            // ✅ Check if file exists and is valid
+            if (!$request->hasFile('document')) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'No file was uploaded'
+                ], 400);
+            }
+
+            $file = $request->file('document');
+
+            // ✅ Check if file is valid
+            if (!$file->isValid()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Uploaded file is not valid. Error: ' . $file->getError()
+                ], 400);
+            }
+
+            // ✅ Get file info safely
+            try {
+                $fileSize = $file->getSize();
+                $originalName = $file->getClientOriginalName();
+                $mimeType = $file->getMimeType();
+            } catch (\Exception $e) {
+                Log::error('Error reading file info: ' . $e->getMessage());
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Error reading uploaded file: ' . $e->getMessage()
+                ], 500);
+            }
+
+            // ✅ Check file size
+            if ($fileSize === 0) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Uploaded file is empty'
+                ], 400);
+            }
+
+            $folder = match($request->type) {
+                'license_front' => 'licencias/frente',
+                'license_back' => 'licencias/reverso',
+                'vehicle_registration' => 'vehiculos/registro',
+                'insurance_certificate' => 'vehiculos/seguro',
+                'profile_photo' => 'fotos',
+                default => 'documents',
+            };
+
+            $existing = $driver->documents()
+                ->where('type', $request->type)
+                ->first();
+
+            if ($existing) {
+                $path = $this->fileUploadService->update(
+                    $file,
+                    $existing->file_path,
+                    "drivers/{$driver->id}/{$folder}"
+                );
+
+                $existing->update([
+                    'file_path' => $path,
+                    'original_name' => $originalName,
+                    'file_size' => $fileSize,
+                    'mime_type' => $mimeType,
+                    'status' => 'pending',
+                    'expiry_date' => $request->expiry_date,
+                    'rejection_reason' => null,
+                ]);
+
+                $document = $existing;
+            } else {
+                $path = $this->fileUploadService->upload(
+                    $file,
+                    "drivers/{$driver->id}/{$folder}"
+                );
+
+                $document = DriverDocument::create([
+                    'driver_id' => $driver->id,
+                    'type' => $request->type,
+                    'file_path' => $path,
+                    'original_name' => $originalName,
+                    'file_size' => $fileSize,
+                    'mime_type' => $mimeType,
+                    'status' => 'pending',
+                    'expiry_date' => $request->expiry_date,
+                ]);
+            }
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Documento subido correctamente',
+                'data' => [
+                    'id' => $document->id,
+                    'type' => $document->type,
+                    'status' => $document->status,
+                    'url' => $this->fileUploadService->getUrl($document->file_path),
+                ],
+            ], 201);
+
+        } catch (\Exception $e) {
+            Log::error('Document upload error: ' . $e->getMessage(), [
+                'trace' => $e->getTraceAsString(),
+                'file' => $e->getFile(),
+                'line' => $e->getLine()
+            ]);
+
             return response()->json([
                 'success' => false,
-                'errors' => $validator->errors(),
-            ], 422);
+                'message' => 'Error uploading document: ' . $e->getMessage()
+            ], 500);
         }
-
-        $driver = $request->user()->driver;
-
-        if (!$driver) {
-            return response()->json(['error' => 'Driver profile not found'], 404);
-        }
-
-        $file = $request->file('document');
-
-        $folder = match($request->type) {
-            'license_front' => 'licencias/frente',
-            'license_back' => 'licencias/reverso',
-            'vehicle_registration' => 'vehiculos/registro',
-            'insurance_certificate' => 'vehiculos/seguro',
-            'profile_photo' => 'fotos',
-            default => 'documents',
-        };
-
-        $existing = $driver->documents()
-            ->where('type', $request->type)
-            ->first();
-
-        if ($existing) {
-            $path = $this->fileUploadService->update(
-                $file,
-                $existing->file_path,
-                "drivers/{$driver->id}/{$folder}"
-            );
-
-            $existing->update([
-                'file_path' => $path,
-                'original_name' => $file->getClientOriginalName(),
-                'file_size' => $file->getSize(),
-                'mime_type' => $file->getMimeType(),
-                'status' => 'pending',
-                'expiry_date' => $request->expiry_date,
-                'rejection_reason' => null,
-            ]);
-
-            $document = $existing;
-        } else {
-            $path = $this->fileUploadService->upload(
-                $file,
-                "drivers/{$driver->id}/{$folder}"
-            );
-
-            $document = DriverDocument::create([
-                'driver_id' => $driver->id,
-                'type' => $request->type,
-                'file_path' => $path,
-                'original_name' => $file->getClientOriginalName(),
-                'file_size' => $file->getSize(),
-                'mime_type' => $file->getMimeType(),
-                'status' => 'pending',
-                'expiry_date' => $request->expiry_date,
-            ]);
-        }
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Documento subido correctamente',
-            'data' => [
-                'id' => $document->id,
-                'type' => $document->type,
-                'status' => $document->status,
-                'url' => $this->fileUploadService->getUrl($document->file_path),
-            ],
-        ], 201);
     }
 
     /**
