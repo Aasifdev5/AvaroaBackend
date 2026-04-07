@@ -47,7 +47,16 @@ class FileUploadService
         // Return relative path (stored in DB)
         return "uploads/{$folder}/{$filename}";
     }
+    public function update(UploadedFile $file, ?string $oldPath, string $folder): string
+    {
+        // Delete old file if exists
+        if ($oldPath && file_exists(public_path($oldPath))) {
+            unlink(public_path($oldPath));
+        }
 
+        // Upload new file
+        return $this->upload($file, $folder);
+    }
     /**
      * Delete file
      */

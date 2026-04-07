@@ -4,8 +4,8 @@ APP_KEY=base64:x+O2UPdDf3HfHbJUH39Tu41N6rSUAP4QLfYKoInP8JI=
 APP_DEBUG=true
 APP_URL=https://deliveryavaroa.info
 
-LOG_CHANNEL=stack
-LOG_LEVEL=error
+LOG_CHANNEL=daily
+LOG_LEVEL=debug
 
 DB_CONNECTION=mysql
 DB_HOST=127.0.0.1
@@ -50,14 +50,20 @@ REDIS_PORT=6379
 # ----------------------------
 # 📩 MAIL
 # ----------------------------
- MAIL_MAILER=smtp
-    MAIL_HOST=smtp.hostinger.com
-    MAIL_PORT=465
-    MAIL_USERNAME=admin@deliveryavaroa.info
-    MAIL_PASSWORD="n@0Ffne$sDeB"
-    MAIL_ENCRYPTION=ssl
-    MAIL_FROM_ADDRESS=admin@deliveryavaroa.info
-    MAIL_FROM_NAME="Delivery AVAROA"
+
+MAIL_MAILER=smtp
+MAIL_HOST=deliveryavaroa.info
+MAIL_PORT=465
+MAIL_USERNAME=admin@deliveryavaroa.info
+MAIL_PASSWORD="NKYa_%,J2ir9OsCd"
+MAIL_ENCRYPTION=ssl
+MAIL_FROM_ADDRESS=admin@deliveryavaroa.info
+MAIL_FROM_NAME="Delivery AVAROA"
+
+
+
+
+
 
 # ----------------------------
 # REVERB BACKEND

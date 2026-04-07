@@ -123,51 +123,63 @@ class DeliveryController extends Controller
     }
 
     /**
-     * Get available deliveries for driver
-     */
-    public function available(Request $request)
-    {
-        $driver = Auth::user()->driver;
+ * Get available deliveries for driver
+ */
+public function available(Request $request)
+{
+    $driver = Auth::user()->driver;
 
-        if (!$driver) {
-            return response()->json(['error' => 'Driver profile not found'], 404);
-        }
-
-        $requests = DriverRequest::where('driver_id', $driver->id)
-            ->where('status', 'pending')
-            ->with('trip.customer')
-            ->get();
-
-        $deliveries = $requests->map(function ($request) {
-            $trip = $request->trip;
-            return [
-                'id' => $trip->id,
-                'request_id' => $request->id,
-                'status' => $request->status,
-                'expires_at' => $request->created_at->addSeconds(30)->toIso8601String(),
-                'pickup' => [
-                    'address' => $trip->origin_url,
-                    'lat' => $trip->origin_lat,
-                    'lng' => $trip->origin_lng,
-                ],
-                'delivery' => [
-                    'address' => $trip->destination_url,
-                    'lat' => $trip->destination_lat,
-                    'lng' => $trip->destination_lng,
-                ],
-                'pricing' => [
-                    'estimated_fare' => $trip->price,
-                    'commission' => ceil(($trip->price ?? 0) * 0.15),
-                ],
-            ];
-        });
-
-        return response()->json([
-            'deliveries' => $deliveries,
-            'driver_status' => $driver->status,
-            'is_online' => $driver->is_online,
-        ]);
+    if (!$driver) {
+        return response()->json(['error' => 'Driver profile not found'], 404);
     }
+
+    $requests = DriverRequest::where('driver_id', $driver->id)
+        ->where('status', 'pending')
+        ->with('trip.customer')
+        ->get();
+
+    $deliveries = $requests->map(function ($request) {
+        $trip = $request->trip;
+        return [
+            'id' => $trip->id,
+            'request_id' => $request->id,
+            'status' => $request->status,
+            'expires_at' => $request->created_at->addSeconds(30)->toIso8601String(),
+            // Flattened structure for Flutter compatibility
+            'pickup_address' => $trip->origin_address ?? $trip->origin_url,
+            'pickup_lat' => $trip->origin_lat,
+            'pickup_lng' => $trip->origin_lng,
+            'delivery_address' => $trip->destination_address ?? $trip->destination_url,
+            'delivery_lat' => $trip->destination_lat,
+            'delivery_lng' => $trip->destination_lng,
+            'customer_name' => $trip->customer?->name ?? 'Customer',
+            'customer_phone' => $trip->customer?->whatsapp_number ?? '',
+            'vehicle_type' => $trip->vehicle?->type ?? 'pickup',
+            'weight' => $trip->weight,
+            'cargo_type' => $trip->cargo_type,
+            'estimated_duration' => $this->estimateDuration($trip->distance),
+            'estimated_fare' => $trip->price,
+            'commission' => ceil(($trip->price ?? 0) * 0.15),
+        ];
+    });
+
+    return response()->json([
+        'success' => true,
+        'deliveries' => $deliveries,
+        'driver_status' => $driver->status,
+        'is_online' => $driver->is_online,
+    ]);
+}
+
+/**
+ * Estimate duration based on distance (rough calculation)
+ */
+private function estimateDuration(?float $distance): int
+{
+    if (!$distance) return 30;
+    // Average speed ~30 km/h in city = 2 min per km + 10 min buffer
+    return (int) ceil(($distance * 2) + 10);
+}
 
     /**
      * Update delivery status (intermediate statuses)
