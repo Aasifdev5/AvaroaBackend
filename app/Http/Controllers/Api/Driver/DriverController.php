@@ -12,7 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Support\Facades\Log;
+
 class DriverController extends Controller
 {
     protected $fileUploadService;
@@ -71,7 +71,7 @@ class DriverController extends Controller
             ->whereIn('status', ['accepted', 'picked_up', 'in_progress', 'driver_arrived'])
             ->first();
 
-        return response()->json([  // âœ… Fixed: added 'json'
+        return response()->json([  // ✅ Fixed: added 'json'
             'success' => true,
             'data' => [
                 'profile' => [
@@ -153,7 +153,9 @@ class DriverController extends Controller
             ],
         ]);
     }
- /**
+
+
+    /**
      * Update availability
      */
     public function setAvailability(Request $request)
@@ -192,112 +194,6 @@ class DriverController extends Controller
             'data' => [
                 'status' => $request->status,
                 'isOnline' => $isOnline,
-            ],
-        ]);
-    }
-
-    /**
-     * Go Online - Dedicated endpoint
-     */
-    public function goOnline(Request $request)
-    {
-        $driver = $request->user()->driver;
-
-        if (!$driver) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Driver not found'
-            ], 404);
-        }
-
-        // Check wallet balance
-        $wallet = $request->user()->wallet;
-        if (!$wallet || $wallet->balance <= 0) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Insufficient balance'
-            ], 403);
-        }
-
-        $driver->update([
-            'is_online' => true,
-            'status' => 'available',
-            'online_since' => now(),
-        ]);
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Driver is now online',
-            'data' => [
-                'status' => 'available',
-                'isOnline' => true,
-            ],
-        ]);
-    }
-
-    /**
-     * Go Offline - Dedicated endpoint
-     */
-    public function goOffline(Request $request)
-    {
-        $driver = $request->user()->driver;
-
-        if (!$driver) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Driver not found'
-            ], 404);
-        }
-
-        // Calculate online time
-        if ($driver->online_since) {
-            $onlineSeconds = now()->diffInSeconds($driver->online_since);
-
-            // Record in availability log
-            DriverAvailability::create([
-                'driver_id' => $driver->id,
-                'went_online_at' => $driver->online_since,
-                'went_offline_at' => now(),
-                'total_online_seconds' => $onlineSeconds,
-            ]);
-        }
-
-        $driver->update([
-            'is_online' => false,
-            'status' => 'offline',
-            'online_since' => null,
-        ]);
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Driver is now offline',
-            'data' => [
-                'status' => 'offline',
-                'isOnline' => false,
-            ],
-        ]);
-    }
-
-    /**
-     * Get current status
-     */
-    public function status(Request $request)
-    {
-        $driver = $request->user()->driver;
-
-        if (!$driver) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Driver not found'
-            ], 404);
-        }
-
-        return response()->json([
-            'success' => true,
-            'data' => [
-                'status' => $driver->status,
-                'isOnline' => $driver->is_online,
-                'onlineSince' => $driver->online_since?->toIso8601String(),
             ],
         ]);
     }
@@ -445,6 +341,136 @@ class DriverController extends Controller
         ]);
     }
 
+   /**
+ * Get current driver location
+ * GET /api/driver/location
+ */
+public function getLocation(Request $request)
+{
+    $driver = $request->user()->driver;
+
+    if (!$driver) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Driver not found'
+        ], 404);
+    }
+
+    return response()->json([
+        'success' => true,
+        'data' => [
+            'latitude' => $driver->current_lat,
+            'longitude' => $driver->current_long,
+            'lastUpdated' => $driver->last_location_update?->toIso8601String(),
+        ],
+    ]);
+}
+
+/**
+     * Go Online - Dedicated endpoint
+     */
+    public function goOnline(Request $request)
+    {
+        $driver = $request->user()->driver;
+
+        if (!$driver) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Driver not found'
+            ], 404);
+        }
+
+        // // Check wallet balance
+        // $wallet = $request->user()->wallet;
+        // if (!$wallet || $wallet->balance <= 0) {
+        //     return response()->json([
+        //         'success' => false,
+        //         'message' => 'Insufficient balance'
+        //     ], 403);
+        // }
+
+        $driver->update([
+            'is_online' => true,
+            'status' => 'available',
+            'online_since' => now(),
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Driver is now online',
+            'data' => [
+                'status' => 'available',
+                'isOnline' => true,
+            ],
+        ]);
+    }
+
+    /**
+     * Go Offline - Dedicated endpoint
+     */
+    public function goOffline(Request $request)
+    {
+        $driver = $request->user()->driver;
+
+        if (!$driver) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Driver not found'
+            ], 404);
+        }
+
+        // Calculate online time
+        if ($driver->online_since) {
+            $onlineSeconds = now()->diffInSeconds($driver->online_since);
+
+            // Record in availability log
+            DriverAvailability::create([
+                'driver_id' => $driver->id,
+                'went_online_at' => $driver->online_since,
+                'went_offline_at' => now(),
+                'total_online_seconds' => $onlineSeconds,
+            ]);
+        }
+
+        $driver->update([
+            'is_online' => false,
+            'status' => 'offline',
+            'online_since' => null,
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Driver is now offline',
+            'data' => [
+                'status' => 'offline',
+                'isOnline' => false,
+            ],
+        ]);
+    }
+
+    /**
+     * Get current status
+     */
+    public function status(Request $request)
+    {
+        $driver = $request->user()->driver;
+
+        if (!$driver) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Driver not found'
+            ], 404);
+        }
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'status' => $driver->status,
+                'isOnline' => $driver->is_online,
+                'onlineSince' => $driver->online_since?->toIso8601String(),
+            ],
+        ]);
+    }
     /**
      * Stats
      */

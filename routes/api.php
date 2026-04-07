@@ -68,6 +68,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
 
     // Location & Stats
     Route::post('/driver/location', [DriverController::class, 'updateLocation']);
+    Route::get('/driver/location', [DriverController::class, 'getLocation']); // ADD
     Route::get('/driver/stats', [DriverController::class, 'stats']);
 
     // Documents (DocumentsScreen)
