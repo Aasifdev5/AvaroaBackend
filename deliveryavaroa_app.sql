@@ -1,0 +1,4030 @@
+-- phpMyAdmin SQL Dump
+-- version 5.2.2
+-- https://www.phpmyadmin.net/
+--
+-- Host: localhost:3306
+-- Generation Time: Apr 08, 2026 at 07:22 AM
+-- Server version: 10.11.16-MariaDB
+-- PHP Version: 8.4.19
+
+SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
+START TRANSACTION;
+SET time_zone = "+00:00";
+
+
+/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
+/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
+/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
+/*!40101 SET NAMES utf8mb4 */;
+
+--
+-- Database: `deliveryavaroa_app`
+--
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `about_us_gallery_images`
+--
+
+CREATE TABLE `about_us_gallery_images` (
+  `id` int(11) NOT NULL,
+  `image_path` varchar(255) DEFAULT NULL,
+  `order` varchar(255) DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `about_us_generals`
+--
+
+CREATE TABLE `about_us_generals` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `gallery_area_title` varchar(255) DEFAULT NULL,
+  `gallery_area_subtitle` text DEFAULT NULL,
+  `gallery_third_image` varchar(255) DEFAULT NULL,
+  `gallery_second_image` varchar(255) DEFAULT NULL,
+  `gallery_first_image` varchar(255) DEFAULT NULL,
+  `our_history_title` varchar(255) DEFAULT NULL,
+  `our_history_subtitle` text DEFAULT NULL,
+  `upgrade_skill_logo` varchar(255) DEFAULT NULL,
+  `upgrade_skill_title` varchar(255) DEFAULT NULL,
+  `upgrade_skill_subtitle` text DEFAULT NULL,
+  `upgrade_skill_button_name` varchar(255) DEFAULT NULL,
+  `team_member_logo` varchar(255) DEFAULT NULL,
+  `team_member_title` varchar(255) DEFAULT NULL,
+  `team_member_subtitle` text DEFAULT NULL,
+  `instructor_support_title` varchar(255) DEFAULT NULL,
+  `instructor_support_subtitle` text DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `about_us_generals`
+--
+
+INSERT INTO `about_us_generals` (`id`, `gallery_area_title`, `gallery_area_subtitle`, `gallery_third_image`, `gallery_second_image`, `gallery_first_image`, `our_history_title`, `our_history_subtitle`, `upgrade_skill_logo`, `upgrade_skill_title`, `upgrade_skill_subtitle`, `upgrade_skill_button_name`, `team_member_logo`, `team_member_title`, `team_member_subtitle`, `instructor_support_title`, `instructor_support_subtitle`, `created_at`, `updated_at`) VALUES
+(1, 'Mere Tranquil Existence, That I Neglect My Talents Should', 'Possession Of My Entire Soul, Like These Sweet Mornings Of Spring Which I Enjoy With My Whole Heart. I Am Alone, And Charm Of Existence In This Spot, Which Was Created For The Bliss Of Souls Like Mine. I Am So Happy, My Dear Friend, So Absorbed In The Exquisite Sense Of Mere Tranquil Existence', 'uploads_demo/gallery/3.jpg', 'uploads_demo/gallery/2.jpg', 'uploads_demo/gallery/1.jpg', 'Our History', 'Possession Of My Entire Soul, Like These Sweet Mornings Of Spring Which I Enjoy With My Whole Heart. I Am Alone, And Charm Of Existence In This Spot Which', 'uploads_demo/about_us_general/upgrade.jpg', 'Upgrade Your Skills Today For Upgrading Your Life.', 'Noticed by me when I hear the buzz of the little world among the stalks, and grow familiar with the countless indescribable forms of the insects and flies, then I feel the presence stalks, and grow familiar with the countless', 'Find Your Course', 'uploads_demo/about_us_general/team-members-heading-img.png', 'Our Passionate Team Members', 'CHOOSE FROM 5,000 ONLINE VIDEO COURSES WITH NEW ADDITIONS', 'Quality Course, Instructor And Support', 'CHOOSE FROM 5,000 ONLINE VIDEO COURSES WITH NEW ADDITIONS', NULL, NULL);
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `addresses`
+--
+
+CREATE TABLE `addresses` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `user_id` bigint(20) UNSIGNED NOT NULL,
+  `label` varchar(255) NOT NULL,
+  `street` varchar(255) NOT NULL,
+  `city` varchar(255) NOT NULL,
+  `coordinates` varchar(255) NOT NULL DEFAULT '0.0,0.0',
+  `is_default` tinyint(1) NOT NULL DEFAULT 0,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `addresses`
+--
+
+INSERT INTO `addresses` (`id`, `user_id`, `label`, `street`, `city`, `coordinates`, `is_default`, `created_at`, `updated_at`) VALUES
+(8, 29, 'Home', '123 Main Street', 'Cityville', '40.7128,-74.0060', 0, '2025-05-24 08:42:47', '2025-05-26 05:02:24'),
+(9, 29, 'office', 'Azad nagar', 'indore', '0.0,0.0', 0, '2025-05-24 08:43:59', '2025-05-26 05:02:24'),
+(18, 30, 'Home', '86CC+RR3,Industrial Area', 'Burhanpur', '21.3223666,76.2223826', 0, '2025-05-25 07:12:37', '2025-05-25 07:32:06'),
+(20, 30, 'Home', '86CC+RR3,Industrial Area', 'Burhanpur', '21.3223666,76.2223826', 1, '2025-05-25 07:32:06', '2025-05-25 07:32:06'),
+(21, 29, 'Home', '86CC+RR3,Industrial Area', 'Burhanpur', '21.3223666,76.2223826', 0, '2025-05-25 07:33:26', '2025-05-26 05:02:24'),
+(26, 32, 'Home', '86CC+RR3,Industrial Area', 'Burhanpur', '21.3223666,76.2223826', 0, '2025-05-25 07:53:42', '2025-05-25 07:53:57'),
+(27, 32, 'Home', '86CC+RR3,Industrial Area', 'Burhanpur', '21.3223666,76.2223826', 1, '2025-05-25 07:53:57', '2025-05-25 07:53:57'),
+(31, 33, 'Home', 'Google Building 43', 'Mountain View', '37.4219983,-122.084', 0, '2025-05-26 04:53:04', '2025-05-26 04:53:04'),
+(32, 33, 'Home', 'Google Building 43', 'Mountain View', '37.4219983,-122.084', 1, '2025-05-26 04:53:04', '2025-05-26 04:53:04'),
+(33, 34, 'Home', 'Google Building 43', 'Mountain View', '37.4219983,-122.084', 0, '2025-05-26 04:56:21', '2025-05-26 04:56:21'),
+(34, 34, 'Home', 'Google Building 43', 'Mountain View', '37.4219983,-122.084', 1, '2025-05-26 04:56:21', '2025-05-26 04:56:21'),
+(35, 35, 'Home', 'Google Building 43', 'Mountain View', '37.4219983,-122.084', 0, '2025-05-26 04:58:06', '2025-05-26 04:58:06'),
+(36, 35, 'Home', 'Google Building 43', 'Mountain View', '37.4219983,-122.084', 1, '2025-05-26 04:58:06', '2025-05-26 04:58:06'),
+(37, 29, 'Home', 'Google Building 43', 'Mountain View', '37.4219983,-122.084', 1, '2025-05-26 05:02:24', '2025-05-26 05:02:24'),
+(38, 36, 'Home', '138/06,Industrial Area', 'Burhanpur', '21.324985,76.2235441', 0, '2025-05-26 05:20:40', '2025-05-26 05:20:41'),
+(39, 36, 'Home', '138/06,Industrial Area', 'Burhanpur', '21.324985,76.2235441', 1, '2025-05-26 05:20:41', '2025-05-26 05:20:41'),
+(40, 37, 'Home', '6RH7+CMW,Centro', 'Santa Cruz de la Sierra', '-17.7713817,-63.1857887', 1, '2025-05-26 05:39:43', '2025-05-26 05:39:43'),
+(41, 31, 'Home', '246,Av. Cristóbal De Mendoza 246,Centro', 'Santa Cruz de la Sierra', '-17.7714435,-63.1857815', 1, '2025-05-28 16:38:52', '2025-05-28 16:38:52'),
+(42, 31, 'Ubicación actual', 'Av. Cristobal de Mendoza # 246 Edificio La Casona', 'Santa Cruz de la Sierra', '-17.7715362,-63.1857979', 0, '2025-05-30 23:45:34', '2025-05-30 23:45:34'),
+(43, 37, 'Ubicación actual', 'Av. Cristóbal De Mendoza 246', 'Santa Cruz de la Sierra', '-17.7717747,-63.1858207', 0, '2025-06-02 19:25:06', '2025-06-02 19:25:06'),
+(44, 31, 'Ubicación actual', 'Av. Cristóbal De Mendoza 246', 'Santa Cruz de la Sierra', '-17.7714322,-63.1857941', 0, '2025-06-03 16:21:18', '2025-06-03 16:21:18');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `audit_logs`
+--
+
+CREATE TABLE `audit_logs` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `trip_id` bigint(20) UNSIGNED DEFAULT NULL,
+  `conversation_id` bigint(20) UNSIGNED DEFAULT NULL,
+  `user_id` bigint(20) UNSIGNED DEFAULT NULL,
+  `event_type` varchar(255) NOT NULL,
+  `details` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL CHECK (json_valid(`details`)),
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `banks`
+--
+
+CREATE TABLE `banks` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `name` varchar(255) NOT NULL,
+  `account_name` varchar(255) NOT NULL,
+  `account_number` varchar(255) NOT NULL,
+  `status` tinyint(4) NOT NULL DEFAULT 1 COMMENT '1=active,0=inactive',
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `banks`
+--
+
+INSERT INTO `banks` (`id`, `name`, `account_name`, `account_number`, `status`, `created_at`, `updated_at`) VALUES
+(5, 'State Bank Of India', 'Aasif Ahmed', '987654321', 1, '2025-01-13 01:30:34', '2025-01-13 01:30:34');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `bank_details`
+--
+
+CREATE TABLE `bank_details` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `user_id` bigint(20) UNSIGNED DEFAULT NULL,
+  `bank_name` varchar(191) DEFAULT NULL,
+  `account_number` varchar(191) DEFAULT NULL,
+  `ifsc_code` varchar(191) DEFAULT NULL,
+  `qrcode_path` varchar(191) DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `bank_details`
+--
+
+INSERT INTO `bank_details` (`id`, `user_id`, `bank_name`, `account_number`, `ifsc_code`, `qrcode_path`, `created_at`, `updated_at`) VALUES
+(7, NULL, NULL, NULL, NULL, 'Commons_QR_code.png', '2024-04-13 23:44:41', '2024-04-13 23:44:41');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `banners`
+--
+
+CREATE TABLE `banners` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `title1` varchar(255) DEFAULT NULL,
+  `title2` varchar(255) DEFAULT NULL,
+  `title3` varchar(255) DEFAULT NULL,
+  `button` varchar(255) DEFAULT NULL,
+  `link` text DEFAULT NULL,
+  `image` varchar(191) NOT NULL,
+  `page_banner` varchar(255) DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `banners`
+--
+
+INSERT INTO `banners` (`id`, `title1`, `title2`, `title3`, `button`, `link`, `image`, `page_banner`, `created_at`, `updated_at`) VALUES
+(7, 'Fin de semana perfecto', '-', '-', '-', 'https://bikebros.net/productbyCategory/7', 'uploads/banners/1748888808-Hbl33rnWlg.jpg', NULL, '2024-08-15 06:10:17', '2025-06-02 18:26:48'),
+(11, 'Un fin de semana perfecto', 'Ofrecemos experiencias increíbles y creamos', 'aventuras seguras para ti al mismo tiempo.', 'Sobre Nosotros', 'http://superfastsattaresult.in/', 'uploads/banners/1748881980-o67iq3XIKl.jpg', NULL, '2024-08-15 13:05:16', '2025-06-02 16:33:00'),
+(12, 'A cualquier parte de la ciudad', 'Una gran variedad de toboganes de agua, desde los más empinados hasta los más suaves,', 'para todos los gustos. ¡Diversión garantizada!', 'Sobre Nosotros', 'https://desawarkingsatta.com/', 'uploads/banners/1748882884-UgViGVCJ4l.jpg', NULL, '2025-01-27 00:56:33', '2025-06-02 16:48:04');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `blogs`
+--
+
+CREATE TABLE `blogs` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `uuid` char(36) NOT NULL,
+  `user_id` bigint(20) NOT NULL,
+  `like_count` varchar(255) NOT NULL DEFAULT '0',
+  `title` varchar(255) NOT NULL,
+  `slug` varchar(255) NOT NULL,
+  `short_description` varchar(255) DEFAULT NULL,
+  `details` mediumtext NOT NULL,
+  `image` varchar(255) DEFAULT NULL,
+  `status` tinyint(4) NOT NULL DEFAULT 0 COMMENT '1=published, 0=unpublished',
+  `blog_category_id` bigint(20) UNSIGNED DEFAULT NULL,
+  `meta_title` varchar(191) DEFAULT NULL,
+  `meta_description` text DEFAULT NULL,
+  `meta_keywords` text DEFAULT NULL,
+  `og_image` varchar(191) DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `blogs`
+--
+
+INSERT INTO `blogs` (`id`, `uuid`, `user_id`, `like_count`, `title`, `slug`, `short_description`, `details`, `image`, `status`, `blog_category_id`, `meta_title`, `meta_description`, `meta_keywords`, `og_image`, `created_at`, `updated_at`) VALUES
+(1, '3c6bc7c0-caa4-11f0-9eae-84144d03fc31', 1, '245', 'Mastering Support & Resistance in 2025', 'mastering-support-resistance-2025', 'Learn how pro traders use S&R levels for high-probability entries with laser precision.', '<p>Support and resistance are the foundation of price action trading...</p>', 'https://images.unsplash.com/photo-1561414927-6d86591d0c4f', 1, 1, 'Mastering Support & Resistance in 2025', 'Professional guide to drawing and trading S&R levels', 'forex, support resistance, price action', 'https://images.unsplash.com/photo-1559526324-593bc073d938', '2025-11-26 08:45:18', '2025-11-26 08:45:18'),
+(3, '3c6bd279-caa4-11f0-9eae-84144d03fc31', 1, '312', 'How to Trade News Without Getting Stop-Hunted', 'trade-news-without-stop-hunt', '3 proven strategies to survive NFP, CPI, and rate decisions safely.', '<p>News doesn’t have to be gambling...</p>', 'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40', 1, 1, 'Safe News Trading Strategy', 'Avoid stop hunts during high-impact news', 'nfp, news trading', 'https://images.unsplash.com/photo-1535223289827-42f1e9919769', '2025-11-26 08:45:18', '2025-11-26 08:45:18'),
+(7, '3c6bd340-caa4-11f0-9eae-84144d03fc31', 1, '892', 'The 1% Risk Rule That Saved My Career', '1-percent-risk-rule', 'How proper position sizing turns losers into winners.', '<p>I blew 3 accounts before I learned this one rule...</p>', 'https://images.unsplash.com/photo-1509021436665-8f07dbf5bf1d', 1, 3, '1% Risk Rule Explained', 'Never blow another account again', 'risk management, position sizing', 'https://images.unsplash.com/photo-1515165562835-c4c7f589308c', '2025-11-26 08:45:18', '2025-11-26 08:45:18'),
+(8, '3c6bd36b-caa4-11f0-9eae-84144d03fc31', 1, '721', 'Why 90% of Traders Fail – Real Stats', 'why-90-percent-traders-fail', 'The brutal truth backed by broker data.', '<p>Most traders ignore these 3 things...</p>', 'https://images.unsplash.com/photo-1542744173-8e7e53415bb0', 1, 3, 'Why Traders Fail', 'Trading statistics and psychology', 'trading failure, risk', 'https://images.unsplash.com/photo-1543286386-713bdd548da4', '2025-11-26 08:45:18', '2025-11-26 08:45:18'),
+(10, '3c6bd3c4-caa4-11f0-9eae-84144d03fc31', 1, '945', 'How to Stop Revenge Trading Forever', 'stop-revenge-trading', 'The one mental shift that breaks emotional trading.', '<p>I lost $8k in one day — then fixed my mind...</p>', 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f', 1, 4, 'Stop Revenge Trading', 'Overcome emotional trading', 'trading psychology, revenge', 'https://images.unsplash.com/photo-1455849318743-b2233052fcff', '2025-11-26 08:45:18', '2025-11-26 08:45:18'),
+(11, '3c6bd3f3-caa4-11f0-9eae-84144d03fc31', 1, '876', 'How to Beat FOMO in Trading (3 Steps)', 'beat-trading-fomo', 'Stop chasing every green candle.', '<p>FOMO kills accounts. Here’s the cure...</p>', 'https://images.unsplash.com/photo-1521791055366-0d553872125f', 1, 4, 'Beat FOMO Trading', 'Discipline and patience', 'fomo, psychology', 'https://images.unsplash.com/photo-1536233716094-d76a24f2e71e', '2025-11-26 08:45:18', '2025-11-26 08:45:18'),
+(12, '3c6bd41d-caa4-11f0-9eae-84144d03fc31', 1, '801', 'Daily Routine of a 6-Figure Funded Trader', 'funded-trader-routine', 'Copy the exact morning routine of elite traders.', '<p>Journal → Analysis → Execution...</p>', 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f', 1, 4, 'Funded Trader Routine', 'Pro trader habits', 'trading routine', 'https://images.unsplash.com/photo-1515165562835-c4c7f589308c', '2025-11-26 08:45:18', '2025-11-26 08:45:18'),
+(15, '3c6bd4de-caa4-11f0-9eae-84144d03fc31', 1, '834', '5 Candlestick Patterns That Actually Work', 'candlestick-patterns-2025', 'Backtested 80%+ win rate patterns.', '<p>Not all candles are equal. These 5 dominate...</p>', 'https://images.unsplash.com/photo-1517148815978-75f6acaaf32c', 1, 5, 'Best Candlestick Patterns', 'Price action trading', 'candlesticks, reversal', 'https://images.unsplash.com/photo-1504384308090-c894fdcc538d', '2025-11-26 08:45:18', '2025-11-26 08:45:18'),
+(17, '3c6bd535-caa4-11f0-9eae-84144d03fc31', 1, '1156', 'How I Passed FTMO in 7 Days', 'pass-ftmo-7-days', 'Exact strategy used by 200+ traders.', '<p>From $10k to $400k funded...</p>', 'https://images.unsplash.com/photo-1551836022-d5d88e9218df', 1, 6, 'Pass FTMO Fast', 'FTMO challenge strategy', 'ftmo, funded', 'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40', '2025-11-26 08:45:18', '2025-11-26 08:45:18');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `blog_categories`
+--
+
+CREATE TABLE `blog_categories` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `uuid` char(36) NOT NULL,
+  `name` varchar(255) NOT NULL,
+  `slug` varchar(255) NOT NULL,
+  `status` tinyint(4) NOT NULL DEFAULT 0 COMMENT '1=active, 0=deactivated',
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `blog_categories`
+--
+
+INSERT INTO `blog_categories` (`id`, `uuid`, `name`, `slug`, `status`, `created_at`, `updated_at`) VALUES
+(1, '86d5f6cd-caa2-11f0-9eae-84144d03fc31', 'Forex Trading', 'forex-trading', 0, '2025-11-26 08:33:04', '2025-11-26 08:33:04'),
+(2, '86d600c6-caa2-11f0-9eae-84144d03fc31', 'Crypto Analysis', 'crypto-analysis', 0, '2025-11-26 08:33:04', '2025-11-26 08:33:04'),
+(3, '86d60134-caa2-11f0-9eae-84144d03fc31', 'Risk Management', 'risk-management', 0, '2025-11-26 08:33:04', '2025-11-26 08:33:04'),
+(4, '86d60159-caa2-11f0-9eae-84144d03fc31', 'Psychology', 'trading-psychology', 0, '2025-11-26 08:33:04', '2025-11-26 08:33:04'),
+(5, '86d60178-caa2-11f0-9eae-84144d03fc31', 'Technical Analysis', 'technical-analysis', 0, '2025-11-26 08:33:04', '2025-11-26 08:33:04'),
+(6, '86d60197-caa2-11f0-9eae-84144d03fc31', 'Funded Accounts', 'funded-accounts', 0, '2025-11-26 08:33:04', '2025-11-26 08:33:04');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `blog_comments`
+--
+
+CREATE TABLE `blog_comments` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `blog_id` bigint(20) UNSIGNED DEFAULT NULL,
+  `user_id` bigint(20) UNSIGNED DEFAULT NULL,
+  `name` varchar(255) DEFAULT NULL,
+  `email` varchar(255) DEFAULT NULL,
+  `comment` text DEFAULT NULL,
+  `status` tinyint(4) DEFAULT 1 COMMENT '1=active, 2=deactivate',
+  `parent_id` bigint(20) UNSIGNED DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `blog_comments`
+--
+
+INSERT INTO `blog_comments` (`id`, `blog_id`, `user_id`, `name`, `email`, `comment`, `status`, `parent_id`, `created_at`, `updated_at`) VALUES
+(4, 14, 3, NULL, NULL, 'test', 1, NULL, '2024-11-02 01:38:48', '2024-11-02 01:38:48'),
+(5, 14, 3, NULL, NULL, 'cxgvsdfsd', 1, NULL, '2024-11-02 01:45:47', '2024-11-02 01:45:47'),
+(6, 14, 3, NULL, NULL, 'blog comment test', 1, NULL, '2024-11-02 02:36:27', '2024-11-02 02:36:27'),
+(7, 11, 3, NULL, NULL, 'edu', 1, NULL, '2024-11-02 02:37:09', '2024-11-02 02:37:09'),
+(8, 14, 5, NULL, NULL, 'wow', 1, NULL, '2024-11-02 02:55:14', '2024-11-02 02:55:14'),
+(9, 14, 5, NULL, NULL, 'reh', 1, 5, '2024-11-02 03:03:41', '2024-11-02 03:03:41');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `blog_tags`
+--
+
+CREATE TABLE `blog_tags` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `blog_id` bigint(20) UNSIGNED DEFAULT NULL,
+  `tag_id` bigint(20) UNSIGNED DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `blog_tags`
+--
+
+INSERT INTO `blog_tags` (`id`, `blog_id`, `tag_id`, `created_at`, `updated_at`) VALUES
+(9, 4, 2, '2024-03-29 00:44:55', '2024-03-29 00:44:55'),
+(10, 4, 3, '2024-03-29 00:44:55', '2024-03-29 00:44:55'),
+(12, 7, 3, '2024-03-29 01:30:57', '2024-03-29 01:30:57'),
+(17, 10, 3, '2024-03-29 01:46:55', '2024-03-29 01:46:55'),
+(19, 3, 4, '2024-03-29 05:13:33', '2024-03-29 05:13:33'),
+(23, 15, 3, '2024-10-28 03:53:46', '2024-10-28 03:53:46'),
+(27, 14, 1, '2024-10-28 05:14:45', '2024-10-28 05:14:45');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `categories`
+--
+
+CREATE TABLE `categories` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `uuid` char(36) NOT NULL,
+  `name` varchar(255) NOT NULL,
+  `image` varchar(255) DEFAULT NULL,
+  `is_feature` varchar(10) NOT NULL DEFAULT 'no' COMMENT 'yes, no',
+  `slug` varchar(255) NOT NULL,
+  `meta_title` varchar(191) DEFAULT NULL,
+  `meta_description` text DEFAULT NULL,
+  `meta_keywords` text DEFAULT NULL,
+  `og_image` varchar(191) DEFAULT NULL,
+  `status` tinyint(4) NOT NULL DEFAULT 1 COMMENT '1=active, 0=inactive',
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `categories`
+--
+
+INSERT INTO `categories` (`id`, `uuid`, `name`, `image`, `is_feature`, `slug`, `meta_title`, `meta_description`, `meta_keywords`, `og_image`, `status`, `created_at`, `updated_at`) VALUES
+(1, '', 'Construcción', NULL, 'no', 'construccion', NULL, NULL, NULL, NULL, 1, '2025-07-08 10:29:10', '2025-07-15 12:00:00'),
+(4, 'c4d5e6f7-5be6-11f0-8620-9a4383c8618e', 'Hogar', NULL, 'no', 'hogar', NULL, NULL, NULL, NULL, 1, '2025-07-15 12:00:00', '2025-07-15 12:00:00'),
+(5, 'c4d5e6f8-5be6-11f0-8620-9a4383c8618e', 'Gastronomía', NULL, 'no', 'gastronomia', NULL, NULL, NULL, NULL, 1, '2025-07-15 12:00:00', '2025-07-15 12:00:00'),
+(6, 'c4d5e6f9-5be6-11f0-8620-9a4383c8618e', 'Cuidado y Bienestar', NULL, 'no', 'cuidado-y-bienestar', NULL, NULL, NULL, NULL, 1, '2025-07-15 12:00:00', '2025-07-15 12:00:00'),
+(7, 'c4d5e6fa-5be6-11f0-8620-9a4383c8618e', 'Seguridad', NULL, 'no', 'seguridad', NULL, NULL, NULL, NULL, 1, '2025-07-15 12:00:00', '2025-07-15 12:00:00'),
+(8, 'c4d5e6fb-5be6-11f0-8620-9a4383c8618e', 'Educación', NULL, 'no', 'educacion', NULL, NULL, NULL, NULL, 1, '2025-07-15 12:00:00', '2025-07-15 12:00:00'),
+(9, 'c4d5e6fc-5be6-11f0-8620-9a4383c8618e', 'Mascotas', NULL, 'no', 'mascotas', NULL, NULL, NULL, NULL, 1, '2025-07-15 12:00:00', '2025-07-15 12:00:00'),
+(10, 'c4d5e6fd-5be6-11f0-8620-9a4383c8618e', 'Belleza', NULL, 'no', 'belleza', NULL, NULL, NULL, NULL, 1, '2025-07-15 12:00:00', '2025-07-15 12:00:00'),
+(11, 'c4d5e6fe-5be6-11f0-8620-9a4383c8618e', 'Eventos', NULL, 'no', 'eventos', NULL, NULL, NULL, NULL, 1, '2025-07-15 12:00:00', '2025-07-15 12:00:00'),
+(12, 'c4d5e6ff-5be6-11f0-8620-9a4383c8618e', 'Redes Sociales', NULL, 'no', 'redes-sociales', NULL, NULL, NULL, NULL, 1, '2025-07-15 12:00:00', '2025-07-15 12:00:00'),
+(13, 'c4d5e700-5be6-11f0-8620-9a4383c8618e', 'Mantenimiento y Reparación', NULL, 'no', 'mantenimiento-y-reparacion', NULL, NULL, NULL, NULL, 1, '2025-07-15 12:00:00', '2025-07-15 12:00:00'),
+(14, 'c4d5e701-5be6-11f0-8620-9a4383c8618e', 'Otros', NULL, 'no', 'otros', NULL, NULL, NULL, NULL, 1, '2025-07-15 12:00:00', '2025-07-15 12:00:00');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `chats`
+--
+
+CREATE TABLE `chats` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `request_id` bigint(20) UNSIGNED NOT NULL,
+  `client_id` bigint(20) UNSIGNED NOT NULL,
+  `client_account_type` varchar(255) DEFAULT NULL,
+  `worker_id` bigint(20) UNSIGNED NOT NULL,
+  `worker_account_type` varchar(255) DEFAULT NULL,
+  `chat_id` varchar(255) NOT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `chats`
+--
+
+INSERT INTO `chats` (`id`, `request_id`, `client_id`, `client_account_type`, `worker_id`, `worker_account_type`, `chat_id`, `created_at`, `updated_at`) VALUES
+(1, 4, 41, 'Client', 43, 'Client', 'chat_4_Ps27DEFdpZhAcozI0IlJVvLn2UM2_YdwgkxnnK0VfdXmyhsieDutqGyD3', '2025-07-08 13:55:00', '2025-07-25 13:15:16'),
+(2, 11, 41, 'Client', 44, 'Chambeador', 'chat_11_Ps27DEFdpZhAcozI0IlJVvLn2UM2_9iTS6GPWa1RBKhoUeXQgMrgb3Lv2', '2025-07-08 15:47:51', '2025-07-12 03:57:05'),
+(3, 11, 44, 'Chambeador', 44, 'Chambeador', 'chat_11_9iTS6GPWa1RBKhoUeXQgMrgb3Lv2_9iTS6GPWa1RBKhoUeXQgMrgb3Lv2', '2025-07-08 16:33:32', '2025-07-08 16:51:09'),
+(4, 11, 41, 'Client', 44, 'Chambeador', 'chat_11_9iTS6GPWa1RBKhoUeXQgMrgb3Lv2_Ps27DEFdpZhAcozI0IlJVvLn2UM2', '2025-07-08 16:48:11', '2025-07-08 16:51:36'),
+(5, 4, 41, 'Client', 42, 'Chambeador', 'chat_4_Ps27DEFdpZhAcozI0IlJVvLn2UM2_4Mqh5sTGviPOnqsCrIfH5FDnGPw1', '2025-07-19 04:55:13', '2025-07-19 05:44:27'),
+(6, 18, 41, 'Client', 44, 'Chambeador', 'chat_18_Ps27DEFdpZhAcozI0IlJVvLn2UM2_9iTS6GPWa1RBKhoUeXQgMrgb3Lv2', '2025-07-19 08:04:08', '2025-07-19 08:04:08'),
+(7, 20, 41, 'Client', 44, 'Chambeador', 'chat_20_Ps27DEFdpZhAcozI0IlJVvLn2UM2_9iTS6GPWa1RBKhoUeXQgMrgb3Lv2', '2025-07-19 08:56:53', '2025-07-25 13:16:15'),
+(8, 41, 41, 'Client', 44, 'Chambeador', 'chat_41_Ps27DEFdpZhAcozI0IlJVvLn2UM2_9iTS6GPWa1RBKhoUeXQgMrgb3Lv2', '2025-07-28 07:05:48', '2025-07-28 07:05:48'),
+(9, 44, 41, 'Client', 46, 'Chambeador', 'chat_44_Ps27DEFdpZhAcozI0IlJVvLn2UM2_eTaMlGgWVoak3CXuUNUHAevXWVM2', '2025-08-01 15:48:18', '2025-08-06 03:08:05'),
+(10, 45, 46, 'Client', 68, 'Chambeador', 'chat_45_eTaMlGgWVoak3CXuUNUHAevXWVM2_qgj9Gik54BYk8Po1xei4lxFurQ03', '2025-08-06 08:23:06', '2025-09-10 16:09:07'),
+(11, 43, 41, 'Client', 44, 'Chambeador', 'chat_43_Ps27DEFdpZhAcozI0IlJVvLn2UM2_9iTS6GPWa1RBKhoUeXQgMrgb3Lv2', '2025-08-07 08:25:34', '2025-08-07 08:25:34'),
+(12, 65, 41, 'Client', 44, 'Chambeador', 'chat_65_Ps27DEFdpZhAcozI0IlJVvLn2UM2_9iTS6GPWa1RBKhoUeXQgMrgb3Lv2', '2025-09-05 09:26:50', '2025-09-09 15:39:06'),
+(13, 67, 46, 'Client', 94, 'Chambeador', 'chat_67_eTaMlGgWVoak3CXuUNUHAevXWVM2_FiGfxzgXRKfIaE7F7a1JAgL09HF3', '2025-09-09 17:13:01', '2025-09-09 17:13:01'),
+(14, 68, 46, 'Client', 94, 'Chambeador', 'chat_68_eTaMlGgWVoak3CXuUNUHAevXWVM2_FiGfxzgXRKfIaE7F7a1JAgL09HF3', '2025-09-09 17:21:57', '2025-09-09 17:21:57'),
+(15, 75, 84, 'Client', 49, 'Chambeador', 'chat_75_JfREDCu0MhgsJCF7dezcZAc6fkU2_2PqcjE3oykWtVPdKCU9ZUYpA0yr1', '2025-09-14 05:15:24', '2025-09-14 05:17:06'),
+(16, 78, 84, 'Client', 49, 'Chambeador', 'chat_78_JfREDCu0MhgsJCF7dezcZAc6fkU2_2PqcjE3oykWtVPdKCU9ZUYpA0yr1', '2025-09-14 05:44:05', '2025-09-14 05:44:20'),
+(17, 79, 41, 'Client', 44, 'Chambeador', 'chat_79_Ps27DEFdpZhAcozI0IlJVvLn2UM2_9iTS6GPWa1RBKhoUeXQgMrgb3Lv2', '2025-09-14 06:54:18', '2025-09-14 06:54:18'),
+(18, 80, 41, 'Client', 104, 'Chambeador', 'chat_80_Ps27DEFdpZhAcozI0IlJVvLn2UM2_rnBZGW9BScYBOZzIcaAcMDUcP9u1', '2025-09-14 07:37:10', '2025-09-14 07:37:10'),
+(19, 81, 41, 'Client', 42, 'Chambeador', 'chat_81_Ps27DEFdpZhAcozI0IlJVvLn2UM2_4Mqh5sTGviPOnqsCrIfH5FDnGPw1', '2025-09-14 07:49:50', '2025-09-14 07:49:50'),
+(20, 82, 84, 'Client', 49, 'Chambeador', 'chat_82_JfREDCu0MhgsJCF7dezcZAc6fkU2_2PqcjE3oykWtVPdKCU9ZUYpA0yr1', '2025-09-14 08:08:22', '2025-09-14 08:09:18'),
+(21, 83, 41, 'Client', 132, 'Chambeador', 'chat_83_Ps27DEFdpZhAcozI0IlJVvLn2UM2_1JKFRVLoHDcJ4j7OqXvWpp68iWW2', '2025-09-14 08:37:20', '2025-09-14 08:37:20'),
+(22, 84, 84, 'Client', 49, 'Chambeador', 'chat_84_JfREDCu0MhgsJCF7dezcZAc6fkU2_2PqcjE3oykWtVPdKCU9ZUYpA0yr1', '2025-09-14 08:39:08', '2025-09-14 08:39:21'),
+(23, 85, 41, 'Client', 133, 'Chambeador', 'chat_85_Ps27DEFdpZhAcozI0IlJVvLn2UM2_BWSb9mDTwXOKW5iRyKutAAr7GSv1', '2025-09-14 08:50:22', '2025-09-14 08:50:22'),
+(24, 86, 41, 'Client', 133, 'Chambeador', 'chat_86_Ps27DEFdpZhAcozI0IlJVvLn2UM2_BWSb9mDTwXOKW5iRyKutAAr7GSv1', '2025-09-14 09:48:49', '2025-09-14 09:50:01'),
+(25, 87, 41, 'Client', 133, 'Chambeador', 'chat_87_Ps27DEFdpZhAcozI0IlJVvLn2UM2_BWSb9mDTwXOKW5iRyKutAAr7GSv1', '2025-09-14 09:55:10', '2025-09-14 09:55:10'),
+(26, 100, 46, 'Client', 84, 'Chambeador', 'chat_100_eTaMlGgWVoak3CXuUNUHAevXWVM2_JfREDCu0MhgsJCF7dezcZAc6fkU2', '2025-09-15 15:26:55', '2025-09-15 15:43:50'),
+(27, 103, 84, 'Client', 46, 'Chambeador', 'chat_103_JfREDCu0MhgsJCF7dezcZAc6fkU2_eTaMlGgWVoak3CXuUNUHAevXWVM2', '2025-09-15 17:14:46', '2025-09-15 17:15:35'),
+(28, 104, 46, 'Client', 84, 'Chambeador', 'chat_104_eTaMlGgWVoak3CXuUNUHAevXWVM2_JfREDCu0MhgsJCF7dezcZAc6fkU2', '2025-09-16 00:55:20', '2025-09-16 00:55:40'),
+(29, 105, 84, 'Client', 46, 'Chambeador', 'chat_105_JfREDCu0MhgsJCF7dezcZAc6fkU2_eTaMlGgWVoak3CXuUNUHAevXWVM2', '2025-09-16 01:11:31', '2025-09-16 01:11:31'),
+(30, 107, 136, 'Client', 41, 'Chambeador', 'chat_107_bocExt1uGBWVHiO0bpsuIoBqNxE3_Ps27DEFdpZhAcozI0IlJVvLn2UM2', '2025-09-16 04:04:54', '2025-09-16 04:17:29'),
+(31, 113, 84, 'Client', 46, 'Chambeador', 'chat_113_JfREDCu0MhgsJCF7dezcZAc6fkU2_eTaMlGgWVoak3CXuUNUHAevXWVM2', '2025-09-16 12:40:21', '2025-09-16 12:40:35'),
+(32, 116, 46, 'Client', 84, 'Chambeador', 'chat_116_eTaMlGgWVoak3CXuUNUHAevXWVM2_JfREDCu0MhgsJCF7dezcZAc6fkU2', '2025-09-17 04:56:44', '2025-09-17 05:04:36'),
+(33, 121, 49, 'Client', 84, 'Chambeador', 'chat_121_2PqcjE3oykWtVPdKCU9ZUYpA0yr1_JfREDCu0MhgsJCF7dezcZAc6fkU2', '2025-09-18 18:49:51', '2025-09-18 18:49:51'),
+(34, 127, 135, 'Client', 84, 'Chambeador', 'chat_127_hSBrqstY49QipUpxk9cfdNp67C73_JfREDCu0MhgsJCF7dezcZAc6fkU2', '2025-09-18 23:51:39', '2025-09-19 17:00:34'),
+(35, 127, 135, 'Client', 49, 'Chambeador', 'chat_127_hSBrqstY49QipUpxk9cfdNp67C73_2PqcjE3oykWtVPdKCU9ZUYpA0yr1', '2025-09-18 23:52:53', '2025-09-18 23:53:00'),
+(36, 47, 57, 'Client', 57, 'Chambeador', 'chat_47_W7IE6M18rGhVgNQaWlPnxVKypDq1_W7IE6M18rGhVgNQaWlPnxVKypDq1', '2025-09-21 03:26:59', '2025-09-21 03:26:59'),
+(37, 123, 84, 'Client', 46, 'Chambeador', 'chat_123_JfREDCu0MhgsJCF7dezcZAc6fkU2_eTaMlGgWVoak3CXuUNUHAevXWVM2', '2025-09-23 02:08:16', '2025-09-23 02:08:16'),
+(38, 89, 69, 'Client', 70, 'Chambeador', 'chat_89_psLu0VroyLcEMP1q6EfH5VhU4A83_gJP4m0NfJIT15DDuaK9vPINz9Eq1', '2025-09-23 03:12:15', '2025-09-23 03:12:15'),
+(39, 131, 57, 'Client', 84, 'Chambeador', 'chat_131_W7IE6M18rGhVgNQaWlPnxVKypDq1_JfREDCu0MhgsJCF7dezcZAc6fkU2', '2025-09-23 11:37:58', '2025-09-23 11:37:58'),
+(40, 143, 46, 'Client', 84, 'Chambeador', 'chat_143_eTaMlGgWVoak3CXuUNUHAevXWVM2_JfREDCu0MhgsJCF7dezcZAc6fkU2', '2025-09-23 20:38:02', '2025-09-23 20:38:25'),
+(41, 151, 144, 'Client', 84, 'Chambeador', 'chat_151_Tke15qGA49eJDkajJhEdvuf53Wv1_JfREDCu0MhgsJCF7dezcZAc6fkU2', '2025-09-25 15:21:30', '2025-09-25 15:21:30'),
+(42, 152, 144, 'Client', 135, 'Chambeador', 'chat_152_Tke15qGA49eJDkajJhEdvuf53Wv1_hSBrqstY49QipUpxk9cfdNp67C73', '2025-09-25 17:17:52', '2025-09-25 17:17:52');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `cities`
+--
+
+CREATE TABLE `cities` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `state_id` bigint(20) NOT NULL,
+  `name` varchar(255) NOT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `cities`
+--
+
+INSERT INTO `cities` (`id`, `state_id`, `name`, `created_at`, `updated_at`) VALUES
+(1, 1, 'Dhanmondi', NULL, NULL),
+(2, 1, 'Bannai', NULL, NULL),
+(4, 2, 'Zero Point', NULL, NULL),
+(5, 3, 'Tomchombridge', NULL, NULL),
+(6, 3, 'Cantonment', NULL, NULL),
+(7, 4, 'Acton', NULL, NULL),
+(8, 4, 'Alamo', NULL, NULL),
+(9, 5, 'Albin', NULL, NULL),
+(10, 6, 'Bartow', NULL, NULL),
+(11, 7, 'Oban', NULL, NULL),
+(12, 8, 'Holywood', NULL, NULL),
+(13, 9, 'Ely', NULL, NULL),
+(14, 1, 'Tejgaon', '2024-06-07 06:12:00', '2024-06-07 06:14:19');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `clients`
+--
+
+CREATE TABLE `clients` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `name` varchar(255) NOT NULL,
+  `email` varchar(255) DEFAULT NULL,
+  `phone` varchar(255) DEFAULT NULL,
+  `address` text DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `clients`
+--
+
+INSERT INTO `clients` (`id`, `name`, `email`, `phone`, `address`, `created_at`, `updated_at`) VALUES
+(1, 'Aasif Ahmed', 'aasifdev5@gmail.com', '8878326802', NULL, '2025-10-16 03:45:38', '2025-10-16 04:03:05');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `client_logos`
+--
+
+CREATE TABLE `client_logos` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `name` varchar(255) DEFAULT NULL,
+  `logo` varchar(255) DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `client_logos`
+--
+
+INSERT INTO `client_logos` (`id`, `name`, `logo`, `created_at`, `updated_at`) VALUES
+(1, 'Ovita', 'uploads_demo/client-logo/1.png', '2022-12-04 17:05:33', '2025-01-13 06:31:55'),
+(2, 'Vigon', 'uploads_demo/client-logo/2.png', '2022-12-04 17:05:33', '2025-01-13 06:31:55'),
+(3, 'Betribe', 'uploads_demo/client-logo/3.png', '2022-12-04 17:05:33', '2025-01-13 06:31:55'),
+(4, 'Parsit', 'uploads_demo/client-logo/4.png', '2022-12-04 17:05:33', '2025-01-13 06:31:55'),
+(5, 'Karika', 'uploads/client_logo/1736769716IbQJzw0Mp8.jpg', '2022-12-04 17:05:33', '2025-01-13 06:31:55'),
+(6, 'd', NULL, '2025-01-13 05:41:26', '2025-01-13 06:31:55');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `comments`
+--
+
+CREATE TABLE `comments` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `news_id` bigint(20) UNSIGNED NOT NULL,
+  `user_id` int(11) DEFAULT NULL,
+  `author` varchar(255) NOT NULL,
+  `email` varchar(255) NOT NULL,
+  `comment` text NOT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `comments`
+--
+
+INSERT INTO `comments` (`id`, `news_id`, `user_id`, `author`, `email`, `comment`, `created_at`, `updated_at`) VALUES
+(1, 2, NULL, 'fgdg', 'hrnatrajinfotech@gmail.com', 'dfss', '2025-02-13 21:17:35', '2025-02-13 21:17:35'),
+(2, 3, 1, 'fdgd', 'hrnatrajinfotech@gmail.com', 'xcvxvc', '2025-02-13 21:31:38', '2025-02-13 21:31:38'),
+(3, 3, 11, 'wow', 'aasifdev5@gmail.com', 'sfsdf', '2025-02-13 21:32:41', '2025-02-13 21:32:41');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `contact_us`
+--
+
+CREATE TABLE `contact_us` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `name` varchar(255) NOT NULL,
+  `email` varchar(255) NOT NULL,
+  `contact_us_issue_id` bigint(20) UNSIGNED DEFAULT NULL,
+  `message` text DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `contact_us_issues`
+--
+
+CREATE TABLE `contact_us_issues` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `uuid` char(36) NOT NULL,
+  `name` varchar(255) NOT NULL,
+  `status` tinyint(4) NOT NULL DEFAULT 0 COMMENT '1=active, 0=deactivated',
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `contact_us_issues`
+--
+
+INSERT INTO `contact_us_issues` (`id`, `uuid`, `name`, `status`, `created_at`, `updated_at`) VALUES
+(3, '7c57e841-fdcb-401f-aaf9-c64b31bd1e3c', 'Withdraw', 1, '2024-03-09 23:39:51', '2024-03-09 23:39:51'),
+(4, '1d2a6c9d-d2f8-494a-98a3-53833530945e', 'Refund', 1, '2024-03-09 23:40:12', '2024-03-09 23:40:12');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `conversation_sessions`
+--
+
+CREATE TABLE `conversation_sessions` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `customer_id` bigint(20) UNSIGNED NOT NULL,
+  `flow_type` enum('taxi','delivery') DEFAULT NULL,
+  `language` varchar(255) DEFAULT NULL,
+  `state` varchar(255) NOT NULL,
+  `missing_data` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`missing_data`)),
+  `trip_id` bigint(20) UNSIGNED DEFAULT NULL,
+  `last_message_at` timestamp NULL DEFAULT NULL,
+  `escalated_to_human` tinyint(1) NOT NULL DEFAULT 0,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `conversation_sessions`
+--
+
+INSERT INTO `conversation_sessions` (`id`, `customer_id`, `flow_type`, `language`, `state`, `missing_data`, `trip_id`, `last_message_at`, `escalated_to_human`, `created_at`, `updated_at`) VALUES
+(1, 14, 'delivery', 'es', 'DRIVER_EN_ROUTE', NULL, 4, NULL, 0, '2026-03-24 20:47:21', '2026-04-02 21:42:55'),
+(2, 11, 'delivery', 'es', 'START', NULL, NULL, NULL, 0, '2026-04-08 10:16:16', '2026-04-08 10:33:57');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `countries`
+--
+
+CREATE TABLE `countries` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `short_name` varchar(10) NOT NULL,
+  `country_name` varchar(255) NOT NULL,
+  `flag` varchar(255) NOT NULL,
+  `slug` varchar(255) NOT NULL,
+  `phonecode` varchar(255) NOT NULL,
+  `continent` varchar(255) NOT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `countries`
+--
+
+INSERT INTO `countries` (`id`, `short_name`, `country_name`, `flag`, `slug`, `phonecode`, `continent`, `created_at`, `updated_at`) VALUES
+(1, 'BD', 'Bangladesh', '', 'bangladesh', '+88', 'Asia', NULL, NULL),
+(2, 'USA', 'United States', '', 'united-states', '+1', 'North America', NULL, NULL),
+(3, 'UK', 'United Kingdom', '', 'united-kingdom', '+44', 'Europe', NULL, NULL),
+(7, 'BO', 'Bolivia', 'BO', '', '+591', 'South America', '2025-01-13 01:28:10', '2025-01-13 01:28:10');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `currencies`
+--
+
+CREATE TABLE `currencies` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `currency_code` varchar(255) NOT NULL,
+  `symbol` varchar(255) NOT NULL,
+  `currency_placement` varchar(255) NOT NULL DEFAULT 'before' COMMENT 'before, after',
+  `current_currency` varchar(255) NOT NULL DEFAULT 'no' COMMENT 'on, off',
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `currencies`
+--
+
+INSERT INTO `currencies` (`id`, `currency_code`, `symbol`, `currency_placement`, `current_currency`, `created_at`, `updated_at`) VALUES
+(1, 'USD', '$', 'before', 'off', NULL, '2026-03-05 03:39:55'),
+(2, 'BDT', '৳', 'before', 'off', NULL, '2026-03-05 03:39:55'),
+(3, 'INR', '₹', 'before', 'off', NULL, '2026-03-05 03:39:55'),
+(4, 'GBP', '£', 'after', 'off', NULL, '2026-03-05 03:39:55'),
+(5, 'MXN', '$', 'before', 'off', NULL, '2026-03-05 03:39:55'),
+(6, 'SAR', 'SR', 'before', 'off', NULL, '2026-03-05 03:39:55'),
+(7, 'TRY', '₺', 'after', 'off', NULL, '2026-03-05 03:39:55'),
+(8, 'ARS', '$', 'before', 'off', NULL, '2026-03-05 03:39:55'),
+(9, 'EUR', '€', 'before', 'off', NULL, '2026-03-05 03:39:55'),
+(11, 'BS', 'Bs', 'before', 'on', '2024-06-07 04:12:21', '2026-03-05 03:39:55'),
+(12, 'Dinars', 'Dinar', 'after', 'off', '2024-06-07 04:20:07', '2026-03-05 03:39:55');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `drivers`
+--
+
+CREATE TABLE `drivers` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `user_id` bigint(20) UNSIGNED NOT NULL,
+  `is_online` tinyint(1) DEFAULT 0,
+  `license_number` varchar(255) DEFAULT NULL,
+  `profile_photo` varchar(255) DEFAULT NULL,
+  `status` enum('offline','online','busy','onTrip','available') DEFAULT 'offline',
+  `approval_status` enum('pending','under_review','approved','rejected') DEFAULT 'pending',
+  `is_verified` tinyint(1) NOT NULL DEFAULT 0,
+  `current_lat` decimal(10,7) DEFAULT NULL,
+  `current_long` decimal(10,7) DEFAULT NULL,
+  `last_location_update` timestamp NULL DEFAULT NULL,
+  `score` double(8,2) NOT NULL DEFAULT 0.00,
+  `total_ratings` int(11) NOT NULL DEFAULT 0,
+  `penalties` int(11) NOT NULL DEFAULT 0,
+  `acceptance_rate` double(8,2) NOT NULL DEFAULT 0.00,
+  `cooldown_end` timestamp NULL DEFAULT NULL,
+  `online_since` timestamp NULL DEFAULT NULL,
+  `utilization_rate` double(8,2) NOT NULL DEFAULT 0.00,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `vehicle_id` bigint(20) UNSIGNED DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+
+--
+-- Dumping data for table `drivers`
+--
+
+INSERT INTO `drivers` (`id`, `user_id`, `is_online`, `license_number`, `profile_photo`, `status`, `approval_status`, `is_verified`, `current_lat`, `current_long`, `last_location_update`, `score`, `total_ratings`, `penalties`, `acceptance_rate`, `cooldown_end`, `online_since`, `utilization_rate`, `created_at`, `updated_at`, `vehicle_id`) VALUES
+(1, 10, 1, 'LIC-6704-XYZ', NULL, 'available', 'pending', 0, -17.3895000, -66.1568000, NULL, 5.00, 0, 0, 100.00, NULL, '2026-02-07 05:54:07', 0.00, '2026-02-07 05:54:07', '2026-02-07 05:54:07', NULL),
+(7, 31, 1, NULL, 'uploads/drivers/7/profile/1775550330-J3IaPEUmFK.jpg', 'online', 'pending', 0, 21.3148746, 76.2236545, '2026-04-08 11:48:35', 5.00, 0, 0, 100.00, NULL, '2026-04-08 11:48:36', 0.00, '2026-04-05 16:27:07', '2026-04-08 11:48:36', NULL);
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `driver_availabilities`
+--
+
+CREATE TABLE `driver_availabilities` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `driver_id` bigint(20) UNSIGNED NOT NULL,
+  `status` enum('offline','online','busy','break') NOT NULL DEFAULT 'offline',
+  `current_lat` decimal(10,8) DEFAULT NULL,
+  `current_lng` decimal(11,8) DEFAULT NULL,
+  `location_address` varchar(255) DEFAULT NULL,
+  `last_location_at` timestamp NULL DEFAULT NULL,
+  `went_online_at` timestamp NULL DEFAULT NULL,
+  `went_offline_at` timestamp NULL DEFAULT NULL,
+  `total_online_hours` int(11) NOT NULL DEFAULT 0,
+  `vehicle_types` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`vehicle_types`)),
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `driver_availabilities`
+--
+
+INSERT INTO `driver_availabilities` (`id`, `driver_id`, `status`, `current_lat`, `current_lng`, `location_address`, `last_location_at`, `went_online_at`, `went_offline_at`, `total_online_hours`, `vehicle_types`, `created_at`, `updated_at`) VALUES
+(1, 7, 'offline', NULL, NULL, NULL, NULL, '2026-04-06 15:54:32', '2026-04-07 12:07:24', 0, NULL, '2026-04-07 12:07:24', '2026-04-07 12:07:24'),
+(2, 7, 'offline', NULL, NULL, NULL, NULL, '2026-04-07 12:36:59', '2026-04-07 12:44:46', 0, NULL, '2026-04-07 12:44:46', '2026-04-07 12:44:46'),
+(3, 7, 'offline', NULL, NULL, NULL, NULL, '2026-04-07 12:44:57', '2026-04-07 13:50:47', 0, NULL, '2026-04-07 13:50:47', '2026-04-07 13:50:47'),
+(4, 7, 'offline', NULL, NULL, NULL, NULL, '2026-04-08 10:42:37', '2026-04-08 11:08:55', 0, NULL, '2026-04-08 11:08:55', '2026-04-08 11:08:55'),
+(5, 7, 'offline', NULL, NULL, NULL, NULL, '2026-04-08 11:09:01', '2026-04-08 11:48:31', 0, NULL, '2026-04-08 11:48:31', '2026-04-08 11:48:31');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `driver_documents`
+--
+
+CREATE TABLE `driver_documents` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `driver_id` bigint(20) UNSIGNED NOT NULL,
+  `type` enum('license_front','license_back','vehicle_registration','insurance_certificate','profile_photo') NOT NULL,
+  `file_path` varchar(255) NOT NULL,
+  `original_name` varchar(255) NOT NULL,
+  `file_size` int(11) NOT NULL,
+  `mime_type` varchar(255) NOT NULL,
+  `status` enum('pending','verified','rejected') NOT NULL DEFAULT 'pending',
+  `rejection_reason` text DEFAULT NULL,
+  `verified_at` timestamp NULL DEFAULT NULL,
+  `verified_by` bigint(20) UNSIGNED DEFAULT NULL,
+  `expiry_date` date DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `driver_documents`
+--
+
+INSERT INTO `driver_documents` (`id`, `driver_id`, `type`, `file_path`, `original_name`, `file_size`, `mime_type`, `status`, `rejection_reason`, `verified_at`, `verified_by`, `expiry_date`, `created_at`, `updated_at`) VALUES
+(9, 7, 'license_front', 'uploads/drivers/7/licencias/frente/1775550533-32tG4yqSMu.jpg', 'scaled_4141.jpg', 73923, 'image/jpeg', 'pending', NULL, NULL, NULL, NULL, '2026-04-05 16:28:11', '2026-04-07 13:58:53'),
+(10, 7, 'license_back', 'uploads/drivers/7/licencias/reverso/1775386691-0qX9fLen3v.jpg', 'license_back_1775386687253.jpg', 129154, 'image/jpeg', 'pending', NULL, NULL, NULL, NULL, '2026-04-05 16:28:11', '2026-04-05 16:28:11'),
+(11, 7, 'vehicle_registration', 'uploads/drivers/7/vehiculos/registro/1775386691-MHz5HKlWKf.jpg', 'registration_1775386687255.jpg', 133906, 'image/jpeg', 'pending', NULL, NULL, NULL, NULL, '2026-04-05 16:28:11', '2026-04-05 16:28:11'),
+(12, 7, 'insurance_certificate', 'uploads/drivers/7/vehiculos/seguro/1775386691-ASYr7HTVJQ.jpg', 'insurance_1775386687256.jpg', 67301, 'image/jpeg', 'pending', NULL, NULL, NULL, NULL, '2026-04-05 16:28:11', '2026-04-05 16:28:11');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `driver_requests`
+--
+
+CREATE TABLE `driver_requests` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `trip_id` bigint(20) UNSIGNED NOT NULL,
+  `driver_id` bigint(20) UNSIGNED DEFAULT NULL,
+  `status` varchar(255) NOT NULL DEFAULT 'PENDING',
+  `sent_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `responded_at` timestamp NULL DEFAULT NULL,
+  `notes` text DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `driver_requests`
+--
+
+INSERT INTO `driver_requests` (`id`, `trip_id`, `driver_id`, `status`, `sent_at`, `responded_at`, `notes`, `created_at`, `updated_at`) VALUES
+(3, 6, 1, 'pending', '2026-04-08 12:41:27', NULL, NULL, '2026-04-08 12:41:27', '2026-04-08 12:41:27'),
+(4, 6, 7, 'pending', '2026-04-08 12:41:27', NULL, NULL, '2026-04-08 12:41:27', '2026-04-08 12:41:27');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `failed_jobs`
+--
+
+CREATE TABLE `failed_jobs` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `uuid` varchar(255) NOT NULL,
+  `connection` text NOT NULL,
+  `queue` text NOT NULL,
+  `payload` longtext NOT NULL,
+  `exception` longtext NOT NULL,
+  `failed_at` timestamp NOT NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `faq_questions`
+--
+
+CREATE TABLE `faq_questions` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `question` text NOT NULL,
+  `answer` text DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `faq_questions`
+--
+
+INSERT INTO `faq_questions` (`id`, `question`, `answer`, `created_at`, `updated_at`) VALUES
+(1, 'which I enjoy with my whole heart am alone feel?', 'Ranquil existence, that I neglect my talents. I should be incapable of drawing a single stroke at the present moment; and yet I feel that was a  greater artist than now. When, while the lovely valley with vapour around me, and the meridian.', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(2, 'which I enjoy with my whole heart am alone feel?', 'Ranquil existence, that I neglect my talents. I should be incapable of drawing a single stroke at the present moment; and yet I feel that was a  greater artist than now. When, while the lovely valley with vapour around me, and the meridian.', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(3, 'which I enjoy with my whole heart am alone feel?', 'Ranquil existence, that I neglect my talents. I should be incapable of drawing a single stroke at the present moment; and yet I feel that was a  greater artist than now. When, while the lovely valley with vapour around me, and the meridian.', '2022-12-04 17:05:33', '2022-12-04 17:05:33');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `languages`
+--
+
+CREATE TABLE `languages` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `language` varchar(255) NOT NULL,
+  `iso_code` varchar(255) NOT NULL,
+  `flag` varchar(255) DEFAULT NULL,
+  `rtl` tinyint(4) NOT NULL DEFAULT 0,
+  `status` tinyint(1) NOT NULL DEFAULT 1 COMMENT '1=active,2=inactive',
+  `default_language` varchar(255) DEFAULT 'off' COMMENT 'on,off',
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `languages`
+--
+
+INSERT INTO `languages` (`id`, `language`, `iso_code`, `flag`, `rtl`, `status`, `default_language`, `created_at`, `updated_at`) VALUES
+(2, 'Spanish', 'es', '<i class=\"flag-icon flag-icon-es\"></i>', 0, 1, 'off', '2024-04-03 08:08:17', '2026-03-05 03:39:55'),
+(3, 'Portuguese', 'pt', '<i class=\"flag-icon flag-icon-pt\"></i>', 0, 1, 'off', '2024-10-30 05:02:08', '2026-03-05 03:39:55'),
+(4, 'English', 'gb', '<i class=\"flag-icon flag-icon-gb\"></i>', 0, 1, 'on', '2024-10-30 05:02:08', '2026-03-05 03:39:55'),
+(10, 'Hindi', 'in', 'in', 0, 1, 'off', '2025-01-13 02:33:50', '2026-03-05 03:39:55');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `messages`
+--
+
+CREATE TABLE `messages` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `conversation_id` bigint(20) UNSIGNED DEFAULT NULL,
+  `trip_id` bigint(20) UNSIGNED DEFAULT NULL,
+  `sender_type` enum('customer','system','driver','admin') NOT NULL,
+  `sender_id` bigint(20) UNSIGNED DEFAULT NULL,
+  `content` text NOT NULL,
+  `type` varchar(255) NOT NULL DEFAULT 'text',
+  `status` enum('sent','delivered','read') NOT NULL DEFAULT 'sent',
+  `whatsapp_id` varchar(255) DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `messages`
+--
+
+INSERT INTO `messages` (`id`, `conversation_id`, `trip_id`, `sender_type`, `sender_id`, `content`, `type`, `status`, `whatsapp_id`, `created_at`, `updated_at`) VALUES
+(319, 27, NULL, 'customer', 11, 'Hi', 'text', 'sent', NULL, '2026-03-07 09:38:33', '2026-03-07 09:38:33'),
+(320, 27, NULL, 'system', 0, 'Do you need Taxi 🚗 or Delivery 🚚?', 'text', 'sent', NULL, '2026-03-07 09:38:33', '2026-03-07 09:38:33'),
+(321, 27, NULL, 'customer', 11, 'Please share your destination (Google Maps link OR WhatsApp shared location).', 'text', 'sent', NULL, '2026-03-07 09:38:38', '2026-03-07 09:38:38'),
+(322, 27, NULL, 'system', 0, 'Please choose: Taxi 🚗 or Delivery 🚚?', 'text', 'sent', NULL, '2026-03-07 09:38:38', '2026-03-07 09:38:38'),
+(323, 27, NULL, 'customer', 11, 'Hi', 'text', 'sent', NULL, '2026-03-07 09:40:15', '2026-03-07 09:40:15'),
+(324, 27, NULL, 'system', 0, 'Please choose: Taxi 🚗 or Delivery 🚚?', 'text', 'sent', NULL, '2026-03-07 09:40:15', '2026-03-07 09:40:15'),
+(325, 27, NULL, 'customer', 11, 'Yes I need a taxi', 'text', 'sent', NULL, '2026-03-07 09:40:33', '2026-03-07 09:40:33'),
+(326, 27, 24, 'system', 0, 'Perfect! Where should we pick you up? 📍', 'text', 'sent', NULL, '2026-03-07 09:40:33', '2026-03-07 09:40:33'),
+(327, 27, 24, 'customer', 11, 'Please share your pickup location (Google Maps link OR WhatsApp shared location).', 'text', 'sent', NULL, '2026-03-07 09:40:39', '2026-03-07 09:40:39'),
+(328, 27, 24, 'system', 0, 'Please send your pickup location as a Google Maps link or WhatsApp location. 📍\n\nHow to share:\n1. Open Google Maps\n2. Tap your location\n3. Tap Share\n4. Select WhatsApp', 'text', 'sent', NULL, '2026-03-07 09:40:39', '2026-03-07 09:40:39'),
+(329, 27, 24, 'customer', 11, 'https://maps.app.goo.gl/6Xm7zbTyvhj5T8qu5', 'text', 'sent', NULL, '2026-03-07 09:41:04', '2026-03-07 09:41:04'),
+(330, 27, 24, 'system', 0, 'Great! Where are we going? 😄', 'text', 'sent', NULL, '2026-03-07 09:41:04', '2026-03-07 09:41:04'),
+(331, 27, 24, 'customer', 11, 'Thank you for sharing your location. It has been received. Now, please share your destination (Google Maps link OR WhatsApp shared location).', 'text', 'sent', NULL, '2026-03-07 09:41:10', '2026-03-07 09:41:10'),
+(332, 27, 24, 'system', 0, 'Please send your destination as a Google Maps link or WhatsApp location. 📍\n\nHow to share:\n1. Open Google Maps\n2. Search destination\n3. Tap Share\n4. Select WhatsApp', 'text', 'sent', NULL, '2026-03-07 09:41:10', '2026-03-07 09:41:10'),
+(333, 27, 24, 'customer', 11, 'https://maps.app.goo.gl/X4hik8p74Wecdt4b6', 'text', 'sent', NULL, '2026-03-07 09:41:28', '2026-03-07 09:41:28'),
+(334, 27, 24, 'system', 0, 'The service costs Bs 30. Would you like us to assign a driver?', 'text', 'sent', NULL, '2026-03-07 09:41:30', '2026-03-07 09:41:30'),
+(335, 27, 24, 'customer', 11, 'Thank you for sharing your destination. I will now calculate the cost. Please hold on for a moment.', 'text', 'sent', NULL, '2026-03-07 09:41:34', '2026-03-07 09:41:34'),
+(336, 27, 24, 'system', 0, 'Please reply Yes to book a driver or No to cancel.', 'text', 'sent', NULL, '2026-03-07 09:41:34', '2026-03-07 09:41:34'),
+(337, 27, 24, 'customer', 11, 'No problem', 'text', 'sent', NULL, '2026-03-07 09:41:44', '2026-03-07 09:41:44'),
+(338, 27, 24, 'system', 0, 'Please reply Yes to book a driver or No to cancel.', 'text', 'sent', NULL, '2026-03-07 09:41:44', '2026-03-07 09:41:44'),
+(339, 27, 24, 'customer', 11, 'The cost for your ride is Bs {{price}}. Would you like me to assign a driver?', 'text', 'sent', NULL, '2026-03-07 09:41:50', '2026-03-07 09:41:50'),
+(340, 27, 24, 'system', 0, 'Please reply Yes to book a driver or No to cancel.', 'text', 'sent', NULL, '2026-03-07 09:41:50', '2026-03-07 09:41:50'),
+(341, 27, 24, 'customer', 11, 'Yes', 'text', 'sent', NULL, '2026-03-07 09:41:58', '2026-03-07 09:41:58'),
+(342, 27, 24, 'system', 0, 'Would you like to send any instructions to the driver? (Type instructions or \'No\')', 'text', 'sent', NULL, '2026-03-07 09:41:58', '2026-03-07 09:41:58'),
+(343, 27, 24, 'customer', 11, 'Do you have any special instructions for the driver?', 'text', 'sent', NULL, '2026-03-07 09:42:03', '2026-03-07 09:42:03'),
+(344, 27, 24, 'system', 0, 'Searching for a driver... Please hold on a moment. 🚗', 'text', 'sent', NULL, '2026-03-07 09:42:04', '2026-03-07 09:42:04'),
+(345, 28, NULL, 'customer', 11, 'No', 'text', 'sent', NULL, '2026-03-07 09:42:44', '2026-03-07 09:42:44'),
+(346, 28, NULL, 'system', 0, 'Do you need Taxi 🚗 or Delivery 🚚?', 'text', 'sent', NULL, '2026-03-07 09:42:44', '2026-03-07 09:42:44'),
+(347, 28, NULL, 'customer', 11, 'I will now search for a driver. Please hold on for a moment.', 'text', 'sent', NULL, '2026-03-07 09:42:50', '2026-03-07 09:42:50'),
+(348, 28, NULL, 'system', 0, 'Please choose: Taxi 🚗 or Delivery 🚚?', 'text', 'sent', NULL, '2026-03-07 09:42:50', '2026-03-07 09:42:50'),
+(349, 28, NULL, 'customer', 11, 'Okay', 'text', 'sent', NULL, '2026-03-07 09:42:56', '2026-03-07 09:42:56'),
+(350, 28, NULL, 'system', 0, 'Please choose: Taxi 🚗 or Delivery 🚚?', 'text', 'sent', NULL, '2026-03-07 09:42:56', '2026-03-07 09:42:56'),
+(351, 28, NULL, 'customer', 11, 'Your driver has left. I will send you the driver\'s information shortly.', 'text', 'sent', NULL, '2026-03-07 09:43:02', '2026-03-07 09:43:02'),
+(352, 28, NULL, 'system', 0, 'Please choose: Taxi 🚗 or Delivery 🚚?', 'text', 'sent', NULL, '2026-03-07 09:43:02', '2026-03-07 09:43:02'),
+(353, 28, NULL, 'customer', 11, 'Alright', 'text', 'sent', NULL, '2026-03-07 09:43:15', '2026-03-07 09:43:15'),
+(354, 28, NULL, 'system', 0, 'Please choose: Taxi 🚗 or Delivery 🚚?', 'text', 'sent', NULL, '2026-03-07 09:43:15', '2026-03-07 09:43:15'),
+(355, 28, NULL, 'customer', 11, 'Here is your driver\'s information:  \n👤 Name: {{driver_name}}  \n🚗 Vehicle: {{vehicle_details}}  \n\nYour driver is on the way!', 'text', 'sent', NULL, '2026-03-07 09:43:21', '2026-03-07 09:43:21'),
+(356, 28, NULL, 'system', 0, 'Please choose: Taxi 🚗 or Delivery 🚚?', 'text', 'sent', NULL, '2026-03-07 09:43:21', '2026-03-07 09:43:21'),
+(357, 28, NULL, 'customer', 11, 'Okay, thanks', 'text', 'sent', NULL, '2026-03-07 09:43:59', '2026-03-07 09:43:59'),
+(358, 28, NULL, 'system', 0, 'Please choose: Taxi 🚗 or Delivery 🚚?', 'text', 'sent', NULL, '2026-03-07 09:43:59', '2026-03-07 09:43:59'),
+(359, 28, NULL, 'customer', 11, 'You\'re welcome! 🚗 You will receive trip status updates as you go.', 'text', 'sent', NULL, '2026-03-07 09:44:04', '2026-03-07 09:44:04'),
+(360, 28, NULL, 'system', 0, 'Please choose: Taxi 🚗 or Delivery 🚚?', 'text', 'sent', NULL, '2026-03-07 09:44:04', '2026-03-07 09:44:04'),
+(361, 28, NULL, 'customer', 11, 'Hi', 'text', 'sent', NULL, '2026-03-07 09:55:06', '2026-03-07 09:55:06'),
+(362, 28, NULL, 'system', 0, 'Please choose: Taxi 🚗 or Delivery 🚚?', 'text', 'sent', NULL, '2026-03-07 09:55:06', '2026-03-07 09:55:06'),
+(363, 28, NULL, 'customer', 11, 'Yes I need a taxi', 'text', 'sent', NULL, '2026-03-07 09:55:25', '2026-03-07 09:55:25'),
+(364, 28, 25, 'system', 0, 'Perfect! Where should we pick you up? 📍', 'text', 'sent', NULL, '2026-03-07 09:55:25', '2026-03-07 09:55:25'),
+(365, 28, 25, 'customer', 11, 'https://maps.app.goo.gl/X4hik8p74Wecdt4b6', 'text', 'sent', NULL, '2026-03-07 09:55:47', '2026-03-07 09:55:47'),
+(366, 28, 25, 'system', 0, 'Great! Where are we going? 😄', 'text', 'sent', NULL, '2026-03-07 09:55:47', '2026-03-07 09:55:47'),
+(367, 28, 25, 'customer', 11, 'https://maps.app.goo.gl/6Xm7zbTyvhj5T8qu5', 'text', 'sent', NULL, '2026-03-07 09:55:58', '2026-03-07 09:55:58'),
+(368, 28, 25, 'system', 0, 'The service costs Bs 30. Would you like us to assign a driver?', 'text', 'sent', NULL, '2026-03-07 09:56:00', '2026-03-07 09:56:00'),
+(369, 28, 25, 'customer', 11, 'Yes', 'text', 'sent', NULL, '2026-03-07 09:56:09', '2026-03-07 09:56:09'),
+(370, 28, 25, 'system', 0, 'Would you like to send any instructions to the driver? (Type instructions or \'No\')', 'text', 'sent', NULL, '2026-03-07 09:56:09', '2026-03-07 09:56:09'),
+(371, 28, 25, 'customer', 11, 'Yes we are 3 persons', 'text', 'sent', NULL, '2026-03-07 09:56:35', '2026-03-07 09:56:35'),
+(372, 28, 25, 'system', 0, 'Searching for a driver... Please hold on a moment. 🚗', 'text', 'sent', NULL, '2026-03-07 09:56:37', '2026-03-07 09:56:37'),
+(373, 29, NULL, 'customer', 11, 'Alright', 'text', 'sent', NULL, '2026-03-07 09:56:56', '2026-03-07 09:56:56'),
+(374, 29, NULL, 'system', 0, 'Do you need Taxi 🚗 or Delivery 🚚?', 'text', 'sent', NULL, '2026-03-07 09:56:56', '2026-03-07 09:56:56'),
+(375, 29, NULL, 'customer', 11, 'Ok', 'text', 'sent', NULL, '2026-03-07 09:57:14', '2026-03-07 09:57:14'),
+(376, 29, NULL, 'system', 0, 'Please choose: Taxi 🚗 or Delivery 🚚?', 'text', 'sent', NULL, '2026-03-07 09:57:14', '2026-03-07 09:57:14'),
+(393, 2, NULL, 'customer', 11, 'Hi', 'text', 'sent', NULL, '2026-03-07 10:07:14', '2026-03-07 10:07:14'),
+(394, 2, NULL, 'system', 0, 'Do you need Taxi 🚗 or Delivery 🚚?', 'text', 'sent', NULL, '2026-03-07 10:07:14', '2026-03-07 10:07:14'),
+(395, 2, NULL, 'customer', 11, 'Yes I need a taxi', 'text', 'sent', NULL, '2026-03-07 10:07:40', '2026-03-07 10:07:40'),
+(396, 2, 27, 'system', 0, 'Perfect! Where should we pick you up? 📍', 'text', 'sent', NULL, '2026-03-07 10:07:40', '2026-03-07 10:07:40'),
+(397, 2, 27, 'customer', 11, 'https://maps.app.goo.gl/X4hik8p74Wecdt4b6', 'text', 'sent', NULL, '2026-03-07 10:07:57', '2026-03-07 10:07:57'),
+(398, 2, 27, 'system', 0, 'Great! Where are we going? 😄', 'text', 'sent', NULL, '2026-03-07 10:07:57', '2026-03-07 10:07:57'),
+(399, 2, 27, 'customer', 11, 'https://maps.app.goo.gl/6Xm7zbTyvhj5T8qu5', 'text', 'sent', NULL, '2026-03-07 10:08:09', '2026-03-07 10:08:09'),
+(400, 2, 27, 'system', 0, 'The service costs Bs 30. Would you like us to assign a driver?', 'text', 'sent', NULL, '2026-03-07 10:08:12', '2026-03-07 10:08:12'),
+(401, 2, 27, 'customer', 11, 'Yes', 'text', 'sent', NULL, '2026-03-07 10:08:24', '2026-03-07 10:08:24'),
+(402, 2, 27, 'system', 0, 'Would you like to send any instructions to the driver? (Type instructions or \'No\')', 'text', 'sent', NULL, '2026-03-07 10:08:24', '2026-03-07 10:08:24'),
+(403, 2, 27, 'customer', 11, 'No', 'text', 'sent', NULL, '2026-03-07 10:08:42', '2026-03-07 10:08:42'),
+(404, 2, 27, 'system', 0, 'Searching for a driver... Please hold on a moment. 🚗', 'text', 'sent', NULL, '2026-03-07 10:08:45', '2026-03-07 10:08:45'),
+(405, 2, 27, 'customer', 11, 'Alright', 'text', 'sent', NULL, '2026-03-07 10:09:15', '2026-03-07 10:09:15'),
+(420, 2, NULL, 'customer', 11, 'Hi', 'text', 'sent', NULL, '2026-03-07 11:11:58', '2026-03-07 11:11:58'),
+(421, 2, NULL, 'system', 0, 'Do you need Taxi 🚗 or Delivery 🚚?', 'text', 'sent', NULL, '2026-03-07 11:11:58', '2026-03-07 11:11:58'),
+(422, 2, NULL, 'customer', 11, 'Yes I need a taxi', 'text', 'sent', NULL, '2026-03-07 11:12:07', '2026-03-07 11:12:07'),
+(423, 2, 2, 'system', 0, 'Perfect! Where should we pick you up? 📍', 'text', 'sent', NULL, '2026-03-07 11:12:07', '2026-03-07 11:12:07'),
+(424, 2, 2, 'customer', 11, 'https://maps.app.goo.gl/o1XdWsfnGb7GQhBEA', 'text', 'sent', NULL, '2026-03-07 11:12:21', '2026-03-07 11:12:21'),
+(425, 2, 2, 'system', 0, 'Great! Where are we going? 😄', 'text', 'sent', NULL, '2026-03-07 11:12:21', '2026-03-07 11:12:21'),
+(426, 2, 2, 'customer', 11, 'https://maps.app.goo.gl/q38vP3DkzFcwU7Y37', 'text', 'sent', NULL, '2026-03-07 11:12:39', '2026-03-07 11:12:39'),
+(427, 2, 2, 'system', 0, 'The service costs Bs 30. Would you like us to assign a driver?', 'text', 'sent', NULL, '2026-03-07 11:12:42', '2026-03-07 11:12:42'),
+(428, 2, 2, 'customer', 11, 'Yes', 'text', 'sent', NULL, '2026-03-07 11:12:51', '2026-03-07 11:12:51'),
+(429, 2, 2, 'system', 0, 'Would you like to send any instructions to the driver? (Type instructions or \'No\')', 'text', 'sent', NULL, '2026-03-07 11:12:51', '2026-03-07 11:12:51'),
+(430, 2, 2, 'customer', 11, 'No', 'text', 'sent', NULL, '2026-03-07 11:13:04', '2026-03-07 11:13:04'),
+(431, 2, 2, 'system', 0, 'Searching for a driver... Please hold on a moment. 🚗', 'text', 'sent', NULL, '2026-03-07 11:13:06', '2026-03-07 11:13:06'),
+(432, 2, 2, 'customer', 11, 'Alright', 'text', 'sent', NULL, '2026-03-07 11:13:48', '2026-03-07 11:13:48'),
+(433, 2, 2, 'customer', 11, 'Ok', 'text', 'sent', NULL, '2026-03-07 11:19:31', '2026-03-07 11:19:31'),
+(434, 2, 2, 'customer', 11, 'Hi', 'text', 'sent', NULL, '2026-03-07 11:20:42', '2026-03-07 11:20:42'),
+(435, 2, 2, 'customer', 11, 'Hello! Do you need Taxi 🚗 or Delivery 🚚?', 'text', 'sent', NULL, '2026-03-07 11:20:48', '2026-03-07 11:20:48'),
+(436, 2, 2, 'customer', 11, 'Yes I need a taxi', 'text', 'sent', NULL, '2026-03-07 11:20:56', '2026-03-07 11:20:56'),
+(437, 2, 2, 'customer', 11, 'Please share your pickup location (Google Maps link OR WhatsApp shared location).', 'text', 'sent', NULL, '2026-03-07 11:21:01', '2026-03-07 11:21:01'),
+(438, 2, 2, 'customer', 11, 'https://maps.app.goo.gl/q38vP3DkzFcwU7Y37', 'text', 'sent', NULL, '2026-03-07 11:21:27', '2026-03-07 11:21:27'),
+(439, 2, 2, 'customer', 11, 'Thank you for sharing your location. It has been received. Now, please share your destination (Google Maps link OR WhatsApp shared location).', 'text', 'sent', NULL, '2026-03-07 11:21:33', '2026-03-07 11:21:33'),
+(440, 2, 2, 'customer', 11, 'https://maps.app.goo.gl/o1XdWsfnGb7GQhBEA', 'text', 'sent', NULL, '2026-03-07 11:27:19', '2026-03-07 11:27:19'),
+(441, 2, 2, 'customer', 11, 'Okay', 'text', 'sent', NULL, '2026-03-07 11:27:39', '2026-03-07 11:27:39'),
+(442, 3, NULL, 'customer', 11, 'Yes', 'text', 'sent', NULL, '2026-03-07 11:30:53', '2026-03-07 11:30:53'),
+(443, 3, NULL, 'system', 0, 'Do you need Taxi 🚗 or Delivery 🚚?', 'text', 'sent', NULL, '2026-03-07 11:30:53', '2026-03-07 11:30:53'),
+(444, 3, NULL, 'customer', 11, 'No', 'text', 'sent', NULL, '2026-03-07 11:31:05', '2026-03-07 11:31:05'),
+(445, 3, NULL, 'system', 0, 'Please choose: Taxi 🚗 or Delivery 🚚?', 'text', 'sent', NULL, '2026-03-07 11:31:05', '2026-03-07 11:31:05'),
+(446, 3, NULL, 'customer', 11, 'Okay', 'text', 'sent', NULL, '2026-03-07 11:31:14', '2026-03-07 11:31:14'),
+(447, 3, NULL, 'system', 0, 'Please choose: Taxi 🚗 or Delivery 🚚?', 'text', 'sent', NULL, '2026-03-07 11:31:14', '2026-03-07 11:31:14'),
+(448, 3, NULL, 'customer', 11, 'Okay, thanks', 'text', 'sent', NULL, '2026-03-07 11:31:23', '2026-03-07 11:31:23'),
+(449, 3, NULL, 'system', 0, 'Please choose: Taxi 🚗 or Delivery 🚚?', 'text', 'sent', NULL, '2026-03-07 11:31:23', '2026-03-07 11:31:23'),
+(450, 3, NULL, 'customer', 11, 'Hi', 'text', 'sent', NULL, '2026-03-18 05:49:16', '2026-03-18 05:49:16'),
+(451, 3, NULL, 'system', 0, 'Hello! Do you need Taxi 🚗 or Delivery 🚚?', 'text', 'sent', NULL, '2026-03-18 05:49:20', '2026-03-18 05:49:20'),
+(452, 3, NULL, 'system', 0, 'Hello! Do you need Taxi 🚗 or Delivery 🚚?', 'text', 'sent', NULL, '2026-03-18 05:49:20', '2026-03-18 05:49:20'),
+(453, 3, NULL, 'customer', 11, 'Hi', 'text', 'sent', NULL, '2026-03-18 05:51:41', '2026-03-18 05:51:41'),
+(454, 3, NULL, 'system', 0, 'Hello! Do you need Taxi 🚗 or Delivery 🚚?', 'text', 'sent', NULL, '2026-03-18 05:51:43', '2026-03-18 05:51:43'),
+(455, 3, NULL, 'system', 0, 'Hello! Do you need Taxi 🚗 or Delivery 🚚?', 'text', 'sent', NULL, '2026-03-18 05:51:43', '2026-03-18 05:51:43'),
+(456, 3, NULL, 'customer', 11, 'Hi', 'text', 'sent', NULL, '2026-03-18 05:58:15', '2026-03-18 05:58:15'),
+(457, 3, NULL, 'system', 0, 'Hello! Do you need Taxi 🚗 or Delivery 🚚?', 'text', 'sent', NULL, '2026-03-18 05:58:18', '2026-03-18 05:58:18'),
+(458, 3, NULL, 'system', 0, 'Hello! Do you need Taxi 🚗 or Delivery 🚚?', 'text', 'sent', NULL, '2026-03-18 05:58:18', '2026-03-18 05:58:18'),
+(459, 3, NULL, 'customer', 11, 'Yes I need a taxi', 'text', 'sent', NULL, '2026-03-18 05:58:41', '2026-03-18 05:58:41'),
+(460, 3, 3, 'system', 0, 'Perfect! Where should we pick you up? 📍', 'text', 'sent', NULL, '2026-03-18 05:58:44', '2026-03-18 05:58:44'),
+(461, 3, 3, 'system', 0, 'Perfect! Where should we pick you up? 📍', 'text', 'sent', NULL, '2026-03-18 05:58:44', '2026-03-18 05:58:44'),
+(462, 3, 3, 'customer', 11, '#ATTACHMENT:location#Shanti Furniture and Electronics#21.31457867#76.2236937', 'text', 'sent', NULL, '2026-03-18 05:59:02', '2026-03-18 05:59:02'),
+(463, 3, 3, 'system', 0, 'Great! Where are we going? 😄', 'text', 'sent', NULL, '2026-03-18 05:59:04', '2026-03-18 05:59:04'),
+(464, 3, 3, 'system', 0, 'Great! Where are we going? 😄', 'text', 'sent', NULL, '2026-03-18 05:59:04', '2026-03-18 05:59:04'),
+(465, 3, 3, 'customer', 11, '#ATTACHMENT:location#Takliwala Glass House#21.31507389#76.22400741', 'text', 'sent', NULL, '2026-03-18 05:59:22', '2026-03-18 05:59:22'),
+(466, 3, 3, 'system', 0, 'Got it! Just to confirm, you\'re going from Shanti Furniture and Electronics to Takliwala Glass House. Would you like to send any instructions to the driver?', 'text', 'sent', NULL, '2026-03-18 05:59:26', '2026-03-18 05:59:26'),
+(467, 3, 3, 'system', 0, 'Got it! Just to confirm, you\'re going from Shanti Furniture and Electronics to Takliwala Glass House. Would you like to send any instructions to the driver?', 'text', 'sent', NULL, '2026-03-18 05:59:26', '2026-03-18 05:59:26'),
+(468, 3, 3, 'customer', 11, 'Yes', 'text', 'sent', NULL, '2026-03-19 11:16:31', '2026-03-19 11:16:31'),
+(469, 3, 3, 'system', 0, 'Please provide the instructions you\'d like to send to the driver.', 'text', 'sent', NULL, '2026-03-19 11:16:36', '2026-03-19 11:16:36'),
+(470, 3, 3, 'system', 0, 'Please provide the instructions you\'d like to send to the driver.', 'text', 'sent', NULL, '2026-03-19 11:16:36', '2026-03-19 11:16:36'),
+(471, 3, 3, 'customer', 11, 'Yes please', 'text', 'sent', NULL, '2026-03-19 11:27:12', '2026-03-19 11:27:12'),
+(472, 3, 3, 'system', 0, 'Please provide the instructions you\'d like to send to the driver.', 'text', 'sent', NULL, '2026-03-19 11:27:14', '2026-03-19 11:27:14'),
+(473, 3, 3, 'system', 0, 'Please provide the instructions you\'d like to send to the driver.', 'text', 'sent', NULL, '2026-03-19 11:27:14', '2026-03-19 11:27:14'),
+(474, 3, 3, 'customer', 11, 'No I don\'t have any instructions', 'text', 'sent', NULL, '2026-03-19 11:27:58', '2026-03-19 11:27:58'),
+(475, 3, 3, 'system', 0, 'No problem! The price is Bs. Would you like to book the taxi? ✅', 'text', 'sent', NULL, '2026-03-19 11:28:02', '2026-03-19 11:28:02'),
+(476, 3, 3, 'system', 0, 'No problem! The price is Bs. Would you like to book the taxi? ✅', 'text', 'sent', NULL, '2026-03-19 11:28:02', '2026-03-19 11:28:02'),
+(477, 3, 3, 'customer', 11, 'Yes sure', 'text', 'sent', NULL, '2026-03-19 11:28:19', '2026-03-19 11:28:19'),
+(478, 3, 3, 'system', 0, 'Great! Your taxi is booked. Safe travels! 🚗', 'text', 'sent', NULL, '2026-03-19 11:28:21', '2026-03-19 11:28:21'),
+(479, 3, 3, 'system', 0, 'Great! Your taxi is booked. Safe travels! 🚗', 'text', 'sent', NULL, '2026-03-19 11:28:21', '2026-03-19 11:28:21'),
+(480, 3, 3, 'customer', 11, 'Yes, please!', 'text', 'sent', NULL, '2026-03-19 11:51:15', '2026-03-19 11:51:15'),
+(481, 3, 4, 'system', 0, 'Perfect! Where should we pick you up? 📍', 'text', 'sent', NULL, '2026-03-19 11:51:17', '2026-03-19 11:51:17'),
+(482, 3, 4, 'system', 0, 'Perfect! Where should we pick you up? 📍', 'text', 'sent', NULL, '2026-03-19 11:51:17', '2026-03-19 11:51:17'),
+(483, 1, NULL, 'customer', 11, 'Hi', 'text', 'sent', NULL, '2026-03-19 12:40:34', '2026-03-19 12:40:34'),
+(484, 1, NULL, 'system', 0, 'Hello! Do you need Taxi 🚗 or Delivery 🚚?', 'text', 'sent', NULL, '2026-03-19 12:40:37', '2026-03-19 12:40:37'),
+(485, 1, NULL, 'customer', 11, 'Yes I need a taxi', 'text', 'sent', NULL, '2026-03-19 12:40:48', '2026-03-19 12:40:48'),
+(486, 1, 5, 'system', 0, 'Perfect! Where should we pick you up? 📍', 'text', 'sent', NULL, '2026-03-19 12:40:49', '2026-03-19 12:40:49'),
+(487, 1, 5, 'customer', 11, '#ATTACHMENT:location#Shanti Furniture and Electronics#21.31457867#76.2236937', 'text', 'sent', NULL, '2026-03-19 12:41:19', '2026-03-19 12:41:19'),
+(488, 1, 5, 'system', 0, 'Great! Where are we going? 😄', 'text', 'sent', NULL, '2026-03-19 12:41:20', '2026-03-19 12:41:20'),
+(489, 1, 5, 'customer', 11, '#ATTACHMENT:location#Takliwala Glass House#21.31507389#76.22400741', 'text', 'sent', NULL, '2026-03-19 12:41:28', '2026-03-19 12:41:28'),
+(490, 1, 5, 'system', 0, 'Price shown: Bs 15.39', 'text', 'sent', NULL, '2026-03-19 12:41:30', '2026-03-19 12:41:30'),
+(491, 1, 5, 'customer', 11, 'Yes', 'text', 'sent', NULL, '2026-03-19 12:41:45', '2026-03-19 12:41:45'),
+(492, 1, 5, 'system', 0, 'Excellent! Would you like to send any instructions to the driver?', 'text', 'sent', NULL, '2026-03-19 12:41:47', '2026-03-19 12:41:47'),
+(493, 1, 5, 'customer', 11, 'No', 'text', 'sent', NULL, '2026-03-19 12:41:56', '2026-03-19 12:41:56'),
+(494, 1, 5, 'system', 0, 'Your taxi is booked! 🚗', 'text', 'sent', NULL, '2026-03-19 12:42:00', '2026-03-19 12:42:00'),
+(495, 1, 5, 'customer', 11, 'Great', 'text', 'sent', NULL, '2026-03-19 12:42:28', '2026-03-19 12:42:28'),
+(496, 1, 5, 'system', 0, 'Your taxi is booked! 🚗', 'text', 'sent', NULL, '2026-03-19 12:42:31', '2026-03-19 12:42:31'),
+(497, 2, NULL, 'customer', 14, 'Hola', 'text', 'sent', NULL, '2026-03-19 13:59:04', '2026-03-19 13:59:04'),
+(498, 2, NULL, 'system', 0, 'Perfect! I\'m ready to book your taxi. 😊 Would you like to send any instructions to the driver?', 'text', 'sent', NULL, '2026-03-19 13:59:08', '2026-03-19 13:59:08'),
+(499, 2, NULL, 'customer', 14, 'No', 'text', 'sent', NULL, '2026-03-19 13:59:20', '2026-03-19 13:59:20'),
+(500, 2, NULL, 'system', 0, 'Great! Your taxi is booked. Safe travels! 🚗', 'text', 'sent', NULL, '2026-03-19 13:59:23', '2026-03-19 13:59:23'),
+(501, 2, NULL, 'customer', 14, '?', 'text', 'sent', NULL, '2026-03-19 13:59:39', '2026-03-19 13:59:39'),
+(502, 2, NULL, 'system', 0, 'Lo siento, parece que hubo un malentendido. ¿Necesitas algo más o quieres confirmar la reserva?', 'text', 'sent', NULL, '2026-03-19 13:59:41', '2026-03-19 13:59:41'),
+(503, 2, NULL, 'customer', 14, 'cual reserva?', 'text', 'sent', NULL, '2026-03-19 14:00:46', '2026-03-19 14:00:46'),
+(504, 2, NULL, 'system', 0, 'Parece que no se ha confirmado la reserva. ¿Te gustaría reservar un taxi ahora?', 'text', 'sent', NULL, '2026-03-19 14:00:48', '2026-03-19 14:00:48'),
+(505, 2, NULL, 'customer', 14, 'si', 'text', 'sent', NULL, '2026-03-19 14:01:00', '2026-03-19 14:01:00'),
+(506, 2, 6, 'system', 0, '¡Excelente! ¿Dónde te gustaría que te recojan? 📍', 'text', 'sent', NULL, '2026-03-19 14:01:06', '2026-03-19 14:01:06'),
+(507, 2, 6, 'customer', 14, '#ATTACHMENT:location#Shared location#-17.8044386#-63.1567916', 'text', 'sent', NULL, '2026-03-19 14:01:31', '2026-03-19 14:01:31'),
+(508, 2, 6, 'system', 0, '¡Genial! ¿A dónde vamos? 😄', 'text', 'sent', NULL, '2026-03-19 14:01:33', '2026-03-19 14:01:33'),
+(509, 2, 6, 'customer', 14, '#ATTACHMENT:location#Torre Barcelona#-17.80414296#-63.15668512', 'text', 'sent', NULL, '2026-03-19 14:02:40', '2026-03-19 14:02:40'),
+(510, 2, 6, 'system', 0, 'Price shown: Bs 15.2', 'text', 'sent', NULL, '2026-03-19 14:02:41', '2026-03-19 14:02:41'),
+(511, 1, 5, 'customer', 11, 'Hola', 'text', 'sent', NULL, '2026-03-20 05:55:20', '2026-03-20 05:55:20'),
+(512, 1, 5, 'system', 0, '¡Hola! ¿Necesitas un Taxi 🚗 o Delivery 🚚?', 'text', 'sent', NULL, '2026-03-20 05:55:23', '2026-03-20 05:55:23'),
+(513, 1, 5, 'customer', 11, 'Hola', 'text', 'sent', NULL, '2026-03-20 06:30:01', '2026-03-20 06:30:01'),
+(514, 1, 5, 'system', 0, '¡Hola! ¿Necesitas un Taxi 🚗 o Delivery 🚚?', 'text', 'sent', NULL, '2026-03-20 06:30:04', '2026-03-20 06:30:04'),
+(515, 1, 5, 'customer', 11, 'Yes I need a taxi', 'text', 'sent', NULL, '2026-03-20 06:30:22', '2026-03-20 06:30:22'),
+(516, 1, 5, 'system', 0, 'Perfect! Where should we pick you up? 📍', 'text', 'sent', NULL, '2026-03-20 06:30:24', '2026-03-20 06:30:24'),
+(517, 2, 6, 'customer', 14, 'Si', 'text', 'sent', NULL, '2026-03-20 07:38:59', '2026-03-20 07:38:59'),
+(518, 2, 6, 'system', 0, '¡Excelente! ¿Te gustaría enviar alguna instrucción al conductor?', 'text', 'sent', NULL, '2026-03-20 07:39:02', '2026-03-20 07:39:02'),
+(519, 2, 6, 'customer', 14, 'No', 'text', 'sent', NULL, '2026-03-20 09:37:15', '2026-03-20 09:37:15'),
+(520, 2, 6, 'system', 0, 'Tu reserva está confirmada. 🚗', 'text', 'sent', NULL, '2026-03-20 09:37:18', '2026-03-20 09:37:18'),
+(521, 1, NULL, 'customer', 14, 'Hola', 'text', 'sent', NULL, '2026-03-20 10:49:16', '2026-03-20 10:49:16'),
+(522, 1, NULL, 'system', 0, '¡Hola! ¿Necesitas un Taxi 🚗 o Delivery 🚚?', 'text', 'sent', NULL, '2026-03-20 10:49:18', '2026-03-20 10:49:18'),
+(523, 1, NULL, 'customer', 14, 'delivery', 'text', 'sent', NULL, '2026-03-20 10:49:27', '2026-03-20 10:49:27'),
+(524, 1, NULL, 'customer', 14, 'delivery', 'text', 'sent', NULL, '2026-03-20 10:49:31', '2026-03-20 10:49:31'),
+(525, 1, NULL, 'customer', 14, 'delivery', 'text', 'sent', NULL, '2026-03-20 10:49:33', '2026-03-20 10:49:33'),
+(526, 1, NULL, 'customer', 14, 'delivery', 'text', 'sent', NULL, '2026-03-20 10:49:38', '2026-03-20 10:49:38'),
+(527, 1, NULL, 'customer', 14, 'delivery', 'text', 'sent', NULL, '2026-03-20 10:50:03', '2026-03-20 10:50:03'),
+(528, 1, NULL, 'customer', 14, 'delivery', 'text', 'sent', NULL, '2026-03-20 10:54:27', '2026-03-20 10:54:27'),
+(529, 2, NULL, 'customer', 11, 'Hi', 'text', 'sent', NULL, '2026-03-20 10:57:31', '2026-03-20 10:57:31'),
+(530, 2, NULL, 'system', 0, 'Hello! Do you need Taxi 🚗 or Delivery 🚚?', 'text', 'sent', NULL, '2026-03-20 10:57:33', '2026-03-20 10:57:33'),
+(531, 2, NULL, 'customer', 11, 'Delivery', 'text', 'sent', NULL, '2026-03-20 10:58:56', '2026-03-20 10:58:56'),
+(532, 2, NULL, 'customer', 11, 'Delivery', 'text', 'sent', NULL, '2026-03-20 10:58:59', '2026-03-20 10:58:59'),
+(533, 2, NULL, 'customer', 11, 'Delivery', 'text', 'sent', NULL, '2026-03-20 10:59:03', '2026-03-20 10:59:03'),
+(534, 2, NULL, 'customer', 11, 'Delivery', 'text', 'sent', NULL, '2026-03-20 10:59:06', '2026-03-20 10:59:06'),
+(535, 2, NULL, 'customer', 11, 'Delivery', 'text', 'sent', NULL, '2026-03-20 10:59:14', '2026-03-20 10:59:14'),
+(536, 2, NULL, 'customer', 11, 'delivery', 'text', 'sent', NULL, '2026-03-20 10:59:42', '2026-03-20 10:59:42'),
+(537, 2, NULL, 'customer', 11, 'delivery', 'text', 'sent', NULL, '2026-03-20 10:59:45', '2026-03-20 10:59:45'),
+(538, 2, NULL, 'customer', 11, 'delivery', 'text', 'sent', NULL, '2026-03-20 10:59:49', '2026-03-20 10:59:49'),
+(539, 2, NULL, 'customer', 11, 'delivery', 'text', 'sent', NULL, '2026-03-20 10:59:53', '2026-03-20 10:59:53'),
+(540, 2, NULL, 'customer', 11, 'Delivery', 'text', 'sent', NULL, '2026-03-20 10:59:55', '2026-03-20 10:59:55'),
+(541, 2, NULL, 'customer', 11, 'delivery', 'text', 'sent', NULL, '2026-03-20 10:59:59', '2026-03-20 10:59:59'),
+(542, 2, NULL, 'customer', 11, 'delivery', 'text', 'sent', NULL, '2026-03-20 11:01:11', '2026-03-20 11:01:11'),
+(543, 2, 18, 'system', 0, 'Great choice! Where should we pick up your delivery from? 📍', 'text', 'sent', NULL, '2026-03-20 11:01:13', '2026-03-20 11:01:13'),
+(544, 2, 18, 'customer', 11, 'delivery', 'text', 'sent', NULL, '2026-03-20 11:02:19', '2026-03-20 11:02:19'),
+(545, 2, 18, 'system', 0, 'Please provide the pickup location for your delivery. You can share a Google Maps link or your current location. 📍', 'text', 'sent', NULL, '2026-03-20 11:02:23', '2026-03-20 11:02:23'),
+(546, 2, 18, 'customer', 11, '#ATTACHMENT:location#Shanti Furniture and Electronics#21.31457867#76.2236937', 'text', 'sent', NULL, '2026-03-20 11:03:11', '2026-03-20 11:03:11'),
+(547, 2, 18, 'system', 0, 'Perfect! Where should we deliver it to? 😄', 'text', 'sent', NULL, '2026-03-20 11:03:13', '2026-03-20 11:03:13'),
+(548, 2, 18, 'customer', 11, '#ATTACHMENT:location#Takliwala Glass House#21.31507389#76.22400741', 'text', 'sent', NULL, '2026-03-20 11:03:30', '2026-03-20 11:03:30'),
+(549, 2, 18, 'system', 0, 'Price shown: Bs 2', 'text', 'sent', NULL, '2026-03-20 11:03:31', '2026-03-20 11:03:31'),
+(550, 2, 18, 'customer', 11, 'Yes', 'text', 'sent', NULL, '2026-03-20 11:05:40', '2026-03-20 11:05:40'),
+(551, 2, 18, 'system', 0, 'Excellent! Would you like to send any instructions to the driver?', 'text', 'sent', NULL, '2026-03-20 11:05:42', '2026-03-20 11:05:42'),
+(552, 1, NULL, 'customer', 14, 'Hola', 'text', 'sent', NULL, '2026-03-20 11:05:54', '2026-03-20 11:05:54'),
+(553, 1, NULL, 'system', 0, '¡Hola! ¿Necesitas Taxi 🚗 o Delivery 🚚?', 'text', 'sent', NULL, '2026-03-20 11:05:56', '2026-03-20 11:05:56'),
+(554, 1, NULL, 'customer', 14, 'Delivery', 'text', 'sent', NULL, '2026-03-20 11:06:03', '2026-03-20 11:06:03'),
+(555, 1, 19, 'system', 0, '¡Perfecto! ¿Dónde te recogemos? 📍', 'text', 'sent', NULL, '2026-03-20 11:06:05', '2026-03-20 11:06:05'),
+(556, 2, 18, 'customer', 11, 'Yes it\'s refrigerator', 'text', 'sent', NULL, '2026-03-20 11:06:06', '2026-03-20 11:06:06'),
+(557, 2, 18, 'system', 0, 'Your delivery is confirmed! A refrigerator will be picked up from Shanti Furniture and Electronics and delivered to Takliwala Glass House. 🚚', 'text', 'sent', NULL, '2026-03-20 11:06:10', '2026-03-20 11:06:10'),
+(558, 1, 19, 'customer', 14, 'Cuarto anillo radial 10', 'text', 'sent', NULL, '2026-03-20 11:06:20', '2026-03-20 11:06:20'),
+(559, 1, 19, 'system', 0, '¡Excelente! ¿A dónde vamos? 😄', 'text', 'sent', NULL, '2026-03-20 11:06:23', '2026-03-20 11:06:23'),
+(560, 1, 19, 'customer', 14, 'Las brisas', 'text', 'sent', NULL, '2026-03-20 11:06:40', '2026-03-20 11:06:40'),
+(561, 1, 19, 'system', 0, '¡Genial! Déjame calcular el costo para ti. Un momento por favor.', 'text', 'sent', NULL, '2026-03-20 11:06:43', '2026-03-20 11:06:43'),
+(562, 2, 18, 'customer', 11, 'Delivery', 'text', 'sent', NULL, '2026-03-20 11:54:35', '2026-03-20 11:54:35'),
+(563, 2, 18, 'system', 0, 'Your delivery is confirmed! A refrigerator will be picked up from Shanti Furniture and Electronics and delivered to Takliwala Glass House. 🚚', 'text', 'sent', NULL, '2026-03-20 11:54:40', '2026-03-20 11:54:40'),
+(564, 2, 18, 'customer', 11, 'Thank you', 'text', 'sent', NULL, '2026-03-20 21:43:59', '2026-03-20 21:43:59'),
+(565, 2, 18, 'system', 0, 'You\'re welcome! If you need anything else, feel free to ask. 😊', 'text', 'sent', NULL, '2026-03-20 21:44:02', '2026-03-20 21:44:02'),
+(566, 1, 19, 'customer', 14, '?', 'text', 'sent', NULL, '2026-03-20 23:14:45', '2026-03-20 23:14:45'),
+(567, 1, 19, 'system', 0, '¿Puedes por favor enviar un link de Google Maps o compartir la ubicación de \'Las Brisas\'? Así puedo ayudarte mejor. 📍', 'text', 'sent', NULL, '2026-03-20 23:14:48', '2026-03-20 23:14:48'),
+(568, 3, NULL, 'customer', 11, 'Hi', 'text', 'sent', NULL, '2026-03-22 18:10:41', '2026-03-22 18:10:41'),
+(569, 3, NULL, 'system', 0, 'Hello! Welcome to Delivery Avaroa 🚚\n\nWhere should we pick up your package? 📍', 'text', 'sent', NULL, '2026-03-22 18:10:44', '2026-03-22 18:10:44'),
+(570, 3, NULL, 'customer', 11, '#ATTACHMENT:location#Shanti Furniture and Electronics#21.31457867#76.2236937', 'text', 'sent', NULL, '2026-03-22 18:11:04', '2026-03-22 18:11:04'),
+(571, 3, 20, 'system', 0, 'Great! Where should we deliver your package? 📦', 'text', 'sent', NULL, '2026-03-22 18:11:07', '2026-03-22 18:11:07'),
+(572, 3, 20, 'customer', 11, '#ATTACHMENT:location#Takliwala Glass House#21.31507389#76.22400741', 'text', 'sent', NULL, '2026-03-22 18:11:34', '2026-03-22 18:11:34'),
+(573, 3, 20, 'system', 0, 'Price shown: Bs 2', 'text', 'sent', NULL, '2026-03-22 18:11:35', '2026-03-22 18:11:35'),
+(574, 3, 20, 'customer', 11, 'Yes', 'text', 'sent', NULL, '2026-03-22 18:11:59', '2026-03-22 18:11:59'),
+(575, 3, 20, 'system', 0, 'Excellent! Would you like to send any instructions to the courier?', 'text', 'sent', NULL, '2026-03-22 18:12:01', '2026-03-22 18:12:01'),
+(576, 3, 20, 'customer', 11, 'Yes, please! It\' refrigerator', 'text', 'sent', NULL, '2026-03-22 18:12:19', '2026-03-22 18:12:19'),
+(577, 3, 20, 'system', 0, 'Got it! Your package is a refrigerator. Let me confirm your booking now.', 'text', 'sent', NULL, '2026-03-22 18:12:22', '2026-03-22 18:12:22'),
+(578, 3, 20, 'customer', 11, 'Alright', 'text', 'sent', NULL, '2026-03-22 18:12:52', '2026-03-22 18:12:52'),
+(579, 3, 20, 'system', 0, 'Your booking has been confirmed! 🚚 The courier will handle your refrigerator with care. If you need anything else, just let me know!', 'text', 'sent', NULL, '2026-03-22 18:12:54', '2026-03-22 18:12:54'),
+(580, 3, 20, 'customer', 11, 'Hi', 'text', 'sent', NULL, '2026-03-22 18:17:59', '2026-03-22 18:17:59'),
+(581, 3, 20, 'system', 0, 'Hello! Welcome to Delivery Avaroa 🚚\n\nWhere should we pick up your package? 📍', 'text', 'sent', NULL, '2026-03-22 18:18:02', '2026-03-22 18:18:02'),
+(582, 3, 20, 'customer', 11, '#ATTACHMENT:location#Shanti Furniture and Electronics#21.31457867#76.2236937', 'text', 'sent', NULL, '2026-03-22 18:18:18', '2026-03-22 18:18:18'),
+(583, 3, 20, 'system', 0, 'Great! Where should we deliver your package? 📦', 'text', 'sent', NULL, '2026-03-22 18:18:20', '2026-03-22 18:18:20'),
+(584, 3, 20, 'customer', 11, '#ATTACHMENT:location#Shaniya Std Pco#21.3148206#76.22400163', 'text', 'sent', NULL, '2026-03-22 18:18:39', '2026-03-22 18:18:39'),
+(585, 3, 20, 'system', 0, 'Perfect! Let me calculate the delivery cost. One moment please.', 'text', 'sent', NULL, '2026-03-22 18:18:42', '2026-03-22 18:18:42'),
+(586, 3, 20, 'customer', 11, 'No problem', 'text', 'sent', NULL, '2026-03-22 18:18:57', '2026-03-22 18:18:57'),
+(587, 3, 20, 'system', 0, 'Let me calculate the cost for you. One moment please.', 'text', 'sent', NULL, '2026-03-22 18:18:58', '2026-03-22 18:18:58'),
+(588, 3, 20, 'customer', 11, 'Okay', 'text', 'sent', NULL, '2026-03-22 18:19:34', '2026-03-22 18:19:34'),
+(589, 3, 20, 'system', 0, 'I appreciate your patience! Let me finalize the details for you.', 'text', 'sent', NULL, '2026-03-22 18:19:36', '2026-03-22 18:19:36'),
+(590, 3, 20, 'customer', 11, 'Great 👍', 'text', 'sent', NULL, '2026-03-22 18:19:47', '2026-03-22 18:19:47'),
+(591, 3, 20, 'system', 0, 'Excellent! Would you like to send any instructions to the courier?', 'text', 'sent', NULL, '2026-03-22 18:19:48', '2026-03-22 18:19:48'),
+(592, 3, 20, 'customer', 11, 'Yes it\'s refrigerator', 'text', 'sent', NULL, '2026-03-22 18:20:01', '2026-03-22 18:20:01'),
+(593, 3, 20, 'system', 0, 'Got it! So, you want to send a refrigerator. Just to confirm, would you like me to book the delivery with these details?', 'text', 'sent', NULL, '2026-03-22 18:20:03', '2026-03-22 18:20:03'),
+(594, 3, 20, 'customer', 11, 'Yes', 'text', 'sent', NULL, '2026-03-22 18:20:12', '2026-03-22 18:20:12'),
+(595, 3, 20, 'system', 0, 'Your delivery is confirmed! 🚚 Would you like to provide any special instructions for the courier?', 'text', 'sent', NULL, '2026-03-22 18:20:14', '2026-03-22 18:20:14'),
+(596, 3, 20, 'customer', 11, 'No', 'text', 'sent', NULL, '2026-03-22 18:20:24', '2026-03-22 18:20:24'),
+(597, 3, 20, 'system', 0, 'Your delivery is all set! The courier will be on the way shortly. 📦', 'text', 'sent', NULL, '2026-03-22 18:20:25', '2026-03-22 18:20:25'),
+(598, 4, NULL, 'customer', 11, 'Hi', 'text', 'sent', NULL, '2026-03-22 18:21:42', '2026-03-22 18:21:42'),
+(599, 4, NULL, 'system', 0, 'Hello! Welcome to Delivery Avaroa 🚚\n\nWhere should we pick up your package? 📍', 'text', 'sent', NULL, '2026-03-22 18:21:43', '2026-03-22 18:21:43'),
+(600, 4, NULL, 'customer', 11, '#ATTACHMENT:location#S-Mart Super Bazar#21.31459814#76.22332804', 'text', 'sent', NULL, '2026-03-22 18:22:12', '2026-03-22 18:22:12'),
+(601, 4, 21, 'system', 0, 'Great! Where should we deliver your package? 📦', 'text', 'sent', NULL, '2026-03-22 18:22:15', '2026-03-22 18:22:15'),
+(602, 4, 21, 'customer', 11, '#ATTACHMENT:location#Shanti Furniture and Electronics#21.31457867#76.2236937', 'text', 'sent', NULL, '2026-03-22 18:22:30', '2026-03-22 18:22:30'),
+(603, 4, 21, 'system', 0, 'Price shown: Bs 2', 'text', 'sent', NULL, '2026-03-22 18:22:31', '2026-03-22 18:22:31'),
+(604, 4, 21, 'customer', 11, 'Yes', 'text', 'sent', NULL, '2026-03-22 18:22:53', '2026-03-22 18:22:53'),
+(605, 4, 21, 'system', 0, 'Excellent! Would you like to send any instructions to the courier?', 'text', 'sent', NULL, '2026-03-22 18:22:55', '2026-03-22 18:22:55'),
+(606, 4, 21, 'customer', 11, 'No', 'text', 'sent', NULL, '2026-03-22 18:23:04', '2026-03-22 18:23:04'),
+(607, 4, 21, 'system', 0, 'Your delivery has been booked successfully! 🚚', 'text', 'sent', NULL, '2026-03-22 18:23:05', '2026-03-22 18:23:05'),
+(608, 1, 19, 'customer', 14, 'Hola', 'text', 'sent', NULL, '2026-03-23 00:39:58', '2026-03-23 00:39:58'),
+(609, 1, 19, 'system', 0, '¡Hola! ¿Dónde recogemos tu paquete? 📍', 'text', 'sent', NULL, '2026-03-23 00:40:02', '2026-03-23 00:40:02'),
+(610, 1, 19, 'customer', 14, 'Avenida radial', 'text', 'sent', NULL, '2026-03-23 00:40:23', '2026-03-23 00:40:23'),
+(611, 1, 19, 'system', 0, 'Price shown: Bs 30', 'text', 'sent', NULL, '2026-03-23 00:40:25', '2026-03-23 00:40:25'),
+(612, 4, 21, 'customer', 11, 'Hola', 'text', 'sent', NULL, '2026-03-23 07:26:54', '2026-03-23 07:26:54'),
+(613, 4, 21, 'system', 0, 'Courier assigned! ✅\nName: Driver 6704\nVehicle: car\nPlate: 4567-ABCD\nPhone: 918817016704\n\nOn the way! 🚚', 'text', 'sent', NULL, '2026-03-23 07:26:54', '2026-03-23 07:26:54'),
+(614, 4, 21, 'customer', 11, 'Hi', 'text', 'sent', NULL, '2026-03-23 07:27:16', '2026-03-23 07:27:16'),
+(615, 4, 21, 'system', 0, 'Courier assigned! ✅\nName: Driver 6704\nVehicle: car\nPlate: 4567-ABCD\nPhone: 918817016704\n\nOn the way! 🚚', 'text', 'sent', NULL, '2026-03-23 07:27:16', '2026-03-23 07:27:16'),
+(616, 4, 21, 'customer', 11, 'Hola', 'text', 'sent', NULL, '2026-03-23 08:18:11', '2026-03-23 08:18:11'),
+(617, 4, 21, 'system', 0, 'Courier assigned! ✅\nName: Driver 6704\nVehicle: car\nPlate: 4567-ABCD\nPhone: 918817016704\nPrice: Bs 0\n\nOn the way! 🚚', 'text', 'sent', NULL, '2026-03-23 08:18:11', '2026-03-23 08:18:11'),
+(618, 4, 21, 'customer', 11, 'Hi', 'text', 'sent', NULL, '2026-03-23 08:18:23', '2026-03-23 08:18:23'),
+(619, 4, 21, 'system', 0, 'Courier assigned! ✅\nName: Driver 6704\nVehicle: car\nPlate: 4567-ABCD\nPhone: 918817016704\nPrice: Bs 0\n\nOn the way! 🚚', 'text', 'sent', NULL, '2026-03-23 08:18:23', '2026-03-23 08:18:23'),
+(620, 1, NULL, 'customer', 11, 'Hola', 'text', 'sent', NULL, '2026-03-23 08:21:15', '2026-03-23 08:21:15'),
+(621, 1, NULL, 'system', 0, '¡Hola! ¿Dónde recogemos tu paquete? 📍', 'text', 'sent', NULL, '2026-03-23 08:21:17', '2026-03-23 08:21:17'),
+(622, 1, NULL, 'customer', 11, '#ATTACHMENT:location#Master Furniture and Electronics#21.3132688#76.22018096', 'text', 'sent', NULL, '2026-03-23 08:21:57', '2026-03-23 08:21:57'),
+(623, 1, 1, 'system', 0, '¡Excelente! ¿A dónde entregamos tu paquete? 📦', 'text', 'sent', NULL, '2026-03-23 08:21:58', '2026-03-23 08:21:58'),
+(624, 1, 1, 'customer', 11, '#ATTACHMENT:location#Takliwala Glass House#21.31507389#76.22400741', 'text', 'sent', NULL, '2026-03-23 08:22:14', '2026-03-23 08:22:14'),
+(625, 1, 1, 'system', 0, 'Price shown: Bs 15', 'text', 'sent', NULL, '2026-03-23 08:22:15', '2026-03-23 08:22:15'),
+(626, 1, 1, 'customer', 11, 'si', 'text', 'sent', NULL, '2026-03-23 08:23:06', '2026-03-23 08:23:06'),
+(627, 1, 1, 'system', 0, '¡Excelente! ¿Te gustaría enviar alguna instrucción al mensajero?', 'text', 'sent', NULL, '2026-03-23 08:23:08', '2026-03-23 08:23:08'),
+(628, 1, 1, 'customer', 11, 'Hi', 'text', 'sent', NULL, '2026-03-23 08:24:27', '2026-03-23 08:24:27'),
+(629, 1, 1, 'system', 0, 'Lo siento, pero solo puedo responder en español. ¿Te gustaría enviar alguna instrucción al mensajero?', 'text', 'sent', NULL, '2026-03-23 08:24:29', '2026-03-23 08:24:29'),
+(630, 1, 1, 'customer', 11, 'Hola', 'text', 'sent', NULL, '2026-03-23 08:42:51', '2026-03-23 08:42:51'),
+(631, 1, 1, 'system', 0, '¡Mensajero asignado! ✅\nNombre: Driver 6704\nVehículo: car\nPlaca: 4567-ABCD\nTeléfono: 918817016704\nPrecio: Bs 0\n\n¡En camino! 🚚', 'text', 'sent', NULL, '2026-03-23 08:42:51', '2026-03-23 08:42:51'),
+(632, 1, 1, 'customer', 11, 'Hola', 'text', 'sent', NULL, '2026-03-23 08:53:52', '2026-03-23 08:53:52'),
+(633, 1, 1, 'system', 0, '¡Mensajero asignado! ✅\nNombre: Driver 6704\nVehículo: car\nPlaca: 4567-ABCD\nTeléfono: 918817016704\nPrecio: Bs 0\n\n¡En camino! 🚚', 'text', 'sent', NULL, '2026-03-23 08:53:52', '2026-03-23 08:53:52'),
+(634, 1, 1, 'customer', 11, 'Hola', 'text', 'sent', NULL, '2026-03-23 08:54:37', '2026-03-23 08:54:37'),
+(635, 1, 1, 'system', 0, '¡Mensajero asignado! ✅\nNombre: Driver 6704\nVehículo: car\nPlaca: 4567-ABCD\nTeléfono: 918817016704\nPrecio: Bs 0\n\n¡En camino! 🚚', 'text', 'sent', NULL, '2026-03-23 08:54:38', '2026-03-23 08:54:38'),
+(636, 1, 1, 'customer', 11, 'Hola', 'text', 'sent', NULL, '2026-03-23 08:55:15', '2026-03-23 08:55:15'),
+(637, 1, 1, 'system', 0, '¡Mensajero asignado! ✅\nNombre: Driver 6704\nVehículo: car\nPlaca: 4567-ABCD\nTeléfono: 918817016704\nPrecio: Bs 0\n\n¡En camino! 🚚', 'text', 'sent', NULL, '2026-03-23 08:55:16', '2026-03-23 08:55:16'),
+(638, 1, 1, 'customer', 11, 'Hola', 'text', 'sent', NULL, '2026-03-23 08:56:13', '2026-03-23 08:56:13'),
+(639, 1, 1, 'system', 0, '¡Mensajero asignado! ✅\nNombre: Driver 6704\nVehículo: car\nPlaca: 4567-ABCD\nTeléfono: 918817016704\nPrecio: Bs 0\n\n¡En camino! 🚚', 'text', 'sent', NULL, '2026-03-23 08:56:14', '2026-03-23 08:56:14'),
+(640, 1, 1, 'customer', 11, 'Hola', 'text', 'sent', NULL, '2026-03-23 08:56:36', '2026-03-23 08:56:36'),
+(641, 1, NULL, 'system', 0, '¡Hola! Bienvenido a Delivery Avaroa 🚚\n\n¿Dónde recogemos tu paquete? 📍', 'text', 'sent', NULL, '2026-03-23 08:56:36', '2026-03-23 08:56:36'),
+(642, 1, NULL, 'customer', 11, '#ATTACHMENT:location#Bajaj Madhusudan Bajaj Service Centre#21.31473533#76.22392374', 'text', 'sent', NULL, '2026-03-23 08:57:12', '2026-03-23 08:57:12'),
+(643, 1, NULL, 'system', 0, '¡Excelente! ¿A dónde entregamos tu paquete? 📦', 'text', 'sent', NULL, '2026-03-23 08:57:14', '2026-03-23 08:57:14'),
+(644, 1, NULL, 'customer', 11, '#ATTACHMENT:location#Shanti Furniture and Electronics#21.31457867#76.2236937', 'text', 'sent', NULL, '2026-03-23 08:57:24', '2026-03-23 08:57:24'),
+(645, 1, 2, 'system', 0, '¡Perfecto! Déjame calcular el costo de entrega. Un momento por favor.', 'text', 'sent', NULL, '2026-03-23 08:57:26', '2026-03-23 08:57:26'),
+(646, 1, 2, 'customer', 11, 'Si', 'text', 'sent', NULL, '2026-03-23 08:58:13', '2026-03-23 08:58:13'),
+(647, 1, 2, 'system', 0, '¡Excelente! ¿Te gustaría enviar alguna instrucción al mensajero? (Escribe instrucciones o \'No\')', 'text', 'sent', NULL, '2026-03-23 08:58:16', '2026-03-23 08:58:16'),
+(648, 1, 2, 'customer', 11, 'No', 'text', 'sent', NULL, '2026-03-23 08:58:24', '2026-03-23 08:58:24'),
+(649, 1, 2, 'system', 0, '¡Listo! Tu entrega ha sido confirmada. 🚚', 'text', 'sent', NULL, '2026-03-23 08:58:26', '2026-03-23 08:58:26'),
+(650, 1, 2, 'customer', 11, 'Si', 'text', 'sent', NULL, '2026-03-23 08:58:40', '2026-03-23 08:58:40'),
+(651, 1, 2, 'system', 0, '¡Genial! Tu entrega ha sido confirmada. 🚚', 'text', 'sent', NULL, '2026-03-23 08:58:42', '2026-03-23 08:58:42'),
+(652, 1, 2, 'customer', 11, 'Si', 'text', 'sent', NULL, '2026-03-23 08:58:54', '2026-03-23 08:58:54'),
+(653, 1, 2, 'system', 0, '¡Genial! Tu entrega ha sido confirmada. 🚚', 'text', 'sent', NULL, '2026-03-23 08:58:58', '2026-03-23 08:58:58'),
+(654, 1, 2, 'customer', 11, '#ATTACHMENT:location#Takliwala Glass House#21.31507389#76.22400741', 'text', 'sent', NULL, '2026-03-23 09:00:00', '2026-03-23 09:00:00'),
+(655, 1, 2, 'system', 0, 'Price shown: Bs 15', 'text', 'sent', NULL, '2026-03-23 09:00:02', '2026-03-23 09:00:02'),
+(656, 1, 2, 'customer', 11, 'Si', 'text', 'sent', NULL, '2026-03-23 09:00:18', '2026-03-23 09:00:18'),
+(657, 1, 2, 'system', 0, '¡Excelente! Tu entrega ha sido confirmada. 🚚', 'text', 'sent', NULL, '2026-03-23 09:00:20', '2026-03-23 09:00:20'),
+(658, 1, 2, 'customer', 11, 'Great', 'text', 'sent', NULL, '2026-03-23 09:00:41', '2026-03-23 09:00:41'),
+(659, 1, 2, 'system', 0, '¡Hola! Bienvenido a Delivery Avaroa 🚚\n\n¿Dónde recogemos tu paquete? 📍', 'text', 'sent', NULL, '2026-03-23 09:00:43', '2026-03-23 09:00:43'),
+(660, 1, 2, 'customer', 11, 'Hi', 'text', 'sent', NULL, '2026-03-23 09:03:30', '2026-03-23 09:03:30'),
+(661, 1, 2, 'system', 0, '¡Mensajero asignado! ✅\nNombre: Driver 6704\nVehículo: car\nPlaca: 4567-ABCD\nTeléfono: 918817016704\nPrecio: Bs 0\n\n¡En camino! 🚚', 'text', 'sent', NULL, '2026-03-23 09:03:30', '2026-03-23 09:03:30'),
+(662, 1, 2, 'customer', 11, 'Great', 'text', 'sent', NULL, '2026-03-23 09:03:40', '2026-03-23 09:03:40'),
+(663, 1, 2, 'system', 0, '¡Mensajero asignado! ✅\nNombre: Driver 6704\nVehículo: car\nPlaca: 4567-ABCD\nTeléfono: 918817016704\nPrecio: Bs 0\n\n¡En camino! 🚚', 'text', 'sent', NULL, '2026-03-23 09:03:40', '2026-03-23 09:03:40'),
+(664, 1, 2, 'customer', 11, 'hola', 'text', 'sent', NULL, '2026-03-23 09:08:52', '2026-03-23 09:08:52'),
+(665, 1, 2, 'system', 0, '¡Mensajero asignado! ✅\nNombre: Driver 6704\nVehículo: car\nPlaca: 4567-ABCD\nTeléfono: 918817016704\nPrecio: Bs 0\n\n¡En camino! 🚚', 'text', 'sent', NULL, '2026-03-23 09:08:52', '2026-03-23 09:08:52'),
+(666, 1, 2, 'customer', 11, 'Hola', 'text', 'sent', NULL, '2026-03-23 09:11:17', '2026-03-23 09:11:17'),
+(667, 1, NULL, 'system', 0, '¡Hola! Bienvenido a Delivery Avaroa 🚚\n\n¿Dónde recogemos tu paquete? 📍', 'text', 'sent', NULL, '2026-03-23 09:11:17', '2026-03-23 09:11:17'),
+(668, 1, NULL, 'customer', 11, '#ATTACHMENT:location#Seva Sadan Higher Secondary School#21.31123199#76.22422401', 'text', 'sent', NULL, '2026-03-23 09:12:17', '2026-03-23 09:12:17'),
+(669, 1, NULL, 'system', 0, '¡Excelente! ¿A dónde entregamos tu paquete? 📦', 'text', 'sent', NULL, '2026-03-23 09:12:20', '2026-03-23 09:12:20'),
+(670, 1, NULL, 'customer', 11, '#ATTACHMENT:location#Shanti Furniture and Electronics#21.31457867#76.2236937', 'text', 'sent', NULL, '2026-03-23 09:12:37', '2026-03-23 09:12:37'),
+(671, 1, 3, 'system', 0, '¡Perfecto! Déjame calcular el costo de entrega. Un momento por favor.', 'text', 'sent', NULL, '2026-03-23 09:12:40', '2026-03-23 09:12:40'),
+(672, 1, 3, 'customer', 11, 'si', 'text', 'sent', NULL, '2026-03-23 09:14:12', '2026-03-23 09:14:12'),
+(673, 1, 3, 'system', 0, '¡Excelente! ¿Te gustaría enviar alguna instrucción al mensajero? (Escribe instrucciones o \'No\')', 'text', 'sent', NULL, '2026-03-23 09:14:15', '2026-03-23 09:14:15'),
+(674, 1, 3, 'customer', 11, 'No', 'text', 'sent', NULL, '2026-03-23 09:14:23', '2026-03-23 09:14:23'),
+(675, 1, 3, 'system', 0, '¡Gracias! Tu pedido ha sido confirmado y se procesará sin instrucciones adicionales. Te avisaremos cuando el mensajero esté en camino. 🚚', 'text', 'sent', NULL, '2026-03-23 09:14:25', '2026-03-23 09:14:25'),
+(676, 1, 3, 'customer', 11, 'si', 'text', 'sent', NULL, '2026-03-23 09:15:43', '2026-03-23 09:15:43'),
+(677, 1, 3, 'system', 0, '¡Gracias por tu confirmación! Tu pedido ha sido procesado. Te avisaremos cuando el mensajero esté en camino. 🚚', 'text', 'sent', NULL, '2026-03-23 09:15:47', '2026-03-23 09:15:47'),
+(678, 2, NULL, 'customer', 11, 'Hi', 'text', 'sent', NULL, '2026-03-23 09:17:53', '2026-03-23 09:17:53'),
+(679, 2, NULL, 'system', 0, 'Hello! Welcome to Delivery Avaroa 🚚\n\nWhere should we pick up your package? 📍', 'text', 'sent', NULL, '2026-03-23 09:17:54', '2026-03-23 09:17:54'),
+(680, 2, NULL, 'customer', 11, '#ATTACHMENT:location#Shanwara Masjid#21.31183889#76.22653276', 'text', 'sent', NULL, '2026-03-23 09:18:34', '2026-03-23 09:18:34'),
+(681, 2, 4, 'system', 0, 'Great! Where should we deliver your package? 📦', 'text', 'sent', NULL, '2026-03-23 09:18:35', '2026-03-23 09:18:35'),
+(682, 2, 4, 'customer', 11, '#ATTACHMENT:location#Hakimi Hospital#21.3179032#76.2156013', 'text', 'sent', NULL, '2026-03-23 09:19:19', '2026-03-23 09:19:19'),
+(683, 2, 4, 'system', 0, 'Price shown: Bs 15', 'text', 'sent', NULL, '2026-03-23 09:19:20', '2026-03-23 09:19:20'),
+(684, 2, 4, 'customer', 11, 'Yes', 'text', 'sent', NULL, '2026-03-23 09:19:41', '2026-03-23 09:19:41'),
+(685, 2, 4, 'system', 0, 'Excellent! Would you like to send any instructions to the courier? (Type instructions or \'No\')', 'text', 'sent', NULL, '2026-03-23 09:19:43', '2026-03-23 09:19:43'),
+(686, 2, 4, 'customer', 11, 'No', 'text', 'sent', NULL, '2026-03-23 09:19:49', '2026-03-23 09:19:49'),
+(687, 2, 4, 'system', 0, 'Your delivery has been booked successfully! 🚚 Thank you for choosing us. If you have any questions, feel free to ask!', 'text', 'sent', NULL, '2026-03-23 09:19:51', '2026-03-23 09:19:51'),
+(688, 2, 4, 'customer', 11, 'Ok', 'text', 'sent', NULL, '2026-03-23 09:20:48', '2026-03-23 09:20:48'),
+(689, 2, 4, 'system', 0, 'If you need any further assistance, just let me know! Have a great day! 😊', 'text', 'sent', NULL, '2026-03-23 09:20:50', '2026-03-23 09:20:50'),
+(690, 2, NULL, 'system', 0, 'Hello! Welcome to Delivery Avaroa 🚚\n\nWhere should we pick up your package? 📍', 'text', 'sent', NULL, '2026-03-23 09:31:03', '2026-03-23 09:31:03'),
+(691, 2, NULL, 'customer', 11, 'Hola', 'text', 'sent', NULL, '2026-03-23 09:31:04', '2026-03-23 09:31:04'),
+(692, 2, NULL, 'system', 0, 'No problem! Where should we pick up your package? 📍', 'text', 'sent', NULL, '2026-03-23 09:31:05', '2026-03-23 09:31:05'),
+(693, 2, NULL, 'system', 0, 'Hello! Welcome to Delivery Avaroa 🚚\n\nWhere should we pick up your package? 📍', 'text', 'sent', NULL, '2026-03-23 09:31:53', '2026-03-23 09:31:53'),
+(694, 2, NULL, 'customer', 11, 'Hola', 'text', 'sent', NULL, '2026-03-23 09:31:54', '2026-03-23 09:31:54'),
+(695, 2, NULL, 'system', 0, 'No problem! Where should we pick up your package? 📍', 'text', 'sent', NULL, '2026-03-23 09:31:55', '2026-03-23 09:31:55'),
+(696, 2, NULL, 'customer', 11, '#ATTACHMENT:location#Bajaj Madhusudan Bajaj Service Centre#21.31473533#76.22392374', 'text', 'sent', NULL, '2026-03-23 09:32:42', '2026-03-23 09:32:42'),
+(697, 2, 5, 'system', 0, 'Great! Where should we deliver your package? 📦', 'text', 'sent', NULL, '2026-03-23 09:32:44', '2026-03-23 09:32:44'),
+(698, 2, 5, 'customer', 11, '#ATTACHMENT:location#S-Mart Super Bazar#21.31459814#76.22332804', 'text', 'sent', NULL, '2026-03-23 09:32:51', '2026-03-23 09:32:51'),
+(699, 2, 5, 'system', 0, 'Price shown: Bs 15', 'text', 'sent', NULL, '2026-03-23 09:32:52', '2026-03-23 09:32:52'),
+(700, 2, 5, 'customer', 11, 'Cancel', 'text', 'sent', NULL, '2026-03-23 09:33:06', '2026-03-23 09:33:06'),
+(701, 2, NULL, 'system', 0, 'Your delivery has been canceled. If you need anything else, feel free to reach out! ✅', 'text', 'sent', NULL, '2026-03-23 09:33:09', '2026-03-23 09:33:09'),
+(702, 2, NULL, 'system', 0, 'Hello! Welcome to Delivery Avaroa 🚚\n\nWhere should we pick up your package? 📍', 'text', 'sent', NULL, '2026-03-23 09:51:00', '2026-03-23 09:51:00'),
+(703, 2, NULL, 'customer', 11, 'Hi', 'text', 'sent', NULL, '2026-03-23 09:51:01', '2026-03-23 09:51:01');
+INSERT INTO `messages` (`id`, `conversation_id`, `trip_id`, `sender_type`, `sender_id`, `content`, `type`, `status`, `whatsapp_id`, `created_at`, `updated_at`) VALUES
+(704, 2, NULL, 'system', 0, 'Hello! Welcome to Delivery Avaroa 🚚\n\nWhere should we pick up your package? 📍', 'text', 'sent', NULL, '2026-03-23 09:51:03', '2026-03-23 09:51:03'),
+(705, 2, NULL, 'customer', 11, '#ATTACHMENT:location#Shanti Furniture and Electronics#21.31457867#76.2236937', 'text', 'sent', NULL, '2026-03-23 09:51:16', '2026-03-23 09:51:16'),
+(706, 2, 6, 'system', 0, 'Great! Where should we deliver your package? 📦', 'text', 'sent', NULL, '2026-03-23 09:51:18', '2026-03-23 09:51:18'),
+(707, 2, 6, 'customer', 11, '#ATTACHMENT:location#Takliwala Glass House#21.31507389#76.22400741', 'text', 'sent', NULL, '2026-03-23 09:51:32', '2026-03-23 09:51:32'),
+(708, 2, 6, 'system', 0, 'Price shown: Bs 15', 'text', 'sent', NULL, '2026-03-23 09:51:33', '2026-03-23 09:51:33'),
+(709, 2, 6, 'customer', 11, 'Yes', 'text', 'sent', NULL, '2026-03-23 09:51:47', '2026-03-23 09:51:47'),
+(710, 2, 6, 'system', 0, 'Excellent! Would you like to send any instructions to the courier? (Type instructions or \'No\')', 'text', 'sent', NULL, '2026-03-23 09:51:48', '2026-03-23 09:51:48'),
+(711, 2, 6, 'customer', 11, 'No', 'text', 'sent', NULL, '2026-03-23 09:51:53', '2026-03-23 09:51:53'),
+(712, 2, 6, 'system', 0, 'Your delivery has been successfully booked! The courier will be on the way shortly. Thank you! 🚚', 'text', 'sent', NULL, '2026-03-23 09:51:55', '2026-03-23 09:51:55'),
+(713, 3, NULL, 'customer', 14, 'Hola', 'text', 'sent', NULL, '2026-03-23 18:23:59', '2026-03-23 18:23:59'),
+(714, 3, NULL, 'system', 0, '¡Hola! Bienvenido a Delivery Avaroa 🚚\n\n¿Dónde recogemos tu paquete? 📍', 'text', 'sent', NULL, '2026-03-23 18:24:02', '2026-03-23 18:24:02'),
+(715, 3, NULL, 'customer', 14, 'Aqui', 'text', 'sent', NULL, '2026-03-23 18:24:12', '2026-03-23 18:24:12'),
+(716, 3, NULL, 'system', 0, 'Por favor, comparte un enlace de Google Maps o tu ubicación exacta para la recogida. 📍', 'text', 'sent', NULL, '2026-03-23 18:24:15', '2026-03-23 18:24:15'),
+(717, 3, NULL, 'customer', 14, '#ATTACHMENT:location#Shared location#-17.804295#-63.1567651', 'text', 'sent', NULL, '2026-03-23 18:25:27', '2026-03-23 18:25:27'),
+(718, 3, 7, 'system', 0, '¡Excelente! ¿A dónde entregamos tu paquete? 📦', 'text', 'sent', NULL, '2026-03-23 18:25:30', '2026-03-23 18:25:30'),
+(719, 3, 7, 'customer', 14, 'A plaza 24', 'text', 'sent', NULL, '2026-03-23 18:27:27', '2026-03-23 18:27:27'),
+(720, 3, 7, 'system', 0, 'Price shown: Bs 18', 'text', 'sent', NULL, '2026-03-23 18:27:30', '2026-03-23 18:27:30'),
+(721, 3, 7, 'customer', 14, '?', 'text', 'sent', NULL, '2026-03-23 18:27:37', '2026-03-23 18:27:37'),
+(722, 3, 7, 'system', 0, 'El precio es Bs 18.00. ¿Te gustaría reservar un mensajero?', 'text', 'sent', NULL, '2026-03-23 18:27:38', '2026-03-23 18:27:38'),
+(723, 2, NULL, 'system', 0, 'Hello! Welcome to Delivery Avaroa 🚚\n\nWhere should we pick up your package? 📍', 'text', 'sent', NULL, '2026-03-23 20:14:59', '2026-03-23 20:14:59'),
+(724, 2, NULL, 'customer', 11, 'Hola', 'text', 'sent', NULL, '2026-03-23 20:15:00', '2026-03-23 20:15:00'),
+(725, 2, NULL, 'system', 0, 'No problem! Where should we pick up your package? 📍', 'text', 'sent', NULL, '2026-03-23 20:15:04', '2026-03-23 20:15:04'),
+(726, 3, 7, 'customer', 14, 'No', 'text', 'sent', NULL, '2026-03-23 20:39:39', '2026-03-23 20:39:39'),
+(727, 3, NULL, 'system', 0, '¡Está bien! Si cambias de opinión o necesitas algo más, aquí estaré. 😊', 'text', 'sent', NULL, '2026-03-23 20:39:47', '2026-03-23 20:39:47'),
+(728, 3, NULL, 'system', 0, 'Hello! Welcome to Delivery Avaroa 🚚\n\nWhere should we pick up your package? 📍', 'text', 'sent', NULL, '2026-03-23 20:48:24', '2026-03-23 20:48:24'),
+(729, 3, NULL, 'customer', 14, 'Hola', 'text', 'sent', NULL, '2026-03-23 20:48:24', '2026-03-23 20:48:24'),
+(730, 3, NULL, 'system', 0, 'Hello! Welcome to Delivery Avaroa 🚚\n\nWhere should we pick up your package? 📍', 'text', 'sent', NULL, '2026-03-23 20:48:27', '2026-03-23 20:48:27'),
+(731, 2, NULL, 'system', 0, 'Hello! Welcome to Delivery Avaroa 🚚\n\nWhere should we pick up your package? 📍', 'text', 'sent', NULL, '2026-03-23 20:57:49', '2026-03-23 20:57:49'),
+(732, 2, NULL, 'customer', 11, 'Hola', 'text', 'sent', NULL, '2026-03-23 20:57:49', '2026-03-23 20:57:49'),
+(733, 2, NULL, 'system', 0, 'Hello! Welcome to Delivery Avaroa 🚚\n\nWhere should we pick up your package? 📍', 'text', 'sent', NULL, '2026-03-23 20:57:51', '2026-03-23 20:57:51'),
+(734, 2, NULL, 'system', 0, 'Hello! Welcome to Delivery Avaroa 🚚\n\nWhere should we pick up your package? 📍', 'text', 'sent', NULL, '2026-03-23 20:59:21', '2026-03-23 20:59:21'),
+(735, 2, NULL, 'customer', 11, 'Hola', 'text', 'sent', NULL, '2026-03-23 20:59:22', '2026-03-23 20:59:22'),
+(736, 2, NULL, 'system', 0, 'No problem! Where should we pick up your package? 📍', 'text', 'sent', NULL, '2026-03-23 20:59:24', '2026-03-23 20:59:24'),
+(737, 2, NULL, 'system', 0, 'Hello! Welcome to Delivery Avaroa 🚚\n\nWhere should we pick up your package? 📍', 'text', 'sent', NULL, '2026-03-23 20:59:36', '2026-03-23 20:59:36'),
+(738, 2, NULL, 'customer', 11, 'hola', 'text', 'sent', NULL, '2026-03-23 20:59:37', '2026-03-23 20:59:37'),
+(739, 2, NULL, 'system', 0, 'No problem! Where should we pick up your package? 📍', 'text', 'sent', NULL, '2026-03-23 20:59:38', '2026-03-23 20:59:38'),
+(740, 2, NULL, 'system', 0, 'Hello! Welcome to Delivery Avaroa 🚚\n\nWhere should we pick up your package? 📍', 'text', 'sent', NULL, '2026-03-23 20:59:57', '2026-03-23 20:59:57'),
+(741, 2, NULL, 'customer', 11, 'hola', 'text', 'sent', NULL, '2026-03-23 20:59:58', '2026-03-23 20:59:58'),
+(742, 2, NULL, 'system', 0, 'No problem! Where should we pick up your package? 📍', 'text', 'sent', NULL, '2026-03-23 21:00:00', '2026-03-23 21:00:00'),
+(743, 2, NULL, 'system', 0, 'Hello! Welcome to Delivery Avaroa 🚚\n\nWhere should we pick up your package? 📍', 'text', 'sent', NULL, '2026-03-23 21:03:09', '2026-03-23 21:03:09'),
+(744, 2, NULL, 'customer', 11, 'Hola', 'text', 'sent', NULL, '2026-03-23 21:03:10', '2026-03-23 21:03:10'),
+(745, 2, NULL, 'system', 0, 'Comparte la ubicación de recogida 📍', 'text', 'sent', NULL, '2026-03-23 21:03:10', '2026-03-23 21:03:10'),
+(746, 2, NULL, 'customer', 11, '#ATTACHMENT:location#Shanti Furniture and Electronics#21.31457867#76.2236937', 'text', 'sent', NULL, '2026-03-23 21:03:25', '2026-03-23 21:03:25'),
+(747, 2, 8, 'system', 0, '¿Dónde entregamos el paquete? 📦', 'text', 'sent', NULL, '2026-03-23 21:03:26', '2026-03-23 21:03:26'),
+(748, 2, 8, 'customer', 11, 'Hola', 'text', 'sent', NULL, '2026-03-23 21:09:20', '2026-03-23 21:09:20'),
+(749, 2, 8, 'customer', 11, 'Hola', 'text', 'sent', NULL, '2026-03-23 21:09:21', '2026-03-23 21:09:21'),
+(750, 2, 8, 'customer', 11, 'Hola', 'text', 'sent', NULL, '2026-03-23 21:09:23', '2026-03-23 21:09:23'),
+(751, 2, 8, 'customer', 11, 'Hola', 'text', 'sent', NULL, '2026-03-23 21:09:25', '2026-03-23 21:09:25'),
+(752, 2, 8, 'customer', 11, 'Hola', 'text', 'sent', NULL, '2026-03-23 21:09:34', '2026-03-23 21:09:34'),
+(753, 2, 8, 'customer', 11, 'hola', 'text', 'sent', NULL, '2026-03-23 21:10:06', '2026-03-23 21:10:06'),
+(754, 2, 8, 'customer', 11, 'hola', 'text', 'sent', NULL, '2026-03-23 21:10:07', '2026-03-23 21:10:07'),
+(755, 2, 8, 'customer', 11, 'hola', 'text', 'sent', NULL, '2026-03-23 21:10:08', '2026-03-23 21:10:08'),
+(756, 2, 8, 'customer', 11, 'hola', 'text', 'sent', NULL, '2026-03-23 21:10:11', '2026-03-23 21:10:11'),
+(757, 2, 8, 'customer', 11, 'hola', 'text', 'sent', NULL, '2026-03-23 21:10:17', '2026-03-23 21:10:17'),
+(758, 2, 8, 'customer', 11, 'Hola', 'text', 'sent', NULL, '2026-03-23 21:10:33', '2026-03-23 21:10:33'),
+(759, 2, 8, 'system', 0, 'Hello! Welcome to Delivery Avaroa 🚚\n\nWhere should we pick up your package? 📍', 'text', 'sent', NULL, '2026-03-23 21:10:36', '2026-03-23 21:10:36'),
+(760, 2, 8, 'customer', 11, 'Hola', 'text', 'sent', NULL, '2026-03-23 21:11:27', '2026-03-23 21:11:27'),
+(761, 2, 8, 'system', 0, 'Por favor envía el destino como link de Google Maps o ubicación de WhatsApp. 📍\n\nCómo compartir:\n1. Abre Google Maps\n2. Busca el destino\n3. Toca Compartir\n4. Selecciona WhatsApp', 'text', 'sent', NULL, '2026-03-23 21:11:28', '2026-03-23 21:11:28'),
+(762, 2, 8, 'customer', 11, '#ATTACHMENT:location#Bajaj Madhusudan Bajaj Service Centre#21.31473533#76.22392374', 'text', 'sent', NULL, '2026-03-23 21:11:43', '2026-03-23 21:11:43'),
+(763, 2, 8, 'customer', 11, 'Hola', 'text', 'sent', NULL, '2026-03-23 21:12:15', '2026-03-23 21:12:15'),
+(764, 2, 8, 'system', 0, '¡Hola! Bienvenido a Delivery Avaroa 🚚\n\n¿Dónde debemos recoger tu paquete? 📍', 'text', 'sent', NULL, '2026-03-23 21:12:17', '2026-03-23 21:12:17'),
+(765, 2, 8, 'customer', 11, '#ATTACHMENT:location#Seva Sadan Higher Secondary School#21.31123199#76.22422401', 'text', 'sent', NULL, '2026-03-23 21:12:57', '2026-03-23 21:12:57'),
+(766, 2, 8, 'system', 0, '¡Perfecto! ¿Dónde debemos entregar tu paquete? 📦', 'text', 'sent', NULL, '2026-03-23 21:12:59', '2026-03-23 21:12:59'),
+(767, 2, 8, 'customer', 11, 'hola', 'text', 'sent', NULL, '2026-03-23 21:14:21', '2026-03-23 21:14:21'),
+(768, 2, 8, 'system', 0, 'Buscando un mensajero... Por favor espera un momento. 🚚', 'text', 'sent', NULL, '2026-03-23 21:14:21', '2026-03-23 21:14:21'),
+(769, 2, 8, 'customer', 11, 'Hola', 'text', 'sent', NULL, '2026-03-23 21:15:17', '2026-03-23 21:15:17'),
+(770, 2, 8, 'system', 0, 'Buscando mensajeros disponibles... 🚚\n\n(Escribe \'cancelar\' para detener)', 'text', 'sent', NULL, '2026-03-23 21:15:17', '2026-03-23 21:15:17'),
+(771, 4, NULL, 'customer', 11, 'Hola', 'text', 'sent', NULL, '2026-03-23 21:43:27', '2026-03-23 21:43:27'),
+(772, 4, NULL, 'system', 0, '¡Hola! Bienvenido a Delivery Avaroa 🚚\n\n¿Dónde recogemos tu paquete? 📍', 'text', 'sent', NULL, '2026-03-23 21:43:27', '2026-03-23 21:43:27'),
+(773, 5, NULL, 'customer', 11, '#ATTACHMENT:location#Seva Sadan Higher Secondary School#21.31123199#76.22422401', 'text', 'sent', NULL, '2026-03-23 21:44:26', '2026-03-23 21:44:26'),
+(774, 5, NULL, 'system', 0, '¡Hola! Bienvenido a Delivery Avaroa 🚚\n\n¿Dónde recogemos tu paquete? 📍', 'text', 'sent', NULL, '2026-03-23 21:44:26', '2026-03-23 21:44:26'),
+(775, 6, NULL, 'customer', 11, '#ATTACHMENT:location#Shared location#21.3150095#76.223561', 'text', 'sent', NULL, '2026-03-23 21:45:00', '2026-03-23 21:45:00'),
+(776, 6, NULL, 'system', 0, '¡Hola! Bienvenido a Delivery Avaroa 🚚\n\n¿Dónde recogemos tu paquete? 📍', 'text', 'sent', NULL, '2026-03-23 21:45:00', '2026-03-23 21:45:00'),
+(777, 6, NULL, 'system', 0, '¡Hola! Bienvenido a Delivery Avaroa 🚚\n\n¿Dónde recogemos tu paquete? 📍', 'text', 'sent', NULL, '2026-03-23 22:00:04', '2026-03-23 22:00:04'),
+(778, 6, NULL, 'customer', 11, 'Hola', 'text', 'sent', NULL, '2026-03-23 22:00:05', '2026-03-23 22:00:05'),
+(779, 6, NULL, 'system', 0, '¡Hola! Bienvenido a Delivery Avaroa 🚚\n\n¿Dónde recogemos tu paquete? 📍', 'text', 'sent', NULL, '2026-03-23 22:00:05', '2026-03-23 22:00:05'),
+(780, 6, NULL, 'customer', 11, '#ATTACHMENT:location#Sadashiv super shop#21.31555917#76.22392628', 'text', 'sent', NULL, '2026-03-23 22:00:43', '2026-03-23 22:00:43'),
+(781, 6, 9, 'system', 0, '¡Excelente! ¿A dónde entregamos tu paquete? 📦', 'text', 'sent', NULL, '2026-03-23 22:00:43', '2026-03-23 22:00:43'),
+(782, 6, 9, 'customer', 11, '#ATTACHMENT:location#S-Mart Super Bazar#21.31459814#76.22332804', 'text', 'sent', NULL, '2026-03-23 22:01:23', '2026-03-23 22:01:23'),
+(783, 6, 9, 'system', 0, 'El costo del servicio es: Bs 15.00\n\n¿Deseas confirmar el envío? (Responde Sí o No)', 'text', 'sent', NULL, '2026-03-23 22:01:23', '2026-03-23 22:01:23'),
+(784, 6, 9, 'customer', 11, 'Hola', 'text', 'sent', NULL, '2026-03-23 22:07:17', '2026-03-23 22:07:17'),
+(785, 6, 9, 'system', 0, 'Por favor responde Sí para reservar un mensajero o No para cancelar.', 'text', 'sent', NULL, '2026-03-23 22:07:17', '2026-03-23 22:07:17'),
+(786, 6, 9, 'customer', 11, 'Si', 'text', 'sent', NULL, '2026-03-23 22:07:24', '2026-03-23 22:07:24'),
+(787, 6, 9, 'system', 0, '¿Te gustaría enviar alguna instrucción al mensajero? (Escribe instrucciones o \'No\')', 'text', 'sent', NULL, '2026-03-23 22:07:24', '2026-03-23 22:07:24'),
+(788, 6, 9, 'customer', 11, 'No', 'text', 'sent', NULL, '2026-03-23 22:07:37', '2026-03-23 22:07:37'),
+(789, 6, 9, 'system', 0, 'Buscando un mensajero... Por favor espera un momento. 🚚', 'text', 'sent', NULL, '2026-03-23 22:07:37', '2026-03-23 22:07:37'),
+(790, 6, NULL, 'system', 0, '¡Hola! Bienvenido a Delivery Avaroa 🚚\n\n¿Dónde recogemos tu paquete? 📍', 'text', 'sent', NULL, '2026-03-23 22:14:06', '2026-03-23 22:14:06'),
+(791, 6, NULL, 'customer', 11, 'Hola', 'text', 'sent', NULL, '2026-03-23 22:14:07', '2026-03-23 22:14:07'),
+(792, 6, NULL, 'system', 0, '¡Hola! Bienvenido a Delivery Avaroa 🚚\n\n¿Dónde recogemos tu paquete? 📍', 'text', 'sent', NULL, '2026-03-23 22:14:07', '2026-03-23 22:14:07'),
+(793, 6, NULL, 'customer', 11, 'https://www.google.com/maps?q=-16.4897,-68.1193', 'text', 'sent', NULL, '2026-03-23 22:14:22', '2026-03-23 22:14:22'),
+(794, 6, 10, 'system', 0, 'Por favor envía la ubicación de destino como link de Google Maps o ubicación de WhatsApp. 📍', 'text', 'sent', NULL, '2026-03-23 22:14:22', '2026-03-23 22:14:22'),
+(795, 6, 10, 'customer', 11, 'https://www.google.com/maps?q=-17.7833,-63.1821', 'text', 'sent', NULL, '2026-03-23 22:14:38', '2026-03-23 22:14:38'),
+(796, 6, 10, 'system', 0, 'El costo del servicio es: Bs 2,193.21\n\n¿Deseas confirmar el envío? (Responde Sí o No)', 'text', 'sent', NULL, '2026-03-23 22:14:38', '2026-03-23 22:14:38'),
+(797, 6, 10, 'customer', 11, 'Si', 'text', 'sent', NULL, '2026-03-23 22:14:51', '2026-03-23 22:14:51'),
+(798, 6, 10, 'system', 0, '¿Te gustaría enviar alguna instrucción al mensajero? (Escribe instrucciones o \'No\')', 'text', 'sent', NULL, '2026-03-23 22:14:51', '2026-03-23 22:14:51'),
+(799, 6, 10, 'customer', 11, 'No', 'text', 'sent', NULL, '2026-03-23 22:14:57', '2026-03-23 22:14:57'),
+(800, 6, 10, 'system', 0, 'Buscando un mensajero... Por favor espera un momento. 🚚', 'text', 'sent', NULL, '2026-03-23 22:14:58', '2026-03-23 22:14:58'),
+(801, 3, NULL, 'system', 0, '¡Hola! Bienvenido a Delivery Avaroa 🚚\n\n¿Dónde recogemos tu paquete? 📍', 'text', 'sent', NULL, '2026-03-23 23:13:10', '2026-03-23 23:13:10'),
+(802, 3, NULL, 'customer', 14, 'Hola', 'text', 'sent', NULL, '2026-03-23 23:13:11', '2026-03-23 23:13:11'),
+(803, 3, NULL, 'system', 0, '¡Hola! Bienvenido a Delivery Avaroa 🚚\n\n¿Dónde recogemos tu paquete? 📍', 'text', 'sent', NULL, '2026-03-23 23:13:11', '2026-03-23 23:13:11'),
+(804, 3, NULL, 'customer', 14, 'Quiero hacer envio', 'text', 'sent', NULL, '2026-03-23 23:13:27', '2026-03-23 23:13:27'),
+(805, 3, NULL, 'system', 0, 'Por favor envía la ubicación de recogida como link de Google Maps o ubicación de WhatsApp. 📍\n\nCómo compartir:\n1. Abre Google Maps\n2. Toca la ubicación\n3. Toca Compartir\n4. Selecciona WhatsApp', 'text', 'sent', NULL, '2026-03-23 23:13:29', '2026-03-23 23:13:29'),
+(806, 3, NULL, 'system', 0, '¡Hola! Bienvenido a Delivery Avaroa 🚚\n\n¿Dónde recogemos tu paquete? 📍', 'text', 'sent', NULL, '2026-03-23 23:46:39', '2026-03-23 23:46:39'),
+(807, 3, NULL, 'customer', 14, 'Hola', 'text', 'sent', NULL, '2026-03-23 23:46:40', '2026-03-23 23:46:40'),
+(808, 3, NULL, 'system', 0, '¡Hola! Bienvenido a Delivery Avaroa 🚚\n\n¿Dónde recogemos tu paquete? 📍', 'text', 'sent', NULL, '2026-03-23 23:46:40', '2026-03-23 23:46:40'),
+(809, 3, NULL, 'customer', 14, 'Empieza otra vez', 'text', 'sent', NULL, '2026-03-23 23:46:45', '2026-03-23 23:46:45'),
+(810, 3, NULL, 'system', 0, 'Por favor envía la ubicación de recogida como link de Google Maps o ubicación de WhatsApp. 📍\n\nCómo compartir:\n1. Abre Google Maps\n2. Toca la ubicación\n3. Toca Compartir\n4. Selecciona WhatsApp', 'text', 'sent', NULL, '2026-03-23 23:46:47', '2026-03-23 23:46:47'),
+(811, 3, NULL, 'customer', 14, 'Estoy en narnia', 'text', 'sent', NULL, '2026-03-23 23:57:58', '2026-03-23 23:57:58'),
+(812, 3, NULL, 'system', 0, 'Por favor envía la ubicación de recogida como link de Google Maps o ubicación de WhatsApp. 📍\n\nCómo compartir:\n1. Abre Google Maps\n2. Toca la ubicación\n3. Toca Compartir\n4. Selecciona WhatsApp', 'text', 'sent', NULL, '2026-03-23 23:58:00', '2026-03-23 23:58:00'),
+(813, 3, NULL, 'system', 0, '¡Hola! Bienvenido a Delivery Avaroa 🚚\n\n¿Dónde recogemos tu paquete? 📍', 'text', 'sent', NULL, '2026-03-23 23:58:09', '2026-03-23 23:58:09'),
+(814, 3, NULL, 'customer', 14, 'Hola', 'text', 'sent', NULL, '2026-03-23 23:58:10', '2026-03-23 23:58:10'),
+(815, 3, NULL, 'system', 0, '¡Hola! Bienvenido a Delivery Avaroa 🚚\n\n¿Dónde recogemos tu paquete? 📍', 'text', 'sent', NULL, '2026-03-23 23:58:10', '2026-03-23 23:58:10'),
+(816, 3, NULL, 'customer', 14, 'Desde aca', 'text', 'sent', NULL, '2026-03-23 23:58:22', '2026-03-23 23:58:22'),
+(817, 3, NULL, 'system', 0, 'Por favor envía la ubicación de recogida como link de Google Maps o ubicación de WhatsApp. 📍\n\nCómo compartir:\n1. Abre Google Maps\n2. Toca la ubicación\n3. Toca Compartir\n4. Selecciona WhatsApp', 'text', 'sent', NULL, '2026-03-23 23:58:24', '2026-03-23 23:58:24'),
+(818, 3, NULL, 'customer', 14, '#ATTACHMENT:location#Shared location#-17.7835428#-63.1625681', 'text', 'sent', NULL, '2026-03-24 00:06:36', '2026-03-24 00:06:36'),
+(819, 3, 11, 'system', 0, 'Por favor envía la ubicación de destino como link de Google Maps o ubicación de WhatsApp. 📍', 'text', 'sent', NULL, '2026-03-24 00:06:36', '2026-03-24 00:06:36'),
+(820, 3, 11, 'customer', 14, '[image message]', 'text', 'sent', NULL, '2026-03-24 00:07:04', '2026-03-24 00:07:04'),
+(821, 3, 11, 'customer', 14, 'Please remove it', 'text', 'sent', NULL, '2026-03-24 00:07:07', '2026-03-24 00:07:07'),
+(822, 3, 11, 'system', 0, 'Por favor envía el destino como link de Google Maps o ubicación de WhatsApp. 📍\n\nCómo compartir:\n1. Abre Google Maps\n2. Busca el destino\n3. Toca Compartir\n4. Selecciona WhatsApp', 'text', 'sent', NULL, '2026-03-24 00:07:09', '2026-03-24 00:07:09'),
+(823, 3, 11, 'system', 0, 'Por favor envía el destino como link de Google Maps o ubicación de WhatsApp. 📍\n\nCómo compartir:\n1. Abre Google Maps\n2. Busca el destino\n3. Toca Compartir\n4. Selecciona WhatsApp', 'text', 'sent', NULL, '2026-03-24 00:07:10', '2026-03-24 00:07:10'),
+(824, 3, 11, 'customer', 14, 'Bro seriously enflish version worked perfectly', 'text', 'sent', NULL, '2026-03-24 00:07:22', '2026-03-24 00:07:22'),
+(825, 3, 11, 'system', 0, 'Por favor envía el destino como link de Google Maps o ubicación de WhatsApp. 📍\n\nCómo compartir:\n1. Abre Google Maps\n2. Busca el destino\n3. Toca Compartir\n4. Selecciona WhatsApp', 'text', 'sent', NULL, '2026-03-24 00:07:24', '2026-03-24 00:07:24'),
+(826, 3, 11, 'customer', 14, 'Iw I\'ll translate second part:\nHow to share :\n1. Open Google maps', 'text', 'sent', NULL, '2026-03-24 00:08:10', '2026-03-24 00:08:10'),
+(827, 3, 11, 'system', 0, 'Por favor envía el destino como link de Google Maps o ubicación de WhatsApp. 📍\n\nCómo compartir:\n1. Abre Google Maps\n2. Busca el destino\n3. Toca Compartir\n4. Selecciona WhatsApp', 'text', 'sent', NULL, '2026-03-24 00:08:11', '2026-03-24 00:08:11'),
+(828, 7, NULL, 'customer', 15, 'Hola', 'text', 'sent', NULL, '2026-03-24 00:13:23', '2026-03-24 00:13:23'),
+(829, 7, NULL, 'system', 0, '¡Hola! Bienvenido a Delivery Avaroa 🚚\n\n¿Dónde recogemos tu paquete? 📍', 'text', 'sent', NULL, '2026-03-24 00:13:23', '2026-03-24 00:13:23'),
+(830, 7, NULL, 'customer', 15, 'Aca', 'text', 'sent', NULL, '2026-03-24 00:13:36', '2026-03-24 00:13:36'),
+(831, 7, NULL, 'system', 0, 'Por favor envía la ubicación de recogida como link de Google Maps o ubicación de WhatsApp. 📍\n\nCómo compartir:\n1. Abre Google Maps\n2. Toca la ubicación\n3. Toca Compartir\n4. Selecciona WhatsApp', 'text', 'sent', NULL, '2026-03-24 00:13:38', '2026-03-24 00:13:38'),
+(832, 7, NULL, 'customer', 15, '#ATTACHMENT:location#Shared location#-17.7843203#-63.164335', 'text', 'sent', NULL, '2026-03-24 00:13:56', '2026-03-24 00:13:56'),
+(833, 7, 12, 'system', 0, 'Por favor envía la ubicación de destino como link de Google Maps o ubicación de WhatsApp. 📍', 'text', 'sent', NULL, '2026-03-24 00:13:56', '2026-03-24 00:13:56'),
+(834, 7, 12, 'customer', 15, '#ATTACHMENT:location#Shared location#-17.7837504#-63.1643655', 'text', 'sent', NULL, '2026-03-24 00:14:15', '2026-03-24 00:14:15'),
+(835, 7, 12, 'system', 0, 'El costo del servicio es: Bs 15.00\n\n¿Deseas confirmar el envío? (Responde Sí o No)', 'text', 'sent', NULL, '2026-03-24 00:14:15', '2026-03-24 00:14:15'),
+(836, 6, NULL, 'system', 0, '¡Hola! Bienvenido a Delivery Avaroa 🚚\n\n¿Dónde recogemos tu paquete? 📍', 'text', 'sent', NULL, '2026-03-24 11:57:46', '2026-03-24 11:57:46'),
+(837, 6, NULL, 'customer', 11, 'Hola', 'text', 'sent', NULL, '2026-03-24 11:57:47', '2026-03-24 11:57:47'),
+(838, 6, NULL, 'system', 0, '¡Hola! Bienvenido a Delivery Avaroa 🚚\n\n¿Dónde recogemos tu paquete? 📍', 'text', 'sent', NULL, '2026-03-24 11:57:47', '2026-03-24 11:57:47'),
+(839, 6, NULL, 'customer', 11, '#ATTACHMENT:location#Bajaj Madhusudan Bajaj Service Centre#21.31473533#76.22392374', 'text', 'sent', NULL, '2026-03-24 11:59:31', '2026-03-24 11:59:31'),
+(840, 6, 13, 'system', 0, 'Por favor envía la ubicación de destino como link de Google Maps o ubicación de WhatsApp. 📍', 'text', 'sent', NULL, '2026-03-24 11:59:31', '2026-03-24 11:59:31'),
+(841, 6, 13, 'customer', 11, '#ATTACHMENT:location#Shanti Furniture and Electronics#21.31457867#76.2236937', 'text', 'sent', NULL, '2026-03-24 11:59:55', '2026-03-24 11:59:55'),
+(842, 6, 13, 'system', 0, 'El costo del servicio es: Bs 15.00\n\n¿Deseas confirmar el envío? (Responde Sí o No)', 'text', 'sent', NULL, '2026-03-24 11:59:55', '2026-03-24 11:59:55'),
+(843, 6, 13, 'customer', 11, 'Hola', 'text', 'sent', NULL, '2026-03-24 12:18:55', '2026-03-24 12:18:55'),
+(844, 6, 13, 'system', 0, 'Por favor responde Sí para reservar un mensajero o No para cancelar.', 'text', 'sent', NULL, '2026-03-24 12:18:55', '2026-03-24 12:18:55'),
+(845, 6, 13, 'customer', 11, 'Hola', 'text', 'sent', NULL, '2026-03-24 12:19:49', '2026-03-24 12:19:49'),
+(846, 6, 13, 'system', 0, 'Por favor responde Sí para reservar un mensajero o No para cancelar.', 'text', 'sent', NULL, '2026-03-24 12:19:49', '2026-03-24 12:19:49'),
+(847, 6, 13, 'customer', 11, 'Si', 'text', 'sent', NULL, '2026-03-24 12:19:58', '2026-03-24 12:19:58'),
+(848, 6, 13, 'system', 0, '¿Te gustaría enviar alguna instrucción al mensajero? (Escribe instrucciones o \'No\')', 'text', 'sent', NULL, '2026-03-24 12:19:58', '2026-03-24 12:19:58'),
+(849, 6, 13, 'customer', 11, 'No', 'text', 'sent', NULL, '2026-03-24 12:20:04', '2026-03-24 12:20:04'),
+(850, 6, 13, 'system', 0, 'Buscando un mensajero... Por favor espera un momento. 🚚', 'text', 'sent', NULL, '2026-03-24 12:20:05', '2026-03-24 12:20:05'),
+(851, 6, 13, 'customer', 11, 'Cancel', 'text', 'sent', NULL, '2026-03-24 12:20:19', '2026-03-24 12:20:19'),
+(852, 6, NULL, 'system', 0, '¡Hola! Bienvenido a Delivery Avaroa 🚚\n\n¿Dónde recogemos tu paquete? 📍', 'text', 'sent', NULL, '2026-03-24 12:20:19', '2026-03-24 12:20:19'),
+(853, 6, NULL, 'customer', 11, '#ATTACHMENT:location#Shanwara Masjid#21.31183889#76.22653276', 'text', 'sent', NULL, '2026-03-24 12:21:18', '2026-03-24 12:21:18'),
+(854, 6, NULL, 'system', 0, '¡Hola! Bienvenido a Delivery Avaroa 🚚\n\n¿Dónde recogemos tu paquete? 📍', 'text', 'sent', NULL, '2026-03-24 12:21:18', '2026-03-24 12:21:18'),
+(855, 6, NULL, 'customer', 11, '#ATTACHMENT:location#Smart Home Center#21.31476517#76.22328072', 'text', 'sent', NULL, '2026-03-24 12:21:39', '2026-03-24 12:21:39'),
+(856, 6, 14, 'system', 0, 'Por favor envía la ubicación de destino como link de Google Maps o ubicación de WhatsApp. 📍', 'text', 'sent', NULL, '2026-03-24 12:21:39', '2026-03-24 12:21:39'),
+(857, 6, 14, 'customer', 11, '#ATTACHMENT:location#Burhanpur District Court#21.31152344#76.23007482', 'text', 'sent', NULL, '2026-03-24 12:22:29', '2026-03-24 12:22:29'),
+(858, 6, 14, 'system', 0, 'El costo del servicio es: Bs 15.00\n\n¿Deseas confirmar el envío? (Responde Sí o No)', 'text', 'sent', NULL, '2026-03-24 12:22:29', '2026-03-24 12:22:29'),
+(859, 6, 14, 'customer', 11, '#ATTACHMENT:location#Rajasthan Bhawan#21.31369925#76.21635765', 'text', 'sent', NULL, '2026-03-24 12:23:44', '2026-03-24 12:23:44'),
+(860, 6, 14, 'system', 0, '¿Te gustaría enviar alguna instrucción al mensajero? (Escribe instrucciones o \'No\')', 'text', 'sent', NULL, '2026-03-24 12:23:44', '2026-03-24 12:23:44'),
+(861, 6, 14, 'customer', 11, '#ATTACHMENT:location#Takliwala Glass House#21.31507389#76.22400741', 'text', 'sent', NULL, '2026-03-24 12:24:20', '2026-03-24 12:24:20'),
+(862, 6, 14, 'system', 0, 'Buscando un mensajero... Por favor espera un momento. 🚚', 'text', 'sent', NULL, '2026-03-24 12:24:21', '2026-03-24 12:24:21'),
+(863, 6, 14, 'customer', 11, '#ATTACHMENT:location#Santa Ram Hotel#21.103375#76.059117', 'text', 'sent', NULL, '2026-03-24 12:49:05', '2026-03-24 12:49:05'),
+(864, 6, 14, 'system', 0, 'Buscando mensajeros disponibles... 🚚\n\n(Escribe \'cancelar\' para detener)', 'text', 'sent', NULL, '2026-03-24 12:49:05', '2026-03-24 12:49:05'),
+(865, 6, NULL, 'system', 0, '¡Hola! Bienvenido a Delivery Avaroa 🚚\n\n¿Dónde recogemos tu paquete? 📍', 'text', 'sent', NULL, '2026-03-24 13:29:41', '2026-03-24 13:29:41'),
+(866, 6, NULL, 'customer', 11, 'Hola', 'text', 'sent', NULL, '2026-03-24 13:29:42', '2026-03-24 13:29:42'),
+(867, 6, NULL, 'system', 0, '¡Hola! Bienvenido a Delivery Avaroa 🚚\n\n¿Dónde recogemos tu paquete? 📍', 'text', 'sent', NULL, '2026-03-24 13:29:42', '2026-03-24 13:29:42'),
+(868, 6, NULL, 'customer', 11, '#ATTACHMENT:location#Raver#21.24302546#76.02557022', 'text', 'sent', NULL, '2026-03-24 13:30:58', '2026-03-24 13:30:58'),
+(869, 6, 15, 'system', 0, 'Por favor envía la ubicación de destino usando la ubicación de WhatsApp. 📍\n\nCómo compartir:\n1. Abre WhatsApp\n2. Toca el ícono de adjuntar (📎)\n3. Selecciona Ubicación\n4. Envía la ubicación de destino', 'text', 'sent', NULL, '2026-03-24 13:30:58', '2026-03-24 13:30:58'),
+(870, 6, 15, 'customer', 11, '#ATTACHMENT:location#Shanti Furniture and Electronics#21.31457867#76.2236937', 'text', 'sent', NULL, '2026-03-24 13:31:20', '2026-03-24 13:31:20'),
+(871, 6, 15, 'system', 0, '📍 Distancia: 0 km\n💰 Costo del servicio: Bs 88.78\n\n¿Deseas confirmar el envío? (Responde Sí o No)', 'text', 'sent', NULL, '2026-03-24 13:31:20', '2026-03-24 13:31:20'),
+(872, 6, 15, 'customer', 11, 'Si', 'text', 'sent', NULL, '2026-03-24 13:31:32', '2026-03-24 13:31:32'),
+(873, 6, 15, 'system', 0, '¿Te gustaría enviar alguna instrucción al mensajero? (Escribe instrucciones o \'No\')', 'text', 'sent', NULL, '2026-03-24 13:31:32', '2026-03-24 13:31:32'),
+(874, 6, 15, 'customer', 11, 'No', 'text', 'sent', NULL, '2026-03-24 13:31:40', '2026-03-24 13:31:40'),
+(875, 6, 15, 'system', 0, 'Buscando un mensajero... Por favor espera un momento. 🚚', 'text', 'sent', NULL, '2026-03-24 13:31:40', '2026-03-24 13:31:40'),
+(876, 6, NULL, 'customer', 11, 'Hola', 'text', 'sent', NULL, '2026-03-24 17:29:32', '2026-03-24 17:29:32'),
+(877, 6, NULL, 'system', 0, '¡Hola! Bienvenido a Delivery Avaroa 🚚\n\n¿Dónde recogemos tu paquete? 📍', 'text', 'sent', NULL, '2026-03-24 17:29:32', '2026-03-24 17:29:32'),
+(878, 6, NULL, 'customer', 11, '#ATTACHMENT:location#Savda#21.24138938#75.30255446', 'text', 'sent', NULL, '2026-03-24 17:30:40', '2026-03-24 17:30:40'),
+(879, 6, 16, 'system', 0, 'Por favor envía la ubicación de destino usando la ubicación de WhatsApp. 📍\n\nCómo compartir:\n1. Abre WhatsApp\n2. Toca el ícono de adjuntar (📎)\n3. Selecciona Ubicación\n4. Envía la ubicación de destino', 'text', 'sent', NULL, '2026-03-24 17:30:40', '2026-03-24 17:30:40'),
+(880, 6, 16, 'customer', 11, '#ATTACHMENT:location#Seva Sadan Higher Secondary School#21.31123199#76.22422401', 'text', 'sent', NULL, '2026-03-24 17:31:38', '2026-03-24 17:31:38'),
+(881, 6, 16, 'system', 0, '📍 Distancia: 134.1 km\n💰 Costo del servicio: Bs 386.31\n\n¿Deseas confirmar el envío? (Responde Sí o No)', 'text', 'sent', NULL, '2026-03-24 17:31:38', '2026-03-24 17:31:38'),
+(882, 6, 16, 'customer', 11, 'Si', 'text', 'sent', NULL, '2026-03-24 17:31:49', '2026-03-24 17:31:49'),
+(883, 6, 16, 'system', 0, '¿Te gustaría enviar alguna instrucción al mensajero? (Escribe instrucciones o \'No\')', 'text', 'sent', NULL, '2026-03-24 17:31:49', '2026-03-24 17:31:49'),
+(884, 6, 16, 'customer', 11, 'No', 'text', 'sent', NULL, '2026-03-24 17:31:55', '2026-03-24 17:31:55'),
+(885, 6, 16, 'system', 0, 'Buscando un mensajero... Por favor espera un momento. 🚚', 'text', 'sent', NULL, '2026-03-24 17:31:56', '2026-03-24 17:31:56'),
+(886, 3, 11, 'customer', 14, 'Hola', 'text', 'sent', NULL, '2026-03-24 20:38:07', '2026-03-24 20:38:07'),
+(887, 3, 11, 'system', 0, 'Por favor envía la ubicación de destino usando la ubicación de WhatsApp. 📍\n\nCómo compartir:\n1. Abre WhatsApp\n2. Toca el ícono de adjuntar (📎)\n3. Selecciona Ubicación\n4. Envía la ubicación de destino', 'text', 'sent', NULL, '2026-03-24 20:38:10', '2026-03-24 20:38:10'),
+(888, 3, 11, 'customer', 14, '#ATTACHMENT:location#Shared location#-17.804398#-63.1568566', 'text', 'sent', NULL, '2026-03-24 20:38:46', '2026-03-24 20:38:46'),
+(889, 3, 11, 'system', 0, '📍 Distancia: 3.4 km\n💰 Costo del servicio: Bs 15.00\n\n¿Deseas confirmar el envío? (Responde Sí o No)', 'text', 'sent', NULL, '2026-03-24 20:38:46', '2026-03-24 20:38:46'),
+(890, 3, 11, 'customer', 14, 'Hola', 'text', 'sent', NULL, '2026-03-24 20:47:13', '2026-03-24 20:47:13'),
+(891, 3, 11, 'system', 0, 'Por favor responde Sí para reservar un mensajero o No para cancelar.', 'text', 'sent', NULL, '2026-03-24 20:47:13', '2026-03-24 20:47:13'),
+(892, 1, NULL, 'customer', 14, 'No', 'text', 'sent', NULL, '2026-03-24 20:47:21', '2026-03-24 20:47:21'),
+(893, 1, NULL, 'system', 0, '¡Hola! Bienvenido a Delivery Avaroa 🚚\n\n¿Dónde recogemos tu paquete? 📍', 'text', 'sent', NULL, '2026-03-24 20:47:21', '2026-03-24 20:47:21'),
+(894, 1, NULL, 'customer', 14, 'Aquí en radil', 'text', 'sent', NULL, '2026-03-24 20:47:32', '2026-03-24 20:47:32'),
+(895, 1, NULL, 'system', 0, 'Por favor envía la ubicación de recogida usando la ubicación de WhatsApp. 📍\n\nCómo compartir:\n1. Abre WhatsApp\n2. Toca el ícono de adjuntar (📎)\n3. Selecciona Ubicación\n4. Envía tu ubicación actual', 'text', 'sent', NULL, '2026-03-24 20:47:36', '2026-03-24 20:47:36'),
+(896, 1, NULL, 'customer', 14, '#ATTACHMENT:location#Shared location#-17.8043799#-63.1567831', 'text', 'sent', NULL, '2026-03-24 20:48:02', '2026-03-24 20:48:02'),
+(897, 1, 17, 'system', 0, 'Por favor envía la ubicación de destino usando la ubicación de WhatsApp. 📍\n\nCómo compartir:\n1. Abre WhatsApp\n2. Toca el ícono de adjuntar (📎)\n3. Selecciona Ubicación\n4. Envía la ubicación de destino', 'text', 'sent', NULL, '2026-03-24 20:48:02', '2026-03-24 20:48:02'),
+(898, 1, 17, 'customer', 14, '#ATTACHMENT:location#Centro Comercial \"La Fortuna\", Santa Cruz de la Sierra, Bolivia#-17.790134104459#-63.155022896826', 'text', 'sent', NULL, '2026-03-24 20:48:29', '2026-03-24 20:48:29'),
+(899, 1, 17, 'system', 0, '📍 Distancia: 2.2 km\n💰 Costo del servicio: Bs 15.00\n\n¿Deseas confirmar el envío? (Responde Sí o No)', 'text', 'sent', NULL, '2026-03-24 20:48:29', '2026-03-24 20:48:29'),
+(900, 1, NULL, 'customer', 14, 'hola', 'text', 'sent', NULL, '2026-03-26 20:16:17', '2026-03-26 20:16:17'),
+(901, 1, NULL, 'system', 0, '¡Hola! Bienvenido a Delivery Avaroa 🚚\n\n¿Dónde recogemos tu paquete? 📍', 'text', 'sent', NULL, '2026-03-26 20:16:17', '2026-03-26 20:16:17'),
+(902, 1, NULL, 'customer', 14, 'en el urubo', 'text', 'sent', NULL, '2026-03-26 20:16:56', '2026-03-26 20:16:56'),
+(903, 1, 1, 'system', 0, 'Por favor envía la ubicación de destino usando la ubicación de WhatsApp. 📍\n\nCómo compartir:\n1. Abre WhatsApp\n2. Toca el ícono de adjuntar (📎)\n3. Selecciona Ubicación\n4. Envía la ubicación de destino', 'text', 'sent', NULL, '2026-03-26 20:16:59', '2026-03-26 20:16:59'),
+(904, 1, 1, 'customer', 14, '#ATTACHMENT:location#Shared location#-17.8043209#-63.1566826', 'text', 'sent', NULL, '2026-03-27 00:20:39', '2026-03-27 00:20:39'),
+(905, 1, 1, 'system', 0, '📍 Distancia: 5.0 km\n💰 Costo del servicio: Bs 15.00\n\n¿Deseas confirmar el envío? (Responde Sí o No)', 'text', 'sent', NULL, '2026-03-27 00:20:39', '2026-03-27 00:20:39'),
+(906, 1, 1, 'customer', 14, 'No', 'text', 'sent', NULL, '2026-03-27 18:28:46', '2026-03-27 18:28:46'),
+(907, 1, NULL, 'system', 0, 'Tu solicitud de entrega ha sido cancelada. Envía \'reiniciar\' para empezar de nuevo.', 'text', 'sent', NULL, '2026-03-27 18:28:46', '2026-03-27 18:28:46'),
+(908, 1, NULL, 'system', 0, '¡Hola! Bienvenido a Delivery Avaroa 🚚\n\n¿Dónde recogemos tu paquete? 📍\n\n*IMPORTANTE:* Envía tu ubicación GPS real usando WhatsApp (botón adjuntar 📎 → Ubicación 📍)', 'text', 'sent', NULL, '2026-03-27 19:13:33', '2026-03-27 19:13:33'),
+(909, 1, NULL, 'customer', 14, 'ok', 'text', 'sent', NULL, '2026-03-27 19:13:34', '2026-03-27 19:13:34'),
+(910, 1, NULL, 'system', 0, '¡Hola! Bienvenido a Delivery Avaroa 🚚\n\n¿Dónde recogemos tu paquete? 📍\n\n*IMPORTANTE:* Debes enviar tu ubicación usando el botón de WhatsApp.\n\nCómo hacerlo:\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación*\n3. Envía tu ubicación actual', 'text', 'sent', NULL, '2026-03-27 19:13:34', '2026-03-27 19:13:34'),
+(911, 1, NULL, 'customer', 14, 'urubo', 'text', 'sent', NULL, '2026-03-27 19:13:50', '2026-03-27 19:13:50'),
+(912, 1, NULL, 'system', 0, '❌ *Ubicación no válida*\n\nNo puedo calcular una entrega desde \"urubo\" porque no es un lugar geolocalizado real.\n\nPor favor envía una *ubicación real* usando WhatsApp:\n\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación* 📍\n3. Envía tu ubicación actual o selecciona un punto en el mapa\n\n⚠️ No escribas nombres de lugares. Debe ser una ubicación GPS real.', 'text', 'sent', NULL, '2026-03-27 19:13:50', '2026-03-27 19:13:50'),
+(913, 1, NULL, 'customer', 14, 'plaza 24', 'text', 'sent', NULL, '2026-03-27 19:14:11', '2026-03-27 19:14:11'),
+(914, 1, NULL, 'system', 0, '❌ *Ubicación no válida*\n\nNo puedo calcular una entrega desde \"plaza 24\" porque no es un lugar geolocalizado real.\n\nPor favor envía una *ubicación real* usando WhatsApp:\n\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación* 📍\n3. Envía tu ubicación actual o selecciona un punto en el mapa\n\n⚠️ No escribas nombres de lugares. Debe ser una ubicación GPS real.', 'text', 'sent', NULL, '2026-03-27 19:14:11', '2026-03-27 19:14:11'),
+(915, 1, NULL, 'customer', 14, 'https://maps.app.goo.gl/w61JSNr3hkVgKW218', 'text', 'sent', NULL, '2026-03-27 19:14:54', '2026-03-27 19:14:54'),
+(916, 1, NULL, 'system', 0, '❌ *Ubicación no válida*\n\nNo puedo calcular una entrega desde \"https://maps.app.goo.gl/w61JSNr3hkVgKW218\" porque no es un lugar geolocalizado real.\n\nPor favor envía una *ubicación real* usando WhatsApp:\n\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación* 📍\n3. Envía tu ubicación actual o selecciona un punto en el mapa\n\n⚠️ No escribas nombres de lugares. Debe ser una ubicación GPS real.', 'text', 'sent', NULL, '2026-03-27 19:14:54', '2026-03-27 19:14:54'),
+(917, 1, NULL, 'customer', 14, '#ATTACHMENT:location#Shared location#-17.8042667#-63.156745', 'text', 'sent', NULL, '2026-03-27 19:18:51', '2026-03-27 19:18:51'),
+(918, 1, 2, 'system', 0, '✅ *Recogida registrada*\n\n📍 Lat: -17.8042667, Lng: -63.156745\n\nAhora envía la ubicación de *DESTINO* usando el mismo método:\n\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación* 📍\n3. Envía la ubicación de entrega', 'text', 'sent', NULL, '2026-03-27 19:18:51', '2026-03-27 19:18:51'),
+(919, 1, 2, 'customer', 14, '#ATTACHMENT:location#Reyes Cardona 243, Santa Cruz de la Sierra, Bolivia#-17.780700836614#-63.192831650376', 'text', 'sent', NULL, '2026-03-27 19:21:26', '2026-03-27 19:21:26'),
+(920, 1, 2, 'system', 0, '📊 *Cálculo realizado desde punto GPS real A a punto GPS real B*\n\n📍 Distancia: 6.5 km\n💰 Costo del servicio: Bs 18.67\n\n¿Deseas confirmar el envío? (Responde Sí o No)', 'text', 'sent', NULL, '2026-03-27 19:21:26', '2026-03-27 19:21:26'),
+(921, 1, 2, 'customer', 14, 'Hola', 'text', 'sent', NULL, '2026-04-01 19:51:52', '2026-04-01 19:51:52'),
+(922, 1, 2, 'system', 0, 'Por favor responde *Sí* para reservar un mensajero o *No* para cancelar.', 'text', 'sent', NULL, '2026-04-01 19:51:52', '2026-04-01 19:51:52'),
+(923, 1, 2, 'customer', 14, 'No', 'text', 'sent', NULL, '2026-04-01 19:52:03', '2026-04-01 19:52:03'),
+(924, 1, NULL, 'system', 0, 'Tu solicitud de entrega ha sido cancelada. Envía \'reiniciar\' para empezar de nuevo.', 'text', 'sent', NULL, '2026-04-01 19:52:03', '2026-04-01 19:52:03'),
+(925, 1, NULL, 'system', 0, '¡Hola! Bienvenido a Delivery Avaroa 🚚\n\n¿Dónde recogemos tu paquete? 📍\n\n*IMPORTANTE:* Envía tu ubicación GPS real usando WhatsApp (botón adjuntar 📎 → Ubicación 📍)', 'text', 'sent', NULL, '2026-04-01 19:54:38', '2026-04-01 19:54:38'),
+(926, 1, NULL, 'customer', 14, 'Otra vez', 'text', 'sent', NULL, '2026-04-01 19:54:38', '2026-04-01 19:54:38'),
+(927, 1, NULL, 'system', 0, '¡Hola! Bienvenido a Delivery Avaroa 🚚\n\n¿Dónde recogemos tu paquete? 📍\n\n*IMPORTANTE:* Debes enviar tu ubicación usando el botón de WhatsApp.\n\nCómo hacerlo:\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación*\n3. Envía tu ubicación actual', 'text', 'sent', NULL, '2026-04-01 19:54:38', '2026-04-01 19:54:38'),
+(928, 1, NULL, 'customer', 14, '#ATTACHMENT:location#Huacaraje 2390, Santa Cruz de la Sierra, Bolivia#-17.780446704868#-63.160226047039', 'text', 'sent', NULL, '2026-04-01 19:55:04', '2026-04-01 19:55:04'),
+(929, 1, 3, 'system', 0, '✅ *Recogida registrada*\n\n📍 Lat: -17.780446704868, Lng: -63.160226047039\n\nAhora envía la ubicación de *DESTINO* usando el mismo método:\n\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación* 📍\n3. Envía la ubicación de entrega', 'text', 'sent', NULL, '2026-04-01 19:55:04', '2026-04-01 19:55:04'),
+(930, 1, 3, 'customer', 14, '#ATTACHMENT:location#Andres Ibanez 207, Santa Cruz de la Sierra, Bolivia#-17.776331380429#-63.18476356566', 'text', 'sent', NULL, '2026-04-01 19:55:28', '2026-04-01 19:55:28'),
+(931, 1, 3, 'system', 0, '📊 *Cálculo realizado desde punto GPS real A a punto GPS real B*\n\n📍 Distancia: 3.7 km\n💰 Costo del servicio: Bs 15.00\n\n¿Deseas confirmar el envío? (Responde Sí o No)', 'text', 'sent', NULL, '2026-04-01 19:55:28', '2026-04-01 19:55:28'),
+(932, 1, 3, 'customer', 14, 'Si', 'text', 'sent', NULL, '2026-04-01 19:55:40', '2026-04-01 19:55:40'),
+(933, 1, 3, 'system', 0, '¿Te gustaría enviar alguna instrucción al mensajero? (Escribe instrucciones o \'No\')', 'text', 'sent', NULL, '2026-04-01 19:55:40', '2026-04-01 19:55:40'),
+(934, 1, 3, 'customer', 14, 'No', 'text', 'sent', NULL, '2026-04-01 19:55:49', '2026-04-01 19:55:49'),
+(935, 1, 3, 'system', 0, 'Buscando un mensajero... Por favor espera un momento. 🚚', 'text', 'sent', NULL, '2026-04-01 19:55:50', '2026-04-01 19:55:50'),
+(936, 1, 3, 'customer', 14, 'hola', 'text', 'sent', NULL, '2026-04-02 20:16:10', '2026-04-02 20:16:10'),
+(937, 1, 3, 'system', 0, 'Buscando mensajeros disponibles... 🚚\n\n(Escribe \'cancelar\' para detener)', 'text', 'sent', NULL, '2026-04-02 20:16:10', '2026-04-02 20:16:10'),
+(938, 1, 3, 'customer', 14, 'cancelar', 'text', 'sent', NULL, '2026-04-02 20:17:42', '2026-04-02 20:17:42'),
+(939, 1, NULL, 'system', 0, '¡Hola! Bienvenido a Delivery Avaroa 🚚\n\n¿Dónde recogemos tu paquete? 📍\n\n*IMPORTANTE:* Envía tu ubicación GPS real usando WhatsApp (botón adjuntar 📎 → Ubicación 📍)', 'text', 'sent', NULL, '2026-04-02 20:17:42', '2026-04-02 20:17:42'),
+(940, 1, NULL, 'customer', 14, 'como', 'text', 'sent', NULL, '2026-04-02 20:17:53', '2026-04-02 20:17:53'),
+(941, 1, NULL, 'system', 0, '¡Hola! Bienvenido a Delivery Avaroa 🚚\n\n¿Dónde recogemos tu paquete? 📍\n\n*IMPORTANTE:* Debes enviar tu ubicación usando el botón de WhatsApp.\n\nCómo hacerlo:\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación*\n3. Envía tu ubicación actual', 'text', 'sent', NULL, '2026-04-02 20:17:53', '2026-04-02 20:17:53'),
+(942, 1, NULL, 'customer', 14, '#ATTACHMENT:location#6R6V+8VW, C. Cap. Manuel Valverde, Santa Cruz de la Sierra, Bolivia#-17.789537117371#-63.155191205442', 'text', 'sent', NULL, '2026-04-02 20:18:40', '2026-04-02 20:18:40'),
+(943, 1, 4, 'system', 0, '✅ *Recogida registrada*\n\n📍 Lat: -17.789537117371, Lng: -63.155191205442\n\nAhora envía la ubicación de *DESTINO* usando el mismo método:\n\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación* 📍\n3. Envía la ubicación de entrega', 'text', 'sent', NULL, '2026-04-02 20:18:40', '2026-04-02 20:18:40'),
+(944, 1, 4, 'customer', 14, '#ATTACHMENT:location#6R7R+RQM, Santa Cruz de la Sierra, Bolivia#-17.785729761319#-63.158027976751', 'text', 'sent', NULL, '2026-04-02 20:19:05', '2026-04-02 20:19:05'),
+(945, 1, 4, 'system', 0, '📊 *Cálculo realizado desde punto GPS real A a punto GPS real B*\n\n📍 Distancia: 0.7 km\n💰 Costo del servicio: Bs 15.00\n\n¿Deseas confirmar el envío? (Responde Sí o No)', 'text', 'sent', NULL, '2026-04-02 20:19:05', '2026-04-02 20:19:05'),
+(946, 1, 4, 'customer', 14, 'Si', 'text', 'sent', NULL, '2026-04-02 21:01:58', '2026-04-02 21:01:58'),
+(947, 1, 4, 'system', 0, '¿Te gustaría enviar alguna instrucción al mensajero? (Escribe instrucciones o \'No\')', 'text', 'sent', NULL, '2026-04-02 21:01:58', '2026-04-02 21:01:58'),
+(948, 1, 4, 'customer', 14, 'Si', 'text', 'sent', NULL, '2026-04-02 21:02:11', '2026-04-02 21:02:11'),
+(949, 1, 4, 'system', 0, 'Buscando un mensajero... Por favor espera un momento. 🚚', 'text', 'sent', NULL, '2026-04-02 21:02:12', '2026-04-02 21:02:12'),
+(950, 1, 4, 'customer', 14, 'Hola', 'text', 'sent', NULL, '2026-04-06 23:35:29', '2026-04-06 23:35:29'),
+(951, 1, 4, 'system', 0, 'Tu mensajero se está acercando. Envía \'estado\' para actualizaciones. 📍', 'text', 'sent', NULL, '2026-04-06 23:35:29', '2026-04-06 23:35:29'),
+(952, 1, 4, 'customer', 14, 'Estado', 'text', 'sent', NULL, '2026-04-06 23:35:40', '2026-04-06 23:35:40'),
+(953, 1, 4, 'system', 0, 'Mensajero en camino al destino.\n👤 Mensajero: Driver 6704\n📱 Contacto: 918817016704', 'text', 'sent', NULL, '2026-04-06 23:35:40', '2026-04-06 23:35:40'),
+(954, 2, NULL, 'customer', 11, 'Hola', 'text', 'sent', NULL, '2026-04-08 10:16:16', '2026-04-08 10:16:16'),
+(955, 2, NULL, 'system', 0, '¡Hola! Bienvenido a Delivery Avaroa 🚚\n\n¿Dónde recogemos tu paquete? 📍\n\n*IMPORTANTE:* Debes enviar tu ubicación usando el botón de WhatsApp.\n\nCómo hacerlo:\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación*\n3. Envía tu ubicación actual', 'text', 'sent', NULL, '2026-04-08 10:16:16', '2026-04-08 10:16:16'),
+(956, 2, NULL, 'customer', 11, '#ATTACHMENT:location#Hotel High Rise Regency#21.31379836#76.22201621', 'text', 'sent', NULL, '2026-04-08 10:16:42', '2026-04-08 10:16:42'),
+(957, 2, NULL, 'system', 0, '❌ *Ubicación fuera de rango*\n\nLas coordenadas recibidas no parecen estar en Bolivia o áreas de servicio válidas.\n\nPor favor envía una ubicación dentro del área de servicio de Delivery Avaroa.', 'text', 'sent', NULL, '2026-04-08 10:16:42', '2026-04-08 10:16:42'),
+(958, 2, NULL, 'customer', 11, '#ATTACHMENT:location#Shanti Furniture and Electronics#21.31457867#76.2236937', 'text', 'sent', NULL, '2026-04-08 10:17:10', '2026-04-08 10:17:10'),
+(959, 2, NULL, 'system', 0, '❌ *Ubicación fuera de rango*\n\nLas coordenadas recibidas no parecen estar en Bolivia o áreas de servicio válidas.\n\nPor favor envía una ubicación dentro del área de servicio de Delivery Avaroa.', 'text', 'sent', NULL, '2026-04-08 10:17:10', '2026-04-08 10:17:10'),
+(960, 2, NULL, 'customer', 11, 'https://maps.app.goo.gl/YP97UhwmyH7mhios6', 'text', 'sent', NULL, '2026-04-08 10:20:24', '2026-04-08 10:20:24'),
+(961, 2, NULL, 'system', 0, '❌ *Ubicación no válida*\n\nNo puedo calcular una entrega desde \"https://maps.app.goo.gl/YP97UhwmyH7mhios6\" porque no es un lugar geolocalizado real.\n\nPor favor envía una *ubicación real* usando WhatsApp:\n\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación* 📍\n3. Envía tu ubicación actual o selecciona un punto en el mapa\n\n⚠️ No escribas nombres de lugares. Debe ser una ubicación GPS real.', 'text', 'sent', NULL, '2026-04-08 10:20:24', '2026-04-08 10:20:24'),
+(962, 2, NULL, 'customer', 11, 'La paz', 'text', 'sent', NULL, '2026-04-08 10:23:14', '2026-04-08 10:23:14'),
+(963, 2, NULL, 'system', 0, '❌ *Ubicación no válida*\n\nNo puedo calcular una entrega desde \"La paz\" porque no es un lugar geolocalizado real.\n\nPor favor envía una *ubicación real* usando WhatsApp:\n\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación* 📍\n3. Envía tu ubicación actual o selecciona un punto en el mapa\n\n⚠️ No escribas nombres de lugares. Debe ser una ubicación GPS real.', 'text', 'sent', NULL, '2026-04-08 10:23:14', '2026-04-08 10:23:14'),
+(964, 2, NULL, 'customer', 11, 'https://www.google.com/maps?q=-16.5,-68.15', 'text', 'sent', NULL, '2026-04-08 10:28:41', '2026-04-08 10:28:41'),
+(965, 2, 5, 'system', 0, '✅ *Recogida registrada*\n\n📍 Lat: -16.5, Lng: -68.15\n\nAhora envía la ubicación de *DESTINO* usando el mismo método:\n\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación* 📍\n3. Envía la ubicación de entrega', 'text', 'sent', NULL, '2026-04-08 10:28:41', '2026-04-08 10:28:41'),
+(966, 2, 5, 'customer', 11, 'https://www.google.com/maps?q=-16.7476,-62.0751', 'text', 'sent', NULL, '2026-04-08 10:29:02', '2026-04-08 10:29:02'),
+(967, 2, 5, 'system', 0, '❌ *Error de cálculo*\n\nNo se pudo calcular la ruta. Asegúrate de haber enviado ubicaciones GPS reales válidas.\n\nEscribe \'reiniciar\' para comenzar de nuevo con ubicaciones reales.', 'text', 'sent', NULL, '2026-04-08 10:29:02', '2026-04-08 10:29:02'),
+(968, 2, NULL, 'customer', 11, 'https://www.google.com/maps?q=-21.5355,-64.7296', 'text', 'sent', NULL, '2026-04-08 10:30:35', '2026-04-08 10:30:35'),
+(969, 2, NULL, 'system', 0, '¡Hola! Bienvenido a Delivery Avaroa 🚚\n\n¿Dónde recogemos tu paquete? 📍\n\n*IMPORTANTE:* Debes enviar tu ubicación usando el botón de WhatsApp.\n\nCómo hacerlo:\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación*\n3. Envía tu ubicación actual', 'text', 'sent', NULL, '2026-04-08 10:30:35', '2026-04-08 10:30:35'),
+(970, 2, NULL, 'customer', 11, 'https://www.google.com/maps?q=-21.5355,-64.7296', 'text', 'sent', NULL, '2026-04-08 10:33:31', '2026-04-08 10:33:31'),
+(971, 2, 6, 'system', 0, '✅ *Recogida registrada*\n\n📍 Lat: -21.5355, Lng: -64.7296\n\nAhora envía la ubicación de *DESTINO* usando el mismo método:\n\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación* 📍\n3. Envía la ubicación de entrega', 'text', 'sent', NULL, '2026-04-08 10:33:31', '2026-04-08 10:33:31'),
+(972, 2, 6, 'customer', 11, 'https://www.google.com/maps?q=-16.5,-68.15', 'text', 'sent', NULL, '2026-04-08 10:33:56', '2026-04-08 10:33:56'),
+(973, 2, 6, 'system', 0, '❌ *Error de cálculo*\n\nNo se pudo calcular la ruta. Asegúrate de haber enviado ubicaciones GPS reales válidas.\n\nEscribe \'reiniciar\' para comenzar de nuevo con ubicaciones reales.', 'text', 'sent', NULL, '2026-04-08 10:33:56', '2026-04-08 10:33:56');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `metas`
+--
+
+CREATE TABLE `metas` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `uuid` char(36) NOT NULL,
+  `slug` varchar(191) DEFAULT NULL,
+  `page_name` varchar(255) DEFAULT NULL,
+  `meta_title` mediumtext DEFAULT NULL,
+  `meta_description` mediumtext DEFAULT NULL,
+  `meta_keyword` mediumtext DEFAULT NULL,
+  `og_image` varchar(191) DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `metas`
+--
+
+INSERT INTO `metas` (`id`, `uuid`, `slug`, `page_name`, `meta_title`, `meta_description`, `meta_keyword`, `og_image`, `created_at`, `updated_at`) VALUES
+(1, '4bcd0b6f-5692-4966-8a4e-8884d72edaa4', 'home', 'Home', 'Home', 'LMSZai Learning management system', 'Lmszai, Lms, Learning, Course', NULL, NULL, '2023-07-18 07:44:59'),
+(2, '3c3ef58d-d459-441b-9b90-370f840b2da1', 'course', 'Course List', 'Courses', 'LMSZai Course List', 'Lmszai, Lms, Learning, Course', NULL, NULL, '2023-07-18 07:44:59'),
+(5, '62892323-3220-408d-81ea-8875dc1065f4', 'blog', 'Blog List', 'Blog', 'LMSZAI Blog', 'blog, course', NULL, NULL, '2023-07-18 07:44:59'),
+(7, '4869c7e6-9635-4203-850a-09a41f4954cc', 'about_us', 'About Us', 'About Us', 'About Us', 'about us', NULL, NULL, '2024-06-07 05:23:20'),
+(8, 'b7b70870-0248-4781-a9a3-a76cffefb534', 'contact_us', 'Contact Us', 'Contact Us', 'LMSZAI contact us', 'lmszai, contact us', NULL, NULL, '2023-07-18 07:44:59'),
+(9, '07d0a702-7a57-428f-8003-c172679ecbd2', 'support_faq', 'Support Page', 'Support', 'LMSZAI support ticket', 'lmszai, support, ticket', NULL, NULL, '2023-07-18 07:44:59'),
+(10, 'f00f9d36-6b9c-47ee-8649-8f50a2f9fe7a', 'privacy_policy', 'Privacy Policy', 'Privacy Policy', 'LMSZAI Privacy Policy', 'lmszai, privacy, policy', NULL, NULL, '2023-07-18 07:44:59'),
+(11, 'f74400a5-415f-4604-849e-a03e4896ff99', 'cookie_policy', 'Cookie Policy', 'Cookie Policy', 'LMSZAI Cookie Policy', 'lmszai, cookie, policy', NULL, NULL, '2023-07-18 07:44:59'),
+(12, '2e0f0a6e-c573-475c-8913-95e241504c1a', 'faq', 'FAQ', 'FAQ', 'LMSZAI FAQ', 'lmszai, faq', NULL, NULL, '2023-07-18 07:44:59'),
+(13, '2e0f0a6e-c573-479c-8913-95e241504c1a', 'terms_and_condition', 'Terms & Conditions', 'Terms & Conditions', 'LMSZAI Terms & Conditions Policy', 'Terms,Conditions', NULL, NULL, '2023-07-18 07:44:59'),
+(14, '2e0f0a6e-c573-479c-8913-95e24150000a', 'refund_policy', 'Refund Policy', 'Refund Policy', 'LMSZAI Refund Policy', 'Refund Policies', NULL, NULL, '2023-07-18 07:44:59'),
+(51, 'd538d469-265f-44fc-95b9-dc57d10f8c81', 'default', 'Default', 'Demo Title', 'Demo Description', 'Demo Keywords', '', NULL, NULL),
+(52, 'a241f1cb-3711-4609-90b2-976cb1ab53f7', 'auth', 'Auth Page', 'Auth Page', 'Auth Page Meta Description', 'Auth Page Meta Keywords', '', NULL, NULL),
+(53, '26092a11-6aea-44ce-8880-41b47c692324', 'bundle', 'Bundle List', 'Bundle List', 'Bundle List Page Meta Description', 'Bundle List Page Meta Keywords', '', NULL, NULL),
+(54, '42c68cfa-028f-4ffd-b4a0-b8da50978854', 'consultation', 'Consultation List', 'Consultation List', 'Consultation List Page Meta Description', 'Consultation List Page Meta Keywords', '', NULL, NULL),
+(55, '857e3c5c-8430-4c5d-b009-e8f7e33dceb0', 'instructor', 'Instructor List', 'Instructor List', 'Instructor List Page Meta Description', 'Instructor List Page Meta Keywords', '', NULL, NULL),
+(56, '2f9557c3-c10e-4b47-bf1c-040b6f0182e3', 'saas', 'Saas List', 'Saas List', 'Saas List Page Meta Description', 'Saas List Page Meta Keywords', '', NULL, NULL),
+(57, 'b945d05c-d72b-4d1e-838d-f552c769d28f', 'subscription', 'Subscription List', 'Subscription List', 'Subscription List Page Meta Description', 'Subscription List Page Meta Keywords', '', NULL, NULL),
+(58, 'a26d5ab1-1fd5-4eeb-9b32-04469f751cbf', 'verify_certificate', 'Verify certificate List', 'Verify certificate List', 'Verify certificate List Page Meta Description', 'Verify certificate List Page Meta Keywords', '', NULL, NULL),
+(59, 'e5089c78-bca2-4d57-9cd4-2f3792d09810', 'forum', 'Forum', 'Forum', 'Forum Page Meta Description', 'Forum Page Meta Keywords', '', NULL, NULL);
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `migrations`
+--
+
+CREATE TABLE `migrations` (
+  `id` int(10) UNSIGNED NOT NULL,
+  `migration` varchar(255) NOT NULL,
+  `batch` int(11) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `migrations`
+--
+
+INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES
+(1, '2014_10_12_000000_create_users_table', 1),
+(2, '2014_10_12_100000_create_password_reset_tokens_table', 1),
+(3, '2019_08_19_000000_create_failed_jobs_table', 1),
+(4, '2019_12_14_000001_create_personal_access_tokens_table', 1),
+(5, '2023_12_17_112209_add_socialite_fields_to_users_table', 2),
+(6, '2023_12_24_999999_add_active_status_to_users', 3),
+(7, '2023_12_24_999999_add_avatar_to_users', 3),
+(8, '2023_12_24_999999_add_dark_mode_to_users', 3),
+(9, '2023_12_24_999999_add_messenger_color_to_users', 3),
+(10, '2023_12_24_999999_create_chatify_favorites_table', 3),
+(11, '2023_12_24_999999_create_chatify_messages_table', 3),
+(12, '2023_12_25_053745_create_orders_table', 4),
+(13, '2023_12_25_104906_create_tasks_table', 5),
+(14, '2023_12_25_133036_create_purchases_table', 6),
+(15, '2023_12_27_043258_create_balances_table', 7),
+(16, '2023_12_27_044127_add_balance_to_users_table', 8),
+(17, '2023_12_27_080751_create_payments_table', 9),
+(18, '2016_06_01_000001_create_oauth_auth_codes_table', 10),
+(19, '2016_06_01_000002_create_oauth_access_tokens_table', 10),
+(20, '2016_06_01_000003_create_oauth_refresh_tokens_table', 10),
+(21, '2016_06_01_000004_create_oauth_clients_table', 10),
+(22, '2016_06_01_000005_create_oauth_personal_access_clients_table', 10),
+(23, '2024_01_10_085202_create_posting_ads_table', 11),
+(24, '2024_01_10_121310_create_images_table', 12),
+(25, '2024_01_17_071550_create_banners_table', 13),
+(26, '2024_01_17_085258_create_ads_table', 14),
+(27, '2024_01_17_104036_create_calendars_table', 15),
+(28, '2024_01_17_140951_create_credit_reload_promotions_table', 16),
+(29, '2024_01_16_172130_create_attentions_table', 17),
+(30, '2024_06_09_091155_create_permissions_table', 18),
+(31, '2024_06_24_084835_create_product_variations_table', 19),
+(32, '2024_11_03_091345_create_courses_table', 20),
+(33, '2024_11_03_095819_add_uuid_to_courses_table', 21),
+(34, '2024_11_03_100251_add_video_thumbnail_to_courses_table', 22),
+(35, '2024_11_05_055606_create_events_table', 23),
+(36, '2024_11_24_044400_create_audiobooks_table', 24),
+(37, '2024_11_28_032108_create_sales_table', 25),
+(38, '2025_01_14_062929_create_mail_templates_table', 26),
+(39, '2025_01_16_103920_create_folders_table', 27),
+(40, '2025_01_16_103948_create_files_table', 27),
+(41, '2025_02_14_014007_create_comments_table', 28),
+(42, '2025_02_14_015030_create_reactions_table', 28),
+(43, '2025_04_02_074447_create_products_table', 29),
+(44, '2025_04_02_074448_create_quotations_table', 29),
+(45, '2025_05_21_154537_create_orders_table', 30),
+(46, '2025_06_25_081735_create_chambeador_profiles_table', 31),
+(47, '2025_06_25_084013_create_background_certificates_table', 32),
+(48, '2025_06_25_084118_create_identity_cards_table', 32),
+(49, '2025_10_16_081658_create_clients_table', 33),
+(50, '2025_10_16_081722_create_equipment_table', 33),
+(51, '2025_10_16_081938_create_inspection_photos_table', 34),
+(52, '2025_11_24_121955_create_affiliates_table', 35),
+(53, '2025_11_24_122242_add_affiliate_fields_to_users_table', 35),
+(54, '2025_11_29_042601_create_funding_plans_table', 36),
+(55, '2025_11_29_054809_update_plan_purchases_table_add_fields', 37),
+(56, '2025_11_29_062227_add_gateway_fields_to_plan_purchases_table', 38),
+(57, '2025_11_29_080938_add_mt4_credentials_to_plan_purchases_table', 39),
+(58, '2025_11_29_090721_create_celebrity_endorsements_table', 40),
+(59, '2025_12_01_022449_create_system_trade_configs_table', 41),
+(60, '2025_12_01_034040_create_referral_settings_table', 42),
+(61, '2025_12_01_035805_create_notification_settings_table', 43),
+(62, '2025_12_05_033849_create_trade_logs_table', 44),
+(63, '2025_12_05_033917_create_evaluation_accounts_table', 44),
+(64, '2025_12_05_033940_create_behavioural_metrics_table', 44),
+(65, '2025_12_05_035141_create_blockchain_hash_records_table', 44),
+(66, '2025_12_05_035204_create_delayed_feed_assignments_table', 44),
+(67, '2025_12_05_035249_create_slippage_profiles_table', 44),
+(68, '2025_12_05_035309_create_hedging_monitors_table', 44),
+(69, '2025_12_07_025642_create_orders_table', 45),
+(70, '2025_12_07_025736_create_trades_table', 45),
+(71, '2025_12_07_030207_create_challenges_table', 45),
+(72, '2025_12_07_033521_safe_enhance_orders_table', 46),
+(73, '2025_12_18_021319_create_instruments_table', 47),
+(74, '2025_12_18_021417_create_contracts_table', 47),
+(75, '2025_12_18_021520_create_underlying_states_table', 48),
+(76, '2025_12_18_021555_create_futures_states_table', 48),
+(77, '2025_12_18_021617_create_options_states_table', 48),
+(78, '2025_12_18_021638_create_candles_table', 48),
+(79, '2025_12_18_021704_create_instrument_news_states_table', 48),
+(80, '2026_01_12_104255_create_simulation_configs_table', 49),
+(81, '2026_01_14_162807_create_notifications_table', 50),
+(82, '2026_01_15_091929_create_psychometric_states_table', 51),
+(83, '2026_01_15_092001_create_psychometric_snapshots_table', 51),
+(84, '2026_01_15_092027_create_psychometric_explanations_table', 51),
+(85, '2026_01_15_092054_create_pattern_definitions_table', 51),
+(86, '2026_01_15_092117_create_pattern_executions_table', 51),
+(87, '2026_01_15_092141_create_pattern_states_table', 51),
+(88, '2026_01_15_092206_create_trade_assistance_logs_table', 51),
+(89, '2026_01_15_094303_create_admin_cycle_forecasts_table', 52),
+(90, '2026_01_15_105513_create_timeframe_activities_table', 53),
+(91, '2026_01_15_120715_upgrade_pattern_definitions_full_spec', 54),
+(92, '2026_01_15_140344_update_pattern_states_table_add_columns', 55),
+(93, '2026_01_31_110647_create_vehicles_table', 56),
+(94, '2026_01_31_111020_create_pricing_quotes_table', 57),
+(95, '2026_01_31_111037_create_proof_of_deliveries_table', 57),
+(96, '2026_01_31_111325_create_pricing_rules_table', 58),
+(97, '2026_01_31_121219_make_location_fields_nullable_in_trips', 59),
+(98, '2026_02_06_212555_create_driver_requests_table', 60),
+(99, '2026_02_06_220030_fix_pricing_quotes_table', 61);
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `news`
+--
+
+CREATE TABLE `news` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `title` varchar(191) NOT NULL,
+  `type` enum('text','image','audio','video') NOT NULL DEFAULT 'text',
+  `thumbnail` varchar(191) DEFAULT NULL,
+  `content` text DEFAULT NULL,
+  `file_path` varchar(191) DEFAULT NULL,
+  `author` varchar(191) DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `notifications`
+--
+
+CREATE TABLE `notifications` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `user_id` bigint(20) UNSIGNED NOT NULL,
+  `type` varchar(255) NOT NULL,
+  `message` text NOT NULL,
+  `read_at` timestamp NULL DEFAULT NULL,
+  `trip_id` bigint(20) UNSIGNED DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `notification_logs`
+--
+
+CREATE TABLE `notification_logs` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `user_id` int(10) UNSIGNED NOT NULL DEFAULT 0,
+  `sender` varchar(40) DEFAULT NULL,
+  `sent_from` varchar(40) DEFAULT NULL,
+  `sent_to` varchar(40) DEFAULT NULL,
+  `subject` varchar(255) DEFAULT NULL,
+  `message` text DEFAULT NULL,
+  `notification_type` varchar(40) DEFAULT NULL,
+  `image` varchar(255) DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `notification_settings`
+--
+
+CREATE TABLE `notification_settings` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `fcm_api_key` varchar(255) DEFAULT NULL,
+  `fcm_auth_domain` varchar(255) DEFAULT NULL,
+  `fcm_project_id` varchar(255) DEFAULT NULL,
+  `fcm_storage_bucket` varchar(255) DEFAULT NULL,
+  `fcm_messaging_sender_id` varchar(255) DEFAULT NULL,
+  `fcm_app_id` varchar(255) DEFAULT NULL,
+  `fcm_measurement_id` varchar(255) DEFAULT NULL,
+  `sms_provider` enum('nexmo','twilio','msg91','textlocal') NOT NULL DEFAULT 'nexmo',
+  `nexmo_api_key` varchar(255) DEFAULT NULL,
+  `nexmo_api_secret` varchar(255) DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `notification_settings`
+--
+
+INSERT INTO `notification_settings` (`id`, `fcm_api_key`, `fcm_auth_domain`, `fcm_project_id`, `fcm_storage_bucket`, `fcm_messaging_sender_id`, `fcm_app_id`, `fcm_measurement_id`, `sms_provider`, `nexmo_api_key`, `nexmo_api_secret`, `created_at`, `updated_at`) VALUES
+(1, 'AIzaSyBsyabUP_yV7PTbsWtV6Be-eWVra9w_QDPg', 'fstandard-project.firebaseapp.com', 'fstandard-project', 'fstandard-project.appspot.com', '678649964403', '1:678649964403:web:94d6f4bcaf22ad2550706', 'G-X0Y03EL75D', 'twilio', 'cfzsfsdfdsfasdasd', NULL, '2025-11-30 22:31:46', '2025-11-30 22:35:22');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `notification_templates`
+--
+
+CREATE TABLE `notification_templates` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `act` varchar(40) DEFAULT NULL,
+  `name` varchar(40) DEFAULT NULL,
+  `subject` varchar(255) DEFAULT NULL,
+  `push_title` varchar(255) DEFAULT NULL,
+  `email_body` text DEFAULT NULL,
+  `sms_body` text DEFAULT NULL,
+  `push_body` text DEFAULT NULL,
+  `shortcodes` text DEFAULT NULL,
+  `email_status` tinyint(1) NOT NULL DEFAULT 1,
+  `email_sent_from_name` varchar(40) DEFAULT NULL,
+  `email_sent_from_address` varchar(40) DEFAULT NULL,
+  `sms_status` tinyint(1) NOT NULL DEFAULT 1,
+  `sms_sent_from` varchar(40) DEFAULT NULL,
+  `push_status` tinyint(1) NOT NULL DEFAULT 0,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `notification_templates`
+--
+
+INSERT INTO `notification_templates` (`id`, `act`, `name`, `subject`, `push_title`, `email_body`, `sms_body`, `push_body`, `shortcodes`, `email_status`, `email_sent_from_name`, `email_sent_from_address`, `sms_status`, `sms_sent_from`, `push_status`, `created_at`, `updated_at`) VALUES
+(1, 'BAL_ADD', 'Balance - Added', 'Your Account has been Credited', NULL, '<div style=\"font-family: Montserrat, sans-serif;\">{{amount}} INR has been credited to your account.</div><div style=\"font-family: Montserrat, sans-serif;\"><br></div><div style=\"font-family: Montserrat, sans-serif;\">Transaction Number: {{trx}}</div><div style=\"font-family: Montserrat, sans-serif;\"><br></div><div style=\"font-family: Montserrat, sans-serif;\">Your Current Balance: <b>{{post_balance}} INR</b></div><div style=\"font-family: Montserrat, sans-serif;\"><br></div><div>Admin Note: {{remark}}</div>', '{{amount}} INR credited to your account. Current Balance {{post_balance}} INR. TRX: #{{trx}}', NULL, '{\"trx\":\"Transaction number\",\"amount\":\"Amount added\",\"remark\":\"Admin remark\",\"post_balance\":\"Balance after transaction\"}', 1, NULL, NULL, 1, NULL, 0, '2021-11-03 06:30:00', '2025-12-01 00:02:26'),
+(2, 'BAL_SUB', 'Balance - Subtracted', 'Your Account has been Debited', NULL, '<div style=\"font-family: Montserrat, sans-serif;\">{{amount}} INR has been deducted from your account.</div><div style=\"font-family: Montserrat, sans-serif;\"><br></div><div style=\"font-family: Montserrat, sans-serif;\">Transaction Number: {{trx}}</div><div style=\"font-family: Montserrat, sans-serif;\"><br></div><div style=\"font-family: Montserrat, sans-serif;\">Your Current Balance: <b>{{post_balance}} INR</b></div><div>Admin Note: {{remark}}</div>', '{{amount}} INR debited from your account. Current Balance {{post_balance}} INR. TRX: #{{trx}}', NULL, '{\"trx\":\"Transaction number\",\"amount\":\"Amount deducted\",\"remark\":\"Admin remark\",\"post_balance\":\"Balance after transaction\"}', 1, NULL, NULL, 1, NULL, 0, '2021-11-03 06:30:00', '2025-11-28 04:30:00'),
+(3, 'DEPOSIT_COMPLETE', 'Deposit - Successful', 'Deposit Completed Successfully', NULL, '<div>Your deposit of <b>{{amount}} INR</b> has been completed successfully.<br><br>Transaction ID: {{trx}}<br><br>Your current balance is <b>{{post_balance}} INR</b></div>', '{{amount}} INR deposited successfully. TRX: {{trx}}', NULL, '{\"trx\":\"Transaction ID\",\"amount\":\"Deposited amount\",\"post_balance\":\"Balance after deposit\"}', 1, NULL, NULL, 1, NULL, 0, '2021-11-03 06:30:00', '2025-11-28 04:30:00'),
+(4, 'DEPOSIT_APPROVE', 'Deposit - Approved', 'Your Deposit is Approved', NULL, '<div>Your deposit of <b>{{amount}} INR</b> has been approved.<br><br>Transaction ID: {{trx}}<br><br>Your current balance is <b>{{post_balance}} INR</b></div>', 'Your {{amount}} INR deposit approved. TRX: {{trx}}', NULL, '{\"trx\":\"Transaction ID\",\"amount\":\"Deposited amount\",\"post_balance\":\"Balance after deposit\"}', 1, NULL, NULL, 1, NULL, 0, '2021-11-03 06:30:00', '2025-11-28 04:30:00'),
+(5, 'DEPOSIT_REJECT', 'Deposit - Rejected', 'Your Deposit Request is Rejected', NULL, '<div>Your deposit request of <b>{{amount}} INR</b> has been rejected.<br><br>Transaction ID: {{trx}}<br><br>Reason: {{rejection_message}}</div>', 'Your {{amount}} INR deposit rejected. Reason: {{rejection_message}}', NULL, '{\"trx\":\"Transaction ID\",\"amount\":\"Requested amount\",\"rejection_message\":\"Rejection reason\"}', 1, NULL, NULL, 1, NULL, 0, '2021-11-03 06:30:00', '2025-11-28 04:30:00'),
+(6, 'DEPOSIT_REQUEST', 'Deposit - Requested', 'Deposit Request Submitted', NULL, '<div>Your deposit request of <b>{{amount}} INR</b> submitted successfully.<br><br>Transaction ID: {{trx}}</div>', '{{amount}} INR deposit request submitted. TRX: {{trx}}', NULL, '{\"trx\":\"Transaction ID\",\"amount\":\"Requested amount\"}', 1, NULL, NULL, 1, NULL, 0, '2021-11-03 06:30:00', '2025-11-28 04:30:00'),
+(7, 'PASS_RESET_CODE', 'Password Reset Code', 'Password Reset Verification', NULL, '<div style=\"font-family: Montserrat, sans-serif;\">Your password reset code is: <b><font size=\"6\">{{code}}</font></b><br><br>Requested from IP: {{ip}} | {{browser}} on {{operating_system}}</div>', 'Your password reset code: {{code}}', NULL, '{\"code\":\"Verification code\",\"ip\":\"IP\",\"browser\":\"Browser\",\"operating_system\":\"OS\"}', 1, NULL, NULL, 1, NULL, 0, '2021-11-03 06:30:00', '2025-11-28 04:30:00'),
+(8, 'PASS_RESET_DONE', 'Password Reset Done', 'Password Changed Successfully', NULL, '<div>You have successfully changed your password from IP: {{ip}} using {{browser}} on {{operating_system}} at {{time}}</div>', 'Password changed successfully', NULL, '{\"ip\":\"IP\",\"browser\":\"Browser\",\"operating_system\":\"OS\",\"time\":\"Time\"}', 1, NULL, NULL, 1, NULL, 0, '2021-11-03 06:30:00', '2025-11-28 04:30:00'),
+(9, 'ADMIN_SUPPORT_REPLY', 'Support Ticket Reply', 'New Reply on Your Ticket', NULL, '<div>A support team member replied to your ticket:<br><br><b>Ticket #{{ticket_id}} - {{ticket_subject}}</b><br><br>Reply: {{reply}}<br><br>Click here to view: {{link}}</div>', 'New reply on Ticket #{{ticket_id}}', NULL, '{\"ticket_id\":\"Ticket ID\",\"ticket_subject\":\"Subject\",\"reply\":\"Admin reply\",\"link\":\"Ticket URL\"}', 1, NULL, NULL, 1, NULL, 0, '2021-11-03 06:30:00', '2025-11-28 04:30:00'),
+(10, 'EVER_CODE', 'Email Verification', 'Verify Your Email', NULL, '<div>Your email verification code is: <b><font size=\"6\">{{code}}</font></b></div>', 'Email verification code: {{code}}', NULL, '{\"code\":\"Verification code\"}', 1, NULL, NULL, 1, NULL, 0, '2021-11-03 06:30:00', '2025-11-28 04:30:00'),
+(11, 'SVER_CODE', 'SMS Verification', 'Verify Your Phone', NULL, 'Your phone verification code: {{code}}', 'Your phone verification code: {{code}}', NULL, '{\"code\":\"SMS code\"}', 0, NULL, NULL, 1, NULL, 0, '2021-11-03 06:30:00', '2025-11-28 04:30:00'),
+(12, 'WITHDRAW_APPROVE', 'Withdraw Approved', 'Withdrawal Processed', NULL, '<div>Your withdrawal of <b>{{amount}} INR</b> has been processed successfully.<br><br>Transaction ID: {{trx}}<br><br>Amount credited to your bank/account: {{amount}} INR (after charges)<br><br>Admin Details: {{admin_details}}</div>', 'Withdrawal of {{amount}} INR approved. TRX: {{trx}}', NULL, '{\"trx\":\"Transaction ID\",\"amount\":\"Withdrawn amount\",\"admin_details\":\"Admin note\"}', 1, NULL, NULL, 1, NULL, 0, '2021-11-03 06:30:00', '2025-11-28 04:30:00'),
+(13, 'WITHDRAW_REJECT', 'Withdraw Rejected', 'Withdrawal Rejected', NULL, '<div>Your withdrawal request of <b>{{amount}} INR</b> has been rejected and refunded.<br><br>Transaction ID: {{trx}}<br>Current Balance: <b>{{post_balance}} INR</b><br>Reason: {{admin_details}}</div>', 'Withdrawal {{amount}} INR rejected & refunded. Balance {{post_balance}} INR', NULL, '{\"trx\":\"Transaction ID\",\"amount\":\"Requested amount\",\"post_balance\":\"Current balance\",\"admin_details\":\"Rejection reason\"}', 1, NULL, NULL, 1, NULL, 0, '2021-11-03 06:30:00', '2025-11-28 04:30:00'),
+(14, 'WITHDRAW_REQUEST', 'Withdraw Requested', 'Withdrawal Request Submitted', NULL, '<div>Your withdrawal request of <b>{{amount}} INR</b> submitted successfully.<br><br>Transaction ID: {{trx}}<br>Current Balance: {{post_balance}} INR</div>', 'Withdrawal request {{amount}} INR submitted. TRX: {{trx}}', NULL, '{\"trx\":\"Transaction ID\",\"amount\":\"Requested amount\",\"post_balance\":\"Balance after request\"}', 1, NULL, NULL, 1, NULL, 0, '2021-11-03 06:30:00', '2025-11-28 04:30:00'),
+(15, 'DEFAULT', 'Default Template', '{{subject}}', NULL, '{{message}}', '{{message}}', NULL, '{\"subject\":\"Subject\",\"message\":\"Message\"}', 1, NULL, NULL, 1, NULL, 0, '2019-09-14 07:44:22', '2025-11-28 04:30:00'),
+(21, 'REFERRAL_COMMISSION', 'Referral Commission', 'Referral Bonus Credited', NULL, '<div>You received <b>{{amount}} INR</b> as referral commission.<br><br>Level: {{level}}<br>Transaction: {{trx}}<br>Current Balance: <b>{{post_balance}} INR</b></div>', 'You earned {{amount}} INR referral bonus!', NULL, '{\"amount\":\"Bonus amount\",\"level\":\"Referral level\",\"trx\":\"Transaction ID\",\"post_balance\":\"Current balance\"}', 1, NULL, NULL, 1, NULL, 0, '2021-11-03 06:30:00', '2025-11-28 04:30:00'),
+(22, 'RECEIVED_MONEY', 'Money Received', 'You Received Money', NULL, '<div>You received <b>{{amount}} INR</b> from {{from_username}}</div>', 'Received {{amount}} INR from {{from_username}}', NULL, '{\"amount\":\"Amount\",\"from_username\":\"Sender\"}', 1, NULL, NULL, 1, NULL, 0, '2021-11-03 06:30:00', '2025-11-28 04:30:00'),
+(23, 'TRANSFER_MONEY', 'Money Transferred', 'Money Sent Successfully', NULL, '<div>You sent <b>{{amount}} INR</b> to {{to_username}}</div>', 'Sent {{amount}} INR to {{to_username}}', NULL, '{\"amount\":\"Amount\",\"to_username\":\"Receiver\"}', 1, NULL, NULL, 1, NULL, 0, '2021-11-03 06:30:00', '2025-11-28 04:30:00');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `old_notifications`
+--
+
+CREATE TABLE `old_notifications` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `uuid` char(36) NOT NULL,
+  `sender_id` bigint(20) DEFAULT NULL,
+  `user_id` bigint(20) DEFAULT NULL,
+  `text` varchar(255) NOT NULL,
+  `target_url` varchar(255) DEFAULT NULL,
+  `is_seen` varchar(255) NOT NULL DEFAULT 'no' COMMENT 'yes, no',
+  `user_type` tinyint(4) NOT NULL DEFAULT 2 COMMENT '1=admin, 2=instructor, 3=student',
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `old_notifications`
+--
+
+INSERT INTO `old_notifications` (`id`, `uuid`, `sender_id`, `user_id`, `text`, `target_url`, `is_seen`, `user_type`, `created_at`, `updated_at`) VALUES
+(1, 'ed2ca2b7-bdb4-4fd2-b6a9-e69c128cca29', 1, 1, 'A new blog has been posted on the platform.', 'http://127.0.0.1:8000/blog_details/dsffsdf', 'no', 2, '2025-11-23 00:48:13', '2025-11-23 00:48:13'),
+(2, 'ae2f9e83-575d-4df2-84b5-b34cb9fcf827', 9, 9, 'A new user has registered on the platform.', 'http://127.0.0.1:8000/admin/users', 'no', 1, '2025-11-24 06:04:54', '2025-11-24 06:04:54'),
+(3, 'c85cfee8-e80b-4a53-a980-11a6d1e77c11', 10, 10, 'A new user has registered on the platform.', 'http://127.0.0.1:8000/admin/users', 'no', 1, '2025-11-24 06:07:25', '2025-11-24 06:07:25'),
+(4, '2fdb001a-9517-4c3b-a3b7-1d117e39bf22', 11, 11, 'A new user has registered on the platform.', 'http://127.0.0.1:8000/admin/users', 'no', 1, '2025-11-24 06:21:06', '2025-11-24 06:21:06'),
+(5, '583dc31f-4ba2-40a9-8302-bf59ac6df265', 13, 13, 'A new user has registered on the platform.', 'http://127.0.0.1:8000/admin/users', 'no', 1, '2025-11-24 06:38:35', '2025-11-24 06:38:35'),
+(6, 'bb77fc74-4632-46dc-a57e-6a3cc10811ad', 5, 5, 'Un nuevo ticket ha sido creado con el siguiente asunto', 'http://127.0.0.1:8000/admin/support-ticket/index', 'no', 1, '2025-12-01 00:51:54', '2025-12-01 00:51:54'),
+(7, '1330c0b2-62ac-4d74-8064-72570ff45f2b', 14, 14, 'A new user has registered on the platform.', 'http://127.0.0.1:8000/admin/users', 'no', 1, '2025-12-01 21:41:44', '2025-12-01 21:41:44'),
+(8, 'b8abd9f8-0ca0-4852-8953-09499c81b6b3', 14, 14, 'Un nuevo ticket ha sido creado con el siguiente asunto', 'http://127.0.0.1:8000/admin/support-ticket/index', 'no', 1, '2025-12-01 21:43:39', '2025-12-01 21:43:39');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `order_status_histories`
+--
+
+CREATE TABLE `order_status_histories` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `trip_id` bigint(20) UNSIGNED NOT NULL,
+  `status` varchar(255) NOT NULL,
+  `changed_by` bigint(20) UNSIGNED DEFAULT NULL,
+  `notes` text DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `our_histories`
+--
+
+CREATE TABLE `our_histories` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `year` varchar(255) DEFAULT NULL,
+  `title` varchar(255) DEFAULT NULL,
+  `subtitle` varchar(255) DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `our_histories`
+--
+
+INSERT INTO `our_histories` (`id`, `year`, `title`, `subtitle`, `created_at`, `updated_at`) VALUES
+(1, '1998', 'Mere tranquil existence', 'Possession of my entire soul, like these sweet mornings of spring which I enjoy with my whole heart am alone', NULL, '2025-01-13 06:33:44'),
+(2, '1998', 'Incapable of drawing', 'Exquisite sense of mere tranquil existence that I neglect my talents add should be incapable of drawing', NULL, '2025-01-13 06:33:44'),
+(3, '1998', 'Foliage access trees', 'Serenity has taken possession of my entire soul, like these sweet mornings of spring which I enjoy with my', NULL, '2025-01-13 06:33:44'),
+(4, '1998', 'Among grass trickling', 'Should be incapable of drawing a single stroke at the present moment; and yet I feel that I never', NULL, '2025-01-13 06:33:44'),
+(5, '1994', 'born', 'aasif', '2025-01-13 06:33:44', '2025-01-13 06:33:44');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `password_resets`
+--
+
+CREATE TABLE `password_resets` (
+  `id` int(11) NOT NULL,
+  `email` varchar(255) NOT NULL,
+  `token` varchar(255) NOT NULL,
+  `created_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `password_reset_otps`
+--
+
+CREATE TABLE `password_reset_otps` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `email` varchar(255) NOT NULL,
+  `otp` varchar(6) NOT NULL,
+  `token` varchar(255) NOT NULL,
+  `expires_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  `is_used` tinyint(1) NOT NULL DEFAULT 0,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `password_reset_otps`
+--
+
+INSERT INTO `password_reset_otps` (`id`, `email`, `otp`, `token`, `expires_at`, `is_used`, `created_at`, `updated_at`) VALUES
+(1, 'saddamahmed3@gmail.com', '061559', 'CGQy7O7N49WeDZFA33JTz6GWfUBzrX4et79c2wWrmp3YjUgD5hDyxJOCyOJRLqzG', '2026-04-06 03:23:59', 1, '2026-04-06 08:47:50', '2026-04-06 08:53:59'),
+(2, 'saddamahmed3@gmail.com', '484640', 'jqdWRed5WOUTFJQamLUURsZ6hWo2U74SMmH14UNyjT5d0WcskcrASGv4f5bHaYs3', '2026-04-06 03:26:03', 1, '2026-04-06 08:53:59', '2026-04-06 08:56:03'),
+(3, 'saddamahmed3@gmail.com', '461813', 'P0XgrirfW8wzoB56pPcEdkmxUu0o4sDlPbrtJshzsuGrZfS2sc8RmMm7om7wsfPk', '2026-04-06 03:35:30', 1, '2026-04-06 08:56:03', '2026-04-06 09:05:30'),
+(4, 'saddamahmed3@gmail.com', '906451', 'SP9XaOeVG7JVU96CMmmuiYVV6SECtYOtOUwJXHQwfldAR3ynzc0M2q07A7igp9Hf', '2026-04-06 03:38:17', 1, '2026-04-06 09:05:30', '2026-04-06 09:08:17'),
+(5, 'saddamahmed3@gmail.com', '412218', 'UFbThZE70bwJRTPZvPcUH0ITQWDPImcZWn5J3hAjSP5ta16QbgfCoyQQUZPhUqb5', '2026-04-06 03:53:43', 1, '2026-04-06 09:08:17', '2026-04-06 09:23:43'),
+(6, 'saddamahmed3@gmail.com', '700420', 'nwISwYdlf6dKWQxRgHzSvTsNPfO7T805qju7Pybo13YAVkCzD5u1qMfYOFEdvcG5', '2026-04-06 03:58:01', 1, '2026-04-06 09:23:43', '2026-04-06 09:28:01'),
+(7, 'saddamahmed3@gmail.com', '461232', '3d4q0ScuBJEgtAfqFWFyqUmg98tSjmDf6aLDbSiC28KtEtYEtGWoDKsy7Re9fJ2f', '2026-04-06 04:09:46', 1, '2026-04-06 09:28:01', '2026-04-06 09:39:46'),
+(8, 'saddamahmed3@gmail.com', '620397', 'flhDZa5kuXih19xeizK0qqqw8hOG19cFe3tzVgDDdCJreoCDbnGCB4TLZASHWBxT', '2026-04-06 04:56:39', 1, '2026-04-06 09:39:46', '2026-04-06 10:26:39'),
+(9, 'saddamahmed3@gmail.com', '785221', 'GYjsNhL0QMHIDdJUH4lfNYmWpbcvijyhRSUV65cBoLQW4wlwt8yFFHj3k3w16Y1v', '2026-04-06 05:05:52', 1, '2026-04-06 10:26:39', '2026-04-06 10:35:52'),
+(10, 'saddamahmed3@gmail.com', '326017', 'SR3h2ttHd9Ri7CIr150h1Ri0HpVUlJVAiS3c34oN4RoIsaLJzEyjyyQeVXwdm6fM', '2026-04-06 05:07:34', 1, '2026-04-06 10:35:52', '2026-04-06 10:37:34'),
+(11, 'saddamahmed3@gmail.com', '832571', 'HkgR4IOjCIWmmqvkI4BBkgNnIFYQopoK2UQC6qBEozfEeawEXBIWBVZjGhvCsdqZ', '2026-04-06 05:13:27', 1, '2026-04-06 10:37:34', '2026-04-06 10:43:27'),
+(12, 'saddamahmed3@gmail.com', '290335', 'TG3tXwsBySz2ZNvXLbgUFfUYZygXF6OWfi6Axk1V9A0kSiOFneYa9j9p7e4fL6WB', '2026-04-06 05:16:49', 1, '2026-04-06 10:43:27', '2026-04-06 10:46:49'),
+(13, 'saddamahmed3@gmail.com', '060824', 'q3JdvMUQEFFG17BneizKqG5eCiJLAL633QJm4pPo0K4S4hjyngUNQ2NX8R3Gwf61', '2026-04-06 05:25:51', 1, '2026-04-06 10:46:49', '2026-04-06 10:55:51'),
+(14, 'saddamahmed3@gmail.com', '576239', 'lmgcYtofuIPq8v62Bpquea3zfGm8FtqkbojBZijCOyCbQojjg2mB2IIq9TZWE3L7', '2026-04-06 05:29:57', 1, '2026-04-06 10:55:51', '2026-04-06 10:59:57'),
+(15, 'saddamahmed3@gmail.com', '440568', 'MPapMTOnpPEq4aH4zlR8N5myFSE2JsGhvJ3RCfmBQ4gKKB9LSQv81h4SVF79Uvus', '2026-04-06 05:32:55', 1, '2026-04-06 10:59:57', '2026-04-06 11:02:55'),
+(16, 'saddamahmed3@gmail.com', '528375', 'AYYH1TUqLxAjdYK6lPB9uxNs8QsYh2s2RCo09LP9fY9Jae4j0S463qYNhANexLi7', '2026-04-06 05:35:39', 1, '2026-04-06 11:02:55', '2026-04-06 11:05:39'),
+(17, 'saddamahmed3@gmail.com', '869603', 'JjX3V9yzDTiaqKsbMv1CXwzc3v4r1mzau20V7Xz0BLncsKrN3dS4xqcqB6mD82Md', '2026-04-06 11:15:39', 0, '2026-04-06 11:05:39', '2026-04-06 11:05:39'),
+(18, 'arstech2a@gmail.com', '392600', 'WcNxdg1vHyIs70pUq2oWSxTfbJJTgsC6E5pca8KZVqiVsmftAyVzh9EwcOvchzKS', '2026-04-06 05:51:42', 1, '2026-04-06 11:17:00', '2026-04-06 11:21:42'),
+(19, 'arstech2a@gmail.com', '843970', 'ugRIJF1GnMpChvv4NdhHfelCYfRqUNxhEsoy3IXdXaduPwqp0xk06AgV2HZcvLsP', '2026-04-06 05:56:18', 1, '2026-04-06 11:21:42', '2026-04-06 11:26:18'),
+(20, 'arstech2a@gmail.com', '461878', 'SCoUHEHCyhWAaNpHeOruhIc7pTBTKjJOOfVYiea7OvqyII4AzaocR5nsqzSwufjH', '2026-04-07 08:34:39', 1, '2026-04-06 11:26:18', '2026-04-07 14:04:39'),
+(21, 'arstech2a@gmail.com', '520232', 'dV20kWke1KdnhDPrWt84KqsG9aEgB5ZDxyR6IiQr2WeNhV9qlOswCJO9AmH77O6R', '2026-04-07 09:02:36', 1, '2026-04-07 14:04:39', '2026-04-07 14:32:36'),
+(22, 'arstech2a@gmail.com', '148097', 'qzSuvG5zKXEgjE8t9Phw2dErxvLMbMCMamwqm8BaX7shMrdOKHmRSScuiOVE7m4G', '2026-04-07 09:03:40', 1, '2026-04-07 14:32:36', '2026-04-07 14:33:40'),
+(23, 'arstech2a@gmail.com', '002326', 'SOOLyAIYu68BJHXfFPnrXpKPeHHzSFM6dmPTKVcdxvtmTIZ17BoIH1GseHvpAkHu', '2026-04-07 09:06:26', 1, '2026-04-07 14:35:29', '2026-04-07 14:36:26');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `payments`
+--
+
+CREATE TABLE `payments` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `trip_id` bigint(20) UNSIGNED NOT NULL,
+  `user_id` bigint(20) UNSIGNED NOT NULL,
+  `amount` double(8,2) NOT NULL,
+  `method` varchar(255) DEFAULT NULL,
+  `status` enum('pending','paid','unpaid','refunded') NOT NULL DEFAULT 'pending',
+  `transaction_id` varchar(255) DEFAULT NULL,
+  `difference_from_quote` double(8,2) NOT NULL DEFAULT 0.00,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `personal_access_tokens`
+--
+
+CREATE TABLE `personal_access_tokens` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `tokenable_type` varchar(255) NOT NULL,
+  `tokenable_id` bigint(20) UNSIGNED NOT NULL,
+  `name` varchar(255) NOT NULL,
+  `token` varchar(64) NOT NULL,
+  `abilities` text DEFAULT NULL,
+  `expires_at` timestamp NULL DEFAULT NULL,
+  `last_used_at` timestamp NULL DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `personal_access_tokens`
+--
+
+INSERT INTO `personal_access_tokens` (`id`, `tokenable_type`, `tokenable_id`, `name`, `token`, `abilities`, `expires_at`, `last_used_at`, `created_at`, `updated_at`) VALUES
+(1, 'App\\Models\\User', 28, 'auth_token', '63ae9dd7a59cde3aed2e2e43a6bf816d71a67df9c71efc2a8745cfbb8f9ac0ca', '[\"*\"]', NULL, NULL, '2025-05-20 07:35:41', '2025-05-20 07:35:41'),
+(2, 'App\\Models\\User', 28, 'auth_token', '2faa03d8207138003526e436c4879c3b4fecc20e913ae7995118fe23e8efabdd', '[\"*\"]', NULL, '2025-05-20 07:38:49', '2025-05-20 07:37:03', '2025-05-20 07:38:49'),
+(3, 'App\\Models\\User', 28, 'auth_token', '20ddd23e1352b52a68271251cc3d876c22e97e9b2e96aee67dbe506c8ea3b5cb', '[\"*\"]', NULL, NULL, '2025-05-21 00:19:16', '2025-05-21 00:19:16'),
+(7, 'App\\Models\\User', 28, 'auth_token', 'd1f0ee9b0ef689830b943fa6120fd31031c60cd9f81bb00414bf288b44a379ce', '[\"*\"]', NULL, '2025-05-22 03:09:18', '2025-05-21 05:51:27', '2025-05-22 03:09:18'),
+(8, 'App\\Models\\User', 28, 'auth_token', '6e645cc7021744226f2d2c0a80b3f2eae8d8c2b8c5ca6a4fe17afedc6c232749', '[\"*\"]', NULL, '2025-05-22 09:37:22', '2025-05-22 09:36:28', '2025-05-22 09:37:22'),
+(11, 'App\\Models\\User', 30, 'auth_token', '13af640e677f1a313734831af589a9be5223e7d24a5b3c94a7579a45c0b51a5c', '[\"*\"]', NULL, '2025-05-22 17:16:48', '2025-05-22 09:54:33', '2025-05-22 17:16:48'),
+(15, 'App\\Models\\User', 29, 'auth_token', '18fdd4a05b81f25fa11877a26ba11bf5aa67509a7ea2f526ab5da83c81fafe49', '[\"*\"]', NULL, '2025-05-24 14:07:05', '2025-05-24 08:42:39', '2025-05-24 14:07:05'),
+(17, 'App\\Models\\User', 30, 'auth_token', '9174bc2570caaab64ec9000629eae4e401a07cbb1e4538809866ac9c449f1c63', '[\"*\"]', NULL, '2025-05-25 06:30:50', '2025-05-25 06:22:24', '2025-05-25 06:30:50'),
+(18, 'App\\Models\\User', 30, 'auth_token', 'e9003e050f3340a076eb532030d3ab28b6b56a958a500e8515e7a19c06d0f765', '[\"*\"]', NULL, '2025-05-25 07:00:00', '2025-05-25 06:51:53', '2025-05-25 07:00:00'),
+(19, 'App\\Models\\User', 30, 'auth_token', '96391a8a74102945f2c46716e917efc1e6dc4e4821824533fbffb5cff0763947', '[\"*\"]', NULL, '2025-05-25 07:02:33', '2025-05-25 07:02:02', '2025-05-25 07:02:33'),
+(20, 'App\\Models\\User', 30, 'auth_token', 'cc13d79d0bbbbe7e4c45b2e9126eb81a5bf9a1e550444b0d6a494effacac7962', '[\"*\"]', NULL, '2025-05-25 07:29:57', '2025-05-25 07:11:57', '2025-05-25 07:29:57'),
+(23, 'App\\Models\\User', 32, 'auth_token', 'b0a5d0a9dae49a08f6bb0685cbe556f067671b7fda3381c33c1db119800a7c20', '[\"*\"]', NULL, '2025-05-25 07:39:10', '2025-05-25 07:37:57', '2025-05-25 07:39:10'),
+(24, 'App\\Models\\User', 32, 'auth_token', '77e2f533f70bb04a42460acfc4606c0f7cee6d35f731860cd8071b75f2c1c181', '[\"*\"]', NULL, '2025-05-25 07:54:33', '2025-05-25 07:53:12', '2025-05-25 07:54:33'),
+(29, 'App\\Models\\User', 29, 'auth_token', 'b8898834e39f54fa2f485681bd598ff12a75126fb1a227c2608811daf284fcc5', '[\"*\"]', NULL, '2025-05-25 14:32:29', '2025-05-25 14:31:04', '2025-05-25 14:32:29'),
+(31, 'App\\Models\\User', 29, 'auth_token', '5b3423374867258a39a4d90ccb05ff4008e5493af9dcd9b8857690f1cb01a6b1', '[\"*\"]', NULL, '2025-05-25 15:18:58', '2025-05-25 14:46:50', '2025-05-25 15:18:58'),
+(36, 'App\\Models\\User', 29, 'auth_token', '649fe24dce313fe967ada201a26060a509d1ae267c3bd27edcb4ff0c7e359741', '[\"*\"]', NULL, NULL, '2025-05-26 04:35:28', '2025-05-26 04:35:28'),
+(41, 'App\\Models\\User', 33, 'auth_token', '52705ad8095e69cdf866b96f6dc93c63115e629d7ed3164752dc96daef186098', '[\"*\"]', NULL, '2025-05-26 04:53:04', '2025-05-26 04:52:49', '2025-05-26 04:53:04'),
+(42, 'App\\Models\\User', 34, 'auth_token', 'd5555fc475478fbc84e3092b371bb6d467bd92df0b3b6f2585fedc1d6bd72553', '[\"*\"]', NULL, '2025-05-26 04:56:21', '2025-05-26 04:55:56', '2025-05-26 04:56:21'),
+(43, 'App\\Models\\User', 35, 'auth_token', 'fb2170e09559613b77102358197bf2b93ef75b63632e297ee7a73eedc8994e1e', '[\"*\"]', NULL, '2025-05-26 04:58:06', '2025-05-26 04:57:48', '2025-05-26 04:58:06'),
+(47, 'App\\Models\\User', 36, 'auth_token', '62d8082af7585144b05bec3d321f03f82a839d5b8a0e0435310b753bde41848f', '[\"*\"]', NULL, '2025-05-26 05:21:36', '2025-05-26 05:21:35', '2025-05-26 05:21:36'),
+(48, 'App\\Models\\User', 37, 'auth_token', '9adc837fb8ec54e385525b5d7f7789f8edf4d384b0a9e4aa988b28c4a0950a43', '[\"*\"]', NULL, '2025-05-27 19:21:40', '2025-05-26 05:39:36', '2025-05-27 19:21:40'),
+(52, 'App\\Models\\User', 29, 'auth_token', 'cc34f26f7c2fbab40d97aa26c0be1e03d53b6294447d227936e5431de996a0f9', '[\"*\"]', NULL, '2025-06-10 08:29:12', '2025-05-29 03:32:55', '2025-06-10 08:29:12'),
+(53, 'App\\Models\\User', 29, 'auth_token', '1586a4655f6098a35b5ecd1fc8f333a278afd6ff62f264a0d5d610285dfaab3f', '[\"*\"]', NULL, '2025-05-29 04:58:58', '2025-05-29 04:52:15', '2025-05-29 04:58:58'),
+(54, 'App\\Models\\User', 29, 'auth_token', 'c0fce24ee5f3e9c42ddb7e6a04f317f19320b4ecff09393e62af5f4503550907', '[\"*\"]', NULL, '2025-06-08 12:35:48', '2025-05-29 05:07:12', '2025-06-08 12:35:48'),
+(57, 'App\\Models\\User', 37, 'auth_token', 'fc97a17e067927a4550fdc89b2905223198f682c98c5ba006c49b04f92aa3e4f', '[\"*\"]', NULL, '2025-06-02 19:25:27', '2025-06-02 18:44:58', '2025-06-02 19:25:27'),
+(58, 'App\\Models\\User', 26, 'registration', 'b1a716b2631f03b3767a35d4b17bf6251ce2aeac8f3861cdb0b867bdd131e2c7', '[\"driver:register\"]', NULL, NULL, '2026-04-05 15:50:44', '2026-04-05 15:50:44'),
+(59, 'App\\Models\\User', 27, 'registration', 'e18a26725ea9ae93049626e454703d48daed55133275b021824c0a62678a64e2', '[\"driver:register\"]', NULL, '2026-04-05 15:59:19', '2026-04-05 15:56:57', '2026-04-05 15:59:19'),
+(60, 'App\\Models\\User', 28, 'registration', 'f40023efbc985262af312db0e9fc0ec324551fdb4e5a4b41c5c16adc5399c17d', '[\"driver:register\"]', NULL, '2026-04-05 16:06:31', '2026-04-05 16:05:18', '2026-04-05 16:06:31'),
+(61, 'App\\Models\\User', 29, 'registration', '12e674981164661f79357065a5e70d3235137de2755cf10e5de29e8f4f93053a', '[\"driver:register\"]', NULL, '2026-04-05 16:12:28', '2026-04-05 16:12:20', '2026-04-05 16:12:28'),
+(62, 'App\\Models\\User', 30, 'registration', '707a224f51eb62f375bccabc2583ef82339a545519b02aea17a161a2d2eb7a6c', '[\"driver:register\"]', NULL, '2026-04-05 16:14:50', '2026-04-05 16:13:41', '2026-04-05 16:14:50'),
+(85, 'App\\Models\\User', 31, 'password_reset', '8c3dff1b1db5ccbd49a0c152de947372a9f176856dc0c9fe0807007a888b656c', '[\"driver:access\"]', NULL, NULL, '2026-04-07 14:36:26', '2026-04-07 14:36:26'),
+(86, 'App\\Models\\User', 31, 'driver_auth', 'abd01cc8b5c7854618e93c332cb56536c1d9c75fecbec62c0748ef6ed8146241', '[\"driver:access\",\"driver:online\"]', NULL, '2026-04-08 10:48:27', '2026-04-07 14:36:57', '2026-04-08 10:48:27'),
+(87, 'App\\Models\\User', 31, 'driver_auth', '5d3735b25fd3f18539552e73be7a49fda8f3080c431b34935a23fbeba40028c8', '[\"driver:access\",\"driver:online\"]', NULL, '2026-04-08 12:51:29', '2026-04-08 11:08:41', '2026-04-08 12:51:29');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `portfolio_items`
+--
+
+CREATE TABLE `portfolio_items` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `title` varchar(191) NOT NULL,
+  `description` text NOT NULL,
+  `image_url` varchar(191) NOT NULL,
+  `project_link` varchar(191) DEFAULT NULL,
+  `skills` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `pricing_quotes`
+--
+
+CREATE TABLE `pricing_quotes` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `trip_id` bigint(20) UNSIGNED NOT NULL,
+  `distance` double(8,2) DEFAULT NULL,
+  `per_minute_rate` decimal(10,2) DEFAULT NULL,
+  `duration` int(11) DEFAULT NULL,
+  `base_fare` decimal(10,2) DEFAULT 0.00,
+  `total_fare` double(8,2) NOT NULL,
+  `applied_rules` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL,
+  `inputs` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `distance_km` decimal(8,2) DEFAULT 5.00,
+  `duration_minutes` int(11) DEFAULT 10,
+  `per_km_rate` decimal(8,2) DEFAULT 15.00,
+  `service_fee` decimal(8,2) DEFAULT 0.00,
+  `currency` varchar(3) NOT NULL DEFAULT 'Bs',
+  `is_fallback` tinyint(1) NOT NULL DEFAULT 0,
+  `calculated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `pricing_quotes`
+--
+
+INSERT INTO `pricing_quotes` (`id`, `trip_id`, `distance`, `per_minute_rate`, `duration`, `base_fare`, `total_fare`, `applied_rules`, `inputs`, `created_at`, `updated_at`, `distance_km`, `duration_minutes`, `per_km_rate`, `service_fee`, `currency`, `is_fallback`, `calculated_at`) VALUES
+(1, 17, 2.23, 1.20, 13, 15.00, 15.00, NULL, NULL, '2026-03-24 20:48:29', '2026-03-24 20:48:29', 5.00, 10, 15.00, 0.00, 'Bs', 0, NULL),
+(2, 1, 5.00, 1.20, 13, 15.00, 15.00, NULL, NULL, '2026-03-27 00:20:39', '2026-03-27 00:20:39', 5.00, 10, 15.00, 0.00, 'Bs', 0, NULL),
+(3, 2, 6.48, 1.20, 16, 15.00, 18.67, NULL, NULL, '2026-03-27 19:21:26', '2026-03-27 19:21:26', 5.00, 10, 15.00, 0.00, 'Bs', 0, NULL),
+(4, 3, 3.70, 1.20, 13, 7.00, 15.00, NULL, NULL, '2026-04-01 19:55:28', '2026-04-01 19:55:28', 5.00, 10, 15.00, 0.00, 'Bs', 0, NULL),
+(5, 4, 0.73, 1.20, 13, 7.00, 15.00, NULL, NULL, '2026-04-02 20:19:05', '2026-04-02 20:19:05', 5.00, 10, 15.00, 0.00, 'Bs', 0, NULL);
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `pricing_rules`
+--
+
+CREATE TABLE `pricing_rules` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `type` varchar(255) NOT NULL,
+  `value` double(8,2) NOT NULL,
+  `conditions` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`conditions`)),
+  `active` tinyint(1) NOT NULL DEFAULT 1,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `proof_of_deliveries`
+--
+
+CREATE TABLE `proof_of_deliveries` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `trip_id` bigint(20) UNSIGNED NOT NULL,
+  `photo_url` varchar(255) DEFAULT NULL,
+  `photo_urls` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`photo_urls`)),
+  `signature` text DEFAULT NULL,
+  `receiver_name` varchar(255) NOT NULL,
+  `notes` text DEFAULT NULL,
+  `timestamp` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  `geolocation_lat` decimal(10,7) NOT NULL,
+  `geolocation_long` decimal(10,7) NOT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `referrals`
+--
+
+CREATE TABLE `referrals` (
+  `id` bigint(20) NOT NULL,
+  `commission_type` varchar(40) DEFAULT NULL,
+  `level` int(11) NOT NULL DEFAULT 0,
+  `percent` decimal(5,2) NOT NULL,
+  `status` tinyint(1) NOT NULL DEFAULT 1,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `referral_settings`
+--
+
+CREATE TABLE `referral_settings` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `referral_enabled` tinyint(1) NOT NULL DEFAULT 1,
+  `referral_bonus_amount` decimal(12,2) NOT NULL DEFAULT 10.00,
+  `bonus_currency` varchar(255) NOT NULL DEFAULT 'USD',
+  `bonus_type` enum('fixed','percentage') NOT NULL DEFAULT 'fixed',
+  `referral_percentage` decimal(5,2) NOT NULL DEFAULT 10.00,
+  `minimum_deposit_for_bonus` int(11) NOT NULL DEFAULT 100,
+  `bonus_expiry_days` int(11) NOT NULL DEFAULT 30,
+  `max_referrals_per_user` int(11) NOT NULL DEFAULT 0,
+  `terms_conditions` text DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `referral_settings`
+--
+
+INSERT INTO `referral_settings` (`id`, `referral_enabled`, `referral_bonus_amount`, `bonus_currency`, `bonus_type`, `referral_percentage`, `minimum_deposit_for_bonus`, `bonus_expiry_days`, `max_referrals_per_user`, `terms_conditions`, `created_at`, `updated_at`) VALUES
+(1, 1, 500.00, 'INR', 'fixed', 10.00, 1000, 30, 0, 'Get ₹500 bonus for every friend you refer who deposits minimum ₹1000. Bonus expires in 30 days. Only for Indian users.', '2025-11-30 22:15:06', '2025-11-30 22:15:06');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `sessions`
+--
+
+CREATE TABLE `sessions` (
+  `id` varchar(255) NOT NULL,
+  `user_id` bigint(20) UNSIGNED DEFAULT NULL,
+  `ip_address` varchar(45) DEFAULT NULL,
+  `user_agent` text DEFAULT NULL,
+  `payload` longtext NOT NULL,
+  `last_activity` int(11) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `sessions`
+--
+
+INSERT INTO `sessions` (`id`, `user_id`, `ip_address`, `user_agent`, `payload`, `last_activity`) VALUES
+('1hb8eyDohg48im1yZszGVNi8BsIxhJPAN08y6ehp', NULL, '167.114.3.106', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/102.0.0.0 Safari/537.36', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoiM3VYV0E4V3pBYnZGUnVXbE1pN2VTVGNjbWgxQ2JhNXBKdE9GUzlBQyI7czo5OiJfcHJldmlvdXMiO2E6MTp7czozOiJ1cmwiO3M6Mjc6Imh0dHBzOi8vZGVsaXZlcnlhdmFyb2EuaW5mbyI7fXM6NjoiX2ZsYXNoIjthOjI6e3M6Mzoib2xkIjthOjA6e31zOjM6Im5ldyI7YTowOnt9fX0=', 1774020179),
+('AFry0wuvjep1aI9Q1DpEggcOICvh77R7FTZJ548U', NULL, '54.37.10.247', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/102.0.0.0 Safari/537.36', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoiVjlBT0tKMkhZSkpNaWd4OVJsbVlsblQ3eldpUG5aMWRWdzVsOFlHUyI7czo5OiJfcHJldmlvdXMiO2E6MTp7czozOiJ1cmwiO3M6NDk6Imh0dHBzOi8vZGVsaXZlcnlhdmFyb2EuaW5mby9hZG1pbi9mb3JnZXRfcGFzc3dvcmQiO31zOjY6Il9mbGFzaCI7YToyOntzOjM6Im9sZCI7YTowOnt9czozOiJuZXciO2E6MDp7fX19', 1774020175),
+('ANiYdgofTotakznqP37fSzok5LFaJka1lHbGoVVu', NULL, '51.38.135.19', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/102.0.0.0 Safari/537.36', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoiYXFmRkU0RW1CbklGTkl0eWR2V1FsTktENGNSY2RvN3NTZDFCZWpCcCI7czo5OiJfcHJldmlvdXMiO2E6MTp7czozOiJ1cmwiO3M6Mjc6Imh0dHBzOi8vZGVsaXZlcnlhdmFyb2EuaW5mbyI7fXM6NjoiX2ZsYXNoIjthOjI6e3M6Mzoib2xkIjthOjA6e31zOjM6Im5ldyI7YTowOnt9fX0=', 1774020166),
+('axxbjGNZjifTo5IceIO2igIMy2mvqYhbAayEIb4K', NULL, '103.196.9.19', 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/144.0.7559.95 Mobile/15E148 Safari/604.1', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoiYWVsWkV4emFEWXhQcFlkNVlKQUg0UGdiQ3l2UTl6eThZbkp1Mm9oeiI7czo5OiJfcHJldmlvdXMiO2E6MTp7czozOiJ1cmwiO3M6Mjc6Imh0dHBzOi8vZGVsaXZlcnlhdmFyb2EuaW5mbyI7fXM6NjoiX2ZsYXNoIjthOjI6e3M6Mzoib2xkIjthOjA6e31zOjM6Im5ldyI7YTowOnt9fX0=', 1774020572),
+('ekyMTICepyYBJkBi7HsjGP2r3RqYaT8ycS3F44Rf', NULL, '35.92.146.115', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:109.0) Gecko/20100101 Firefox/109.0', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoibU5qN25yVmg0RGFWb2lFUUZUelJGVDY0VHl4RWxSMHh1eDdiWkZ1bSI7czo5OiJfcHJldmlvdXMiO2E6MTp7czozOiJ1cmwiO3M6Mjc6Imh0dHBzOi8vZGVsaXZlcnlhdmFyb2EuaW5mbyI7fXM6NjoiX2ZsYXNoIjthOjI6e3M6Mzoib2xkIjthOjA6e31zOjM6Im5ldyI7YTowOnt9fX0=', 1774020207),
+('f7UY3U0qNGhd1Gonjn3kTg3xwfCDPldKXApFFv6i', NULL, '2409:40c4:11ef:a8aa:815d:2496:16ec:2076', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoiVjJReGZFMlhTVEFCdTZzWUg3bXBnSFhiQ0dpNXpLMUIxNlJiS3VEQiI7czo5OiJfcHJldmlvdXMiO2E6MTp7czozOiJ1cmwiO3M6Mzk6Imh0dHBzOi8vZGVsaXZlcnlhdmFyb2EuaW5mby9hZG1pbi9sb2dpbiI7fXM6NjoiX2ZsYXNoIjthOjI6e3M6Mzoib2xkIjthOjA6e31zOjM6Im5ldyI7YTowOnt9fX0=', 1774020126),
+('maA0YmNPJoWEBS5Q3nOYdmcr9iY9KzH2dE8z2zJl', NULL, '2409:40c4:11ef:a8aa:815d:2496:16ec:2076', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36', 'YToyOntzOjY6Il90b2tlbiI7czo0MDoiSkFvNFJ5V2FLWEJRQTZaeE5kczFXZGVFZ1FFTlNoaUVoajl6NThZRyI7czo2OiJfZmxhc2giO2E6Mjp7czozOiJvbGQiO2E6MDp7fXM6MzoibmV3IjthOjA6e319fQ==', 1774020226),
+('oag8spL6zQUsb9ke8MHBPyTp471xNGShzvOzO174', NULL, '2409:40c4:11ef:a8aa:815d:2496:16ec:2076', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoiTndjOWFORHFZR0ZNSGNoVzBpTDJUZ0xzWFdERDJtNlBQMkNHMUlIbiI7czo5OiJfcHJldmlvdXMiO2E6MTp7czozOiJ1cmwiO3M6NDI6Imh0dHBzOi8vZGVsaXZlcnlhdmFyb2EuaW5mby9hZG1pbi91bmxvY2tlZCI7fXM6NjoiX2ZsYXNoIjthOjI6e3M6Mzoib2xkIjthOjA6e31zOjM6Im5ldyI7YTowOnt9fX0=', 1774020214),
+('PISA3H3UFUk6wGhmR57YHNzYGLWzUx7Aen0DHTpG', NULL, '2409:40c4:11ef:a8aa:815d:2496:16ec:2076', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36', 'YToyOntzOjY6Il90b2tlbiI7czo0MDoiQkpURXZpcWtWeEFqSXRhNDhFbXJmZWsyMTEwQXM2SnlKSGJPc2kxRCI7czo2OiJfZmxhc2giO2E6Mjp7czozOiJvbGQiO2E6MDp7fXM6MzoibmV3IjthOjA6e319fQ==', 1774020148),
+('PQqi7lI9ClO6LHAi8C17MTv6zluPZba5K7lFcfxc', NULL, '2409:40c4:11ef:a8aa:815d:2496:16ec:2076', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36', 'YToyOntzOjY6Il90b2tlbiI7czo0MDoicjh6OG1TSVRDTDlEY2RwanJTSTB6NHVyNHJjcENlcmdIR05Da1gwWCI7czo2OiJfZmxhc2giO2E6Mjp7czozOiJvbGQiO2E6MDp7fXM6MzoibmV3IjthOjA6e319fQ==', 1774020273),
+('QY0aW19M24sVwJYNRtDToTCrdp0aoI5CFCI5p918', NULL, '2409:40c4:11ef:a8aa:815d:2496:16ec:2076', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36', 'YToyOntzOjY6Il90b2tlbiI7czo0MDoiOTdwMmxGaHhMRkN3T3pxNlg1ZTBFUzZjWThLMlU5RndxNWRxcElwdiI7czo2OiJfZmxhc2giO2E6Mjp7czozOiJvbGQiO2E6MDp7fXM6MzoibmV3IjthOjA6e319fQ==', 1774020626),
+('QYoWU9pRu33lcu0l9848siNN2dCzrazxG6V6GbYg', NULL, '172.98.187.243', 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/144.0.7559.95 Mobile/15E148 Safari/604.1', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoiaGhpUllhUEdhb2RMMHMxZGpua1JtenZ6MUtQZ3B5ZVhWZ3JRU2tBZSI7czo5OiJfcHJldmlvdXMiO2E6MTp7czozOiJ1cmwiO3M6MzE6Imh0dHBzOi8vd3d3LmRlbGl2ZXJ5YXZhcm9hLmluZm8iO31zOjY6Il9mbGFzaCI7YToyOntzOjM6Im9sZCI7YTowOnt9czozOiJuZXciO2E6MDp7fX19', 1774020340),
+('RTLoM1EwghQyOgOFhF6IS8hA8b8ij9FBOHrHEJGb', NULL, '2409:40c4:11ef:a8aa:815d:2496:16ec:2076', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36', 'YToyOntzOjY6Il90b2tlbiI7czo0MDoiU3pRcFMyTjJWNFFmcWt4UXBXOW0yMkZreU9HNVh0eUFnQkVidmJvWCI7czo2OiJfZmxhc2giO2E6Mjp7czozOiJvbGQiO2E6MDp7fXM6MzoibmV3IjthOjA6e319fQ==', 1774020084),
+('Ru8HYkZoT3WRjejMMLylcs7VOya7IHgbvUUZfrjt', NULL, '167.114.3.106', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/102.0.0.0 Safari/537.36', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoiVVFkcldkVXBMWERJeVBnYlBVcWpBQjE1QmRxYk1uT1A0Q1BvZmRaQyI7czo5OiJfcHJldmlvdXMiO2E6MTp7czozOiJ1cmwiO3M6Mzk6Imh0dHBzOi8vZGVsaXZlcnlhdmFyb2EuaW5mby9hZG1pbi9sb2dpbiI7fXM6NjoiX2ZsYXNoIjthOjI6e3M6Mzoib2xkIjthOjA6e31zOjM6Im5ldyI7YTowOnt9fX0=', 1774020183),
+('vnW4Fh4vaotJTaOZiOjkVfHH3usDx4PrRXb14zvA', NULL, '2409:40c4:11ef:a8aa:815d:2496:16ec:2076', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoiNERuZXl6T0RWbXQyVnJhQ1pzaGpiZEhaeW90Tnpnd1A5WjJnUWw2NCI7czo5OiJfcHJldmlvdXMiO2E6MTp7czozOiJ1cmwiO3M6NDI6Imh0dHBzOi8vZGVsaXZlcnlhdmFyb2EuaW5mby9hZG1pbi91bmxvY2tlZCI7fXM6NjoiX2ZsYXNoIjthOjI6e3M6Mzoib2xkIjthOjA6e31zOjM6Im5ldyI7YTowOnt9fX0=', 1774020217),
+('WccTsDFaQo7vLP4swMYswp3AcgJo5U3PHWyynkV9', NULL, '2409:40c4:11ef:a8aa:815d:2496:16ec:2076', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoib0JzMk5DSVp2dHN2TlcxMDdDQkdUU2ZPWUswSmU2ZUZqam8xMDNyRiI7czo5OiJfcHJldmlvdXMiO2E6MTp7czozOiJ1cmwiO3M6NDA6Imh0dHBzOi8vZGVsaXZlcnlhdmFyb2EuaW5mby9hZG1pbi91bmxvY2siO31zOjY6Il9mbGFzaCI7YToyOntzOjM6Im9sZCI7YTowOnt9czozOiJuZXciO2E6MDp7fX19', 1774020223),
+('X3zHL8cSeyudcxOkZFywmPvEiELUdy464ANJxTZI', NULL, '2409:40c4:11ef:a8aa:815d:2496:16ec:2076', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36', 'YToyOntzOjY6Il90b2tlbiI7czo0MDoiMjdGcEQwNkx0WlBISEtSZXp0N04xT0JGTFNlTG9YQVEzSkxyeUdIUiI7czo2OiJfZmxhc2giO2E6Mjp7czozOiJvbGQiO2E6MDp7fXM6MzoibmV3IjthOjA6e319fQ==', 1774020208),
+('yh9U5mLPzHmbSe2IQzGhtt4NihwthGneI3N65S0k', NULL, '103.196.9.4', 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/144.0.7559.95 Mobile/15E148 Safari/604.1', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoiNXd3V29yVE9kU3g2b0o1M0FDeW52RkhrU2NUa0wyN0ZrbGpKeGpYRCI7czo5OiJfcHJldmlvdXMiO2E6MTp7czozOiJ1cmwiO3M6Mjc6Imh0dHBzOi8vZGVsaXZlcnlhdmFyb2EuaW5mbyI7fXM6NjoiX2ZsYXNoIjthOjI6e3M6Mzoib2xkIjthOjA6e31zOjM6Im5ldyI7YTowOnt9fX0=', 1774020363);
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `settings`
+--
+
+CREATE TABLE `settings` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `option_key` varchar(255) NOT NULL,
+  `option_value` mediumtext DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `settings`
+--
+
+INSERT INTO `settings` (`id`, `option_key`, `option_value`, `created_at`, `updated_at`) VALUES
+(1, 'app_name', 'AVAROA', '2022-12-04 17:05:33', '2026-03-05 03:39:55'),
+(2, 'app_email', 'admin@AVAROA.com', '2022-12-04 17:05:33', '2026-03-05 03:39:55'),
+(3, 'app_contact_number', '+591 45626594', '2022-12-04 17:05:33', '2024-10-27 00:11:55'),
+(4, 'app_location', 'Bolivia', '2022-12-04 17:05:33', '2026-01-30 11:28:11'),
+(5, 'app_date_format', 'd F, Y', '2022-12-04 17:05:33', '2024-10-27 00:11:55'),
+(6, 'app_timezone', 'Asia/Dhaka', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(7, 'allow_preloader', NULL, '2022-12-04 17:05:33', '2026-03-05 03:39:55'),
+(8, 'app_preloader', 'uploads/setting/1772681995-gPeawIeY5P.png', '2022-12-04 17:05:33', '2026-03-05 03:39:55'),
+(9, 'app_logo', 'uploads/setting/1772681995-JGRCV3okRH.png', '2022-12-04 17:05:33', '2026-03-05 03:39:55'),
+(10, 'app_fav_icon', 'uploads/setting/1772681995-VYgOSaIfun.png', '2022-12-04 17:05:33', '2026-03-05 03:39:55'),
+(11, 'app_copyright', 'AVAROA', '2022-12-04 17:05:33', '2026-03-05 03:39:55'),
+(12, 'app_developed', 'AAsif', '2022-12-04 17:05:33', '2024-10-27 00:11:55'),
+(13, 'og_title', 'LMS - Learning Management System', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(14, 'og_description', 'Learning Management System', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(15, 'zoom_status', '1', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(16, 'bbb_status', '1', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(17, 'jitsi_status', '1', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(18, 'jitsi_server_base_url', 'https://meet.jit.si/', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(19, 'registration_email_verification', '0', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(20, 'footer_quote', NULL, '2022-12-04 17:05:33', '2024-06-07 01:01:03'),
+(21, 'paystack_currency', 'AFA', '2022-12-04 17:05:33', '2024-06-07 06:34:59'),
+(22, 'paystack_conversion_rate', '1', '2022-12-04 17:05:33', '2024-06-07 06:34:59'),
+(23, 'paystack_status', NULL, '2022-12-04 17:05:33', '2024-06-07 06:34:59'),
+(24, 'PAYSTACK_PUBLIC_KEY', NULL, '2022-12-04 17:05:33', '2024-06-07 06:34:59'),
+(25, 'PAYSTACK_SECRET_KEY', NULL, '2022-12-04 17:05:33', '2024-06-07 06:34:59'),
+(26, 'paypal_currency', 'AFA', '2022-12-04 17:05:33', '2024-10-27 01:16:43'),
+(27, 'paypal_conversion_rate', '15', '2022-12-04 17:05:33', '2024-10-27 01:16:43'),
+(28, 'paypal_status', '1', '2022-12-04 17:05:33', '2024-06-07 06:34:59'),
+(29, 'PAYPAL_MODE', 'sandbox', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(30, 'PAYPAL_CLIENT_ID', NULL, '2022-12-04 17:05:33', '2024-06-07 06:34:59'),
+(31, 'PAYPAL_SECRET', NULL, '2022-12-04 17:05:33', '2024-06-07 06:34:59'),
+(32, 'stripe_currency', 'AFA', '2022-12-04 17:05:33', '2024-06-07 06:34:59'),
+(33, 'stripe_conversion_rate', '1', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(34, 'stripe_status', '1', '2022-12-04 17:05:33', '2024-06-07 06:34:59'),
+(35, 'STRIPE_MODE', 'sandbox', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(36, 'STRIPE_SECRET_KEY', '', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(37, 'STRIPE_PUBLIC_KEY', NULL, '2022-12-04 17:05:33', '2024-06-07 06:34:59'),
+(38, 'razorpay_currency', 'AFA', '2022-12-04 17:05:33', '2024-06-07 06:34:59'),
+(39, 'razorpay_conversion_rate', '1', '2022-12-04 17:05:33', '2024-06-07 06:34:59'),
+(40, 'razorpay_status', NULL, '2022-12-04 17:05:33', '2024-06-07 06:34:59'),
+(41, 'RAZORPAY_KEY', NULL, '2022-12-04 17:05:33', '2024-06-07 06:34:59'),
+(42, 'RAZORPAY_SECRET', NULL, '2022-12-04 17:05:33', '2024-06-07 06:34:59'),
+(43, 'mollie_currency', 'AFA', '2022-12-04 17:05:33', '2024-06-07 06:34:59'),
+(44, 'mollie_conversion_rate', '1', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(45, 'mollie_status', NULL, '2022-12-04 17:05:33', '2024-06-07 06:34:59'),
+(46, 'MOLLIE_KEY', NULL, '2022-12-04 17:05:33', '2024-06-07 06:34:59'),
+(47, 'im_currency', 'AFA', '2022-12-04 17:05:33', '2024-06-07 06:34:59'),
+(48, 'im_conversion_rate', '1', '2022-12-04 17:05:33', '2024-06-07 06:34:59'),
+(49, 'im_status', NULL, '2022-12-04 17:05:33', '2024-06-07 06:34:59'),
+(50, 'IM_API_KEY', NULL, '2022-12-04 17:05:33', '2024-06-07 06:34:59'),
+(51, 'IM_AUTH_TOKEN', NULL, '2022-12-04 17:05:33', '2024-06-07 06:34:59'),
+(52, 'IM_URL', 'https://test.instamojo.com/api/1.1/payment-requests/', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(53, 'sslcommerz_currency', 'AFA', '2022-12-04 17:05:33', '2024-06-07 06:34:59'),
+(54, 'sslcommerz_conversion_rate', '1', '2022-12-04 17:05:33', '2024-06-07 06:34:59'),
+(55, 'sslcommerz_status', NULL, '2022-12-04 17:05:33', '2024-06-07 06:34:59'),
+(56, 'sslcommerz_mode', NULL, '2022-12-04 17:05:33', '2024-06-07 06:34:59'),
+(57, 'SSLCZ_STORE_ID', NULL, '2022-12-04 17:05:33', '2024-06-07 06:34:59'),
+(58, 'SSLCZ_STORE_PASSWD', NULL, '2022-12-04 17:05:33', '2024-06-07 06:34:59'),
+(59, 'MAIL_DRIVER', 'smtp', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(60, 'MAIL_HOST', 'smtp.hostinger.com', '2022-12-04 17:05:33', '2025-01-14 01:39:52'),
+(61, 'MAIL_PORT', '465', '2022-12-04 17:05:33', '2025-01-14 01:39:52'),
+(62, 'MAIL_USERNAME', 'gen@negociosgen.com', '2022-12-04 17:05:33', '2025-01-14 01:39:52'),
+(63, 'MAIL_PASSWORD', 'zJ0O8[W5', '2022-12-04 17:05:33', '2025-01-14 01:39:52'),
+(64, 'MAIL_ENCRYPTION', 'tls', '2022-12-04 17:05:33', '2024-06-07 06:29:46'),
+(65, 'MAIL_FROM_ADDRESS', 'gen@negociosgen.com', '2022-12-04 17:05:33', '2025-01-14 01:39:52'),
+(66, 'MAIL_FROM_NAME', 'Negociosgen', '2022-12-04 17:05:33', '2025-01-14 01:39:52'),
+(67, 'MAIL_MAILER', 'smtp', '2022-12-04 17:05:33', '2024-10-27 00:59:40'),
+(68, 'update', 'Update', '2022-12-04 17:05:33', '2024-03-07 06:41:34'),
+(69, 'sign_up_left_text', NULL, '2022-12-04 17:05:33', '2024-06-07 01:01:03'),
+(70, 'sign_up_left_image', 'uploads_demo/home/hero-img.png', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(71, 'forgot_title', NULL, '2022-12-04 17:05:33', '2024-06-07 01:01:03'),
+(72, 'forgot_subtitle', NULL, '2022-12-04 17:05:33', '2024-06-07 01:01:03'),
+(73, 'forgot_btn_name', 'Reset', '2022-12-04 17:05:33', '2025-01-13 01:02:41'),
+(74, 'facebook_url', NULL, '2022-12-04 17:05:33', '2024-06-07 01:01:03'),
+(75, 'twitter_url', NULL, '2022-12-04 17:05:33', '2024-06-07 01:01:03'),
+(76, 'linkedin_url', NULL, '2022-12-04 17:05:33', '2024-06-07 01:01:03'),
+(77, 'youtube_url', 'https://www.youtube.com/', '2022-12-04 17:05:33', '2025-01-13 01:02:06'),
+(78, 'app_instructor_footer_title', 'Join One Of The World’s Largest Learning Marketplaces.', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(79, 'app_instructor_footer_subtitle', 'Donald valley teems with vapour around me, and the meridian sun strikes the upper surface of the impenetrable foliage of my tree', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(80, 'get_in_touch_title', 'get', '2022-12-04 17:05:33', '2025-01-13 05:31:45'),
+(81, 'send_us_msg_title', NULL, '2022-12-04 17:05:33', '2024-06-07 08:01:53'),
+(82, 'contact_us_location', NULL, '2022-12-04 17:05:33', '2024-06-07 08:01:53'),
+(83, 'contact_us_email_one', NULL, '2022-12-04 17:05:33', '2024-06-07 08:01:53'),
+(84, 'contact_us_email_two', NULL, '2022-12-04 17:05:33', '2024-06-07 08:01:53'),
+(85, 'contact_us_phone_one', NULL, '2022-12-04 17:05:33', '2024-06-07 08:01:53'),
+(86, 'contact_us_phone_two', NULL, '2022-12-04 17:05:33', '2024-06-07 08:01:53'),
+(87, 'contact_us_map_link', NULL, '2022-12-04 17:05:33', '2024-06-07 08:01:53'),
+(88, 'contact_us_description', 'desc', '2022-12-04 17:05:33', '2025-01-13 05:41:10'),
+(89, 'faq_title', 'Frequently Ask Questions.', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(90, 'faq_subtitle', 'CHOOSE FROM 5,000 ONLINE VIDEO COURSES WITH NEW ADDITIONS', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(91, 'faq_image_title', 'Still no luck?', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(92, 'faq_image', 'uploads_demo/setting\\faq-img.jpg', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(93, 'faq_tab_first_title', 'Item Support', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(94, 'faq_tab_first_subtitle', 'Ranquil existence, that I neglect my talents. I should be incapable of drawing a single stroke at the present moment; and yet I feel that was a greater artist than now. When, while the lovely valley with vapour around me, and the meridian', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(95, 'faq_tab_sec_title', 'Licensing', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(96, 'faq_tab_sec_subtitle', 'Ranquil existence, that I neglect my talents. I should be incapable of drawing a single stroke at the present moment; and yet I feel that was a greater artist than now. When, while the lovely valley with vapour around me, and the meridian', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(97, 'faq_tab_third_title', 'Your Account', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(98, 'faq_tab_third_subtitle', 'Ranquil existence, that I neglect my talents. I should be incapable of drawing a single stroke at the present moment; and yet I feel that was a greater artist than now. When, while the lovely valley with vapour around me, and the meridian', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(99, 'faq_tab_four_title', 'Tax & Complications', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(100, 'faq_tab_four_subtitle', 'Ranquil existence, that I neglect my talents. I should be incapable of drawing a single stroke at the present moment; and yet I feel that was a greater artist than now. When, while the lovely valley with vapour around me, and the meridian', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(101, 'home_special_feature_first_logo', 'uploads_demo/setting\\feature-icon1.png', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(102, 'home_special_feature_first_title', 'Learn From Experts', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(103, 'home_special_feature_first_subtitle', 'Mornings of spring which I enjoy with my whole heart about the gen', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(104, 'home_special_feature_second_logo', 'uploads_demo/setting/feature-icon2.png', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(105, 'home_special_feature_second_title', 'Earn a Certificate', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(106, 'home_special_feature_second_subtitle', 'Mornings of spring which I enjoy with my whole heart about the gen', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(107, 'home_special_feature_third_logo', 'uploads_demo/setting\\feature-icon3.png', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(108, 'home_special_feature_third_title', '5000+ Courses', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(109, 'home_special_feature_third_subtitle', 'Serenity has taken possession of my entire soul, like these sweet spring', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(110, 'course_logo', 'uploads_demo/setting/courses-heading-img.png', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(111, 'course_title', 'A Broad Selection Of Courses', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(112, 'course_subtitle', 'CHOOSE FROM 5,000 ONLINE VIDEO COURSES WITH NEW ADDITIONS', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(113, 'bundle_course_logo', 'uploads_demo/setting/bundle-courses-heading-img.png', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(114, 'bundle_course_title', 'Latest Bundle Courses', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(115, 'bundle_course_subtitle', 'CHOOSE FROM 5,000 ONLINE VIDEO COURSES WITH NEW ADDITIONS', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(116, 'top_category_logo', 'uploads_demo/setting/categories-heading-img.png', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(117, 'top_category_title', 'Our Top Categories', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(118, 'top_category_subtitle', 'CHOOSE FROM 5,000 ONLINE VIDEO COURSES WITH NEW ADDITIONS', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(119, 'top_instructor_logo', 'uploads_demo/setting\\top-instructor-heading-img.png', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(120, 'top_instructor_title', 'Top Rated Courses From Our Top Instructor.', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(121, 'top_instructor_subtitle', 'CHOOSE FROM 5,000 ONLINE VIDEO COURSES WITH NEW ADDITIONS', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(122, 'become_instructor_video', 'uploads_demo/setting/test.mp4', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(123, 'become_instructor_video_preview_image', 'uploads_demo/setting/video-poster.jpg', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(124, 'become_instructor_video_logo', 'uploads_demo/setting/top-instructor-heading-img.png', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(125, 'become_instructor_video_title', 'We Only Accept Professional Courses Form Professional Instructors', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(126, 'become_instructor_video_subtitle', 'Noticed by me: when I hear the buzz of the little world among the stalks, and grow familiar with the countless indescribable forms of the insects and flies, then I feel the presence', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(127, 'customer_say_logo', 'uploads_demo/setting/customers-say-heading-img.png', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(128, 'customer_say_title', 'What Our Valuable Customers Say.', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(129, 'customer_say_first_name', 'DANIEL JHON', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(130, 'customer_say_first_position', 'UI/UX DESIGNER', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(131, 'customer_say_first_comment_title', 'Great instructor, great course', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(132, 'customer_say_first_comment_description', 'Wonderful serenity has taken possession of my entire soul, like these sweet mornings of spring which I enjoy with my whole heart. I am alone, and feel the charm of existence in this spot', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(133, 'customer_say_first_comment_rating_star', '5', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(134, 'customer_say_second_name', 'NORTH', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(135, 'customer_say_second_position', 'DEVELOPER', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(136, 'customer_say_second_comment_title', 'Awesome course & good response', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(137, 'customer_say_second_comment_description', 'Noticed by me: when I hear the buzz of the little world among the stalks, and grow familiar with the countless indescribable forms of the insects and flies, then I feel the presence', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(138, 'customer_say_second_comment_rating_star', '4.5', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(139, 'customer_say_third_name', 'HIBRUPATH', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(140, 'customer_say_third_position', 'MARKETER', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(141, 'customer_say_third_comment_title', 'Fantastic course', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(142, 'customer_say_third_comment_description', 'Noticed by me: when I hear the buzz of the little world among the stalks, and grow familiar with the countless indescribable forms of the insects and flies, then I feel the presence', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(143, 'customer_say_third_comment_rating_star', '5', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(144, 'achievement_first_logo', 'uploads_demo/setting\\1.png', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(145, 'achievement_first_title', 'Successfully trained', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(146, 'achievement_first_subtitle', '2000+ students', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(147, 'achievement_second_logo', 'uploads_demo/setting\\2.png', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(148, 'achievement_second_title', 'Video courses', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(149, 'achievement_second_subtitle', '2000+ students', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(150, 'achievement_third_logo', 'uploads_demo/setting\\3.png', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(151, 'achievement_third_title', 'Expert instructor', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(152, 'achievement_third_subtitle', '2000+ students', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(153, 'achievement_four_logo', 'uploads_demo/setting\\4.png', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(154, 'achievement_four_title', 'Proudly Received', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(155, 'achievement_four_title', 'Proudly Received', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(156, 'achievement_four_subtitle', '2000+ students', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(157, 'support_faq_title', 's', '2022-12-04 17:05:33', '2025-01-13 01:31:35'),
+(158, 'support_faq_subtitle', 'g', '2022-12-04 17:05:33', '2025-01-13 01:31:35'),
+(159, 'ticket_title', 'dfgg', '2022-12-04 17:05:33', '2025-01-13 01:31:35'),
+(160, 'ticket_subtitle', 'd', '2022-12-04 17:05:33', '2025-01-13 01:31:35'),
+(161, 'cookie_button_name', 'Allow cookies', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(162, 'cookie_msg', 'Your experience on this site will be improved by allowing cookies', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(163, 'COOKIE_CONSENT_STATUS', '1', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(164, 'platform_charge', '3', '2022-12-04 17:05:33', '2024-10-27 00:11:55'),
+(165, 'sell_commission', '10', '2022-12-04 17:05:33', '2024-10-27 00:11:55'),
+(166, 'app_version', '21', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(167, 'current_version', '6.1', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(262, 'currency_id', '11', '2024-03-07 01:46:36', '2026-01-30 11:28:11'),
+(263, 'FORCE_HTTPS', 'false', '2024-03-07 01:46:36', '2024-03-07 01:46:36'),
+(264, 'language_id', '4', '2024-03-07 01:46:36', '2025-01-27 00:14:39'),
+(265, 'TIMEZONE', 'UTC', '2024-03-07 01:46:36', '2025-01-13 01:02:06'),
+(266, 'pwa_enable', '0', '2024-03-07 01:46:36', '2024-03-07 01:46:36'),
+(267, 'instagram_url', NULL, '2024-03-07 01:46:36', '2024-06-07 01:01:03'),
+(268, 'tiktok_url', NULL, '2024-03-07 01:46:36', '2024-06-07 01:01:03'),
+(269, 'app_black_logo', 'uploads/setting/1772681995-IHH3RB4Hb7.png', '2024-03-07 01:46:37', '2026-03-05 03:39:55'),
+(270, 'app_pwa_icon', NULL, '2024-03-07 01:46:37', '2024-03-07 01:46:37'),
+(271, 'theme', '1', '2024-03-07 06:41:34', '2024-03-07 06:43:45'),
+(272, 'mercado_currency', 'AFA', '2024-06-07 06:34:59', '2024-06-07 06:34:59'),
+(273, 'mercado_conversion_rate', '1', '2024-06-07 06:34:59', '2024-06-07 06:34:59'),
+(274, 'mercado_status', NULL, '2024-06-07 06:34:59', '2024-06-07 06:34:59'),
+(275, 'MERCADO_PAGO_CLIENT_ID', NULL, '2024-06-07 06:34:59', '2024-06-07 06:34:59'),
+(276, 'MERCADO_PAGO_CLIENT_SECRET', NULL, '2024-06-07 06:34:59', '2024-06-07 06:34:59'),
+(277, 'flutterwave_currency', 'AFA', '2024-06-07 06:34:59', '2024-06-07 06:34:59'),
+(278, 'flutterwave_conversion_rate', '1', '2024-06-07 06:34:59', '2024-06-07 06:34:59'),
+(279, 'flutterwave_status', NULL, '2024-06-07 06:34:59', '2024-06-07 06:34:59'),
+(280, 'FLW_PUBLIC_KEY', NULL, '2024-06-07 06:34:59', '2024-06-07 06:34:59'),
+(281, 'FLW_SECRET_KEY', NULL, '2024-06-07 06:34:59', '2024-06-07 06:34:59'),
+(282, 'FLW_SECRET_HASH', NULL, '2024-06-07 06:34:59', '2024-06-07 06:34:59'),
+(283, 'coinbase_currency', 'AFA', '2024-06-07 06:34:59', '2024-06-07 06:34:59'),
+(284, 'coinbase_conversion_rate', '1', '2024-06-07 06:34:59', '2024-06-07 06:34:59'),
+(285, 'coinbase_status', NULL, '2024-06-07 06:34:59', '2024-06-07 06:34:59'),
+(286, 'coinbase_mode', 'sandbox', '2024-06-07 06:34:59', '2024-06-07 06:34:59'),
+(287, 'coinbase_key', NULL, '2024-06-07 06:34:59', '2024-06-07 06:34:59'),
+(288, 'zitopay_currency', 'AFA', '2024-06-07 06:34:59', '2024-06-07 06:34:59'),
+(289, 'zitopay_conversion_rate', '1', '2024-06-07 06:34:59', '2024-06-07 06:34:59'),
+(290, 'zitopay_status', NULL, '2024-06-07 06:34:59', '2024-06-07 06:34:59'),
+(291, 'zitopay_username', NULL, '2024-06-07 06:34:59', '2024-06-07 06:34:59'),
+(292, 'iyzipay_currency', 'AFA', '2024-06-07 06:34:59', '2024-06-07 06:34:59'),
+(293, 'iyzipay_conversion_rate', '1', '2024-06-07 06:34:59', '2024-06-07 06:34:59'),
+(294, 'iyzipay_status', NULL, '2024-06-07 06:34:59', '2024-06-07 06:34:59'),
+(295, 'iyzipay_mode', 'sandbox', '2024-06-07 06:34:59', '2024-06-07 06:34:59'),
+(296, 'iyzipay_key', NULL, '2024-06-07 06:34:59', '2024-06-07 06:34:59'),
+(297, 'iyzipay_secret', NULL, '2024-06-07 06:34:59', '2024-06-07 06:34:59'),
+(298, 'bitpay_currency', 'AFA', '2024-06-07 06:34:59', '2024-06-07 06:34:59'),
+(299, 'bitpay_conversion_rate', '1', '2024-06-07 06:34:59', '2024-06-07 06:34:59'),
+(300, 'bitpay_status', NULL, '2024-06-07 06:34:59', '2024-06-07 06:34:59'),
+(301, 'bitpay_mode', 'testnet', '2024-06-07 06:34:59', '2024-06-07 06:34:59'),
+(302, 'bitpay_key', NULL, '2024-06-07 06:34:59', '2024-06-07 06:34:59'),
+(303, 'braintree_currency', 'AFA', '2024-06-07 06:34:59', '2024-06-07 06:34:59'),
+(304, 'braintree_conversion_rate', '1', '2024-06-07 06:34:59', '2024-06-07 06:34:59'),
+(305, 'braintree_status', NULL, '2024-06-07 06:34:59', '2024-06-07 06:34:59'),
+(306, 'braintree_test_mode', '0', '2024-06-07 06:34:59', '2024-06-07 06:34:59'),
+(307, 'braintree_merchant_id', NULL, '2024-06-07 06:34:59', '2024-06-07 06:34:59'),
+(308, 'braintree_public_key', NULL, '2024-06-07 06:34:59', '2024-06-07 06:34:59'),
+(309, 'braintree_private_key', NULL, '2024-06-07 06:34:59', '2024-06-07 06:34:59'),
+(310, 'app_footer_payment_image', 'uploads/setting/1772681995-AMOY8LKeUl.png', '2024-10-27 00:11:55', '2026-03-05 03:39:55');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `skills`
+--
+
+CREATE TABLE `skills` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `image` varchar(255) DEFAULT NULL,
+  `name` varchar(191) NOT NULL,
+  `description` varchar(191) DEFAULT NULL,
+  `status` tinyint(4) NOT NULL DEFAULT 1 COMMENT '1=active, 0=deactivated',
+  `deleted_at` timestamp NULL DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `skills`
+--
+
+INSERT INTO `skills` (`id`, `image`, `name`, `description`, `status`, `deleted_at`, `created_at`, `updated_at`) VALUES
+(1, NULL, 'Management', 'Management', 1, '2025-01-13 07:19:36', NULL, '2025-01-13 07:19:36'),
+(2, NULL, 'Web Development', 'Web Development', 1, NULL, NULL, '2025-01-13 07:10:02'),
+(3, NULL, 'Mobile Development', 'Mobile Development', 1, NULL, NULL, '2025-01-13 07:10:02'),
+(4, 'uploads/upgrade_skill/1736772002mqiQKWodZL.jpg', 'Mobile App', 'App', 1, NULL, '2025-01-13 07:10:02', '2025-01-13 07:10:02');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `states`
+--
+
+CREATE TABLE `states` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `country_id` bigint(20) NOT NULL,
+  `name` varchar(255) NOT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `states`
+--
+
+INSERT INTO `states` (`id`, `country_id`, `name`, `created_at`, `updated_at`) VALUES
+(1, 1, 'Dhaka', NULL, NULL),
+(2, 1, 'Khulna', NULL, NULL),
+(3, 1, 'Comilla', NULL, NULL),
+(4, 2, 'California', NULL, NULL),
+(5, 2, 'Texas', NULL, NULL),
+(6, 2, 'Florida', NULL, NULL),
+(7, 3, 'Argyll', NULL, NULL),
+(8, 3, 'Belfast', NULL, NULL),
+(9, 3, 'Cambridge', NULL, NULL),
+(11, 1, 'Khulna', '2024-06-07 05:59:39', '2024-06-07 06:02:22');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `subcategories`
+--
+
+CREATE TABLE `subcategories` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `uuid` char(36) NOT NULL,
+  `parent_category_id` int(11) DEFAULT NULL,
+  `category_id` bigint(20) DEFAULT NULL,
+  `name` varchar(255) NOT NULL,
+  `slug` varchar(255) NOT NULL,
+  `meta_title` varchar(191) DEFAULT NULL,
+  `meta_description` text DEFAULT NULL,
+  `meta_keywords` text DEFAULT NULL,
+  `og_image` varchar(191) DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `subcategories`
+--
+
+INSERT INTO `subcategories` (`id`, `uuid`, `parent_category_id`, `category_id`, `name`, `slug`, `meta_title`, `meta_description`, `meta_keywords`, `og_image`, `created_at`, `updated_at`) VALUES
+(13, 'b17f503c-5be6-11f0-8620-9a4383c8618e', 1, NULL, 'Albañil', 'albanil', NULL, NULL, NULL, NULL, '2025-07-15 12:00:00', '2025-07-15 12:00:00'),
+(14, 'b17f5053-5be6-11f0-8620-9a4383c8618e', 1, NULL, 'Plomero', 'plomero', NULL, NULL, NULL, NULL, '2025-07-15 12:00:00', '2025-07-15 12:00:00'),
+(15, 'b17f506a-5be6-11f0-8620-9a4383c8618e', 1, NULL, 'Pintor', 'pintor', NULL, NULL, NULL, NULL, '2025-07-15 12:00:00', '2025-07-15 12:00:00'),
+(16, 'b17f5081-5be6-11f0-8620-9a4383c8618e', 1, NULL, 'Electricista', 'electricista', NULL, NULL, NULL, NULL, '2025-07-15 12:00:00', '2025-07-15 12:00:00'),
+(17, 'b17f5098-5be6-11f0-8620-9a4383c8618e', 1, NULL, 'Carpintero', 'carpintero', NULL, NULL, NULL, NULL, '2025-07-15 12:00:00', '2025-07-15 12:00:00'),
+(18, 'b17f50af-5be6-11f0-8620-9a4383c8618e', 1, NULL, 'Cerrajero', 'cerrajero', NULL, NULL, NULL, NULL, '2025-07-15 12:00:00', '2025-07-15 12:00:00'),
+(19, 'b17f50c6-5be6-11f0-8620-9a4383c8618e', 1, NULL, 'Vidriero', 'vidriero', NULL, NULL, NULL, NULL, '2025-07-15 12:00:00', '2025-07-15 12:00:00'),
+(20, 'b17f50dd-5be6-11f0-8620-9a4383c8618e', 4, NULL, 'Personal de Limpieza', 'personal-de-limpieza', NULL, NULL, NULL, NULL, '2025-07-15 12:00:00', '2025-07-15 12:00:00'),
+(21, 'b17f50f4-5be6-11f0-8620-9a4383c8618e', 4, NULL, 'Lavandería', 'lavanderia', NULL, NULL, NULL, NULL, '2025-07-15 12:00:00', '2025-07-15 12:00:00'),
+(22, 'b17f510b-5be6-11f0-8620-9a4383c8618e', 4, NULL, 'Jardinería', 'jardineria', NULL, NULL, NULL, NULL, '2025-07-15 12:00:00', '2025-07-15 12:00:00'),
+(23, 'b17f5122-5be6-11f0-8620-9a4383c8618e', 4, NULL, 'Fumigación', 'fumigacion', NULL, NULL, NULL, NULL, '2025-07-15 12:00:00', '2025-07-15 12:00:00'),
+(24, 'b17f5139-5be6-11f0-8620-9a4383c8618e', 5, NULL, 'Churrasquero', 'churrasquero', NULL, NULL, NULL, NULL, '2025-07-15 12:00:00', '2025-07-15 12:00:00'),
+(25, 'b17f5150-5be6-11f0-8620-9a4383c8618e', 5, NULL, 'Chef', 'chef', NULL, NULL, NULL, NULL, '2025-07-15 12:00:00', '2025-07-15 12:00:00'),
+(26, 'b17f5167-5be6-11f0-8620-9a4383c8618e', 5, NULL, 'Cocinero/a', 'cocinero-a', NULL, NULL, NULL, NULL, '2025-07-15 12:00:00', '2025-07-15 12:00:00'),
+(27, 'b17f517e-5be6-11f0-8620-9a4383c8618e', 5, NULL, 'Ayudante de Cocina', 'ayudante-de-cocina', NULL, NULL, NULL, NULL, '2025-07-15 12:00:00', '2025-07-15 12:00:00'),
+(28, 'b17f5195-5be6-11f0-8620-9a4383c8618e', 5, NULL, 'Repostera/o', 'repostera-o', NULL, NULL, NULL, NULL, '2025-07-15 12:00:00', '2025-07-15 12:00:00'),
+(29, 'b17f51ac-5be6-11f0-8620-9a4383c8618e', 6, NULL, 'Niñera', 'ninera', NULL, NULL, NULL, NULL, '2025-07-15 12:00:00', '2025-07-15 12:00:00'),
+(30, 'b17f51c3-5be6-11f0-8620-9a4383c8618e', 6, NULL, 'Enfermería', 'enfermeria', NULL, NULL, NULL, NULL, '2025-07-15 12:00:00', '2025-07-15 12:00:00'),
+(31, 'b17f51da-5be6-11f0-8620-9a4383c8618e', 6, NULL, 'Fisioterapia', 'fisioterapia', NULL, NULL, NULL, NULL, '2025-07-15 12:00:00', '2025-07-15 12:00:00'),
+(32, 'b17f51f1-5be6-11f0-8620-9a4383c8618e', 6, NULL, 'Psicólogo', 'psicologo', NULL, NULL, NULL, NULL, '2025-07-15 12:00:00', '2025-07-15 12:00:00'),
+(33, 'b17f5208-5be6-11f0-8620-9a4383c8618e', 6, NULL, 'Personal Trainer', 'personal-trainer', NULL, NULL, NULL, NULL, '2025-07-15 12:00:00', '2025-07-15 12:00:00'),
+(34, 'b17f521f-5be6-11f0-8620-9a4383c8618e', 6, NULL, 'Nutricionista', 'nutricionista', NULL, NULL, NULL, NULL, '2025-07-15 12:00:00', '2025-07-15 12:00:00'),
+(35, 'b17f5236-5be6-11f0-8620-9a4383c8618e', 6, NULL, 'Cuidado de Adulto mayor', 'cuidado-de-adulto-mayor', NULL, NULL, NULL, NULL, '2025-07-15 12:00:00', '2025-07-15 12:00:00'),
+(36, 'b17f524d-5be6-11f0-8620-9a4383c8618e', 7, NULL, 'Sereno', 'sereno', NULL, NULL, NULL, NULL, '2025-07-15 12:00:00', '2025-07-15 12:00:00'),
+(37, 'b17f5264-5be6-11f0-8620-9a4383c8618e', 7, NULL, 'Guardaespaldas', 'guardaespaldas', NULL, NULL, NULL, NULL, '2025-07-15 12:00:00', '2025-07-15 12:00:00'),
+(38, 'b17f527b-5be6-11f0-8620-9a4383c8618e', 7, NULL, 'Detective Privado', 'detective-privado', NULL, NULL, NULL, NULL, '2025-07-15 12:00:00', '2025-07-15 12:00:00'),
+(39, 'b17f5292-5be6-11f0-8620-9a4383c8618e', 7, NULL, 'Personal de seguridad', 'personal-de-seguridad', NULL, NULL, NULL, NULL, '2025-07-15 12:00:00', '2025-07-15 12:00:00'),
+(40, 'b17f52a9-5be6-11f0-8620-9a4383c8618e', 8, NULL, 'Nivelación Escolar', 'nivelacion-escolar', NULL, NULL, NULL, NULL, '2025-07-15 12:00:00', '2025-07-15 12:00:00'),
+(41, 'b17f52c0-5be6-11f0-8620-9a4383c8618e', 8, NULL, 'Trabajos Escolares', 'trabajos-escolares', NULL, NULL, NULL, NULL, '2025-07-15 12:00:00', '2025-07-15 12:00:00'),
+(42, 'b17f52d7-5be6-11f0-8620-9a4383c8618e', 8, NULL, 'Profesor de idiomas', 'profesor-de-idiomas', NULL, NULL, NULL, NULL, '2025-07-15 12:00:00', '2025-07-15 12:00:00'),
+(43, 'b17f52ee-5be6-11f0-8620-9a4383c8618e', 8, NULL, 'Psicopedagogos', 'psicopedagogos', NULL, NULL, NULL, NULL, '2025-07-15 12:00:00', '2025-07-15 12:00:00'),
+(44, 'b17f5305-5be6-11f0-8620-9a4383c8618e', 8, NULL, 'Ayudantías Universitarias', 'ayudantias-universitarias', NULL, NULL, NULL, NULL, '2025-07-15 12:00:00', '2025-07-15 12:00:00'),
+(45, 'b17f531c-5be6-11f0-8620-9a4383c8618e', 8, NULL, 'Tutor de Tesis', 'tutor-de-tesis', NULL, NULL, NULL, NULL, '2025-07-15 12:00:00', '2025-07-15 12:00:00'),
+(46, 'b17f5333-5be6-11f0-8620-9a4383c8618e', 9, NULL, 'Veterinario', 'veterinario', NULL, NULL, NULL, NULL, '2025-07-15 12:00:00', '2025-07-15 12:00:00'),
+(47, 'b17f534a-5be6-11f0-8620-9a4383c8618e', 9, NULL, 'Cuidado de mascotas', 'cuidado-de-mascotas', NULL, NULL, NULL, NULL, '2025-07-15 12:00:00', '2025-07-15 12:00:00'),
+(48, 'b17f5361-5be6-11f0-8620-9a4383c8618e', 9, NULL, 'Paseo de Mascotas', 'paseo-de-mascotas', NULL, NULL, NULL, NULL, '2025-07-15 12:00:00', '2025-07-15 12:00:00'),
+(49, 'b17f5378-5be6-11f0-8620-9a4383c8618e', 9, NULL, 'Peluquería/spa', 'peluqueria-spa', NULL, NULL, NULL, NULL, '2025-07-15 12:00:00', '2025-07-15 12:00:00'),
+(50, 'b17f538f-5be6-11f0-8620-9a4383c8618e', 10, NULL, 'Barberia/corte', 'barberia-corte', NULL, NULL, NULL, NULL, '2025-07-15 12:00:00', '2025-07-15 12:00:00'),
+(51, 'b17f53a6-5be6-11f0-8620-9a4383c8618e', 10, NULL, 'Manicura/pedicura', 'manicura-pedicura', NULL, NULL, NULL, NULL, '2025-07-15 12:00:00', '2025-07-15 12:00:00'),
+(52, 'b17f53bd-5be6-11f0-8620-9a4383c8618e', 10, NULL, 'Maquillaje facial', 'maquillaje-facial', NULL, NULL, NULL, NULL, '2025-07-15 12:00:00', '2025-07-15 12:00:00'),
+(53, 'b17f53d4-5be6-11f0-8620-9a4383c8618e', 10, NULL, 'Depilación', 'depilacion', NULL, NULL, NULL, NULL, '2025-07-15 12:00:00', '2025-07-15 12:00:00'),
+(54, 'b17f53eb-5be6-11f0-8620-9a4383c8618e', 10, NULL, 'Peinados', 'peinados', NULL, NULL, NULL, NULL, '2025-07-15 12:00:00', '2025-07-15 12:00:00'),
+(55, 'b17f5402-5be6-11f0-8620-9a4383c8618e', 11, NULL, 'Meseros', 'meseros', NULL, NULL, NULL, NULL, '2025-07-15 12:00:00', '2025-07-15 12:00:00'),
+(56, 'b17f5419-5be6-11f0-8620-9a4383c8618e', 11, NULL, 'Barman', 'barman', NULL, NULL, NULL, NULL, '2025-07-15 12:00:00', '2025-07-15 12:00:00'),
+(57, 'b17f5430-5be6-11f0-8620-9a4383c8618e', 11, NULL, 'Filmación', 'filmacion', NULL, NULL, NULL, NULL, '2025-07-15 12:00:00', '2025-07-15 12:00:00'),
+(58, 'b17f5447-5be6-11f0-8620-9a4383c8618e', 11, NULL, 'Fotógrafo', 'fotografo', NULL, NULL, NULL, NULL, '2025-07-15 12:00:00', '2025-07-15 12:00:00'),
+(59, 'b17f545e-5be6-11f0-8620-9a4383c8618e', 11, NULL, 'Animación/Entretenimiento', 'animacion-entretenimiento', NULL, NULL, NULL, NULL, '2025-07-15 12:00:00', '2025-07-15 12:00:00'),
+(60, 'b17f5475-5be6-11f0-8620-9a4383c8618e', 11, NULL, 'Payasos', 'payasos', NULL, NULL, NULL, NULL, '2025-07-15 12:00:00', '2025-07-15 12:00:00'),
+(61, 'b17f548c-5be6-11f0-8620-9a4383c8618e', 11, NULL, 'Amplificación y Sonido', 'amplificacion-y-sonido', NULL, NULL, NULL, NULL, '2025-07-15 12:00:00', '2025-07-15 12:00:00'),
+(62, 'b17f54a3-5be6-11f0-8620-9a4383c8618e', 11, NULL, 'Decoración/escenario', 'decoracion-escenario', NULL, NULL, NULL, NULL, '2025-07-15 12:00:00', '2025-07-15 12:00:00'),
+(63, 'b17f54ba-5be6-11f0-8620-9a4383c8618e', 11, NULL, 'Servicio de DJ', 'servicio-de-dj', NULL, NULL, NULL, NULL, '2025-07-15 12:00:00', '2025-07-15 12:00:00'),
+(64, 'b17f54d1-5be6-11f0-8620-9a4383c8618e', 11, NULL, 'Grupo musical/solista', 'grupo-musical-solista', NULL, NULL, NULL, NULL, '2025-07-15 12:00:00', '2025-07-15 12:00:00'),
+(65, 'b17f54e8-5be6-11f0-8620-9a4383c8618e', 12, NULL, 'Influencer', 'influencer', NULL, NULL, NULL, NULL, '2025-07-15 12:00:00', '2025-07-15 12:00:00'),
+(66, 'b17f54ff-5be6-11f0-8620-9a4383c8618e', 12, NULL, 'Editor de Videos', 'editor-de-videos', NULL, NULL, NULL, NULL, '2025-07-15 12:00:00', '2025-07-15 12:00:00'),
+(67, 'b17f5516-5be6-11f0-8620-9a4383c8618e', 12, NULL, 'Editor de Imágenes', 'editor-de-imagenes', NULL, NULL, NULL, NULL, '2025-07-15 12:00:00', '2025-07-15 12:00:00'),
+(68, 'b17f552d-5be6-11f0-8620-9a4383c8618e', 12, NULL, 'Manejo de Redes Sociales', 'manejo-de-redes-sociales', NULL, NULL, NULL, NULL, '2025-07-15 12:00:00', '2025-07-15 12:00:00'),
+(69, 'b17f5544-5be6-11f0-8620-9a4383c8618e', 13, NULL, 'Mecánica General', 'mecanica-general', NULL, NULL, NULL, NULL, '2025-07-15 12:00:00', '2025-07-15 12:00:00'),
+(70, 'b17f555b-5be6-11f0-8620-9a4383c8618e', 13, NULL, 'Aires Acondicionados', 'aires-acondicionados', NULL, NULL, NULL, NULL, '2025-07-15 12:00:00', '2025-07-15 12:00:00'),
+(71, 'b17f5572-5be6-11f0-8620-9a4383c8618e', 13, NULL, 'Cámaras de Seguridad', 'camaras-de-seguridad', NULL, NULL, NULL, NULL, '2025-07-15 12:00:00', '2025-07-15 12:00:00'),
+(72, 'b17f5589-5be6-11f0-8620-9a4383c8618e', 13, NULL, 'Calefones', 'calefones', NULL, NULL, NULL, NULL, '2025-07-15 12:00:00', '2025-07-15 12:00:00'),
+(73, 'b17f55a0-5be6-11f0-8620-9a4383c8618e', 13, NULL, 'Sistemas Eléctricos', 'sistemas-electricos', NULL, NULL, NULL, NULL, '2025-07-15 12:00:00', '2025-07-15 12:00:00');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `support_ticket_questions`
+--
+
+CREATE TABLE `support_ticket_questions` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `question` text NOT NULL,
+  `answer` text DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `support_ticket_questions`
+--
+
+INSERT INTO `support_ticket_questions` (`id`, `question`, `answer`, `created_at`, `updated_at`) VALUES
+(1, 'What is the F Standard evaluation process?', 'The F Standard evaluation process consists of two phases. In Phase 1, you need to reach an 8% profit target without violating our trading rules. In Phase 2, you need to achieve a 5% profit target while continuing to adhere to our risk management rules. Once both phases are completed, you\'ll receive a funded account.', '2022-12-04 17:05:33', '2025-11-24 23:03:09'),
+(2, 'How long does the payout process take?', 'We process payouts within 24 hours of request. In fact, our average payout time is just 5 hours. If we exceed 24 hours, you\'ll receive a $1,000 compensation as part of our guaranteed payout promise.', '2022-12-04 17:05:33', '2025-11-24 23:03:09'),
+(3, 'Are there any time limits for completing the challenge?', 'No, there are no time limits for completing either phase of our evaluation process. You can take as long as you need to reach your profit targets, allowing you to trade at your own pace without pressure.', '2022-12-04 17:05:33', '2025-11-24 23:03:09'),
+(17, 'tesst', 'dfsdfdsf', '2025-11-24 22:33:05', '2025-11-24 23:03:09'),
+(18, 'dfdsfdsfdsf', 'dsfsfdsfdsffsdf', '2025-11-24 23:03:09', '2025-11-24 23:03:09');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `tags`
+--
+
+CREATE TABLE `tags` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `uuid` char(36) NOT NULL,
+  `name` varchar(255) NOT NULL,
+  `slug` varchar(255) NOT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `tags`
+--
+
+INSERT INTO `tags` (`id`, `uuid`, `name`, `slug`, `created_at`, `updated_at`) VALUES
+(1, 'd45fd1e7-a1e0-4d3f-954d-bd56dc95e48f', 'Design', 'design', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(2, '90bfec22-452f-42f4-b9aa-03c053aecc24', 'Development', 'development', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(3, 'b375ca10-66e9-43c1-8593-a6bdcc8ab3d9', 'IT', 'it', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(4, 'eecd9f5d-f023-4fe2-afcb-23b9ccc558b9', 'Programming', 'programming', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(5, '8f9fbd32-7878-443a-a531-faf1c4428b31', 'Travel', 'travel', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(6, '235b8c44-a340-4929-a48c-6238314d6af4', 'Music', 'music', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(7, '36ec1ef2-5bca-4d06-9446-a5d8ab6abdab', 'Digital marketing', 'digital-marketing', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(8, 'd8dc6caa-b578-49f6-aaca-e25783afe34b', 'Science', 'science', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
+(9, '346c01be-ab53-406f-acc4-73c5fddc0b6f', 'Math', 'math', '2022-12-04 17:05:33', '2022-12-04 17:05:33');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `team_members`
+--
+
+CREATE TABLE `team_members` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `image` varchar(255) DEFAULT NULL,
+  `name` varchar(255) DEFAULT NULL,
+  `designation` varchar(255) DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `team_members`
+--
+
+INSERT INTO `team_members` (`id`, `image`, `name`, `designation`, `created_at`, `updated_at`) VALUES
+(1, 'uploads_demo/team_member/1.jpg', 'Arnold keens', 'CREATIVE DIRECTOR', '2022-12-04 17:05:33', '2025-01-13 06:32:57'),
+(2, 'uploads_demo/team_member/2.jpg', 'James Bond', 'Designer', '2022-12-04 17:05:33', '2025-01-13 06:32:57'),
+(3, 'uploads_demo/team_member/3.jpg', 'Ketty Perry', 'Customer Support', '2022-12-04 17:05:33', '2025-01-13 06:32:57'),
+(4, 'uploads_demo/team_member/4.jpg', 'Scarlett Johansson', 'CREATIVE DIRECTOR', '2022-12-04 17:05:33', '2025-01-13 06:32:57'),
+(5, NULL, 'arsh', 'Full', '2025-01-13 06:32:57', '2025-01-13 06:32:57');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `testimonials`
+--
+
+CREATE TABLE `testimonials` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `client_name` varchar(191) NOT NULL,
+  `client_role` varchar(191) NOT NULL,
+  `client_image_url` varchar(191) NOT NULL,
+  `content` text NOT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `testimonials`
+--
+
+INSERT INTO `testimonials` (`id`, `client_name`, `client_role`, `client_image_url`, `content`, `created_at`, `updated_at`) VALUES
+(1, 'Ivan Doe', 'CEO, Proshop', 'uploads/testimonials/1764044226-pk2e9qFBun.png', 'Working with Aasif has been exceptional. His expertise in Laravel development is commendable...', '2024-12-09 09:33:49', '2025-11-24 22:47:06'),
+(2, 'Mohammed Alqatqat', 'Marketing Director, Sky Forecasting', 'uploads/testimonials/1764044236-LpakkhYTRt.png', 'Aasif showed exceptional proficiency and professionalism in our Laravel project. His outstanding communication ensured all deadlines were met...', '2024-12-09 09:34:25', '2025-11-24 22:47:16'),
+(3, 'Nick Dinucci', 'CTO, Company C', 'uploads/testimonials/1764044246-spt9m8o0mJ.png', 'Working with Aasif on Upwork was a truly outstanding experience. Their professionalism, clear communication, and exceptional backend development skills were evident throughout the project...', '2024-12-09 09:35:05', '2025-11-24 22:47:26'),
+(4, 'Barra Cuadrada de Aluminio', 'sdsad', 'uploads/testimonials/1764045280-NiMtY2qUkQ.png', 'sdffddasdsadsas', '2025-11-24 23:04:40', '2025-11-24 23:04:40');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `tickets`
+--
+
+CREATE TABLE `tickets` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `uuid` char(36) NOT NULL,
+  `ticket_number` varchar(255) NOT NULL,
+  `name` varchar(255) NOT NULL,
+  `email` varchar(255) NOT NULL,
+  `subject` varchar(255) NOT NULL,
+  `status` tinyint(4) DEFAULT 1 COMMENT '1=Open, 2=Closed',
+  `user_id` bigint(20) UNSIGNED NOT NULL,
+  `department_id` bigint(20) UNSIGNED DEFAULT NULL,
+  `related_service_id` bigint(20) UNSIGNED DEFAULT NULL,
+  `priority_id` bigint(20) UNSIGNED DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `tickets`
+--
+
+INSERT INTO `tickets` (`id`, `uuid`, `ticket_number`, `name`, `email`, `subject`, `status`, `user_id`, `department_id`, `related_service_id`, `priority_id`, `created_at`, `updated_at`) VALUES
+(12, '430f9845-4c6f-42c5-92cb-e4725b543f76', 'TCK-672F59AF68576', 'aasif', 'aasifdev5@gmail.com', 'i need to know abot gen', 1, 5, 2, 4, 1, '2024-11-09 07:16:39', '2024-11-09 07:16:39'),
+(13, 'ed8262de-f76b-4ca9-b999-5f7327c23fad', 'TCK-672F5A7FB7BBA', 'aasif', 'aasifdev5@gmail.com', 'Welcome to Sky Forecasting', 1, 5, 2, 4, 1, '2024-11-09 07:20:07', '2024-11-09 07:20:07'),
+(15, '0c6a2ba8-0c93-4374-8d4e-7000f964547a', 'TCK-692E59606D65B', 'tanzila', 'arstecht2a@gmail.com', 'how to purchase a plan', 1, 14, 2, 5, 1, '2025-12-01 21:43:36', '2025-12-01 21:43:36');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `ticket_departments`
+--
+
+CREATE TABLE `ticket_departments` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `uuid` char(36) NOT NULL,
+  `name` varchar(255) NOT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `ticket_departments`
+--
+
+INSERT INTO `ticket_departments` (`id`, `uuid`, `name`, `created_at`, `updated_at`) VALUES
+(2, '0697c6e0-dfca-45df-aead-3500fe1cbfe3', 'it', '2024-11-07 02:10:04', '2024-11-07 02:10:04'),
+(3, '043ebb7e-6573-45f2-a55e-7f6d0e6a249b', 'Arsh', '2025-01-13 01:32:06', '2025-01-13 01:32:06');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `ticket_messages`
+--
+
+CREATE TABLE `ticket_messages` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `ticket_id` bigint(20) UNSIGNED DEFAULT NULL,
+  `sender_user_id` bigint(20) UNSIGNED DEFAULT NULL,
+  `reply_admin_user_id` bigint(20) UNSIGNED DEFAULT NULL,
+  `message` longtext DEFAULT NULL,
+  `file` varchar(255) DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `ticket_messages`
+--
+
+INSERT INTO `ticket_messages` (`id`, `ticket_id`, `sender_user_id`, `reply_admin_user_id`, `message`, `file`, `created_at`, `updated_at`) VALUES
+(5, 6, NULL, 1, 'test', NULL, '2024-11-09 06:34:43', '2024-11-09 06:34:43'),
+(6, 12, NULL, 1, 'gen is course lareaning platforma nd mlm', NULL, '2024-11-11 00:55:10', '2024-11-11 00:55:10'),
+(7, 12, NULL, 5, 'how can i earn from it', NULL, '2024-11-11 00:56:38', '2024-11-11 00:56:38'),
+(8, 12, NULL, 1, 'by refering course', NULL, '2024-11-11 01:27:40', '2024-11-11 01:27:40'),
+(11, 12, NULL, 1, 'today', NULL, '2025-12-01 21:37:41', '2025-12-01 21:37:41'),
+(12, 15, NULL, 14, 'please explain', NULL, '2025-12-01 21:44:03', '2025-12-01 21:44:03');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `ticket_priorities`
+--
+
+CREATE TABLE `ticket_priorities` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `uuid` char(36) NOT NULL,
+  `name` varchar(255) NOT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `ticket_priorities`
+--
+
+INSERT INTO `ticket_priorities` (`id`, `uuid`, `name`, `created_at`, `updated_at`) VALUES
+(1, '69cbc017-10dd-4d8e-823b-ce097a2dc092', 'Important', '2024-06-07 07:38:48', '2024-06-07 07:38:48'),
+(2, '3531867a-fcda-4185-bf5d-8fda554cc86e', 'Important', '2024-06-07 07:39:04', '2024-06-07 07:39:04'),
+(3, 'b1ccffbc-01f7-4fbd-bd81-bedb258e3b3f', 'very important', '2024-11-07 02:09:48', '2024-11-07 02:09:48'),
+(4, 'f73327ed-90a8-4229-8ee9-278ff0e03f99', 'Arsh', '2025-01-13 01:32:29', '2025-01-13 01:32:29');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `ticket_related_services`
+--
+
+CREATE TABLE `ticket_related_services` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `uuid` char(36) NOT NULL,
+  `name` varchar(255) NOT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `ticket_related_services`
+--
+
+INSERT INTO `ticket_related_services` (`id`, `uuid`, `name`, `created_at`, `updated_at`) VALUES
+(4, '80e3aa9f-69d7-48d3-a39e-8ca644321269', 'sad', '2024-11-07 02:09:27', '2024-11-07 02:09:27'),
+(5, '3e0ff5db-5b22-4872-8972-0121ba30b560', 'Arsh', '2025-01-13 01:32:44', '2025-01-13 01:32:44');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `top_up_requests`
+--
+
+CREATE TABLE `top_up_requests` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `driver_id` bigint(20) UNSIGNED NOT NULL,
+  `wallet_id` bigint(20) UNSIGNED NOT NULL,
+  `amount` int(11) NOT NULL,
+  `method` enum('WHATSAPP','BANK_TRANSFER','QR') NOT NULL,
+  `status` enum('pending','approved','rejected') NOT NULL DEFAULT 'pending',
+  `proof_file_url` varchar(255) DEFAULT NULL,
+  `reviewed_by_admin_id` bigint(20) UNSIGNED DEFAULT NULL,
+  `review_note` text DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `trips`
+--
+
+CREATE TABLE `trips` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `customer_id` bigint(20) UNSIGNED NOT NULL,
+  `conversation_id` bigint(20) DEFAULT NULL,
+  `driver_id` bigint(20) UNSIGNED DEFAULT NULL,
+  `vehicle_id` bigint(20) UNSIGNED DEFAULT NULL,
+  `service_type` enum('Taxi','Delivery') DEFAULT NULL,
+  `origin_url` varchar(255) DEFAULT NULL,
+  `origin_lat` decimal(10,8) DEFAULT NULL,
+  `origin_lng` decimal(11,8) DEFAULT NULL,
+  `origin_address` varchar(255) DEFAULT NULL,
+  `destination_url` varchar(255) DEFAULT NULL,
+  `destination_lat` decimal(10,8) DEFAULT NULL,
+  `destination_lng` decimal(11,8) DEFAULT NULL,
+  `destination_address` varchar(255) DEFAULT NULL,
+  `type` varchar(255) DEFAULT NULL,
+  `price` decimal(10,2) DEFAULT NULL,
+  `estimated_fare` decimal(10,2) DEFAULT NULL,
+  `currency` varchar(255) DEFAULT NULL,
+  `scheduled_time` varchar(255) DEFAULT NULL,
+  `payment_method` varchar(255) DEFAULT NULL,
+  `num_passengers` int(11) NOT NULL DEFAULT 1,
+  `trunk_required` tinyint(1) NOT NULL DEFAULT 0,
+  `stops` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`stops`)),
+  `cargo_type` varchar(255) DEFAULT NULL,
+  `weight` decimal(8,2) DEFAULT NULL,
+  `volume` decimal(8,2) DEFAULT NULL,
+  `photos` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`photos`)),
+  `notes` text DEFAULT NULL,
+  `status` varchar(50) DEFAULT 'NEW',
+  `eta` int(11) DEFAULT NULL,
+  `distance` decimal(10,2) NOT NULL DEFAULT 0.00,
+  `actual_time_to_pickup` int(11) DEFAULT NULL,
+  `cancellation_reason` varchar(255) DEFAULT NULL,
+  `quote_id` bigint(20) UNSIGNED DEFAULT NULL,
+  `payment_id` bigint(20) UNSIGNED DEFAULT NULL,
+  `pod_id` bigint(20) UNSIGNED DEFAULT NULL,
+  `deleted_at` timestamp NULL DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `cancelled_by` int(11) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `trips`
+--
+
+INSERT INTO `trips` (`id`, `customer_id`, `conversation_id`, `driver_id`, `vehicle_id`, `service_type`, `origin_url`, `origin_lat`, `origin_lng`, `origin_address`, `destination_url`, `destination_lat`, `destination_lng`, `destination_address`, `type`, `price`, `estimated_fare`, `currency`, `scheduled_time`, `payment_method`, `num_passengers`, `trunk_required`, `stops`, `cargo_type`, `weight`, `volume`, `photos`, `notes`, `status`, `eta`, `distance`, `actual_time_to_pickup`, `cancellation_reason`, `quote_id`, `payment_id`, `pod_id`, `deleted_at`, `created_at`, `updated_at`, `cancelled_by`) VALUES
+(1, 14, 1, NULL, NULL, 'Delivery', 'en el urubo', NULL, NULL, NULL, 'https://www.google.com/maps?q=-17.8043209,-63.1566826', -17.80432090, -63.15668260, NULL, NULL, 15.00, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'cancelled', 13, 5.00, NULL, NULL, NULL, NULL, NULL, NULL, '2026-03-26 20:16:59', '2026-03-27 18:28:46', NULL),
+(2, 14, 1, NULL, NULL, 'Delivery', 'https://www.google.com/maps?q=-17.8042667,-63.156745', -17.80426670, -63.15674500, NULL, 'https://www.google.com/maps?q=-17.780700836614,-63.192831650376', -17.78070084, -63.19283165, NULL, NULL, 18.67, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'cancelled', 16, 6.48, NULL, NULL, NULL, NULL, NULL, NULL, '2026-03-27 19:18:51', '2026-04-01 19:52:03', NULL),
+(3, 14, 1, NULL, NULL, 'Delivery', 'https://www.google.com/maps?q=-17.780446704868,-63.160226047039', -17.78044670, -63.16022605, NULL, 'https://www.google.com/maps?q=-17.776331380429,-63.18476356566', -17.77633138, -63.18476357, NULL, NULL, 15.00, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'cancelled', 13, 3.70, NULL, NULL, NULL, NULL, NULL, NULL, '2026-04-01 19:55:04', '2026-04-02 20:17:42', NULL),
+(4, 14, 1, NULL, NULL, 'Delivery', 'https://www.google.com/maps?q=-17.789537117371,-63.155191205442', -17.78953712, -63.15519121, NULL, 'https://www.google.com/maps?q=-17.785729761319,-63.158027976751', -17.78572976, -63.15802798, NULL, NULL, 15.00, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'searching', 13, 0.73, NULL, NULL, NULL, NULL, NULL, NULL, '2026-04-02 20:18:40', '2026-04-02 21:42:54', NULL),
+(5, 11, 2, NULL, NULL, 'Delivery', 'https://www.google.com/maps?q=-16.5,-68.15', -16.50000000, -68.15000000, NULL, 'https://www.google.com/maps?q=-16.7476,-62.0751', -16.74760000, -62.07510000, NULL, NULL, NULL, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'cancelled', NULL, 0.00, NULL, NULL, NULL, NULL, NULL, NULL, '2026-04-08 10:28:41', '2026-04-08 10:29:02', NULL),
+(6, 11, 2, NULL, NULL, 'Delivery', 'https://www.google.com/maps?q=-21.5355,-64.7296', -21.53550000, -64.72960000, NULL, 'https://www.google.com/maps?q=-16.5,-68.15', -16.50000000, -68.15000000, NULL, NULL, 150.00, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'searching', NULL, 0.00, NULL, NULL, NULL, NULL, NULL, NULL, '2026-04-08 10:33:31', '2026-04-08 06:47:20', NULL);
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `users`
+--
+
+CREATE TABLE `users` (
+  `id` int(10) UNSIGNED NOT NULL,
+  `uid` varchar(255) DEFAULT NULL,
+  `fcm_token` varchar(255) DEFAULT NULL,
+  `rating` float DEFAULT NULL,
+  `username` varchar(255) DEFAULT NULL,
+  `is_active` tinyint(4) DEFAULT 1,
+  `last_activity` timestamp NULL DEFAULT NULL,
+  `last_whatsapp_message_at` timestamp NULL DEFAULT NULL,
+  `profile_photo` varchar(255) DEFAULT NULL,
+  `mode` varchar(255) NOT NULL DEFAULT 'light',
+  `account_type` varchar(255) DEFAULT NULL,
+  `account_balance` varchar(255) DEFAULT NULL,
+  `is_subscribed` tinyint(1) DEFAULT NULL,
+  `refer` varchar(255) DEFAULT NULL,
+  `level` varchar(255) DEFAULT '0',
+  `is_online` tinyint(4) DEFAULT 0,
+  `last_seen` timestamp NULL DEFAULT NULL,
+  `birth_date` date DEFAULT NULL,
+  `role` varchar(255) DEFAULT 'Trabajador',
+  `permissions` varchar(255) DEFAULT NULL,
+  `name` varchar(191) DEFAULT NULL,
+  `email` varchar(191) DEFAULT NULL,
+  `google_id` varchar(255) DEFAULT NULL,
+  `email_verified_at` timestamp NULL DEFAULT NULL,
+  `password` varchar(191) DEFAULT NULL,
+  `custom_password` varchar(255) DEFAULT NULL,
+  `whatsapp_number` varchar(191) DEFAULT NULL,
+  `about` text DEFAULT NULL,
+  `city` varchar(255) DEFAULT NULL,
+  `facebook` varchar(255) DEFAULT NULL,
+  `instagram` varchar(255) DEFAULT NULL,
+  `linkedin` varchar(255) DEFAULT NULL,
+  `twitter` varchar(255) DEFAULT NULL,
+  `address` varchar(255) DEFAULT NULL,
+  `status` int(11) DEFAULT 1,
+  `remember_token` varchar(100) DEFAULT NULL,
+  `ip_address` varchar(255) DEFAULT NULL,
+  `is_system` tinyint(4) DEFAULT 0,
+  `country` varchar(255) DEFAULT NULL,
+  `created_by` int(11) DEFAULT NULL,
+  `deleted_at` timestamp NULL DEFAULT NULL,
+  `language` varchar(191) NOT NULL DEFAULT '''en''',
+  `is_super_admin` tinyint(1) NOT NULL DEFAULT 0,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `is_affiliate` tinyint(1) NOT NULL DEFAULT 0,
+  `referral_code` varchar(255) DEFAULT NULL,
+  `affiliate_earnings` decimal(12,2) NOT NULL DEFAULT 0.00,
+  `commission_rate` decimal(5,2) NOT NULL DEFAULT 18.00
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `users`
+--
+
+INSERT INTO `users` (`id`, `uid`, `fcm_token`, `rating`, `username`, `is_active`, `last_activity`, `last_whatsapp_message_at`, `profile_photo`, `mode`, `account_type`, `account_balance`, `is_subscribed`, `refer`, `level`, `is_online`, `last_seen`, `birth_date`, `role`, `permissions`, `name`, `email`, `google_id`, `email_verified_at`, `password`, `custom_password`, `whatsapp_number`, `about`, `city`, `facebook`, `instagram`, `linkedin`, `twitter`, `address`, `status`, `remember_token`, `ip_address`, `is_system`, `country`, `created_by`, `deleted_at`, `language`, `is_super_admin`, `created_at`, `updated_at`, `is_affiliate`, `referral_code`, `affiliate_earnings`, `commission_rate`) VALUES
+(1, NULL, NULL, NULL, NULL, 1, NULL, NULL, '', 'dark', 'admin', NULL, 0, NULL, NULL, 1, '2026-04-05 16:03:41', NULL, '1', NULL, 'SUPER ADMINISTRADOR', 'admin@avaroa.com', NULL, '2023-03-23 07:45:02', '$2y$10$sgLXLiwlfSqKV7pPTSgco.SLKcpQwOg.L4VrnH.DBVirfour.CGLa', '987654321', '8878326803', NULL, 'bolivia', NULL, NULL, NULL, NULL, 'sdfafa', 1, NULL, '127.0.0.1', 1, '1', NULL, NULL, 'es', 1, '2023-03-23 07:45:02', '2026-04-05 16:03:41', 0, NULL, 0.00, 18.00),
+(2, NULL, NULL, NULL, NULL, 1, NULL, NULL, NULL, 'light', 'customer', NULL, NULL, NULL, '0', 0, NULL, NULL, 'Trabajador', NULL, 'Customer_919876543210', NULL, NULL, NULL, NULL, NULL, '919876543210', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 1, NULL, NULL, 0, NULL, NULL, NULL, '\'en\'', 0, '2026-01-31 06:28:09', '2026-01-31 06:28:09', 0, NULL, 0.00, 18.00),
+(3, NULL, NULL, NULL, NULL, 1, NULL, NULL, NULL, 'light', 'customer', NULL, NULL, NULL, '0', 0, NULL, NULL, 'Trabajador', NULL, 'Customer 3210', NULL, NULL, NULL, NULL, NULL, '9876543210', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 1, NULL, NULL, 0, NULL, NULL, NULL, '\'en\'', 0, '2026-01-31 06:34:18', '2026-01-31 06:34:18', 0, NULL, 0.00, 18.00),
+(7, NULL, NULL, NULL, NULL, 1, NULL, NULL, NULL, 'light', 'customer', NULL, NULL, NULL, '0', 0, NULL, NULL, 'Trabajador', NULL, 'User 6704', NULL, NULL, NULL, NULL, NULL, '8817016704', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 1, NULL, NULL, 0, NULL, NULL, NULL, '\'en\'', 0, '2026-01-31 09:20:33', '2026-01-31 09:20:33', 0, NULL, 0.00, 18.00),
+(10, NULL, NULL, NULL, NULL, 1, NULL, '2026-02-02 08:48:26', NULL, 'light', 'driver', NULL, NULL, NULL, '0', 0, NULL, NULL, 'driver', NULL, 'Driver 6704', NULL, NULL, NULL, NULL, NULL, '918817016704', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 1, NULL, NULL, 0, NULL, NULL, NULL, '\'en\'', 0, '2026-02-02 07:09:38', '2026-02-02 08:48:26', 0, NULL, 0.00, 18.00),
+(11, NULL, NULL, NULL, NULL, 1, NULL, NULL, NULL, 'light', 'customer', NULL, NULL, NULL, '0', 0, NULL, NULL, 'customer', NULL, 'Customer 5837', NULL, NULL, NULL, NULL, NULL, '919993605837', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 1, NULL, NULL, 0, NULL, NULL, NULL, '\'en\'', 0, '2026-02-02 14:12:25', '2026-02-02 14:12:25', 0, NULL, 0.00, 18.00),
+(13, NULL, NULL, NULL, NULL, 1, NULL, NULL, NULL, 'light', 'customer', NULL, NULL, NULL, '0', 0, NULL, NULL, 'customer', NULL, 'Customer 0046', NULL, NULL, NULL, NULL, NULL, '59175720046', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 1, NULL, NULL, 0, NULL, NULL, NULL, '\'en\'', 0, '2026-02-03 11:58:54', '2026-02-03 11:58:54', 0, NULL, 0.00, 18.00),
+(14, NULL, NULL, NULL, NULL, 1, NULL, NULL, NULL, 'light', 'customer', NULL, NULL, NULL, '0', 0, NULL, NULL, 'customer', NULL, 'Customer 5357', NULL, NULL, NULL, NULL, NULL, '59162095357', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 1, NULL, NULL, 0, NULL, NULL, NULL, '\'en\'', 0, '2026-02-03 12:00:39', '2026-02-03 12:00:39', 0, NULL, 0.00, 18.00),
+(15, NULL, NULL, NULL, NULL, 1, NULL, NULL, NULL, 'light', 'customer', NULL, NULL, NULL, '0', 0, NULL, NULL, 'customer', NULL, 'Customer 7655', NULL, NULL, NULL, NULL, NULL, '59177357655', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 1, NULL, NULL, 0, NULL, NULL, NULL, '\'en\'', 0, '2026-03-24 00:13:23', '2026-03-24 00:13:23', 0, NULL, 0.00, 18.00),
+(31, NULL, NULL, NULL, NULL, 0, '2026-04-08 11:08:41', NULL, 'uploads/drivers/7/profile/1775550330-J3IaPEUmFK.jpg', 'light', 'driver', NULL, NULL, NULL, '0', 0, NULL, NULL, 'Trabajador', NULL, 'saddam ahmed', 'arstech2a@gmail.com', NULL, NULL, '$2y$10$KrCyLWnwnh7aVWfXXcI67u2iIWNWAFeYc7PaRJWXwIXwA5twl9vLa', NULL, '918817016705', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 1, NULL, NULL, 0, NULL, NULL, NULL, '\'en\'', 0, '2026-04-05 16:27:07', '2026-04-08 11:08:41', 0, NULL, 0.00, 18.00);
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `user_balances`
+--
+
+CREATE TABLE `user_balances` (
+  `user_id` int(10) UNSIGNED NOT NULL,
+  `balance` decimal(18,2) NOT NULL DEFAULT 0.00 COMMENT 'Available INR balance',
+  `locked_balance` decimal(18,2) NOT NULL DEFAULT 0.00 COMMENT 'Balance locked in open orders',
+  `total_deposited` decimal(18,2) NOT NULL DEFAULT 0.00,
+  `total_withdrawn` decimal(18,2) NOT NULL DEFAULT 0.00,
+  `updated_at` timestamp NULL DEFAULT NULL ON UPDATE current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `user_logins`
+--
+
+CREATE TABLE `user_logins` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `user_id` int(10) UNSIGNED NOT NULL DEFAULT 0,
+  `user_ip` varchar(40) DEFAULT NULL,
+  `city` varchar(40) DEFAULT NULL,
+  `country` varchar(40) DEFAULT NULL,
+  `country_code` varchar(40) DEFAULT NULL,
+  `longitude` varchar(40) DEFAULT NULL,
+  `latitude` varchar(40) DEFAULT NULL,
+  `browser` varchar(40) DEFAULT NULL,
+  `os` varchar(40) DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `vehicles`
+--
+
+CREATE TABLE `vehicles` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `driver_id` bigint(20) UNSIGNED NOT NULL,
+  `is_active` tinyint(1) NOT NULL DEFAULT 1,
+  `is_verified` tinyint(1) NOT NULL DEFAULT 0,
+  `plate_number` varchar(255) NOT NULL,
+  `registration_number` varchar(100) DEFAULT NULL,
+  `color` varchar(50) DEFAULT NULL,
+  `type` varchar(255) NOT NULL,
+  `fuel_type` enum('petrol','diesel','electric','cng') DEFAULT NULL,
+  `current_status` enum('idle','on_trip','maintenance','inactive') NOT NULL DEFAULT 'idle',
+  `capacity_weight` double(8,2) DEFAULT NULL,
+  `capacity_volume` double(8,2) DEFAULT NULL,
+  `documents` text DEFAULT NULL,
+  `expiration_date` date DEFAULT NULL,
+  `last_used_at` timestamp NULL DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `model` varchar(255) DEFAULT NULL,
+  `year` varchar(10) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `vehicles`
+--
+
+INSERT INTO `vehicles` (`id`, `driver_id`, `is_active`, `is_verified`, `plate_number`, `registration_number`, `color`, `type`, `fuel_type`, `current_status`, `capacity_weight`, `capacity_volume`, `documents`, `expiration_date`, `last_used_at`, `created_at`, `updated_at`, `model`, `year`) VALUES
+(2, 1, 1, 0, '4567-ABCD', NULL, NULL, 'car', NULL, 'idle', 400.00, 2.00, NULL, '2027-12-31', NULL, '2026-02-07 05:54:11', '2026-02-12 10:57:06', NULL, NULL),
+(7, 7, 1, 0, 'DANSN154', NULL, NULL, 'minivan', NULL, 'idle', 600.00, 4.00, '[9,10,11,12]', NULL, NULL, '2026-04-05 16:27:28', '2026-04-05 16:28:11', 'Toyota Camry', '2025');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `wallets`
+--
+
+CREATE TABLE `wallets` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `driver_id` bigint(20) UNSIGNED NOT NULL,
+  `balance` int(11) NOT NULL DEFAULT 0,
+  `currency` varchar(255) NOT NULL DEFAULT 'Bs',
+  `is_blocked` tinyint(1) NOT NULL DEFAULT 0,
+  `blocked_reason` varchar(255) DEFAULT NULL,
+  `blocked_at` timestamp NULL DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `wallet_transactions`
+--
+
+CREATE TABLE `wallet_transactions` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `wallet_id` bigint(20) UNSIGNED NOT NULL,
+  `type` enum('topup','commission_debit','adjustment','refund') NOT NULL,
+  `amount` int(11) NOT NULL,
+  `direction` enum('CREDIT','DEBIT') NOT NULL,
+  `reference_type` varchar(255) DEFAULT NULL,
+  `reference_id` varchar(255) DEFAULT NULL,
+  `created_by_admin_id` bigint(20) UNSIGNED DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `withdrawals`
+--
+
+CREATE TABLE `withdrawals` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `user_id` int(10) UNSIGNED NOT NULL,
+  `challenge_id` int(11) DEFAULT NULL,
+  `amount` decimal(15,2) NOT NULL DEFAULT 0.00 COMMENT 'Requested amount in INR',
+  `charge` decimal(10,2) NOT NULL DEFAULT 0.00 COMMENT 'Our withdrawal fee',
+  `final_amount` decimal(15,2) NOT NULL DEFAULT 0.00 COMMENT 'Amount sent to bank',
+  `sent_amount` decimal(10,2) DEFAULT NULL,
+  `bank_name` varchar(100) NOT NULL,
+  `account_holder` varchar(150) NOT NULL,
+  `account_number` varchar(50) NOT NULL,
+  `ifsc_code` varchar(20) NOT NULL,
+  `trx` varchar(50) NOT NULL,
+  `utr` varchar(100) DEFAULT NULL COMMENT 'Bank UTR after payout',
+  `status` tinyint(1) NOT NULL DEFAULT 0 COMMENT '0=Pending, 1=Approved, 2=Rejected, 3=Processed',
+  `admin_feedback` varchar(255) DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `approved_by` bigint(20) UNSIGNED DEFAULT NULL,
+  `approved_at` timestamp NULL DEFAULT NULL,
+  `rejected_by` bigint(20) UNSIGNED DEFAULT NULL,
+  `rejected_at` timestamp NULL DEFAULT NULL,
+  `processed_by` bigint(20) UNSIGNED DEFAULT NULL,
+  `processed_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `withdrawals`
+--
+
+INSERT INTO `withdrawals` (`id`, `user_id`, `challenge_id`, `amount`, `charge`, `final_amount`, `sent_amount`, `bank_name`, `account_holder`, `account_number`, `ifsc_code`, `trx`, `utr`, `status`, `admin_feedback`, `created_at`, `updated_at`, `approved_by`, `approved_at`, `rejected_by`, `rejected_at`, `processed_by`, `processed_at`) VALUES
+(1, 15, 3, 500.00, 10.00, 490.00, 490.00, 'ICICI', 'demo', '10009588', 'SBIN000006', 'WD-DXVEK6ZP8R', 'fdgfdgdfd fge345324324', 2, 'dfsffsdfs', '2026-01-14 08:15:14', '2026-01-15 03:30:01', 1, '2026-01-14 11:45:38', 1, '2026-01-15 03:30:01', 1, '2026-01-14 11:45:50'),
+(2, 15, 3, 3000.00, 60.00, 2940.00, 2940.00, 'SBI', 'demo', '10009588', 'SBIN000006', 'WD-FWQPVYRX5O', 'fdgdfgdsf5454ds56fd', 3, NULL, '2026-01-15 03:28:08', '2026-01-15 03:30:34', 1, '2026-01-15 03:30:14', NULL, NULL, 1, '2026-01-15 03:30:34');
+
+--
+-- Indexes for dumped tables
+--
+
+--
+-- Indexes for table `about_us_gallery_images`
+--
+ALTER TABLE `about_us_gallery_images`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- Indexes for table `about_us_generals`
+--
+ALTER TABLE `about_us_generals`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- Indexes for table `addresses`
+--
+ALTER TABLE `addresses`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- Indexes for table `audit_logs`
+--
+ALTER TABLE `audit_logs`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `audit_logs_trip_id_foreign` (`trip_id`),
+  ADD KEY `audit_logs_conversation_id_foreign` (`conversation_id`);
+
+--
+-- Indexes for table `banks`
+--
+ALTER TABLE `banks`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- Indexes for table `bank_details`
+--
+ALTER TABLE `bank_details`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- Indexes for table `banners`
+--
+ALTER TABLE `banners`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- Indexes for table `blogs`
+--
+ALTER TABLE `blogs`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `blogs_uuid_unique` (`uuid`);
+
+--
+-- Indexes for table `blog_categories`
+--
+ALTER TABLE `blog_categories`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `blog_categories_uuid_unique` (`uuid`);
+
+--
+-- Indexes for table `blog_comments`
+--
+ALTER TABLE `blog_comments`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- Indexes for table `blog_tags`
+--
+ALTER TABLE `blog_tags`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- Indexes for table `categories`
+--
+ALTER TABLE `categories`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- Indexes for table `chats`
+--
+ALTER TABLE `chats`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `chats_chat_id_unique` (`chat_id`);
+
+--
+-- Indexes for table `cities`
+--
+ALTER TABLE `cities`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- Indexes for table `clients`
+--
+ALTER TABLE `clients`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- Indexes for table `client_logos`
+--
+ALTER TABLE `client_logos`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- Indexes for table `comments`
+--
+ALTER TABLE `comments`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- Indexes for table `contact_us`
+--
+ALTER TABLE `contact_us`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- Indexes for table `contact_us_issues`
+--
+ALTER TABLE `contact_us_issues`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `contact_us_issues_uuid_unique` (`uuid`);
+
+--
+-- Indexes for table `conversation_sessions`
+--
+ALTER TABLE `conversation_sessions`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- Indexes for table `countries`
+--
+ALTER TABLE `countries`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- Indexes for table `currencies`
+--
+ALTER TABLE `currencies`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- Indexes for table `drivers`
+--
+ALTER TABLE `drivers`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `idx_vehicle_id` (`vehicle_id`);
+
+--
+-- Indexes for table `driver_availabilities`
+--
+ALTER TABLE `driver_availabilities`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- Indexes for table `driver_documents`
+--
+ALTER TABLE `driver_documents`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `driver_documents_driver_id_foreign` (`driver_id`);
+
+--
+-- Indexes for table `driver_requests`
+--
+ALTER TABLE `driver_requests`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `driver_requests_trip_id_foreign` (`trip_id`),
+  ADD KEY `driver_requests_driver_id_foreign` (`driver_id`);
+
+--
+-- Indexes for table `failed_jobs`
+--
+ALTER TABLE `failed_jobs`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `failed_jobs_uuid_unique` (`uuid`);
+
+--
+-- Indexes for table `faq_questions`
+--
+ALTER TABLE `faq_questions`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- Indexes for table `languages`
+--
+ALTER TABLE `languages`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `languages_language_unique` (`language`),
+  ADD UNIQUE KEY `languages_iso_code_unique` (`iso_code`);
+
+--
+-- Indexes for table `messages`
+--
+ALTER TABLE `messages`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `messages_conversation_id_foreign` (`conversation_id`),
+  ADD KEY `messages_trip_id_foreign` (`trip_id`);
+
+--
+-- Indexes for table `metas`
+--
+ALTER TABLE `metas`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `metas_uuid_unique` (`uuid`);
+
+--
+-- Indexes for table `migrations`
+--
+ALTER TABLE `migrations`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- Indexes for table `news`
+--
+ALTER TABLE `news`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- Indexes for table `notifications`
+--
+ALTER TABLE `notifications`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- Indexes for table `notification_settings`
+--
+ALTER TABLE `notification_settings`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- Indexes for table `old_notifications`
+--
+ALTER TABLE `old_notifications`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `notifications_uuid_unique` (`uuid`);
+
+--
+-- Indexes for table `order_status_histories`
+--
+ALTER TABLE `order_status_histories`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `order_status_histories_trip_id_foreign` (`trip_id`);
+
+--
+-- Indexes for table `our_histories`
+--
+ALTER TABLE `our_histories`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- Indexes for table `password_resets`
+--
+ALTER TABLE `password_resets`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- Indexes for table `password_reset_otps`
+--
+ALTER TABLE `password_reset_otps`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `password_reset_otps_token_unique` (`token`),
+  ADD KEY `password_reset_otps_email_is_used_index` (`email`,`is_used`),
+  ADD KEY `password_reset_otps_expires_at_index` (`expires_at`),
+  ADD KEY `password_reset_otps_email_index` (`email`);
+
+--
+-- Indexes for table `payments`
+--
+ALTER TABLE `payments`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `payments_trip_id_foreign` (`trip_id`);
+
+--
+-- Indexes for table `personal_access_tokens`
+--
+ALTER TABLE `personal_access_tokens`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `token` (`token`),
+  ADD KEY `personal_access_tokens_tokenable_index` (`tokenable_type`,`tokenable_id`);
+
+--
+-- Indexes for table `portfolio_items`
+--
+ALTER TABLE `portfolio_items`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- Indexes for table `pricing_quotes`
+--
+ALTER TABLE `pricing_quotes`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `pricing_quotes_trip_id_foreign` (`trip_id`);
+
+--
+-- Indexes for table `pricing_rules`
+--
+ALTER TABLE `pricing_rules`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- Indexes for table `proof_of_deliveries`
+--
+ALTER TABLE `proof_of_deliveries`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `proof_of_deliveries_trip_id_foreign` (`trip_id`);
+
+--
+-- Indexes for table `referral_settings`
+--
+ALTER TABLE `referral_settings`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- Indexes for table `sessions`
+--
+ALTER TABLE `sessions`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `sessions_user_id_index` (`user_id`),
+  ADD KEY `sessions_last_activity_index` (`last_activity`);
+
+--
+-- Indexes for table `settings`
+--
+ALTER TABLE `settings`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- Indexes for table `skills`
+--
+ALTER TABLE `skills`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- Indexes for table `states`
+--
+ALTER TABLE `states`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- Indexes for table `subcategories`
+--
+ALTER TABLE `subcategories`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `subcategories_uuid_unique` (`uuid`);
+
+--
+-- Indexes for table `support_ticket_questions`
+--
+ALTER TABLE `support_ticket_questions`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- Indexes for table `tags`
+--
+ALTER TABLE `tags`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `tags_uuid_unique` (`uuid`);
+
+--
+-- Indexes for table `team_members`
+--
+ALTER TABLE `team_members`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- Indexes for table `testimonials`
+--
+ALTER TABLE `testimonials`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- Indexes for table `tickets`
+--
+ALTER TABLE `tickets`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `tickets_uuid_unique` (`uuid`);
+
+--
+-- Indexes for table `ticket_departments`
+--
+ALTER TABLE `ticket_departments`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `ticket_departments_uuid_unique` (`uuid`);
+
+--
+-- Indexes for table `ticket_messages`
+--
+ALTER TABLE `ticket_messages`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- Indexes for table `ticket_priorities`
+--
+ALTER TABLE `ticket_priorities`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `ticket_priorities_uuid_unique` (`uuid`);
+
+--
+-- Indexes for table `ticket_related_services`
+--
+ALTER TABLE `ticket_related_services`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `ticket_related_services_uuid_unique` (`uuid`);
+
+--
+-- Indexes for table `top_up_requests`
+--
+ALTER TABLE `top_up_requests`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `top_up_requests_driver_id_foreign` (`driver_id`),
+  ADD KEY `top_up_requests_wallet_id_foreign` (`wallet_id`);
+
+--
+-- Indexes for table `trips`
+--
+ALTER TABLE `trips`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- Indexes for table `users`
+--
+ALTER TABLE `users`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `users_referral_code_unique` (`referral_code`);
+
+--
+-- Indexes for table `user_balances`
+--
+ALTER TABLE `user_balances`
+  ADD PRIMARY KEY (`user_id`);
+
+--
+-- Indexes for table `vehicles`
+--
+ALTER TABLE `vehicles`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- Indexes for table `wallets`
+--
+ALTER TABLE `wallets`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `wallets_driver_id_foreign` (`driver_id`);
+
+--
+-- Indexes for table `wallet_transactions`
+--
+ALTER TABLE `wallet_transactions`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `wallet_transactions_wallet_id_foreign` (`wallet_id`);
+
+--
+-- Indexes for table `withdrawals`
+--
+ALTER TABLE `withdrawals`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `uniq_trx` (`trx`),
+  ADD KEY `idx_user` (`user_id`),
+  ADD KEY `idx_status` (`status`);
+
+--
+-- AUTO_INCREMENT for dumped tables
+--
+
+--
+-- AUTO_INCREMENT for table `about_us_gallery_images`
+--
+ALTER TABLE `about_us_gallery_images`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `about_us_generals`
+--
+ALTER TABLE `about_us_generals`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+
+--
+-- AUTO_INCREMENT for table `addresses`
+--
+ALTER TABLE `addresses`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=45;
+
+--
+-- AUTO_INCREMENT for table `audit_logs`
+--
+ALTER TABLE `audit_logs`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `banks`
+--
+ALTER TABLE `banks`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+
+--
+-- AUTO_INCREMENT for table `bank_details`
+--
+ALTER TABLE `bank_details`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
+
+--
+-- AUTO_INCREMENT for table `banners`
+--
+ALTER TABLE `banners`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=13;
+
+--
+-- AUTO_INCREMENT for table `blogs`
+--
+ALTER TABLE `blogs`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=19;
+
+--
+-- AUTO_INCREMENT for table `blog_categories`
+--
+ALTER TABLE `blog_categories`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
+
+--
+-- AUTO_INCREMENT for table `blog_comments`
+--
+ALTER TABLE `blog_comments`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
+
+--
+-- AUTO_INCREMENT for table `blog_tags`
+--
+ALTER TABLE `blog_tags`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=28;
+
+--
+-- AUTO_INCREMENT for table `categories`
+--
+ALTER TABLE `categories`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=15;
+
+--
+-- AUTO_INCREMENT for table `chats`
+--
+ALTER TABLE `chats`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=43;
+
+--
+-- AUTO_INCREMENT for table `cities`
+--
+ALTER TABLE `cities`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=15;
+
+--
+-- AUTO_INCREMENT for table `clients`
+--
+ALTER TABLE `clients`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+
+--
+-- AUTO_INCREMENT for table `client_logos`
+--
+ALTER TABLE `client_logos`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
+
+--
+-- AUTO_INCREMENT for table `comments`
+--
+ALTER TABLE `comments`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+
+--
+-- AUTO_INCREMENT for table `contact_us`
+--
+ALTER TABLE `contact_us`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+
+--
+-- AUTO_INCREMENT for table `contact_us_issues`
+--
+ALTER TABLE `contact_us_issues`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+
+--
+-- AUTO_INCREMENT for table `conversation_sessions`
+--
+ALTER TABLE `conversation_sessions`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+
+--
+-- AUTO_INCREMENT for table `countries`
+--
+ALTER TABLE `countries`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
+
+--
+-- AUTO_INCREMENT for table `currencies`
+--
+ALTER TABLE `currencies`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=20;
+
+--
+-- AUTO_INCREMENT for table `drivers`
+--
+ALTER TABLE `drivers`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
+
+--
+-- AUTO_INCREMENT for table `driver_availabilities`
+--
+ALTER TABLE `driver_availabilities`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+
+--
+-- AUTO_INCREMENT for table `driver_documents`
+--
+ALTER TABLE `driver_documents`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=13;
+
+--
+-- AUTO_INCREMENT for table `driver_requests`
+--
+ALTER TABLE `driver_requests`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+
+--
+-- AUTO_INCREMENT for table `failed_jobs`
+--
+ALTER TABLE `failed_jobs`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `faq_questions`
+--
+ALTER TABLE `faq_questions`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+
+--
+-- AUTO_INCREMENT for table `languages`
+--
+ALTER TABLE `languages`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
+
+--
+-- AUTO_INCREMENT for table `messages`
+--
+ALTER TABLE `messages`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=974;
+
+--
+-- AUTO_INCREMENT for table `metas`
+--
+ALTER TABLE `metas`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=60;
+
+--
+-- AUTO_INCREMENT for table `migrations`
+--
+ALTER TABLE `migrations`
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=100;
+
+--
+-- AUTO_INCREMENT for table `news`
+--
+ALTER TABLE `news`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+
+--
+-- AUTO_INCREMENT for table `notifications`
+--
+ALTER TABLE `notifications`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `notification_settings`
+--
+ALTER TABLE `notification_settings`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+
+--
+-- AUTO_INCREMENT for table `old_notifications`
+--
+ALTER TABLE `old_notifications`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
+
+--
+-- AUTO_INCREMENT for table `order_status_histories`
+--
+ALTER TABLE `order_status_histories`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `our_histories`
+--
+ALTER TABLE `our_histories`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+
+--
+-- AUTO_INCREMENT for table `password_resets`
+--
+ALTER TABLE `password_resets`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+
+--
+-- AUTO_INCREMENT for table `password_reset_otps`
+--
+ALTER TABLE `password_reset_otps`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=24;
+
+--
+-- AUTO_INCREMENT for table `payments`
+--
+ALTER TABLE `payments`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `personal_access_tokens`
+--
+ALTER TABLE `personal_access_tokens`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=88;
+
+--
+-- AUTO_INCREMENT for table `portfolio_items`
+--
+ALTER TABLE `portfolio_items`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
+
+--
+-- AUTO_INCREMENT for table `pricing_quotes`
+--
+ALTER TABLE `pricing_quotes`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+
+--
+-- AUTO_INCREMENT for table `pricing_rules`
+--
+ALTER TABLE `pricing_rules`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `proof_of_deliveries`
+--
+ALTER TABLE `proof_of_deliveries`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `referral_settings`
+--
+ALTER TABLE `referral_settings`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+
+--
+-- AUTO_INCREMENT for table `settings`
+--
+ALTER TABLE `settings`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=311;
+
+--
+-- AUTO_INCREMENT for table `skills`
+--
+ALTER TABLE `skills`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+
+--
+-- AUTO_INCREMENT for table `states`
+--
+ALTER TABLE `states`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=12;
+
+--
+-- AUTO_INCREMENT for table `subcategories`
+--
+ALTER TABLE `subcategories`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=74;
+
+--
+-- AUTO_INCREMENT for table `support_ticket_questions`
+--
+ALTER TABLE `support_ticket_questions`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=19;
+
+--
+-- AUTO_INCREMENT for table `tags`
+--
+ALTER TABLE `tags`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
+
+--
+-- AUTO_INCREMENT for table `team_members`
+--
+ALTER TABLE `team_members`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+
+--
+-- AUTO_INCREMENT for table `testimonials`
+--
+ALTER TABLE `testimonials`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+
+--
+-- AUTO_INCREMENT for table `tickets`
+--
+ALTER TABLE `tickets`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=16;
+
+--
+-- AUTO_INCREMENT for table `ticket_departments`
+--
+ALTER TABLE `ticket_departments`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+
+--
+-- AUTO_INCREMENT for table `ticket_messages`
+--
+ALTER TABLE `ticket_messages`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=13;
+
+--
+-- AUTO_INCREMENT for table `ticket_priorities`
+--
+ALTER TABLE `ticket_priorities`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+
+--
+-- AUTO_INCREMENT for table `ticket_related_services`
+--
+ALTER TABLE `ticket_related_services`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+
+--
+-- AUTO_INCREMENT for table `top_up_requests`
+--
+ALTER TABLE `top_up_requests`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `trips`
+--
+ALTER TABLE `trips`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
+
+--
+-- AUTO_INCREMENT for table `users`
+--
+ALTER TABLE `users`
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=32;
+
+--
+-- AUTO_INCREMENT for table `vehicles`
+--
+ALTER TABLE `vehicles`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
+
+--
+-- AUTO_INCREMENT for table `wallets`
+--
+ALTER TABLE `wallets`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `wallet_transactions`
+--
+ALTER TABLE `wallet_transactions`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `withdrawals`
+--
+ALTER TABLE `withdrawals`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+
+--
+-- Constraints for dumped tables
+--
+
+--
+-- Constraints for table `audit_logs`
+--
+ALTER TABLE `audit_logs`
+  ADD CONSTRAINT `audit_logs_conversation_id_foreign` FOREIGN KEY (`conversation_id`) REFERENCES `conversation_sessions` (`id`) ON DELETE SET NULL,
+  ADD CONSTRAINT `audit_logs_trip_id_foreign` FOREIGN KEY (`trip_id`) REFERENCES `trips` (`id`) ON DELETE SET NULL;
+
+--
+-- Constraints for table `driver_documents`
+--
+ALTER TABLE `driver_documents`
+  ADD CONSTRAINT `driver_documents_driver_id_foreign` FOREIGN KEY (`driver_id`) REFERENCES `drivers` (`id`) ON DELETE CASCADE;
+
+--
+-- Constraints for table `driver_requests`
+--
+ALTER TABLE `driver_requests`
+  ADD CONSTRAINT `driver_requests_driver_id_foreign` FOREIGN KEY (`driver_id`) REFERENCES `drivers` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `driver_requests_trip_id_foreign` FOREIGN KEY (`trip_id`) REFERENCES `trips` (`id`) ON DELETE CASCADE;
+
+--
+-- Constraints for table `wallets`
+--
+ALTER TABLE `wallets`
+  ADD CONSTRAINT `wallets_driver_id_foreign` FOREIGN KEY (`driver_id`) REFERENCES `drivers` (`id`) ON DELETE CASCADE;
+COMMIT;
+
+/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
+/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
+/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
