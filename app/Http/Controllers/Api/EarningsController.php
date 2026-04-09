@@ -28,22 +28,22 @@ class EarningsController extends Controller
         $weekStart = Carbon::now()->startOfWeek();
         $monthStart = Carbon::now()->startOfMonth();
 
-        // Today's earnings (completed trips)
+        // Today's earnings (completed trips) - use updated_at instead of completed_at
         $todayEarnings = Trip::where('driver_id', $driver->id)
             ->where('status', 'completed')
-            ->whereDate('completed_at', $today)
+            ->whereDate('updated_at', $today)
             ->sum('price') ?? 0;
 
-        // Weekly earnings
+        // Weekly earnings - use updated_at instead of completed_at
         $weeklyEarnings = Trip::where('driver_id', $driver->id)
             ->where('status', 'completed')
-            ->whereBetween('completed_at', [$weekStart, now()])
+            ->whereBetween('updated_at', [$weekStart, now()])
             ->sum('price') ?? 0;
 
-        // Monthly earnings
+        // Monthly earnings - use updated_at instead of completed_at
         $monthlyEarnings = Trip::where('driver_id', $driver->id)
             ->where('status', 'completed')
-            ->whereBetween('completed_at', [$monthStart, now()])
+            ->whereBetween('updated_at', [$monthStart, now()])
             ->sum('price') ?? 0;
 
         // Total trips count
@@ -51,9 +51,9 @@ class EarningsController extends Controller
             ->where('status', 'completed')
             ->count();
 
-        // Total online hours (from driver_availability)
-        $onlineSeconds = \App\Models\DriverAvailability::where('driver_id', $driver->id)
-            ->sum('total_online_seconds') ?? 0;
+        // Total online hours - use total_online_hours column (not total_online_seconds)
+        $totalOnlineHours = \App\Models\DriverAvailability::where('driver_id', $driver->id)
+            ->sum('total_online_hours') ?? 0;
 
         return response()->json([
             'success' => true,
@@ -62,7 +62,7 @@ class EarningsController extends Controller
                 'weeklyEarnings' => round($weeklyEarnings, 2),
                 'monthlyEarnings' => round($monthlyEarnings, 2),
                 'totalTrips' => $totalTrips,
-                'totalOnlineHours' => round($onlineSeconds / 3600, 1),
+                'totalOnlineHours' => round($totalOnlineHours, 1),
                 'ratePerMinute' => 1.20,
                 'commissionRate' => 0.13,
             ],
@@ -80,12 +80,12 @@ class EarningsController extends Controller
         $startOfWeek = Carbon::now()->startOfWeek();
         $endOfWeek = Carbon::now()->endOfWeek();
 
-        // Get daily earnings for current week
+        // Get daily earnings for current week - use updated_at instead of completed_at
         $dailyData = Trip::where('driver_id', $driver->id)
             ->where('status', 'completed')
-            ->whereBetween('completed_at', [$startOfWeek, $endOfWeek])
+            ->whereBetween('updated_at', [$startOfWeek, $endOfWeek])
             ->select(
-                DB::raw('DATE(completed_at) as date'),
+                DB::raw('DATE(updated_at) as date'),
                 DB::raw('SUM(price) as total')
             )
             ->groupBy('date')

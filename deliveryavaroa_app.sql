@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: localhost:3306
--- Generation Time: Apr 08, 2026 at 07:22 AM
+-- Generation Time: Apr 09, 2026 at 08:57 AM
 -- Server version: 10.11.16-MariaDB
 -- PHP Version: 8.4.19
 
@@ -612,7 +612,7 @@ CREATE TABLE `conversation_sessions` (
 --
 
 INSERT INTO `conversation_sessions` (`id`, `customer_id`, `flow_type`, `language`, `state`, `missing_data`, `trip_id`, `last_message_at`, `escalated_to_human`, `created_at`, `updated_at`) VALUES
-(1, 14, 'delivery', 'es', 'DRIVER_EN_ROUTE', NULL, 4, NULL, 0, '2026-03-24 20:47:21', '2026-04-02 21:42:55'),
+(1, 14, NULL, 'es', 'ASK_PICKUP', NULL, NULL, NULL, 0, '2026-03-24 20:47:21', '2026-04-08 16:32:14'),
 (2, 11, 'delivery', 'es', 'START', NULL, NULL, NULL, 0, '2026-04-08 10:16:16', '2026-04-08 10:33:57');
 
 -- --------------------------------------------------------
@@ -704,7 +704,7 @@ CREATE TABLE `drivers` (
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
   `vehicle_id` bigint(20) UNSIGNED DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Dumping data for table `drivers`
@@ -1523,7 +1523,15 @@ INSERT INTO `messages` (`id`, `conversation_id`, `trip_id`, `sender_type`, `send
 (970, 2, NULL, 'customer', 11, 'https://www.google.com/maps?q=-21.5355,-64.7296', 'text', 'sent', NULL, '2026-04-08 10:33:31', '2026-04-08 10:33:31'),
 (971, 2, 6, 'system', 0, '✅ *Recogida registrada*\n\n📍 Lat: -21.5355, Lng: -64.7296\n\nAhora envía la ubicación de *DESTINO* usando el mismo método:\n\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación* 📍\n3. Envía la ubicación de entrega', 'text', 'sent', NULL, '2026-04-08 10:33:31', '2026-04-08 10:33:31'),
 (972, 2, 6, 'customer', 11, 'https://www.google.com/maps?q=-16.5,-68.15', 'text', 'sent', NULL, '2026-04-08 10:33:56', '2026-04-08 10:33:56'),
-(973, 2, 6, 'system', 0, '❌ *Error de cálculo*\n\nNo se pudo calcular la ruta. Asegúrate de haber enviado ubicaciones GPS reales válidas.\n\nEscribe \'reiniciar\' para comenzar de nuevo con ubicaciones reales.', 'text', 'sent', NULL, '2026-04-08 10:33:56', '2026-04-08 10:33:56');
+(973, 2, 6, 'system', 0, '❌ *Error de cálculo*\n\nNo se pudo calcular la ruta. Asegúrate de haber enviado ubicaciones GPS reales válidas.\n\nEscribe \'reiniciar\' para comenzar de nuevo con ubicaciones reales.', 'text', 'sent', NULL, '2026-04-08 10:33:56', '2026-04-08 10:33:56'),
+(974, 1, 4, 'customer', 14, 'Hola', 'text', 'sent', NULL, '2026-04-08 16:30:57', '2026-04-08 16:30:57'),
+(975, 1, 4, 'system', 0, 'Tu mensajero se está acercando. Envía \'estado\' para actualizaciones. 📍', 'text', 'sent', NULL, '2026-04-08 16:30:57', '2026-04-08 16:30:57'),
+(976, 1, 4, 'customer', 14, 'Estado', 'text', 'sent', NULL, '2026-04-08 16:31:13', '2026-04-08 16:31:13'),
+(977, 1, 4, 'system', 0, 'Estado desconocido', 'text', 'sent', NULL, '2026-04-08 16:31:13', '2026-04-08 16:31:13'),
+(978, 1, 4, 'customer', 14, 'Reiniciar', 'text', 'sent', NULL, '2026-04-08 16:31:35', '2026-04-08 16:31:35'),
+(979, 1, NULL, 'system', 0, '¡Hola! Bienvenido a Delivery Avaroa 🚚\n\n¿Dónde recogemos tu paquete? 📍\n\n*IMPORTANTE:* Envía tu ubicación GPS real usando WhatsApp (botón adjuntar 📎 → Ubicación 📍)', 'text', 'sent', NULL, '2026-04-08 16:31:35', '2026-04-08 16:31:35'),
+(980, 1, NULL, 'customer', 14, '#ATTACHMENT:location#Las Totaquis 2425, Santa Cruz de la Sierra, Bolivia#-17.772875264775#-63.163938559592', 'text', 'sent', NULL, '2026-04-08 16:32:14', '2026-04-08 16:32:14'),
+(981, 1, NULL, 'system', 0, '¡Hola! Bienvenido a Delivery Avaroa 🚚\n\n¿Dónde recogemos tu paquete? 📍\n\n*IMPORTANTE:* Debes enviar tu ubicación usando el botón de WhatsApp.\n\nCómo hacerlo:\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación*\n3. Envía tu ubicación actual', 'text', 'sent', NULL, '2026-04-08 16:32:14', '2026-04-08 16:32:14');
 
 -- --------------------------------------------------------
 
@@ -2030,7 +2038,7 @@ INSERT INTO `personal_access_tokens` (`id`, `tokenable_type`, `tokenable_id`, `n
 (62, 'App\\Models\\User', 30, 'registration', '707a224f51eb62f375bccabc2583ef82339a545519b02aea17a161a2d2eb7a6c', '[\"driver:register\"]', NULL, '2026-04-05 16:14:50', '2026-04-05 16:13:41', '2026-04-05 16:14:50'),
 (85, 'App\\Models\\User', 31, 'password_reset', '8c3dff1b1db5ccbd49a0c152de947372a9f176856dc0c9fe0807007a888b656c', '[\"driver:access\"]', NULL, NULL, '2026-04-07 14:36:26', '2026-04-07 14:36:26'),
 (86, 'App\\Models\\User', 31, 'driver_auth', 'abd01cc8b5c7854618e93c332cb56536c1d9c75fecbec62c0748ef6ed8146241', '[\"driver:access\",\"driver:online\"]', NULL, '2026-04-08 10:48:27', '2026-04-07 14:36:57', '2026-04-08 10:48:27'),
-(87, 'App\\Models\\User', 31, 'driver_auth', '5d3735b25fd3f18539552e73be7a49fda8f3080c431b34935a23fbeba40028c8', '[\"driver:access\",\"driver:online\"]', NULL, '2026-04-08 12:51:29', '2026-04-08 11:08:41', '2026-04-08 12:51:29');
+(87, 'App\\Models\\User', 31, 'driver_auth', '5d3735b25fd3f18539552e73be7a49fda8f3080c431b34935a23fbeba40028c8', '[\"driver:access\",\"driver:online\"]', NULL, '2026-04-09 14:17:33', '2026-04-08 11:08:41', '2026-04-09 14:17:33');
 
 -- --------------------------------------------------------
 
@@ -2843,6 +2851,14 @@ CREATE TABLE `top_up_requests` (
   `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+--
+-- Dumping data for table `top_up_requests`
+--
+
+INSERT INTO `top_up_requests` (`id`, `driver_id`, `wallet_id`, `amount`, `method`, `status`, `proof_file_url`, `reviewed_by_admin_id`, `review_note`, `created_at`, `updated_at`) VALUES
+(1, 7, 1, 500, 'WHATSAPP', 'pending', NULL, NULL, NULL, '2026-04-09 12:17:55', '2026-04-09 12:17:55'),
+(2, 7, 1, 500, 'WHATSAPP', 'approved', NULL, 1, 'approve test', '2026-04-09 12:40:33', '2026-04-09 14:14:43');
+
 -- --------------------------------------------------------
 
 --
@@ -2879,6 +2895,7 @@ CREATE TABLE `trips` (
   `photos` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`photos`)),
   `notes` text DEFAULT NULL,
   `status` varchar(50) DEFAULT 'NEW',
+  `completed_at` timestamp NULL DEFAULT NULL,
   `eta` int(11) DEFAULT NULL,
   `distance` decimal(10,2) NOT NULL DEFAULT 0.00,
   `actual_time_to_pickup` int(11) DEFAULT NULL,
@@ -2896,13 +2913,13 @@ CREATE TABLE `trips` (
 -- Dumping data for table `trips`
 --
 
-INSERT INTO `trips` (`id`, `customer_id`, `conversation_id`, `driver_id`, `vehicle_id`, `service_type`, `origin_url`, `origin_lat`, `origin_lng`, `origin_address`, `destination_url`, `destination_lat`, `destination_lng`, `destination_address`, `type`, `price`, `estimated_fare`, `currency`, `scheduled_time`, `payment_method`, `num_passengers`, `trunk_required`, `stops`, `cargo_type`, `weight`, `volume`, `photos`, `notes`, `status`, `eta`, `distance`, `actual_time_to_pickup`, `cancellation_reason`, `quote_id`, `payment_id`, `pod_id`, `deleted_at`, `created_at`, `updated_at`, `cancelled_by`) VALUES
-(1, 14, 1, NULL, NULL, 'Delivery', 'en el urubo', NULL, NULL, NULL, 'https://www.google.com/maps?q=-17.8043209,-63.1566826', -17.80432090, -63.15668260, NULL, NULL, 15.00, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'cancelled', 13, 5.00, NULL, NULL, NULL, NULL, NULL, NULL, '2026-03-26 20:16:59', '2026-03-27 18:28:46', NULL),
-(2, 14, 1, NULL, NULL, 'Delivery', 'https://www.google.com/maps?q=-17.8042667,-63.156745', -17.80426670, -63.15674500, NULL, 'https://www.google.com/maps?q=-17.780700836614,-63.192831650376', -17.78070084, -63.19283165, NULL, NULL, 18.67, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'cancelled', 16, 6.48, NULL, NULL, NULL, NULL, NULL, NULL, '2026-03-27 19:18:51', '2026-04-01 19:52:03', NULL),
-(3, 14, 1, NULL, NULL, 'Delivery', 'https://www.google.com/maps?q=-17.780446704868,-63.160226047039', -17.78044670, -63.16022605, NULL, 'https://www.google.com/maps?q=-17.776331380429,-63.18476356566', -17.77633138, -63.18476357, NULL, NULL, 15.00, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'cancelled', 13, 3.70, NULL, NULL, NULL, NULL, NULL, NULL, '2026-04-01 19:55:04', '2026-04-02 20:17:42', NULL),
-(4, 14, 1, NULL, NULL, 'Delivery', 'https://www.google.com/maps?q=-17.789537117371,-63.155191205442', -17.78953712, -63.15519121, NULL, 'https://www.google.com/maps?q=-17.785729761319,-63.158027976751', -17.78572976, -63.15802798, NULL, NULL, 15.00, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'searching', 13, 0.73, NULL, NULL, NULL, NULL, NULL, NULL, '2026-04-02 20:18:40', '2026-04-02 21:42:54', NULL),
-(5, 11, 2, NULL, NULL, 'Delivery', 'https://www.google.com/maps?q=-16.5,-68.15', -16.50000000, -68.15000000, NULL, 'https://www.google.com/maps?q=-16.7476,-62.0751', -16.74760000, -62.07510000, NULL, NULL, NULL, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'cancelled', NULL, 0.00, NULL, NULL, NULL, NULL, NULL, NULL, '2026-04-08 10:28:41', '2026-04-08 10:29:02', NULL),
-(6, 11, 2, NULL, NULL, 'Delivery', 'https://www.google.com/maps?q=-21.5355,-64.7296', -21.53550000, -64.72960000, NULL, 'https://www.google.com/maps?q=-16.5,-68.15', -16.50000000, -68.15000000, NULL, NULL, 150.00, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'searching', NULL, 0.00, NULL, NULL, NULL, NULL, NULL, NULL, '2026-04-08 10:33:31', '2026-04-08 06:47:20', NULL);
+INSERT INTO `trips` (`id`, `customer_id`, `conversation_id`, `driver_id`, `vehicle_id`, `service_type`, `origin_url`, `origin_lat`, `origin_lng`, `origin_address`, `destination_url`, `destination_lat`, `destination_lng`, `destination_address`, `type`, `price`, `estimated_fare`, `currency`, `scheduled_time`, `payment_method`, `num_passengers`, `trunk_required`, `stops`, `cargo_type`, `weight`, `volume`, `photos`, `notes`, `status`, `completed_at`, `eta`, `distance`, `actual_time_to_pickup`, `cancellation_reason`, `quote_id`, `payment_id`, `pod_id`, `deleted_at`, `created_at`, `updated_at`, `cancelled_by`) VALUES
+(1, 14, 1, NULL, NULL, 'Delivery', 'en el urubo', NULL, NULL, NULL, 'https://www.google.com/maps?q=-17.8043209,-63.1566826', -17.80432090, -63.15668260, NULL, NULL, 15.00, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'cancelled', NULL, 13, 5.00, NULL, NULL, NULL, NULL, NULL, NULL, '2026-03-26 20:16:59', '2026-03-27 18:28:46', NULL),
+(2, 14, 1, NULL, NULL, 'Delivery', 'https://www.google.com/maps?q=-17.8042667,-63.156745', -17.80426670, -63.15674500, NULL, 'https://www.google.com/maps?q=-17.780700836614,-63.192831650376', -17.78070084, -63.19283165, NULL, NULL, 18.67, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'cancelled', NULL, 16, 6.48, NULL, NULL, NULL, NULL, NULL, NULL, '2026-03-27 19:18:51', '2026-04-01 19:52:03', NULL),
+(3, 14, 1, NULL, NULL, 'Delivery', 'https://www.google.com/maps?q=-17.780446704868,-63.160226047039', -17.78044670, -63.16022605, NULL, 'https://www.google.com/maps?q=-17.776331380429,-63.18476356566', -17.77633138, -63.18476357, NULL, NULL, 15.00, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'cancelled', NULL, 13, 3.70, NULL, NULL, NULL, NULL, NULL, NULL, '2026-04-01 19:55:04', '2026-04-02 20:17:42', NULL),
+(4, 14, 1, NULL, NULL, 'Delivery', 'https://www.google.com/maps?q=-17.789537117371,-63.155191205442', -17.78953712, -63.15519121, NULL, 'https://www.google.com/maps?q=-17.785729761319,-63.158027976751', -17.78572976, -63.15802798, NULL, NULL, 15.00, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'cancelled', NULL, 13, 0.73, NULL, NULL, NULL, NULL, NULL, NULL, '2026-04-02 20:18:40', '2026-04-08 16:31:35', NULL),
+(5, 11, 2, NULL, NULL, 'Delivery', 'https://www.google.com/maps?q=-16.5,-68.15', -16.50000000, -68.15000000, NULL, 'https://www.google.com/maps?q=-16.7476,-62.0751', -16.74760000, -62.07510000, NULL, NULL, NULL, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'cancelled', NULL, NULL, 0.00, NULL, NULL, NULL, NULL, NULL, NULL, '2026-04-08 10:28:41', '2026-04-08 10:29:02', NULL),
+(6, 11, 2, NULL, NULL, 'Delivery', 'https://www.google.com/maps?q=-21.5355,-64.7296', -21.53550000, -64.72960000, NULL, 'https://www.google.com/maps?q=-16.5,-68.15', -16.50000000, -68.15000000, NULL, NULL, 150.00, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'searching', NULL, NULL, 0.00, NULL, NULL, NULL, NULL, NULL, NULL, '2026-04-08 10:33:31', '2026-04-08 06:47:20', NULL);
 
 -- --------------------------------------------------------
 
@@ -2967,7 +2984,7 @@ CREATE TABLE `users` (
 --
 
 INSERT INTO `users` (`id`, `uid`, `fcm_token`, `rating`, `username`, `is_active`, `last_activity`, `last_whatsapp_message_at`, `profile_photo`, `mode`, `account_type`, `account_balance`, `is_subscribed`, `refer`, `level`, `is_online`, `last_seen`, `birth_date`, `role`, `permissions`, `name`, `email`, `google_id`, `email_verified_at`, `password`, `custom_password`, `whatsapp_number`, `about`, `city`, `facebook`, `instagram`, `linkedin`, `twitter`, `address`, `status`, `remember_token`, `ip_address`, `is_system`, `country`, `created_by`, `deleted_at`, `language`, `is_super_admin`, `created_at`, `updated_at`, `is_affiliate`, `referral_code`, `affiliate_earnings`, `commission_rate`) VALUES
-(1, NULL, NULL, NULL, NULL, 1, NULL, NULL, '', 'dark', 'admin', NULL, 0, NULL, NULL, 1, '2026-04-05 16:03:41', NULL, '1', NULL, 'SUPER ADMINISTRADOR', 'admin@avaroa.com', NULL, '2023-03-23 07:45:02', '$2y$10$sgLXLiwlfSqKV7pPTSgco.SLKcpQwOg.L4VrnH.DBVirfour.CGLa', '987654321', '8878326803', NULL, 'bolivia', NULL, NULL, NULL, NULL, 'sdfafa', 1, NULL, '127.0.0.1', 1, '1', NULL, NULL, 'es', 1, '2023-03-23 07:45:02', '2026-04-05 16:03:41', 0, NULL, 0.00, 18.00),
+(1, NULL, NULL, NULL, NULL, 1, NULL, NULL, '', 'dark', 'admin', NULL, 0, NULL, NULL, 1, '2026-04-09 12:43:43', NULL, '1', NULL, 'SUPER ADMINISTRADOR', 'admin@avaroa.com', NULL, '2023-03-23 07:45:02', '$2y$10$sgLXLiwlfSqKV7pPTSgco.SLKcpQwOg.L4VrnH.DBVirfour.CGLa', '987654321', '8878326803', NULL, 'bolivia', NULL, NULL, NULL, NULL, 'sdfafa', 1, NULL, '127.0.0.1', 1, '1', NULL, NULL, 'es', 1, '2023-03-23 07:45:02', '2026-04-09 12:43:43', 0, NULL, 0.00, 18.00),
 (2, NULL, NULL, NULL, NULL, 1, NULL, NULL, NULL, 'light', 'customer', NULL, NULL, NULL, '0', 0, NULL, NULL, 'Trabajador', NULL, 'Customer_919876543210', NULL, NULL, NULL, NULL, NULL, '919876543210', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 1, NULL, NULL, 0, NULL, NULL, NULL, '\'en\'', 0, '2026-01-31 06:28:09', '2026-01-31 06:28:09', 0, NULL, 0.00, 18.00),
 (3, NULL, NULL, NULL, NULL, 1, NULL, NULL, NULL, 'light', 'customer', NULL, NULL, NULL, '0', 0, NULL, NULL, 'Trabajador', NULL, 'Customer 3210', NULL, NULL, NULL, NULL, NULL, '9876543210', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 1, NULL, NULL, 0, NULL, NULL, NULL, '\'en\'', 0, '2026-01-31 06:34:18', '2026-01-31 06:34:18', 0, NULL, 0.00, 18.00),
 (7, NULL, NULL, NULL, NULL, 1, NULL, NULL, NULL, 'light', 'customer', NULL, NULL, NULL, '0', 0, NULL, NULL, 'Trabajador', NULL, 'User 6704', NULL, NULL, NULL, NULL, NULL, '8817016704', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 1, NULL, NULL, 0, NULL, NULL, NULL, '\'en\'', 0, '2026-01-31 09:20:33', '2026-01-31 09:20:33', 0, NULL, 0.00, 18.00),
@@ -3068,6 +3085,13 @@ CREATE TABLE `wallets` (
   `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+--
+-- Dumping data for table `wallets`
+--
+
+INSERT INTO `wallets` (`id`, `driver_id`, `balance`, `currency`, `is_blocked`, `blocked_reason`, `blocked_at`, `created_at`, `updated_at`) VALUES
+(1, 7, 500, 'Bs', 0, NULL, NULL, '2026-04-09 12:17:43', '2026-04-09 14:14:43');
+
 -- --------------------------------------------------------
 
 --
@@ -3086,6 +3110,13 @@ CREATE TABLE `wallet_transactions` (
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `wallet_transactions`
+--
+
+INSERT INTO `wallet_transactions` (`id`, `wallet_id`, `type`, `amount`, `direction`, `reference_type`, `reference_id`, `created_by_admin_id`, `created_at`, `updated_at`) VALUES
+(1, 1, 'topup', 500, 'CREDIT', 'topup', '2', 1, '2026-04-09 14:14:43', '2026-04-09 14:14:43');
 
 -- --------------------------------------------------------
 
@@ -3770,7 +3801,7 @@ ALTER TABLE `languages`
 -- AUTO_INCREMENT for table `messages`
 --
 ALTER TABLE `messages`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=974;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=982;
 
 --
 -- AUTO_INCREMENT for table `metas`
@@ -3956,7 +3987,7 @@ ALTER TABLE `ticket_related_services`
 -- AUTO_INCREMENT for table `top_up_requests`
 --
 ALTER TABLE `top_up_requests`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- AUTO_INCREMENT for table `trips`
@@ -3980,13 +4011,13 @@ ALTER TABLE `vehicles`
 -- AUTO_INCREMENT for table `wallets`
 --
 ALTER TABLE `wallets`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- AUTO_INCREMENT for table `wallet_transactions`
 --
 ALTER TABLE `wallet_transactions`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- AUTO_INCREMENT for table `withdrawals`

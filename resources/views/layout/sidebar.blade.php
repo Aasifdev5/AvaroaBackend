@@ -254,8 +254,7 @@
 
                         <!-- Pricing Rules -->
                         <li class="sidebar-list {{ Request::routeIs('pricing-rules.*') ? 'active' : '' }}">
-                            <a class="sidebar-link sidebar-title link-nav"
-                                href="{{ route('pricing-rules.index') }}">
+                            <a class="sidebar-link sidebar-title link-nav" href="{{ route('pricing-rules.index') }}">
                                 <i class="fas fa-coins text-light"></i>&nbsp;&nbsp;&nbsp;
                                 <span class="ms-2 align-middle">Pricing Rules</span>
                             </a>
@@ -263,8 +262,7 @@
 
                         <!-- Audit Logs -->
                         <li class="sidebar-list {{ Request::routeIs('admin.audit-logs.*') ? 'active' : '' }}">
-                            <a class="sidebar-link sidebar-title link-nav"
-                                href="{{ route('audit-logs.index') }}">
+                            <a class="sidebar-link sidebar-title link-nav" href="{{ route('audit-logs.index') }}">
                                 <i class="fas fa-clipboard-list text-light"></i>&nbsp;&nbsp;&nbsp;
                                 <span class="ms-2 align-middle">Audit Logs</span>
                             </a>
@@ -309,7 +307,44 @@
                                 <span>{{ __('Withdrawals') }}</span>
                             </a>
                         </li>
-
+                        {{-- Wallet Management --}}
+                        <li
+                            class="sidebar-list {{ Request::routeIs('wallets.*', 'topup-requests.*', 'wallet-transactions.*') ? 'active' : '' }}">
+                            <a class="sidebar-link sidebar-title" href="javascript:void(0)">
+                                <i data-feather="dollar-sign"></i>
+                                <span>Wallet Manage</span>
+                            </a>
+                            <ul class="sidebar-submenu"
+                                style="{{ Request::routeIs('wallets.*', 'topup-requests.*', 'wallet-transactions.*') ? 'display: block;' : '' }}">
+                                <li class="{{ Request::routeIs('wallets.*') ? 'active' : '' }}">
+                                    <a href="{{ route('wallets.index') }}">
+                                        <i data-feather="wallet"></i>
+                                        <span>Wallets</span>
+                                    </a>
+                                </li>
+                                <li class="{{ Request::routeIs('topup-requests.*') ? 'active' : '' }}">
+                                    <a href="{{ route('topup-requests.index') }}">
+                                        <i data-feather="plus-circle"></i>
+                                        <span>TopUp Requests</span>
+                                        @php
+                                            $pendingCount = App\Models\TopUpRequest::where(
+                                                'status',
+                                                'pending',
+                                            )->count();
+                                        @endphp
+                                        @if ($pendingCount > 0)
+                                            <span class="badge badge-danger ms-2">{{ $pendingCount }}</span>
+                                        @endif
+                                    </a>
+                                </li>
+                                <li class="{{ Request::routeIs('wallet-transactions.*') ? 'active' : '' }}">
+                                    <a href="{{ route('wallet-transactions.index') }}">
+                                        <i data-feather="list"></i>
+                                        <span>Transactions</span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
 
                         <li class="sidebar-list {{ Request::is('admin/language') ? 'active' : '' }}"><i
                                 class="fa fa-thumb-tack"></i>

@@ -8,6 +8,7 @@ use App\Models\WalletTransaction;
 use App\Models\TopUpRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class WalletController extends Controller
 {
@@ -20,7 +21,10 @@ class WalletController extends Controller
         $driver = Auth::user()->driver;
 
         if (!$driver) {
-            return response()->json(['error' => 'Driver not found'], 404);
+            return response()->json([
+                'success' => false,
+                'error' => 'Driver not found'
+            ], 404);
         }
 
         $wallet = Wallet::firstOrCreate(
@@ -40,11 +44,13 @@ class WalletController extends Controller
             ->map(function ($txn) {
                 return [
                     'id' => $txn->id,
+                    'walletId' => $txn->wallet_id,
                     'type' => $txn->type,
-                    'amount' => $txn->amount,
+                    'amount' => (int) $txn->amount,
                     'direction' => $txn->direction,
                     'referenceType' => $txn->reference_type,
                     'referenceId' => $txn->reference_id,
+                    'createdByAdminId' => $txn->created_by_admin_id,
                     'createdAt' => $txn->created_at->toIso8601String(),
                 ];
             });
@@ -53,10 +59,13 @@ class WalletController extends Controller
             'success' => true,
             'wallet' => [
                 'id' => $wallet->id,
-                'balance' => $wallet->balance,
-                'isBlocked' => $wallet->is_blocked,
+                'driverId' => $driver->id,
+                'balance' => (int) $wallet->balance,
+                'isBlocked' => (bool) $wallet->is_blocked,
                 'blockedReason' => $wallet->blocked_reason,
                 'currency' => $wallet->currency,
+                'blockedAt' => $wallet->blocked_at?->toIso8601String(),
+                'createdAt' => $wallet->created_at->toIso8601String(),
                 'updatedAt' => $wallet->updated_at->toIso8601String(),
             ],
             'transactions' => $transactions,
@@ -70,23 +79,41 @@ class WalletController extends Controller
     public function transactions(Request $request)
     {
         $driver = Auth::user()->driver;
+
+        if (!$driver) {
+            return response()->json([
+                'success' => false,
+                'error' => 'Driver not found'
+            ], 404);
+        }
+
         $wallet = Wallet::where('driver_id', $driver->id)->first();
 
         if (!$wallet) {
-            return response()->json(['error' => 'Wallet not found'], 404);
+            return response()->json([
+                'success' => true,
+                'data' => [],
+                'pagination' => [
+                    'currentPage' => 1,
+                    'lastPage' => 1,
+                    'total' => 0,
+                ]
+            ]);
         }
 
+        $perPage = $request->get('per_page', 50);
         $transactions = WalletTransaction::where('wallet_id', $wallet->id)
             ->orderBy('created_at', 'desc')
-            ->paginate(50);
+            ->paginate($perPage);
 
         return response()->json([
             'success' => true,
             'data' => $transactions->map(function ($txn) {
                 return [
                     'id' => $txn->id,
+                    'walletId' => $txn->wallet_id,
                     'type' => $txn->type,
-                    'amount' => $txn->amount,
+                    'amount' => (int) $txn->amount,
                     'direction' => $txn->direction,
                     'referenceType' => $txn->reference_type,
                     'referenceId' => $txn->reference_id,
@@ -98,6 +125,7 @@ class WalletController extends Controller
                 'currentPage' => $transactions->currentPage(),
                 'lastPage' => $transactions->lastPage(),
                 'total' => $transactions->total(),
+                'perPage' => $transactions->perPage(),
             ],
         ]);
     }
@@ -114,31 +142,60 @@ class WalletController extends Controller
         ]);
 
         $driver = Auth::user()->driver;
-        $wallet = Wallet::where('driver_id', $driver->id)->first();
 
-        if (!$wallet) {
-            return response()->json(['error' => 'Wallet not found'], 404);
+        if (!$driver) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Driver not found'
+            ], 404);
         }
 
-        $topUp = TopUpRequest::create([
-            'driver_id' => $driver->id,
-            'wallet_id' => $wallet->id,
-            'amount' => $request->amount,
-            'method' => $request->method,
-            'status' => 'pending',
-            'created_at' => now(),
-        ]);
+        $wallet = Wallet::firstOrCreate(
+            ['driver_id' => $driver->id],
+            [
+                'balance' => 0,
+                'is_blocked' => false,
+                'currency' => 'Bs',
+            ]
+        );
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Top-up request created',
-            'data' => [
-                'id' => $topUp->id,
-                'amount' => $topUp->amount,
-                'status' => $topUp->status,
-                'whatsappNumber' => config('app.support_whatsapp', '59170000000'),
-                'referenceMessage' => "Hola, solicito recarga de {$topUp->amount} Bs. ID: {$topUp->id}",
-            ],
-        ], 201);
+        try {
+            DB::beginTransaction();
+
+            $topUp = TopUpRequest::create([
+                'driver_id' => $driver->id,
+                'wallet_id' => $wallet->id,
+                'amount' => $request->amount,
+                'method' => $request->method,
+                'status' => 'pending',
+            ]);
+
+            DB::commit();
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Top-up request created successfully',
+                'data' => [
+                    'id' => $topUp->id,
+                    'driverId' => $driver->id,
+                    'walletId' => $wallet->id,
+                    'amount' => (int) $topUp->amount,
+                    'method' => $topUp->method,
+                    'status' => $topUp->status,
+                    'whatsappNumber' => config('app.support_whatsapp', '59162095357'),
+                    'referenceMessage' => "Hola, solicito recarga de {$topUp->amount} Bs. ID: {$topUp->id}",
+                    'createdAt' => $topUp->created_at->toIso8601String(),
+                ],
+            ], 201);
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to create top-up request',
+                'error' => $e->getMessage(),
+            ], 500);
+        }
     }
 }

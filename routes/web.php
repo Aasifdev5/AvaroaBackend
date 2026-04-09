@@ -53,8 +53,11 @@ use App\Http\Controllers\Admin\TagController;
 
 
 use App\Http\Controllers\Admin\TestimonialController;
+use App\Http\Controllers\Admin\TopUpController;
 use App\Http\Controllers\Admin\TripController;
 use App\Http\Controllers\Admin\VehicleController;
+use App\Http\Controllers\Admin\WalletController;
+use App\Http\Controllers\Admin\WalletTransactionController;
 use App\Http\Controllers\UserController;
 use App\Http\Middleware\SetLocale;
 use App\Models\Language;
@@ -64,6 +67,9 @@ use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Session;
+
+
+
 
 
 
@@ -323,6 +329,22 @@ Route::group(['prefix' => 'admin', 'middleware' => ['check.session']], function 
         // Audit Logs (read-only mostly)
         Route::get('audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');
         Route::get('audit-logs/{auditLog}', [AuditLogController::class, 'show'])->name('audit-logs.show');
+
+        // Wallet Management
+        Route::get('/wallets', [WalletController::class, 'index'])->name('wallets.index');
+        Route::get('/wallets/{wallet}', [WalletController::class, 'show'])->name('wallets.show');
+        Route::put('/wallets/{wallet}/toggle-block', [WalletController::class, 'toggleBlock'])->name('wallets.toggle-block');
+        Route::post('/wallets/{wallet}/adjust-balance', [WalletController::class, 'adjustBalance'])->name('wallets.adjust-balance');
+
+        // TopUp Requests Management
+        Route::get('/topup-requests', [TopUpController::class, 'index'])->name('topup-requests.index');
+        Route::get('/topup-requests/{topUpRequest}', [TopUpController::class, 'show'])->name('topup-requests.show');
+        Route::post('/topup-requests/{topUpRequest}/approve', [TopUpController::class, 'approve'])->name('topup-requests.approve');
+        Route::post('/topup-requests/{topUpRequest}/reject', [TopUpController::class, 'reject'])->name('topup-requests.reject');
+
+        // Wallet Transactions
+        Route::get('/wallet-transactions', [WalletTransactionController::class, 'index'])->name('wallet-transactions.index');
+        Route::get('/wallet-transactions/export', [WalletTransactionController::class, 'export'])->name('wallet-transactions.export');
 
         Route::get('/withdrawals', [AdminWithdrawalController::class, 'index'])
             ->name('withdrawals.index');

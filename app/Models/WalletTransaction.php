@@ -22,7 +22,10 @@ class WalletTransaction extends Model
     {
         return $this->belongsTo(Wallet::class);
     }
-
+    public function driver()
+    {
+        return $this->wallet?->driver();
+    }
     public function admin()
     {
         return $this->belongsTo(User::class, 'created_by_admin_id');
