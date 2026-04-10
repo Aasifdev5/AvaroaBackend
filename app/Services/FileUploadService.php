@@ -76,7 +76,7 @@ class FileUploadService
     /**
      * Get public URL
      */
-    public function getUrl(?string $path): ?string
+    public static function getUrl(?string $path): ?string
     {
         if (!$path) return null;
 

@@ -427,22 +427,68 @@ private function estimateDuration(?float $distance): int
     /**
      * Get delivery history
      */
-    public function history(Request $request)
-    {
-        $driver = Auth::user()->driver;
+  public function history(Request $request)
+{
+    $driver = Auth::user()->driver;
 
-        if (!$driver) {
-            return response()->json(['error' => 'Driver profile not found'], 404);
-        }
-
-        $trips = Trip::where('driver_id', $driver->id)
-            ->whereIn('status', ['completed', 'cancelled'])
-            ->with(['customer', 'pricingQuote'])
-            ->orderBy('created_at', 'desc')
-            ->paginate(20);
-
-        return response()->json($trips);
+    if (!$driver) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Driver profile not found'
+        ], 404);
     }
+
+    $trips = Trip::where('driver_id', $driver->id)
+        ->whereIn('status', ['completed', 'cancelled'])
+        ->with(['customer'])
+        ->orderBy('created_at', 'desc')
+        ->get();
+
+    // Format exactly as Flutter expects
+    $history = $trips->map(function ($trip) {
+        return [
+            'id' => $trip->id,
+            'driver_id' => $trip->driver_id,
+            'status' => $trip->status,
+
+            // Addresses - Flutter expects these exact keys
+            'origin_address' => $trip->origin_address,
+            'origin_url' => $trip->origin_url,
+            'destination_address' => $trip->destination_address,
+            'destination_url' => $trip->destination_url,
+
+            // Coordinates
+            'origin_lat' => (float) $trip->origin_lat,
+            'origin_lng' => (float) $trip->origin_lng,
+            'destination_lat' => (float) $trip->destination_lat,
+            'destination_lng' => (float) $trip->destination_lng,
+
+            // Price/Fare
+            'price' => (float) $trip->price,
+            'estimated_fare' => (float) $trip->estimated_fare,
+            'fare_total' => (float) ($trip->price ?? $trip->estimated_fare ?? 0),
+
+            // Customer
+            'customer' => $trip->customer ? [
+                'name' => $trip->customer->name,
+                'phone' => $trip->customer->whatsapp_number ?? $trip->customer->phone ?? '',
+            ] : null,
+            'customer_name' => $trip->customer?->name ?? 'Customer',
+            'customer_phone' => $trip->customer?->whatsapp_number ?? '',
+
+            // Metadata
+            'created_at' => $trip->created_at->toIso8601String(),
+            'completed_at' => $trip->completed_at?->toIso8601String(),
+            'distance' => (float) $trip->distance,
+            'commission' => ceil(($trip->price ?? 0) * 0.15),
+        ];
+    });
+
+    return response()->json([
+        'success' => true,
+        'data' => $history,
+    ]);
+}
 
     /**
      * Reject delivery request

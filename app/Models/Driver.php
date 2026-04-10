@@ -89,7 +89,10 @@ class Driver extends Model
         return $this->vehicles()->where('is_active', true)->first()
             ?? $this->vehicles()->first();
     }
-
+    public function wallet()
+    {
+        return $this->hasOne(Wallet::class);
+    }
     /**
      * Alias for backward compatibility in views
      */
