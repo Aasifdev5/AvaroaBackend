@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: localhost:3306
--- Generation Time: Apr 10, 2026 at 10:18 AM
+-- Generation Time: Apr 11, 2026 at 09:39 AM
 -- Server version: 10.11.16-MariaDB
 -- PHP Version: 8.4.19
 
@@ -704,7 +704,7 @@ CREATE TABLE `drivers` (
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
   `vehicle_id` bigint(20) UNSIGNED DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Dumping data for table `drivers`
@@ -712,7 +712,7 @@ CREATE TABLE `drivers` (
 
 INSERT INTO `drivers` (`id`, `user_id`, `is_online`, `license_number`, `profile_photo`, `status`, `approval_status`, `is_verified`, `current_lat`, `current_long`, `last_location_update`, `score`, `total_ratings`, `penalties`, `acceptance_rate`, `cooldown_end`, `online_since`, `utilization_rate`, `created_at`, `updated_at`, `vehicle_id`) VALUES
 (1, 10, 1, 'LIC-6704-XYZ', NULL, 'available', 'pending', 0, -17.3895000, -66.1568000, NULL, 5.00, 0, 0, 100.00, NULL, '2026-02-07 05:54:07', 0.00, '2026-02-07 05:54:07', '2026-02-07 05:54:07', NULL),
-(7, 31, 1, NULL, 'uploads/drivers/7/profile/1775550330-J3IaPEUmFK.jpg', 'busy', 'pending', 0, 21.3148776, 76.2236520, '2026-04-10 13:31:59', 5.00, 0, 0, 100.00, NULL, '2026-04-10 13:32:00', 0.00, '2026-04-05 16:27:07', '2026-04-10 15:36:24', NULL);
+(7, 31, 1, NULL, 'uploads/drivers/7/profile/1775550330-J3IaPEUmFK.jpg', 'available', 'pending', 0, 21.3148776, 76.2236520, '2026-04-10 13:31:59', 5.00, 0, 0, 100.00, NULL, '2026-04-10 13:32:00', 0.00, '2026-04-05 16:27:07', '2026-04-11 12:47:43', NULL);
 
 -- --------------------------------------------------------
 
@@ -741,11 +741,11 @@ CREATE TABLE `driver_availabilities` (
 --
 
 INSERT INTO `driver_availabilities` (`id`, `driver_id`, `status`, `current_lat`, `current_lng`, `location_address`, `last_location_at`, `went_online_at`, `went_offline_at`, `total_online_hours`, `vehicle_types`, `created_at`, `updated_at`) VALUES
-(1, 7, 'busy', NULL, NULL, NULL, NULL, '2026-04-06 15:54:32', '2026-04-07 12:07:24', 0, NULL, '2026-04-07 12:07:24', '2026-04-10 15:36:24'),
-(2, 7, 'busy', NULL, NULL, NULL, NULL, '2026-04-07 12:36:59', '2026-04-07 12:44:46', 0, NULL, '2026-04-07 12:44:46', '2026-04-10 15:36:24'),
-(3, 7, 'busy', NULL, NULL, NULL, NULL, '2026-04-07 12:44:57', '2026-04-07 13:50:47', 0, NULL, '2026-04-07 13:50:47', '2026-04-10 15:36:24'),
-(4, 7, 'busy', NULL, NULL, NULL, NULL, '2026-04-08 10:42:37', '2026-04-08 11:08:55', 0, NULL, '2026-04-08 11:08:55', '2026-04-10 15:36:24'),
-(5, 7, 'busy', NULL, NULL, NULL, NULL, '2026-04-08 11:09:01', '2026-04-08 11:48:31', 0, NULL, '2026-04-08 11:48:31', '2026-04-10 15:36:24');
+(1, 7, 'online', NULL, NULL, NULL, NULL, '2026-04-06 15:54:32', '2026-04-07 12:07:24', 0, NULL, '2026-04-07 12:07:24', '2026-04-11 12:47:43'),
+(2, 7, 'online', NULL, NULL, NULL, NULL, '2026-04-07 12:36:59', '2026-04-07 12:44:46', 0, NULL, '2026-04-07 12:44:46', '2026-04-11 12:47:43'),
+(3, 7, 'online', NULL, NULL, NULL, NULL, '2026-04-07 12:44:57', '2026-04-07 13:50:47', 0, NULL, '2026-04-07 13:50:47', '2026-04-11 12:47:43'),
+(4, 7, 'online', NULL, NULL, NULL, NULL, '2026-04-08 10:42:37', '2026-04-08 11:08:55', 0, NULL, '2026-04-08 11:08:55', '2026-04-11 12:47:43'),
+(5, 7, 'online', NULL, NULL, NULL, NULL, '2026-04-08 11:09:01', '2026-04-08 11:48:31', 0, NULL, '2026-04-08 11:48:31', '2026-04-11 12:47:43');
 
 -- --------------------------------------------------------
 
@@ -808,7 +808,7 @@ INSERT INTO `driver_requests` (`id`, `trip_id`, `driver_id`, `status`, `sent_at`
 (6, 7, 1, 'expired', '2026-04-09 19:07:02', NULL, NULL, '2026-04-09 19:07:02', '2026-04-09 19:07:03'),
 (7, 8, 1, 'expired', '2026-04-09 19:10:07', NULL, NULL, '2026-04-09 19:10:07', '2026-04-09 19:10:08'),
 (8, 6, 7, 'expired', '2026-04-10 07:48:39', '2026-04-10 08:07:06', NULL, NULL, NULL),
-(9, 9, 7, 'accepted', '2026-04-10 09:32:19', '2026-04-10 15:36:24', NULL, '2026-04-10 09:32:19', '2026-04-10 15:36:24');
+(9, 9, 7, 'completed', '2026-04-10 09:32:19', '2026-04-10 15:36:24', NULL, '2026-04-10 09:32:19', '2026-04-10 15:36:24');
 
 -- --------------------------------------------------------
 
@@ -2081,7 +2081,9 @@ INSERT INTO `personal_access_tokens` (`id`, `tokenable_type`, `tokenable_id`, `n
 (90, 'App\\Models\\User', 31, 'driver_auth', 'd2458014579d16798dc748da91f1062be81b627f508818ea175c093669804622', '[\"driver:access\",\"driver:online\"]', NULL, '2026-04-10 12:54:38', '2026-04-10 11:41:42', '2026-04-10 12:54:38'),
 (91, 'App\\Models\\User', 31, 'driver_auth', '6c88e4f21f40ced246a5ac5a8171bf12c9ed984df125f779619d4ff1d54d67ab', '[\"driver:access\",\"driver:online\"]', NULL, '2026-04-10 13:10:28', '2026-04-10 13:04:02', '2026-04-10 13:10:28'),
 (93, 'App\\Models\\User', 31, 'driver_auth', '5b111b7988e6cd398cf0caa2cc2911db5417d7f219957b34501a99b356cf4fb7', '[\"driver:access\",\"driver:online\"]', NULL, '2026-04-10 13:46:19', '2026-04-10 13:31:44', '2026-04-10 13:46:19'),
-(94, 'App\\Models\\User', 31, 'driver_auth', '6dc64a18e717a53c37d419807f0a9aa79a13a9c17b0b8f478df2b665bd7706a9', '[\"driver:access\",\"driver:online\"]', NULL, '2026-04-10 15:37:45', '2026-04-10 13:50:49', '2026-04-10 15:37:45');
+(94, 'App\\Models\\User', 31, 'driver_auth', '6dc64a18e717a53c37d419807f0a9aa79a13a9c17b0b8f478df2b665bd7706a9', '[\"driver:access\",\"driver:online\"]', NULL, '2026-04-10 15:37:45', '2026-04-10 13:50:49', '2026-04-10 15:37:45'),
+(95, 'App\\Models\\User', 31, 'driver_auth', '0237a4f69cb81c86c6ea7b58847293542686ea6934b59b0143a08bf744f7ae23', '[\"driver:access\"]', NULL, '2026-04-11 13:16:51', '2026-04-11 11:45:51', '2026-04-11 13:16:51'),
+(96, 'App\\Models\\User', 31, 'driver_auth', '7d020ba0eef56ae839a62d2460c781e7aba5069a0e3e2b178cdad177aac52f0e', '[\"driver:access\",\"driver:online\"]', NULL, '2026-04-11 14:28:41', '2026-04-11 13:18:34', '2026-04-11 14:28:41');
 
 -- --------------------------------------------------------
 
@@ -2138,7 +2140,7 @@ INSERT INTO `pricing_quotes` (`id`, `trip_id`, `distance`, `per_minute_rate`, `d
 (4, 3, 3.70, 1.20, 13, 7.00, 15.00, NULL, NULL, '2026-04-01 19:55:28', '2026-04-01 19:55:28', 5.00, 10, 15.00, 0.00, 'Bs', 0, NULL),
 (5, 4, 0.73, 1.20, 13, 7.00, 15.00, NULL, NULL, '2026-04-02 20:19:05', '2026-04-02 20:19:05', 5.00, 10, 15.00, 0.00, 'Bs', 0, NULL),
 (6, 7, 2.03, 1.20, 13, 7.00, 15.00, NULL, NULL, '2026-04-09 19:06:38', '2026-04-09 19:06:38', 5.00, 10, 15.00, 0.00, 'Bs', 0, NULL),
-(7, 8, 2.56, 1.20, 13, 7.00, 15.00, NULL, NULL, '2026-04-09 19:09:50', '2026-04-09 19:09:50', 5.00, 10, 15.00, 0.00, 'Bs', 0, NULL);
+(7, 9, 2.56, 1.20, 13, 7.00, 15.00, NULL, NULL, '2026-04-09 19:09:50', '2026-04-09 19:09:50', 5.00, 10, 15.00, 0.00, 'Bs', 0, NULL);
 
 -- --------------------------------------------------------
 
@@ -2171,11 +2173,18 @@ CREATE TABLE `proof_of_deliveries` (
   `receiver_name` varchar(255) NOT NULL,
   `notes` text DEFAULT NULL,
   `timestamp` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
-  `geolocation_lat` decimal(10,7) NOT NULL,
-  `geolocation_long` decimal(10,7) NOT NULL,
+  `geolocation_lat` decimal(10,7) DEFAULT NULL,
+  `geolocation_long` decimal(10,7) DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `proof_of_deliveries`
+--
+
+INSERT INTO `proof_of_deliveries` (`id`, `trip_id`, `photo_url`, `photo_urls`, `signature`, `receiver_name`, `notes`, `timestamp`, `geolocation_lat`, `geolocation_long`, `created_at`, `updated_at`) VALUES
+(1, 9, 'https://deliveryavaroa.info/uploads/deliveries/9/photos/1775891863-ei0p6Li6JT.jpg', '[\"https:\\/\\/deliveryavaroa.info\\/uploads\\/deliveries\\/9\\/photos\\/1775891863-ei0p6Li6JT.jpg\",\"https:\\/\\/deliveryavaroa.info\\/uploads\\/deliveries\\/9\\/photos\\/1775891863-idKovolDBt.jpg\",\"https:\\/\\/deliveryavaroa.info\\/uploads\\/deliveries\\/9\\/photos\\/1775891863-6nkltmxCQR.jpg\"]', 'https://deliveryavaroa.info/uploads/deliveries/9/signatures/1775891863-bVBZNQoyNE.png', 'Aasif Ahmed', NULL, '2026-04-11 12:47:43', 21.3148787, 76.2236495, '2026-04-11 12:47:43', '2026-04-11 12:47:43');
 
 -- --------------------------------------------------------
 
@@ -2967,7 +2976,7 @@ INSERT INTO `trips` (`id`, `customer_id`, `conversation_id`, `driver_id`, `vehic
 (6, 11, 2, 7, 2, 'Delivery', 'https://www.google.com/maps?q=-21.5355,-64.7296', -21.53550000, -64.72960000, NULL, 'https://www.google.com/maps?q=-16.5,-68.15', -16.50000000, -68.15000000, NULL, NULL, 150.00, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'completed', NULL, NULL, 0.00, NULL, NULL, NULL, NULL, NULL, NULL, '2026-04-08 10:33:31', '2026-04-09 19:50:37', NULL),
 (7, 14, 1, NULL, NULL, 'Delivery', 'https://www.google.com/maps?q=-17.77646100342,-63.15452132374', -17.77646100, -63.15452132, NULL, 'https://www.google.com/maps?q=-17.764400873755,-63.159758672118', -17.76440087, -63.15975867, NULL, NULL, 15.00, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'cancelled', NULL, 13, 2.03, NULL, NULL, NULL, NULL, NULL, NULL, '2026-04-09 19:05:36', '2026-04-09 19:07:38', NULL),
 (8, 14, 1, NULL, NULL, 'Delivery', 'https://www.google.com/maps?q=-17.797044962623,-63.157539814711', -17.79704496, -63.15753981, NULL, 'https://www.google.com/maps?q=-17.781837401304,-63.164172917604', -17.78183740, -63.16417292, NULL, NULL, 15.00, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'no_drivers', NULL, 13, 2.56, NULL, NULL, NULL, NULL, NULL, NULL, '2026-04-09 19:09:32', '2026-04-09 19:10:08', NULL),
-(9, 14, NULL, 7, NULL, NULL, 'https://maps.google.com/?q=-17.8,-63.1', -17.80000000, -63.10000000, NULL, 'https://maps.google.com/?q=-17.78,-63.18', -17.78000000, -63.18000000, NULL, NULL, 30.00, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'in_progress', NULL, NULL, 0.00, NULL, NULL, NULL, NULL, NULL, NULL, '2026-04-10 09:32:19', '2026-04-10 15:37:07', NULL);
+(9, 14, NULL, 7, NULL, NULL, 'https://maps.google.com/?q=-17.8,-63.1', -17.80000000, -63.10000000, NULL, 'https://maps.google.com/?q=-17.78,-63.18', -17.78000000, -63.18000000, NULL, NULL, 30.00, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'completed', NULL, NULL, 0.00, NULL, NULL, NULL, NULL, 1, NULL, '2026-04-10 09:32:19', '2026-04-11 12:47:43', NULL);
 
 -- --------------------------------------------------------
 
@@ -3032,7 +3041,7 @@ CREATE TABLE `users` (
 --
 
 INSERT INTO `users` (`id`, `uid`, `fcm_token`, `rating`, `username`, `is_active`, `last_activity`, `last_whatsapp_message_at`, `profile_photo`, `mode`, `account_type`, `account_balance`, `is_subscribed`, `refer`, `level`, `is_online`, `last_seen`, `birth_date`, `role`, `permissions`, `name`, `email`, `google_id`, `email_verified_at`, `password`, `custom_password`, `whatsapp_number`, `about`, `city`, `facebook`, `instagram`, `linkedin`, `twitter`, `address`, `status`, `remember_token`, `ip_address`, `is_system`, `country`, `created_by`, `deleted_at`, `language`, `is_super_admin`, `created_at`, `updated_at`, `is_affiliate`, `referral_code`, `affiliate_earnings`, `commission_rate`) VALUES
-(1, NULL, NULL, NULL, NULL, 1, NULL, NULL, '', 'dark', 'admin', NULL, 0, NULL, NULL, 1, '2026-04-10 15:26:57', NULL, '1', NULL, 'SUPER ADMINISTRADOR', 'admin@avaroa.com', NULL, '2023-03-23 07:45:02', '$2y$10$sgLXLiwlfSqKV7pPTSgco.SLKcpQwOg.L4VrnH.DBVirfour.CGLa', '987654321', '8878326803', NULL, 'bolivia', NULL, NULL, NULL, NULL, 'sdfafa', 1, NULL, '127.0.0.1', 1, '1', NULL, NULL, 'es', 1, '2023-03-23 07:45:02', '2026-04-10 15:26:57', 0, NULL, 0.00, 18.00),
+(1, NULL, NULL, NULL, NULL, 1, NULL, NULL, '', 'dark', 'admin', NULL, 0, NULL, NULL, 1, '2026-04-11 15:08:05', NULL, '1', NULL, 'SUPER ADMINISTRADOR', 'admin@avaroa.com', NULL, '2023-03-23 07:45:02', '$2y$10$sgLXLiwlfSqKV7pPTSgco.SLKcpQwOg.L4VrnH.DBVirfour.CGLa', '987654321', '8878326803', NULL, 'bolivia', NULL, NULL, NULL, NULL, 'sdfafa', 1, NULL, '127.0.0.1', 1, '1', NULL, NULL, 'es', 1, '2023-03-23 07:45:02', '2026-04-11 15:08:05', 0, NULL, 0.00, 18.00),
 (2, NULL, NULL, NULL, NULL, 1, NULL, NULL, NULL, 'light', 'customer', NULL, NULL, NULL, '0', 0, NULL, NULL, 'Trabajador', NULL, 'Customer_919876543210', NULL, NULL, NULL, NULL, NULL, '919876543210', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 1, NULL, NULL, 0, NULL, NULL, NULL, '\'en\'', 0, '2026-01-31 06:28:09', '2026-01-31 06:28:09', 0, NULL, 0.00, 18.00),
 (3, NULL, NULL, NULL, NULL, 1, NULL, NULL, NULL, 'light', 'customer', NULL, NULL, NULL, '0', 0, NULL, NULL, 'Trabajador', NULL, 'Customer 3210', NULL, NULL, NULL, NULL, NULL, '9876543210', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 1, NULL, NULL, 0, NULL, NULL, NULL, '\'en\'', 0, '2026-01-31 06:34:18', '2026-01-31 06:34:18', 0, NULL, 0.00, 18.00),
 (7, NULL, NULL, NULL, NULL, 1, NULL, NULL, NULL, 'light', 'customer', NULL, NULL, NULL, '0', 0, NULL, NULL, 'Trabajador', NULL, 'User 6704', NULL, NULL, NULL, NULL, NULL, '8817016704', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 1, NULL, NULL, 0, NULL, NULL, NULL, '\'en\'', 0, '2026-01-31 09:20:33', '2026-01-31 09:20:33', 0, NULL, 0.00, 18.00),
@@ -3041,7 +3050,7 @@ INSERT INTO `users` (`id`, `uid`, `fcm_token`, `rating`, `username`, `is_active`
 (13, NULL, NULL, NULL, NULL, 1, NULL, NULL, NULL, 'light', 'customer', NULL, NULL, NULL, '0', 0, NULL, NULL, 'customer', NULL, 'Customer 0046', NULL, NULL, NULL, NULL, NULL, '59175720046', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 1, NULL, NULL, 0, NULL, NULL, NULL, '\'en\'', 0, '2026-02-03 11:58:54', '2026-02-03 11:58:54', 0, NULL, 0.00, 18.00),
 (14, NULL, NULL, NULL, NULL, 1, NULL, NULL, NULL, 'light', 'customer', NULL, NULL, NULL, '0', 0, NULL, NULL, 'customer', NULL, 'Customer 5357', NULL, NULL, NULL, NULL, NULL, '59162095357', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 1, NULL, NULL, 0, NULL, NULL, NULL, '\'en\'', 0, '2026-02-03 12:00:39', '2026-02-03 12:00:39', 0, NULL, 0.00, 18.00),
 (15, NULL, NULL, NULL, NULL, 1, NULL, NULL, NULL, 'light', 'customer', NULL, NULL, NULL, '0', 0, NULL, NULL, 'customer', NULL, 'Customer 7655', NULL, NULL, NULL, NULL, NULL, '59177357655', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 1, NULL, NULL, 0, NULL, NULL, NULL, '\'en\'', 0, '2026-03-24 00:13:23', '2026-03-24 00:13:23', 0, NULL, 0.00, 18.00),
-(31, NULL, NULL, NULL, NULL, 0, '2026-04-10 13:50:49', NULL, 'uploads/drivers/7/profile/1775550330-J3IaPEUmFK.jpg', 'light', 'driver', NULL, NULL, NULL, '0', 0, NULL, NULL, 'Trabajador', NULL, 'Driver 5357', 'arstech2a@gmail.com', NULL, NULL, '$2y$10$KrCyLWnwnh7aVWfXXcI67u2iIWNWAFeYc7PaRJWXwIXwA5twl9vLa', NULL, '59162095357', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 1, NULL, NULL, 0, NULL, NULL, NULL, '\'en\'', 0, '2026-04-05 16:27:07', '2026-04-10 13:50:49', 0, NULL, 0.00, 18.00);
+(31, NULL, NULL, NULL, NULL, 0, '2026-04-11 13:18:34', NULL, 'uploads/drivers/7/profile/1775550330-J3IaPEUmFK.jpg', 'light', 'driver', NULL, NULL, NULL, '0', 0, NULL, NULL, 'Trabajador', NULL, 'Driver 5357', 'arstech2a@gmail.com', NULL, NULL, '$2y$10$KrCyLWnwnh7aVWfXXcI67u2iIWNWAFeYc7PaRJWXwIXwA5twl9vLa', NULL, '59162095357', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 1, NULL, NULL, 0, NULL, NULL, NULL, '\'en\'', 0, '2026-04-05 16:27:07', '2026-04-11 13:18:34', 0, NULL, 0.00, 18.00);
 
 -- --------------------------------------------------------
 
@@ -3921,7 +3930,7 @@ ALTER TABLE `payments`
 -- AUTO_INCREMENT for table `personal_access_tokens`
 --
 ALTER TABLE `personal_access_tokens`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=95;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=97;
 
 --
 -- AUTO_INCREMENT for table `portfolio_items`
@@ -3945,7 +3954,7 @@ ALTER TABLE `pricing_rules`
 -- AUTO_INCREMENT for table `proof_of_deliveries`
 --
 ALTER TABLE `proof_of_deliveries`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- AUTO_INCREMENT for table `referral_settings`

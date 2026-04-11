@@ -9,6 +9,7 @@ use App\Models\DriverAvailability;  // Add this
 use App\Models\Trip;                 // Add this
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Validator;
@@ -471,12 +472,24 @@ public function getLocation(Request $request)
             ],
         ]);
     }
-    /**
-     * Stats
+     /**
+     * Get driver stats
      */
     public function stats(Request $request)
     {
         $driver = $request->user()->driver;
+
+        // Calculate today's completed trips
+        $todayTrips = Trip::where('driver_id', $driver->id)
+            ->where('status', 'completed')
+            ->whereDate('completed_at', today())
+            ->count();
+
+        // Calculate today's earnings for consistency
+        $todayEarnings = Trip::where('driver_id', $driver->id)
+            ->where('status', 'completed')
+            ->whereDate('completed_at', today())
+            ->sum('price') ?? 0;
 
         return response()->json([
             'success' => true,
@@ -484,11 +497,72 @@ public function getLocation(Request $request)
                 'score' => (float) $driver->score,
                 'acceptanceRate' => (float) $driver->acceptance_rate,
                 'penalties' => $driver->penalties,
-                'totalTrips' => 0,
+                'totalTrips' => $todayTrips,
+                'todayTrips' => $todayTrips,
+                'todayEarnings' => (float) $todayEarnings,
                 'onlineHoursToday' => $this->calculateOnlineHours($driver),
+                'onlineMinutes' => $this->calculateOnlineMinutes($driver),
                 'utilizationRate' => (float) $driver->utilization_rate,
             ],
         ]);
+    }
+
+    /**
+     * Calculate online hours for today from driver_availabilities table
+     */
+    private function calculateOnlineHours($driver)
+    {
+        $today = now()->startOfDay();
+
+        // Get all availability records for today
+        $availabilities = DriverAvailability::where('driver_id', $driver->id)
+            ->whereDate('created_at', today())
+            ->get();
+
+        $totalSeconds = 0;
+
+        foreach ($availabilities as $availability) {
+            $onlineAt = $availability->went_online_at ? Carbon::parse($availability->went_online_at) : null;
+            $offlineAt = $availability->went_offline_at ? Carbon::parse($availability->went_offline_at) : null;
+
+            if ($onlineAt) {
+                // If went online today
+                if ($onlineAt->isToday()) {
+                    $endTime = $offlineAt && $offlineAt->isToday()
+                        ? $offlineAt
+                        : now();
+
+                    $totalSeconds += $endTime->diffInSeconds($onlineAt);
+                }
+                // If went online before today but still online or went offline today
+                elseif ($offlineAt && $offlineAt->isToday()) {
+                    $startTime = $today;
+                    $totalSeconds += $offlineAt->diffInSeconds($startTime);
+                }
+            }
+        }
+
+        // Also check if driver is currently online
+        if ($driver->is_online && $driver->online_since) {
+            $onlineSince = Carbon::parse($driver->online_since);
+            if ($onlineSince->isToday()) {
+                $totalSeconds += now()->diffInSeconds($onlineSince);
+            } elseif ($onlineSince->isBefore($today)) {
+                // Driver has been online since before today
+                $totalSeconds += now()->diffInSeconds($today);
+            }
+        }
+
+        return round($totalSeconds / 3600, 2);
+    }
+
+    /**
+     * Calculate online minutes for today
+     */
+    private function calculateOnlineMinutes($driver)
+    {
+        $hours = $this->calculateOnlineHours($driver);
+        return round($hours * 60);
     }
 
     private function mapAvailabilityStatus($driver)
@@ -508,9 +582,5 @@ public function getLocation(Request $request)
         ][$type] ?? 'Document';
     }
 
-    private function calculateOnlineHours($driver)
-    {
-        if (!$driver->online_since) return 0;
-        return now()->diffInHours($driver->online_since);
-    }
+
 }

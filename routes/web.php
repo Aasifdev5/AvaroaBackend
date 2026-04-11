@@ -39,19 +39,20 @@ use App\Http\Controllers\Admin\NotificationSettingController;
 use App\Http\Controllers\Admin\NotificationTemplateController;
 use App\Http\Controllers\Admin\PortfolioController;
 use App\Http\Controllers\Admin\PricingRuleController;
+use App\Http\Controllers\Admin\ProofOfDeliveryController;
+
 use App\Http\Controllers\Admin\QRCodeController;
-
 use App\Http\Controllers\Admin\ReferralSettingController;
+
 use App\Http\Controllers\Admin\ResetPasswordController;
-
 use App\Http\Controllers\Admin\SettingController;
+
+
 use App\Http\Controllers\Admin\SubcategoryController;
-
-
 use App\Http\Controllers\Admin\SupportTicketController;
+
+
 use App\Http\Controllers\Admin\TagController;
-
-
 use App\Http\Controllers\Admin\TestimonialController;
 use App\Http\Controllers\Admin\TopUpController;
 use App\Http\Controllers\Admin\TripController;
@@ -67,6 +68,7 @@ use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Session;
+
 
 
 
@@ -346,6 +348,15 @@ Route::group(['prefix' => 'admin', 'middleware' => ['check.session']], function 
         Route::get('/wallet-transactions', [WalletTransactionController::class, 'index'])->name('wallet-transactions.index');
         Route::get('/wallet-transactions/export', [WalletTransactionController::class, 'export'])->name('wallet-transactions.export');
 
+        // Proof of Delivery Routes
+        Route::prefix('proof-of-delivery')->name('proof-of-delivery.')->group(function () {
+            Route::get('/', [ProofOfDeliveryController::class, 'index'])->name('index');
+            Route::get('/{id}', [ProofOfDeliveryController::class, 'show'])->name('show');
+            Route::get('/trip/{tripId}', [ProofOfDeliveryController::class, 'showByTrip'])->name('show-by-trip');
+            Route::get('/{id}/download-pdf', [ProofOfDeliveryController::class, 'downloadPdf'])->name('download-pdf');
+            Route::delete('/{id}', [ProofOfDeliveryController::class, 'destroy'])->name('destroy');
+            Route::get('/export/csv', [ProofOfDeliveryController::class, 'export'])->name('export');
+        });
         Route::get('/withdrawals', [AdminWithdrawalController::class, 'index'])
             ->name('withdrawals.index');
 

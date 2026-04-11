@@ -55,17 +55,18 @@ class DeliveryController extends Controller
                 ], 410);
             }
 
-            $wallet = Auth::user()->wallet;
-            $estimatedCommission = ceil(($trip->price ?? $trip->estimated_fare ?? 0) * 0.15);
+            $wallet = $driver->wallet;
 
-            if (!$wallet || $wallet->balance < $estimatedCommission) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Saldo insuficiente para comisión',
-                    'required' => $estimatedCommission,
-                    'current' => $wallet?->balance ?? 0,
-                ], 403);
-            }
+$estimatedCommission = ceil(($trip->price ?? $trip->estimated_fare ?? 0) * 0.15);
+
+if (!$wallet || $wallet->balance < $estimatedCommission) {
+    return response()->json([
+        'success' => false,
+        'message' => 'Saldo insuficiente para comisión',
+        'required' => $estimatedCommission,
+        'current' => $wallet?->balance ?? 0,
+    ], 403);
+}
 
             $previousStatus = $trip->status;
 
@@ -415,7 +416,7 @@ private function estimateDuration(?float $distance): int
 
         $trip = Trip::where('driver_id', $driver->id)
             ->whereIn('status', ['accepted', 'driver_arrived', 'picked_up', 'in_progress'])
-            ->with(['customer', 'pricingQuote'])
+            ->with(['customer', 'quote'])
             ->first();
 
         return response()->json([
