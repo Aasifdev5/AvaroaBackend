@@ -184,11 +184,11 @@
 
                             </a>
                         </li>
-                        <li class="sidebar-list {{ Request::is('qrcode') ? 'active' : '' }}"><i
-                                class="fa fa-thumb-tack"></i>
-                            <a class="sidebar-link sidebar-title link-nav" href="{{ url('admin/qrcode') }}">
-                                <i class="fas fa-file-signature text-light"></i> <span> ProofOfDelivery</span>
-
+                        <li class="sidebar-list {{ Request::is('admin/proof-of-delivery*') ? 'active' : '' }}">
+                            <i class="fa fa-thumb-tack"></i>
+                            <a class="sidebar-link sidebar-title link-nav" href="{{ url('admin/proof-of-delivery') }}">
+                                <i class="fas fa-file-signature text-light"></i>
+                                <span>Proof of Delivery</span>
                             </a>
                         </li>
                         <li class="sidebar-list {{ Request::is('qrcode') ? 'active' : '' }}"><i
