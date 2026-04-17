@@ -29,29 +29,30 @@ use App\Http\Controllers\Admin\CurrencyController;
 
 use App\Http\Controllers\Admin\DriverController;
 
+use App\Http\Controllers\Admin\HistoryController;
 use App\Http\Controllers\Admin\LanguageController;
 use App\Http\Controllers\Admin\LocationController;
+
 use App\Http\Controllers\Admin\NewsController;
 
+
 use App\Http\Controllers\Admin\NotificationSettingController;
-
-
 use App\Http\Controllers\Admin\NotificationTemplateController;
 use App\Http\Controllers\Admin\PortfolioController;
 use App\Http\Controllers\Admin\PricingRuleController;
+
 use App\Http\Controllers\Admin\ProofOfDeliveryController;
-
 use App\Http\Controllers\Admin\QRCodeController;
+
 use App\Http\Controllers\Admin\ReferralSettingController;
-
 use App\Http\Controllers\Admin\ResetPasswordController;
+
+
 use App\Http\Controllers\Admin\SettingController;
-
-
 use App\Http\Controllers\Admin\SubcategoryController;
+
+
 use App\Http\Controllers\Admin\SupportTicketController;
-
-
 use App\Http\Controllers\Admin\TagController;
 use App\Http\Controllers\Admin\TestimonialController;
 use App\Http\Controllers\Admin\TopUpController;
@@ -68,6 +69,7 @@ use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Session;
+
 
 
 
@@ -376,6 +378,14 @@ Route::group(['prefix' => 'admin', 'middleware' => ['check.session']], function 
         Route::put('/referral-settings', [ReferralSettingController::class, 'update'])
             ->name('admin.referral.settings.update');
 
+            // History Routes
+    Route::get('/login-history', [HistoryController::class, 'loginHistory'])->name('login.history');
+    Route::get('/notification-history', [HistoryController::class, 'notificationHistory'])->name('notification.history');
+    Route::get('/transaction-history', [HistoryController::class, 'transactionHistory'])->name('transaction.history');
+
+    // Optional: Export routes
+    Route::get('/login-history/export', [HistoryController::class, 'exportLoginHistory'])->name('login.history.export');
+    Route::get('/transaction-history/export', [HistoryController::class, 'exportTransactionHistory'])->name('transaction.history.export');
         Route::get('/notification-settings', [NotificationSettingController::class, 'index'])
             ->name('admin.notification.settings');
 

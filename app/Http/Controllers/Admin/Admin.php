@@ -457,7 +457,7 @@ class Admin extends Controller
         }
 
         // Fetch users directly from your local database (e.g., 'users' table)
-        $usersData = User::where('is_super_admin', '!=', 1)->get();
+        $usersData = User::where('is_super_admin', '!=', 1)->where('account_type','customer')->get();
 
 
 

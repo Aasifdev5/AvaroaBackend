@@ -60,7 +60,7 @@
                 $user = User::create([
                     'name' => $request->full_name,
                     'email' => $request->email,
-                    'whatsapp_number' => $request->phone,
+                    'whatsapp_number' => "591" . $request->phone,
                     'password' => Hash::make($request->password),
                     'role' => 'driver',
                     'account_type' => 'driver',
@@ -290,7 +290,7 @@
          */
         public function checkStatus($driverId)
         {
-            $driver = Driver::with(['user', 'vehicle', 'documents'])->findOrFail($driverId);
+            $driver = Driver::with(['user', 'vehicles', 'documents'])->findOrFail($driverId);
 
             $documents = $driver->documents->map(function ($doc) {
                 return [

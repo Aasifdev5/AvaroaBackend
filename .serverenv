@@ -14,11 +14,8 @@ DB_DATABASE=deliveryavaroa_app
 DB_USERNAME=deliveryavaroa_user
 DB_PASSWORD=".BK%cBdRd%wGOpj)"
 
-BROADCAST_DRIVER=reverb
-CACHE_DRIVER=file
 FILESYSTEM_DISK=local
-QUEUE_CONNECTION=sync
-SESSION_DRIVER=file
+
 SESSION_LIFETIME=120
 
 # ❌ REMOVE SESSION_DOMAIN (IMPORTANT)
@@ -40,12 +37,7 @@ META_WHATSAPP_ACCESS_TOKEN=EAAZBhNbZA0A48BQ3VwCAupKr6UFxynkq82YgaBvSSJ7nTZCYMebV
 # IMPORTANT: CHANGE TO LIVE DOMAIN (NO NGROK)
 WHATSAPP_WEBHOOK_URL=https://deliveryavaroa.info/api/whatsapp/webhook
 
-# ----------------------------
-# ⚡ REDIS (OPTIONAL)
-# ----------------------------
-REDIS_HOST=127.0.0.1
-REDIS_PASSWORD=null
-REDIS_PORT=6379
+
 
 # ----------------------------
 # 📩 MAIL
@@ -60,29 +52,28 @@ MAIL_ENCRYPTION=ssl
 MAIL_FROM_ADDRESS=admin@deliveryavaroa.info
 MAIL_FROM_NAME="Delivery AVAROA"
 
-
-
-
-
-
 # ----------------------------
-# REVERB BACKEND
+# REVERB CONFIG
 # ----------------------------
+BROADCAST_DRIVER=reverb
+QUEUE_CONNECTION=database
+CACHE_DRIVER=file
+
+REDIS_CLIENT=predis
+
+# Internal Reverb server (HTTP only)
 REVERB_APP_ID=333742
 REVERB_APP_KEY=i9lcnrvujqjbvvmv6cyn
 REVERB_APP_SECRET=rniilsdsx86geccqmzaz
-
 REVERB_HOST=127.0.0.1
 REVERB_PORT=8080
-REVERB_SCHEME=http
+REVERB_SCHEME=http  # ✅ MUST be http (not https)
 
-# ----------------------------
-# REVERB FRONTEND
-# ----------------------------
+# Public WebSocket URL (what Flutter connects to)
 VITE_REVERB_APP_KEY=i9lcnrvujqjbvvmv6cyn
 VITE_REVERB_HOST=deliveryavaroa.info
-VITE_REVERB_PORT=8080
-VITE_REVERB_SCHEME=http
+VITE_REVERB_PORT=443
+VITE_REVERB_SCHEME=https  # ✅ External is https through Nginx
 
 # ----------------------------
 # 🌐 ASSETS

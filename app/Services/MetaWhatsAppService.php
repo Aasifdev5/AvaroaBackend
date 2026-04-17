@@ -29,9 +29,6 @@ class MetaWhatsAppService
         }
     }
 
-    /**
-     * Send regular text message (requires 24h window)
-     */
     public function sendMessage(string $phoneNumber, string $message): bool
     {
         if (!$this->configured) {
@@ -84,9 +81,6 @@ class MetaWhatsAppService
         }
     }
 
-    /**
-     * Send template message (for outside 24h window)
-     */
     public function sendTemplateMessage(string $phoneNumber, string $templateName, array $parameters = []): bool
     {
         if (!$this->configured) {
@@ -97,7 +91,6 @@ class MetaWhatsAppService
         try {
             $phoneNumber = $this->formatPhoneNumber($phoneNumber);
 
-            // Build template parameters in Meta API format
             $templateParams = [];
             foreach ($parameters as $key => $value) {
                 $templateParams[] = [
@@ -164,101 +157,78 @@ class MetaWhatsAppService
         }
     }
 
-    /**
-     * ✅ DELIVERY ONLY: Send courier assigned notification
-     */
-    public function sendAssignedNotification(string $phoneNumber, string $serviceType, array $tripDetails, string $language = 'en'): bool
+    public function sendAssignedNotification(string $phoneNumber, string $serviceType, array $tripDetails, string $language = 'es'): bool
     {
-        // DELIVERY ONLY - Always use courier template
         Log::info('Sending courier assigned notification', [
             'phone' => $phoneNumber,
             'language' => $language
         ]);
 
-        $templateName = $language === 'es' ? 'courier_assigned_sp' : 'courier_assigned';
+        $templateName = 'courier_assigned_sp';
 
-        // Variables: {{1}}=couriername, {{2}}=vehicletype, {{3}}=pickup, {{4}}=destination, {{5}}=price
         $parameters = [
-            $tripDetails['driver_name'] ?? $tripDetails['couriername'] ?? ($language === 'es' ? 'Mensajero' : 'Courier'),
-            $tripDetails['vehicle_type'] ?? $tripDetails['vehicletype'] ?? ($language === 'es' ? 'Vehículo' : 'Vehicle'),
-            $tripDetails['origin'] ?? $tripDetails['pickup'] ?? ($language === 'es' ? 'No especificado' : 'Not specified'),
-            $tripDetails['destination'] ?? ($language === 'es' ? 'No especificado' : 'Not specified'),
+            $tripDetails['driver_name'] ?? $tripDetails['couriername'] ?? 'Mensajero',
+            $tripDetails['vehicle_type'] ?? $tripDetails['vehicletype'] ?? 'Vehículo',
+            $tripDetails['origin'] ?? $tripDetails['pickup'] ?? 'No especificado',
+            $tripDetails['destination'] ?? 'No especificado',
             $tripDetails['price'] ?? '0',
         ];
 
         return $this->sendTemplateMessage($phoneNumber, $templateName, $parameters);
     }
 
-    /**
-     * ✅ DELIVERY ONLY: Send delivery completed notification
-     */
-    public function sendCompletedNotification(string $phoneNumber, string $serviceType, array $tripDetails, string $language = 'en'): bool
+    public function sendCompletedNotification(string $phoneNumber, string $serviceType, array $tripDetails, string $language = 'es'): bool
     {
-        // DELIVERY ONLY
         Log::info('Sending delivery completed notification', [
             'phone' => $phoneNumber,
             'language' => $language
         ]);
 
-        $templateName = $language === 'es' ? 'delivery_completed_sp' : 'delivery_completed';
+        $templateName = 'delivery_completed_sp';
 
-        // Variables: {{1}}=pickup, {{2}}=destination, {{3}}=couriername, {{4}}=price
         $parameters = [
-            $tripDetails['pickup'] ?? ($language === 'es' ? 'No especificado' : 'Not specified'),
-            $tripDetails['destination'] ?? ($language === 'es' ? 'No especificado' : 'Not specified'),
-            $tripDetails['drivername'] ?? $tripDetails['couriername'] ?? ($language === 'es' ? 'Mensajero' : 'Courier'),
+            $tripDetails['pickup'] ?? 'No especificado',
+            $tripDetails['destination'] ?? 'No especificado',
+            $tripDetails['drivername'] ?? $tripDetails['couriername'] ?? 'Mensajero',
             $tripDetails['price'] ?? '0',
         ];
 
         return $this->sendTemplateMessage($phoneNumber, $templateName, $parameters);
     }
 
-    /**
-     * Send courier request template to courier (always in local language - Spanish for Latin America)
-     */
     public function sendDriverRequestTemplate(string $phoneNumber, array $rideDetails): bool
     {
         $parameters = [
-            $rideDetails['name'] ?? 'Customer',
-            'Delivery', // DELIVERY ONLY
-            $rideDetails['pickup'] ?? 'Not specified',
-            $rideDetails['destination'] ?? 'Not specified',
+            $rideDetails['name'] ?? 'Cliente',
+            'Delivery',
+            $rideDetails['pickup'] ?? 'No especificado',
+            $rideDetails['destination'] ?? 'No especificado',
             $rideDetails['price'] ?? '0',
-            $rideDetails['instructions'] ?: 'None'
+            $rideDetails['instructions'] ?: 'Ninguna'
         ];
 
-        // Clean parameters
         $parameters = array_map(function ($v) {
-            return empty($v) ? 'Not provided' : substr((string)$v, 0, 1024);
+            return empty($v) ? 'No proporcionado' : substr((string)$v, 0, 1024);
         }, $parameters);
 
-        // DELIVERY ONLY - Use courier template
         return $this->sendTemplateMessage($phoneNumber, 'driver_latest_request_sp', $parameters);
     }
 
-    /**
-     * Send delivery cost confirmation to customer with language support
-     */
     public function sendTripCostConfirmation(string $phoneNumber, array $tripDetails, string $templateName = 'trip_cost_confirmation_sp'): bool
     {
         $parameters = [
             $tripDetails['price'] ?? '0',
-            $tripDetails['pickup'] ?? 'Not specified',
-            $tripDetails['destination'] ?? 'Not specified',
+            $tripDetails['pickup'] ?? 'No especificado',
+            $tripDetails['destination'] ?? 'No especificado',
         ];
 
         return $this->sendTemplateMessage($phoneNumber, $templateName, $parameters);
     }
 
-    /**
-     * Send message with fallback to template if regular message fails
-     */
     public function sendToUser(string $phoneNumber, string $message, ?string $fallbackTemplate = null, array $templateParams = []): bool
     {
-        // Try regular message first (within 24h window)
         $sent = $this->sendMessage($phoneNumber, $message);
 
-        // Fallback to template if available
         if (!$sent && $fallbackTemplate) {
             Log::info('Falling back to template message', [
                 'phone' => $phoneNumber,
@@ -270,9 +240,6 @@ class MetaWhatsAppService
         return $sent;
     }
 
-    /**
-     * Verify webhook signature from Meta
-     */
     public function verifyWebhook(string $mode, string $token, string $challenge): ?string
     {
         $verifyToken = config('services.meta.whatsapp.verify_token');
@@ -289,9 +256,6 @@ class MetaWhatsAppService
         return null;
     }
 
-    /**
-     * Process incoming webhook payload from Meta
-     */
     public function processWebhook(array $payload): ?array
     {
         try {
@@ -308,9 +272,6 @@ class MetaWhatsAppService
 
             $value = $changes['value'] ?? [];
 
-            /**
-             * ✅ NEW: Handle STATUS updates (sent, delivered, read)
-             */
             if (!empty($value['statuses'])) {
                 $status = $value['statuses'][0];
 
@@ -324,9 +285,6 @@ class MetaWhatsAppService
                 ];
             }
 
-            /**
-             * ⛔ KEEP YOUR ORIGINAL LOGIC BELOW (UNCHANGED)
-             */
             $messages = $value['messages'] ?? [];
 
             if (empty($messages)) {
@@ -338,7 +296,7 @@ class MetaWhatsAppService
             $contact = $contacts[0] ?? [];
 
             $phoneNumber = $contact['wa_id'] ?? $message['from'] ?? null;
-            $profileName = $contact['profile']['name'] ?? 'Guest';
+            $profileName = $contact['profile']['name'] ?? 'Invitado';
 
             if (!$phoneNumber) {
                 Log::error('No phone number in webhook payload');
@@ -350,7 +308,7 @@ class MetaWhatsAppService
             $messageData = $this->extractMessageContent($message);
 
             return [
-                'type' => 'message', // ✅ added (safe, won't break anything)
+                'type' => 'message',
                 'chat_id' => $phoneNumber,
                 'first_name' => $profileName,
                 'user_message' => $messageData['text'] ?? '',
@@ -367,9 +325,6 @@ class MetaWhatsAppService
         }
     }
 
-    /**
-     * Extract message content from Meta webhook format
-     */
     protected function extractMessageContent(array $message): array
     {
         $type = $message['type'] ?? 'text';
@@ -394,11 +349,10 @@ class MetaWhatsAppService
                 $result['longitude'] = $location['longitude'] ?? null;
                 $result['location_name'] = $location['name'] ?? null;
                 $result['address'] = $location['address'] ?? null;
-                $result['text'] = "#ATTACHMENT:location#" . ($location['name'] ?? 'Shared location') . "#" . ($location['latitude'] ?? '') . "#" . ($location['longitude'] ?? '');
+                $result['text'] = "#ATTACHMENT:location#" . ($location['name'] ?? 'Ubicación compartida') . "#" . ($location['latitude'] ?? '') . "#" . ($location['longitude'] ?? '');
                 break;
 
             case 'interactive':
-                // Handle button replies or list replies
                 if (isset($message['interactive']['button_reply'])) {
                     $result['text'] = $message['interactive']['button_reply']['title'] ?? '';
                 } elseif (isset($message['interactive']['list_reply'])) {
@@ -413,9 +367,6 @@ class MetaWhatsAppService
         return $result;
     }
 
-    /**
-     * Echo detection using cache
-     */
     public function isEchoMessage(string $phoneNumber, string $message): bool
     {
         $key = 'bot_sent_' . $phoneNumber;
@@ -431,22 +382,7 @@ class MetaWhatsAppService
     protected function isLikelyBotMessage(string $text): bool
     {
         $botPatterns = [
-            // English patterns - DELIVERY ONLY
-            '/^hello! welcome to delivery avaroa/i',
-            '/^where should we pick up your package/i',
-            '/^great! where should we deliver your package/i',
-            '/^the delivery service costs bs/i',
-            '/^would you like us to assign a courier/i',
-            '/^searching for a courier/i',
-            '/^✅ courier assigned/i',
-            '/^your courier is on the way/i',
-            '/^your courier has arrived/i',
-            '/^🚚 delivery completed/i',
-            '/^thank you for choosing our service/i',
-            '/^📢 new delivery request/i',
-            '/^a new delivery request is available/i',
-            // Spanish patterns - DELIVERY ONLY
-            '/^¡hola! bienvenido a cargoflow delivery/i',
+            '/^¡hola! bienvenido a delivery avaroa/i',
             '/^¿dónde recogemos tu paquete/i',
             '/^¡excelente! ¿a dónde entregamos tu paquete/i',
             '/^el servicio de entrega cuesta bs/i',
@@ -476,48 +412,27 @@ class MetaWhatsAppService
         Cache::put($key . '_' . $hash, true, 60);
     }
 
-    /**
-     * Format phone number for outgoing messages (to Meta API format)
-     */
     protected function formatPhoneNumber(string $phone): string
     {
-        // Remove all non-numeric characters
         $phone = preg_replace('/[^0-9]/', '', $phone);
-
-        // Remove leading zeros
         $phone = ltrim($phone, '0');
 
-        // Ensure it has country code (assume India +91 if no country code)
         if (strlen($phone) <= 10) {
-            $phone = '91' . $phone;
+            $phone = '591' . $phone;
         }
 
         return $phone;
     }
 
-    /**
-     * Format incoming phone number from Meta webhook
-     */
     protected function formatIncomingPhoneNumber(string $phone): string
     {
-        // Meta sends numbers with country code, we keep as is for internal use
-        // But ensure no + prefix and no leading zeros
         $phone = preg_replace('/[^0-9]/', '', $phone);
         return ltrim($phone, '0');
     }
 
-    /**
-     * Get template language code
-     */
     protected function getTemplateLanguage(string $templateName): string
     {
-        // Check if Spanish version (ends with _sp)
-        if (str_ends_with($templateName, '_sp')) {
-            return 'es';
-        }
-
-        // Default to English
-        return 'en_US';
+        return 'es';
     }
 
     public function isConfigured(): bool
@@ -552,64 +467,7 @@ class MetaWhatsAppService
             return [];
         }
     }
-    protected function handleIncomingMessages(array $value): ?array
-    {
-        $messages = $value['messages'] ?? [];
-        $statuses = $value['statuses'] ?? [];
-        $contacts = $value['contacts'] ?? [];
 
-        /**
-         * ✅ DELIVERY STATUS (sent, delivered, read)
-         */
-        if (!empty($statuses)) {
-            $status = $statuses[0];
-
-            Log::info('Message status update', $status);
-
-            return [
-                'type' => 'status',
-                'status' => $status['status'] ?? null,
-                'message_id' => $status['id'] ?? null,
-                'recipient' => $status['recipient_id'] ?? null,
-            ];
-        }
-
-        /**
-         * ✅ INCOMING USER MESSAGE
-         */
-        if (empty($messages)) {
-            return null;
-        }
-
-        $message = $messages[0];
-        $contact = $contacts[0] ?? [];
-
-        $phoneNumber = $contact['wa_id'] ?? $message['from'] ?? null;
-        $profileName = $contact['profile']['name'] ?? 'Guest';
-
-        if (!$phoneNumber) {
-            Log::error('No phone number in webhook payload');
-            return null;
-        }
-
-        $phoneNumber = $this->formatIncomingPhoneNumber($phoneNumber);
-
-        $messageData = $this->extractMessageContent($message);
-
-        return [
-            'type' => 'message',
-            'chat_id' => $phoneNumber,
-            'first_name' => $profileName,
-            'user_message' => $messageData['text'] ?? '',
-            'message_type' => $messageData['type'],
-            'latitude' => $messageData['latitude'] ?? null,
-            'longitude' => $messageData['longitude'] ?? null,
-            'location_name' => $messageData['location_name'] ?? null,
-            'address' => $messageData['address'] ?? null,
-            'message_id' => $message['id'] ?? null, // ✅ IMPORTANT
-            'raw_payload' => $message
-        ];
-    }
     public function markAsRead(string $messageId): bool
     {
         if (!$this->configured || !$messageId) return false;

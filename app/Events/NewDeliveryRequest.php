@@ -1,5 +1,4 @@
 <?php
-// app/Events/NewDeliveryRequest.php
 
 namespace App\Events;
 
@@ -19,7 +18,7 @@ class NewDeliveryRequest implements ShouldBroadcastNow
     public $broadcastId;
     public $notifiedDriverIds;
 
-    public function __construct(Trip $trip, array $notifiedDriverIds, int $expiresInSeconds = 30)
+    public function __construct(Trip $trip, array $notifiedDriverIds, int $expiresInSeconds = 60)
     {
         $this->broadcastId = uniqid('job_', true);
         $this->notifiedDriverIds = $notifiedDriverIds;
@@ -54,7 +53,7 @@ class NewDeliveryRequest implements ShouldBroadcastNow
                 'estimated_fare' => (float) ($trip->estimated_fare ?? $trip->price ?? 0),
                 'currency' => $trip->currency ?? 'Bs',
                 'estimated_duration' => $this->calculateDuration($trip),
-                'commission' => ceil(($trip->price ?? 0) * 0.15), // 15% commission
+                'commission' => ceil(($trip->price ?? 0) * 0.15),
             ],
             'vehicle_required' => $this->determineVehicleType($trip),
             'created_at' => $trip->created_at->toIso8601String(),
@@ -66,7 +65,7 @@ class NewDeliveryRequest implements ShouldBroadcastNow
     private function calculateDuration(Trip $trip): int
     {
         if ($trip->distance) {
-            return ceil(($trip->distance / 25) * 60); // 25km/h avg
+            return ceil(($trip->distance / 25) * 60);
         }
         return 20;
     }
@@ -82,9 +81,9 @@ class NewDeliveryRequest implements ShouldBroadcastNow
 
     public function broadcastOn(): array
     {
-        // Broadcast to ALL online drivers via public channel
+        // PUBLIC CHANNEL - no authentication needed
         return [
-            new Channel('delivery.requests.all'), // ALL drivers listen here
+            new Channel('delivery.requests.all'),
         ];
     }
 
@@ -98,7 +97,7 @@ class NewDeliveryRequest implements ShouldBroadcastNow
         return [
             'job' => $this->job,
             'expires_at' => $this->expiresAt,
-            'notified_driver_ids' => $this->notifiedDriverIds, // So drivers know they were selected
+            'notified_driver_ids' => $this->notifiedDriverIds,
             'timestamp' => now()->toIso8601String(),
         ];
     }

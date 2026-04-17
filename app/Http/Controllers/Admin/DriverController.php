@@ -265,61 +265,57 @@ class DriverController extends Controller
     /**
      * Verify driver and activate account
      */
-    public function verifyDriver(Request $request, $id)
-    {
-        if (!Session::has('LoggedIn')) {
-            return response()->json(['success' => false, 'message' => 'Unauthorized'], 401);
-        }
-
-        try {
-            DB::beginTransaction();
-
-            $driver = Driver::with('user')->findOrFail($id);
-
-            // Check if all documents are verified
-            $pendingDocs = $driver->documents()->where('status', '!=', 'verified')->count();
-
-            if ($pendingDocs > 0) {
-                return response()->json([
-                    'success' => false,
-                    'message' => "Cannot verify: {$pendingDocs} document(s) still pending verification",
-                    'pending_documents' => $pendingDocs
-                ], 422);
-            }
-
-            // Update driver status
-            $driver->update([
-                'is_verified' => true,
-                'status' => 'offline',
-                'verified_at' => now(),
-                'verified_by' => Session::get('LoggedIn'),
-            ]);
-
-            // Activate user account
-            $driver->user->update(['is_active' => true]);
-
-            // Send WhatsApp notification to driver
-            $this->notifyDriverApproved($driver);
-
-            DB::commit();
-
-            return response()->json([
-                'success' => true,
-                'message' => 'Driver verified successfully. Account activated.',
-                'driver' => [
-                    'id' => $driver->id,
-                    'name' => $driver->user->name,
-                    'status' => 'verified'
-                ]
-            ]);
-        } catch (\Exception $e) {
-            DB::rollBack();
-            return response()->json([
-                'success' => false,
-                'message' => 'Verification failed: ' . $e->getMessage()
-            ], 500);
-        }
+   public function verifyDriver(Request $request, $id)
+{
+    if (!Session::has('LoggedIn')) {
+        return response()->json(['success' => false, 'message' => 'Unauthorized'], 401);
     }
+
+    try {
+        DB::beginTransaction();
+
+        $driver = Driver::with(['user', 'documents'])->findOrFail($id);
+
+        // ✅ 1. Approve ALL documents automatically
+        $driver->documents()->update([
+            'status' => 'verified',
+            'verified_at' => now(),
+            'verified_by' => Session::get('LoggedIn'),
+            'rejection_reason' => null,
+        ]);
+
+        // ✅ 2. Update driver status
+        $driver->update([
+            'is_verified' => true,
+            'status' => 'offline',
+            'verified_at' => now(),
+            'verified_by' => Session::get('LoggedIn'),
+        ]);
+
+        // ✅ 3. Activate user
+        $driver->user->update([
+            'is_active' => true
+        ]);
+
+        // ✅ 4. Notify driver
+        $this->notifyDriverApproved($driver);
+
+        DB::commit();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Driver and all documents verified successfully.',
+        ]);
+
+    } catch (\Exception $e) {
+        DB::rollBack();
+
+        return response()->json([
+            'success' => false,
+            'message' => 'Verification failed: ' . $e->getMessage()
+        ], 500);
+    }
+}
 
     /**
      * Reject driver verification

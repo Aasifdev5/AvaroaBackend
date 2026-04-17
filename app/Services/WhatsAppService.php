@@ -8,7 +8,6 @@ use App\Models\Driver;
 use App\Models\ConversationSession;
 use App\Models\Message;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\DB;
 
 class WhatsAppService
 {
@@ -20,7 +19,7 @@ class WhatsAppService
     protected array $greetingKeywords = [
         'hola', 'hello', 'hi', 'hey', 'buenas', 'buenos días', 'buenas tardes', 'buenas noches',
         'buen día', 'saludos', 'que tal', 'como estas', 'cómo estás', 'que onda', 'qué onda',
-        'buen dia', 'como va', 'cómo va', 'todo bien', 'hola buenas', 'hola buenos'
+        'buen dia', 'como va', 'cómo va', 'todo bien', 'hola buenas', 'hola buenos', 'inicio', 'empezar'
     ];
 
     public function __construct(
@@ -49,8 +48,7 @@ class WhatsAppService
             'phone' => $chatId,
             'message' => $incomingText,
             'has_latitude' => !empty($payload['latitude']),
-            'has_longitude' => !empty($payload['longitude']),
-            'type' => $payload['type'] ?? 'unknown'
+            'has_longitude' => !empty($payload['longitude'])
         ]);
 
         // Check if this is a driver
@@ -69,56 +67,41 @@ class WhatsAppService
             $session->update(['language' => 'es']);
         }
 
-        // Check greeting
+        // Check for reset commands first
+        $resetCommands = ['reiniciar', 'reset', 'empezar', 'iniciar', 'nuevo', 'nueva', 'cancelar', 'cancel', 'terminar'];
+        $lowerText = strtolower(trim($incomingText));
+
+        if (in_array($lowerText, $resetCommands)) {
+            $this->handleReset($session, $user);
+            return json_encode(['status' => 'reset']);
+        }
+
+        // Check greeting - only reset if in COMPLETED state or no active trip
         $isGreeting = $this->isGreetingMessage($incomingText);
         $trip = $session->trip_id ? Trip::find($session->trip_id) : null;
 
-        $shouldReset = false;
-        if ($isGreeting) {
-            $hasActiveTrip = $trip && !in_array($trip->status, ['completed', 'cancelled', 'no_drivers']);
-            if ($session->state === 'COMPLETED' ||
-                ($trip && in_array($trip->status, ['completed', 'cancelled', 'no_drivers'])) ||
-                (!$hasActiveTrip && $session->state !== 'START')) {
-                $shouldReset = true;
-            }
-        }
+        $hasActiveTrip = $trip && !in_array($trip->status, ['completed', 'cancelled', 'no_drivers']);
 
-        if (!$isGreeting && $session->state === 'COMPLETED') {
-            $shouldReset = true;
-        }
-
-        if ($shouldReset) {
+        if ($isGreeting && ($session->state === 'COMPLETED' || !$hasActiveTrip)) {
             $this->handleReset($session, $user);
             $session = $this->getActiveSession($user->id);
             $trip = null;
         }
 
-        // ✅ CRITICAL FIX: Strict location validation - ONLY accept real GPS coordinates
+        // Log the message
+        $this->logMessage($session->id, $session->trip_id, 'customer', $user->id, $incomingText);
+
+        // Parse location data if present
         $locationData = null;
         $isNativeLocation = $this->isNativeLocationPayload($payload);
 
         if ($isNativeLocation) {
-            // Native WhatsApp location - has real GPS coordinates
             $locationData = $this->parseLocationFromPayload($payload);
-            Log::info('Native WhatsApp location detected', [
-                'coords' => ($locationData['latitude'] ?? 'null') . ',' . ($locationData['longitude'] ?? 'null')
-            ]);
         } elseif ($this->isGoogleMapsUrlWithCoords($incomingText)) {
-            // Google Maps URL with embedded coordinates - acceptable
             $locationData = $this->extractLocationFromText($incomingText);
-            Log::info('Google Maps URL with coordinates detected', ['url' => $incomingText]);
         }
 
-        // Log the message for history
-        $this->logMessage($session->id, $session->trip_id, 'customer', $user->id, $incomingText);
-
-        // Spanish only reset commands
-        $resetCommands = ['reiniciar', 'reset', 'empezar', 'iniciar', 'nuevo', 'nueva', 'cancelar', 'cancel'];
-        if (in_array(strtolower(trim($incomingText)), $resetCommands)) {
-            $this->handleReset($session, $user);
-            return json_encode(['status' => 'reset']);
-        }
-
+        // Handle state machine
         $this->handleStateMachine($session, $user, [
             'text' => $incomingText,
             'location' => $locationData,
@@ -131,58 +114,31 @@ class WhatsAppService
         return json_encode(['status' => 'processed']);
     }
 
-    /**
-     * ✅ CRITICAL: Check if this is a native WhatsApp location with real GPS coordinates
-     */
     protected function isNativeLocationPayload(array $payload): bool
     {
-        // Must have actual latitude and longitude numbers (not empty, not null)
         $hasLat = isset($payload['latitude']) &&
                   is_numeric($payload['latitude']) &&
                   $payload['latitude'] !== '' &&
-                  $payload['latitude'] !== null;
+                  $payload['latitude'] !== null &&
+                  $payload['latitude'] != 0;
 
         $hasLng = isset($payload['longitude']) &&
                   is_numeric($payload['longitude']) &&
                   $payload['longitude'] !== '' &&
-                  $payload['longitude'] !== null;
-
-        // Also check if message type is explicitly location
-        $isLocationType = ($payload['type'] ?? '') === 'location';
-
-        Log::info('Location validation check', [
-            'has_lat' => $hasLat,
-            'has_lng' => $hasLng,
-            'is_location_type' => $isLocationType,
-            'lat_value' => $payload['latitude'] ?? 'null',
-            'lng_value' => $payload['longitude'] ?? 'null'
-        ]);
+                  $payload['longitude'] !== null &&
+                  $payload['longitude'] != 0;
 
         return $hasLat && $hasLng;
     }
 
-    /**
-     * ✅ CRITICAL: Check if text is a Google Maps URL with actual coordinates
-     */
     protected function isGoogleMapsUrlWithCoords(string $text): bool
     {
-        // Must be a maps URL AND contain coordinate parameters
         $isMapsUrl = preg_match('/(maps\.google\.com|goo\.gl\/maps|google\.com\/maps|maps\.app\.goo\.gl)/i', $text);
+        if (!$isMapsUrl) return false;
 
-        if (!$isMapsUrl) {
-            return false;
-        }
-
-        // Must have actual coordinates in the URL (q=, ll=, @lat,lng)
         $hasCoords = preg_match('/[?&]q=(-?\d+\.\d+),(-?\d+\.\d+)/', $text) ||
                      preg_match('/[?&]ll=(-?\d+\.\d+),(-?\d+\.\d+)/', $text) ||
                      preg_match('/@(-?\d+\.\d+),(-?\d+\.\d+)/', $text);
-
-        Log::info('Google Maps URL check', [
-            'is_maps_url' => $isMapsUrl,
-            'has_coords' => $hasCoords,
-            'text_preview' => substr($text, 0, 50)
-        ]);
 
         return $hasCoords;
     }
@@ -191,7 +147,7 @@ class WhatsAppService
     {
         $lowerMessage = strtolower(trim($message));
         foreach ($this->greetingKeywords as $keyword) {
-            if ($lowerMessage === $keyword || str_starts_with($lowerMessage, $keyword)) {
+            if ($lowerMessage === $keyword || str_starts_with($lowerMessage, $keyword . ' ')) {
                 return true;
             }
         }
@@ -208,9 +164,7 @@ class WhatsAppService
         Log::info('State machine transition', [
             'session_id' => $session->id,
             'current_state' => $state,
-            'has_valid_coords' => $hasValidCoords,
-            'location_data_exists' => $locationData !== null,
-            'message' => $message
+            'has_valid_coords' => $hasValidCoords
         ]);
 
         match ($state) {
@@ -233,48 +187,50 @@ class WhatsAppService
     {
         $session->update(['state' => 'ASK_PICKUP']);
 
-        // SPANISH ONLY - Hardcoded to avoid AI generating English
-        $responseMessage = "¡Hola! Bienvenido a Delivery Avaroa 🚚\n\n¿Dónde recogemos tu paquete? 📍\n\n*IMPORTANTE:* Debes enviar tu ubicación usando el botón de WhatsApp.\n\nCómo hacerlo:\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación*\n3. Envía tu ubicación actual";
+        $responseMessage = "¡Hola! Bienvenido a Delivery Avaroa 🚚\n\n" .
+            "Te ayudaré a coordinar tu envío.\n\n" .
+            "📍 *Paso 1 de 3:* Ubicación de recogida\n\n" .
+            "Por favor envía la ubicación de recogida usando WhatsApp:\n\n" .
+            "1. Toca el ícono de adjuntar (📎)\n" .
+            "2. Selecciona *Ubicación*\n" .
+            "3. Envía la ubicación en el mapa\n\n" .
+            "⚠️ *Importante:* Debe ser una ubicación GPS real, no texto.";
 
         $this->sendToUser($user, $responseMessage, $session->id, null, $language);
     }
 
-    /**
-     * ✅ FIXED: Strict validation - ONLY accept real GPS coordinates, reject text
-     */
     protected function handleAskPickup($session, $user, string $message, ?array $locationData, bool $hasValidCoords, string $language = 'es'): void
     {
-        // ✅ CRITICAL: Reject any text that isn't a valid geolocation
         if (!$hasValidCoords || !$locationData) {
             Log::warning('REJECTED invalid pickup location', [
                 'session_id' => $session->id,
-                'message' => $message,
-                'reason' => 'No valid GPS coordinates found'
+                'message' => $message
             ]);
 
-            // Force user to send real location
-            $responseMessage = "❌ *Ubicación no válida*\n\nNo puedo calcular una entrega desde \"{$message}\" porque no es un lugar geolocalizado real.\n\nPor favor envía una *ubicación real* usando WhatsApp:\n\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación* 📍\n3. Envía tu ubicación actual o selecciona un punto en el mapa\n\n⚠️ No escribas nombres de lugares. Debe ser una ubicación GPS real.";
+            $responseMessage = "❌ *Ubicación no válida*\n\n" .
+                "No puedo usar \"{$message}\" porque no es una ubicación GPS real.\n\n" .
+                "Por favor envía la ubicación usando WhatsApp:\n\n" .
+                "1. Toca el ícono de adjuntar (📎)\n" .
+                "2. Selecciona *Ubicación* 📍\n" .
+                "3. Selecciona el punto en el mapa\n\n" .
+                "No escribas nombres de lugares, debe ser una ubicación GPS.";
 
             $this->sendToUser($user, $responseMessage, $session->id, $session->trip_id, $language);
             return;
         }
 
-        // ✅ Validate coordinates are in reasonable range (Bolivia/South America)
         $lat = $locationData['latitude'];
         $lng = $locationData['longitude'];
 
         if (!$this->isValidCoordinateRange($lat, $lng)) {
-            Log::warning('REJECTED coordinates out of valid range', [
-                'lat' => $lat,
-                'lng' => $lng
-            ]);
-
-            $responseMessage = "❌ *Ubicación fuera de rango*\n\nLas coordenadas recibidas no parecen estar en Bolivia o áreas de servicio válidas.\n\nPor favor envía una ubicación dentro del área de servicio de Delivery Avaroa.";
+            $responseMessage = "❌ *Ubicación fuera de rango*\n\n" .
+                "Las coordenadas parecen estar fuera del área de servicio (Santa Cruz, Bolivia).\n\n" .
+                "Por favor envía una ubicación válida dentro del área de cobertura.";
             $this->sendToUser($user, $responseMessage, $session->id, $session->trip_id, $language);
             return;
         }
 
-        // Create trip with DELIVERY service type
+        // Create new trip
         $trip = Trip::create([
             'customer_id' => $user->id,
             'conversation_id' => $session->id,
@@ -285,9 +241,8 @@ class WhatsAppService
             'trunk_required' => false
         ]);
 
-        // ✅ Save coordinates properly
         $trip->update([
-            'origin_url' => $locationData['raw'],
+            'origin_url' => $locationData['raw'] ?? "https://maps.google.com/?q={$lat},{$lng}",
             'origin_lat' => $lat,
             'origin_lng' => $lng,
             'status' => 'pickup_set'
@@ -299,40 +254,36 @@ class WhatsAppService
             'state' => 'ASK_DESTINATION'
         ]);
 
-        Log::info('✅ VALID Pickup saved with GPS coordinates', [
-            'trip_id' => $trip->id,
-            'lat' => $lat,
-            'lng' => $lng,
-            'raw' => $locationData['raw']
-        ]);
+        Log::info('Pickup saved', ['trip_id' => $trip->id, 'lat' => $lat, 'lng' => $lng]);
 
-        // Success message - ask for destination
-        $responseMessage = "✅ *Recogida registrada*\n\n📍 Lat: {$lat}, Lng: {$lng}\n\nAhora envía la ubicación de *DESTINO* usando el mismo método:\n\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación* 📍\n3. Envía la ubicación de entrega";
+        $responseMessage = "✅ *Recogida registrada*\n\n" .
+            "📍 Coordenadas guardadas correctamente.\n\n" .
+            "📦 *Paso 2 de 3:* Ubicación de destino\n\n" .
+            "Ahora envía la ubicación de *DESTINO* usando el mismo método:\n\n" .
+            "1. Toca el ícono de adjuntar (📎)\n" .
+            "2. Selecciona *Ubicación* 📍\n" .
+            "3. Envía la ubicación de entrega";
+
         $this->sendToUser($user, $responseMessage, $session->id, $trip->id, $language);
     }
 
-    /**
-     * ✅ FIXED: Strict validation for destination - ONLY accept real GPS coordinates
-     */
     protected function handleAskDestination($session, $user, string $message, ?array $locationData, bool $hasValidCoords, string $language = 'es'): void
     {
         $trip = Trip::find($session->trip_id);
         if (!$trip) {
-            $errorMsg = "Error: Entrega no encontrada. Escribe 'reiniciar' para empezar de nuevo.";
+            $errorMsg = "❌ Error: No se encontró la entrega. Escribe 'reiniciar' para comenzar de nuevo.";
             $this->sendToUser($user, $errorMsg, $session->id, null, $language);
             return;
         }
 
-        // ✅ CRITICAL: Reject any text that isn't a valid geolocation
         if (!$hasValidCoords || !$locationData) {
-            Log::warning('REJECTED invalid destination location', [
-                'trip_id' => $trip->id,
-                'message' => $message,
-                'reason' => 'No valid GPS coordinates found'
-            ]);
-
-            // Force user to send real location
-            $responseMessage = "❌ *Destino no válido*\n\n\"{$message}\" no es una ubicación geolocalizada real.\n\nNo puedo calcular el precio desde Narnia, Disneylandia, o direcciones inventadas. 😊\n\nPor favor envía una *ubicación real* usando WhatsApp:\n\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación* 📍\n3. Envía la ubicación de destino en el mapa\n\n⚠️ El cálculo solo funciona desde un punto GPS real A a un punto GPS real B.";
+            $responseMessage = "❌ *Destino no válido*\n\n" .
+                "\"{$message}\" no es una ubicación GPS real.\n\n" .
+                "Por favor envía la ubicación de destino usando WhatsApp:\n\n" .
+                "1. Toca el ícono de adjuntar (📎)\n" .
+                "2. Selecciona *Ubicación* 📍\n" .
+                "3. Selecciona el punto en el mapa\n\n" .
+                "El cálculo solo funciona con coordenadas GPS reales.";
 
             $this->sendToUser($user, $responseMessage, $session->id, $session->trip_id, $language);
             return;
@@ -341,28 +292,16 @@ class WhatsAppService
         $lat = $locationData['latitude'];
         $lng = $locationData['longitude'];
 
-        // ✅ Check for duplicate location (same as pickup)
-        if ($this->isSameLocation($trip, $locationData, 'origin')) {
-            Log::warning('REJECTED destination same as pickup', [
-                'trip_id' => $trip->id,
-                'coords' => "{$lat},{$lng}"
-            ]);
-
-            $responseMessage = "❌ *Destino inválido*\n\nLa ubicación de destino es igual a la recogida. Por favor envía una ubicación diferente.";
+        // Check if destination is same as pickup
+        if ($this->isSameLocation($trip, $locationData)) {
+            $responseMessage = "❌ *Destino inválido*\n\n" .
+                "La ubicación de destino es igual a la recogida. Por favor envía una ubicación diferente.";
             $this->sendToUser($user, $responseMessage, $session->id, $session->trip_id, $language);
             return;
         }
 
-        // ✅ Validate coordinates are in reasonable range
-        if (!$this->isValidCoordinateRange($lat, $lng)) {
-            $responseMessage = "❌ *Ubicación fuera de rango*\n\nLas coordenadas no están en el área de servicio válida.";
-            $this->sendToUser($user, $responseMessage, $session->id, $session->trip_id, $language);
-            return;
-        }
-
-        // ✅ Save destination coordinates
         $trip->update([
-            'destination_url' => $locationData['raw'],
+            'destination_url' => $locationData['raw'] ?? "https://maps.google.com/?q={$lat},{$lng}",
             'destination_lat' => $lat,
             'destination_lng' => $lng,
             'status' => 'destination_set'
@@ -370,127 +309,84 @@ class WhatsAppService
 
         $session->update(['state' => 'CALCULATING_PRICE']);
 
-        Log::info('✅ VALID Destination saved with GPS coordinates', [
-            'trip_id' => $trip->id,
-            'lat' => $lat,
-            'lng' => $lng
-        ]);
+        Log::info('Destination saved', ['trip_id' => $trip->id, 'lat' => $lat, 'lng' => $lng]);
 
-        // Proceed to price calculation
         $this->handleCalculatingPrice($session, $user, $language);
     }
 
-    /**
-     * ✅ NEW: Validate coordinates are in reasonable range (South America/Bolivia focus)
-     */
     protected function isValidCoordinateRange(float $lat, float $lng): bool
     {
-        // Rough bounds for South America (adjust as needed for your service area)
-        // Bolivia roughly: -22.9 to -9.7 lat, -69.6 to -57.5 lng
-        $validLat = $lat >= -35.0 && $lat <= 15.0;  // South America roughly
-        $validLng = $lng >= -85.0 && $lng <= -35.0; // South America roughly
-
+        // Rough bounds for Bolivia/Santa Cruz area
+        $validLat = $lat >= -25.0 && $lat <= -10.0;
+        $validLng = $lng >= -70.0 && $lng <= -55.0;
         return $validLat && $validLng;
     }
 
-    /**
-     * ✅ NEW: Check if location is same as pickup by coordinates
-     */
-    protected function isSameLocation(Trip $trip, array $locationData, string $compareTo = 'origin'): bool
+    protected function isSameLocation(Trip $trip, array $locationData): bool
     {
-        // Compare by coordinates if available
-        if ($compareTo === 'origin' && $trip->origin_lat !== null && $trip->origin_lng !== null) {
-            if (isset($locationData['latitude']) && isset($locationData['longitude'])) {
-                // Calculate distance between points (if less than 100m, consider same)
-                $distance = $this->calculateDistanceBetweenPoints(
-                    $trip->origin_lat,
-                    $trip->origin_lng,
-                    $locationData['latitude'],
-                    $locationData['longitude']
-                );
-                if ($distance < 0.1) { // 100 meters
-                    return true;
-                }
+        if ($trip->origin_lat !== null && $trip->origin_lng !== null) {
+            $distance = $this->calculateDistanceBetweenPoints(
+                $trip->origin_lat,
+                $trip->origin_lng,
+                $locationData['latitude'],
+                $locationData['longitude']
+            );
+            if ($distance < 0.1) { // Less than 100 meters
+                return true;
             }
         }
-
-        // Fallback to URL comparison
-        if (isset($locationData['raw']) && $trip->origin_url === $locationData['raw']) {
-            return true;
-        }
-
         return false;
     }
 
-    /**
-     * ✅ NEW: Calculate distance between two coordinates in km
-     */
     protected function calculateDistanceBetweenPoints(float $lat1, float $lng1, float $lat2, float $lng2): float
     {
-        $R = 6371; // Earth's radius in km
+        $R = 6371;
         $dLat = deg2rad($lat2 - $lat1);
         $dLng = deg2rad($lng2 - $lng1);
         $a = sin($dLat/2)**2 + cos(deg2rad($lat1)) * cos(deg2rad($lat2)) * sin($dLng/2)**2;
         return $R * 2 * atan2(sqrt($a), sqrt(1-$a));
     }
 
-    /**
-     * ✅ FIXED: Handle null return from calculateCost when coordinates are invalid
-     */
     protected function handleCalculatingPrice($session, $user, string $language = 'es'): void
     {
         $trip = Trip::find($session->trip_id);
         if (!$trip) {
-            $errorMsg = "Error: Entrega no encontrada.";
+            $errorMsg = "❌ Error: Entrega no encontrada.";
             $this->sendToUser($user, $errorMsg, $session->id, null, $language);
             return;
         }
 
         try {
-            // ✅ Ensure trip has coordinates before calculating
+            $price = $this->tripFlow->calculateCost($trip);
             $trip->refresh();
 
-            // ✅ CRITICAL: Verify we have real coordinates before calculating
-            if (empty($trip->origin_lat) || empty($trip->origin_lng) ||
-                empty($trip->destination_lat) || empty($trip->destination_lng)) {
-                throw new \Exception('Missing GPS coordinates for price calculation');
-            }
-
-            Log::info('Starting price calculation with REAL coordinates', [
-                'trip_id' => $trip->id,
-                'origin' => "{$trip->origin_lat},{$trip->origin_lng}",
-                'destination' => "{$trip->destination_lat},{$trip->destination_lng}",
-            ]);
-
-            $price = $this->tripFlow->calculateCost($trip);
-
-            // ✅ CRITICAL: Check if calculation failed (returned null)
-            if ($price === null) {
-                Log::error('Price calculation returned null - invalid coordinates');
-                throw new \Exception('INVALID_COORDINATES: Calculation failed due to invalid GPS coordinates');
-            }
-
-            if ($price <= 0) {
-                $price = 15.00;
-                $trip->update(['price' => $price]);
+            if ($price === null || $price <= 0) {
+                throw new \Exception('Invalid price calculation');
             }
 
             $session->update(['state' => 'SHOW_PRICE']);
 
-            // Show price to user and ask for confirmation
             $priceFormatted = number_format($price, 2);
             $distanceFormatted = $trip->distance ? number_format($trip->distance, 1) : '0';
-            $msg = "📊 *Cálculo realizado desde punto GPS real A a punto GPS real B*\n\n📍 Distancia: {$distanceFormatted} km\n💰 Costo del servicio: Bs {$priceFormatted}\n\n¿Deseas confirmar el envío? (Responde Sí o No)";
+
+            $msg = "💰 *Paso 3 de 3:* Confirmar envío\n\n" .
+                "📍 Distancia: {$distanceFormatted} km\n" .
+                "💵 Costo del servicio: *Bs {$priceFormatted}*\n\n" .
+                "¿Deseas confirmar el envío?\n\n" .
+                "Responde *SÍ* para buscar un mensajero\n" .
+                "Responde *NO* para cancelar";
+
             $this->sendToUser($user, $msg, $session->id, $trip->id, $language);
 
         } catch (\Exception $e) {
-            Log::error('Price calculation failed - likely invalid coordinates', ['error' => $e->getMessage()]);
+            Log::error('Price calculation failed', ['error' => $e->getMessage()]);
 
-            // Don't offer fallback - force user to provide real locations
-            $errorMsg = "❌ *Error de cálculo*\n\nNo se pudo calcular la ruta. Asegúrate de haber enviado ubicaciones GPS reales válidas.\n\nEscribe 'reiniciar' para comenzar de nuevo con ubicaciones reales.";
+            $errorMsg = "❌ *Error de cálculo*\n\n" .
+                "No se pudo calcular la ruta con las ubicaciones proporcionadas.\n\n" .
+                "Escribe 'reiniciar' para intentar de nuevo.";
+
             $this->sendToUser($user, $errorMsg, $session->id, $trip->id, $language);
 
-            // Cancel the trip since we can't calculate without real locations
             $trip->update(['status' => 'cancelled']);
             $session->update(['state' => 'START', 'trip_id' => null]);
         }
@@ -499,22 +395,48 @@ class WhatsAppService
     protected function handleShowPrice($session, $user, string $message, string $language = 'es'): void
     {
         $response = strtolower(trim($message));
-        $yesKeywords = ['sí', 'si', 'ok', 'claro', 'vale', 'ya', 's', 'yes', 'reservar', 'confirmar', 'tomar', 'dale', 'bueno', 'esta bien', 'está bien'];
-        $noKeywords = ['no', 'nope', 'cancelar', 'no gracias', 'nah', 'rechazar', 'n', 'nop'];
+        $yesKeywords = ['sí', 'si', 'ok', 'claro', 'vale', 'ya', 's', 'yes', 'reservar', 'confirmar', 'tomar', 'dale', 'bueno', 'esta bien', 'está bien', 'confirmo'];
+        $noKeywords = ['no', 'nope', 'cancelar', 'no gracias', 'nah', 'rechazar', 'n', 'nop', 'paso'];
 
-        if (in_array($response, $yesKeywords) || $this->containsAny($response, $yesKeywords)) {
+        $confirmed = false;
+        foreach ($yesKeywords as $keyword) {
+            if ($response === $keyword || str_contains($response, $keyword)) {
+                $confirmed = true;
+                break;
+            }
+        }
+
+        if ($confirmed) {
             $session->update(['state' => 'ASK_INSTRUCTIONS']);
-            $responseMessage = "¿Te gustaría enviar alguna instrucción al mensajero? (Escribe instrucciones o 'No')";
+            $responseMessage = "📝 *Instrucciones opcionales*\n\n" .
+                "¿Deseas agregar alguna instrucción para el mensajero?\n\n" .
+                "Ejemplos:\n" .
+                "• Llamar antes de llegar\n" .
+                "• Pedir factura\n" .
+                "• Entregar a recepción\n\n" .
+                "Escribe las instrucciones o responde *NO* para continuar sin instrucciones.";
+
             $this->sendToUser($user, $responseMessage, $session->id, $session->trip_id, $language);
             return;
         }
 
-        if (in_array($response, $noKeywords) || $this->containsAny($response, $noKeywords)) {
+        $rejected = false;
+        foreach ($noKeywords as $keyword) {
+            if ($response === $keyword || str_contains($response, $keyword)) {
+                $rejected = true;
+                break;
+            }
+        }
+
+        if ($rejected) {
             $this->handleCancel($session, $user, $language);
             return;
         }
 
-        $responseMessage = "Por favor responde *Sí* para reservar un mensajero o *No* para cancelar.";
+        $responseMessage = "Por favor responde:\n" .
+            "✅ *SÍ* - Para confirmar el envío\n" .
+            "❌ *NO* - Para cancelar";
+
         $this->sendToUser($user, $responseMessage, $session->id, $session->trip_id, $language);
     }
 
@@ -522,141 +444,192 @@ class WhatsAppService
     {
         $trip = Trip::find($session->trip_id);
         if (!$trip) {
-            $errorMsg = "Error: Entrega no encontrada. Escribe 'reiniciar' para empezar de nuevo.";
+            $errorMsg = "❌ Error: Entrega no encontrada. Escribe 'reiniciar' para empezar de nuevo.";
             $this->sendToUser($user, $errorMsg, $session->id, null, $language);
             return;
         }
 
         $text = strtolower(trim($message));
-        $declineKeywords = ['no', 'nada', 'ninguna', 'no hay', 'sin instrucciones', 'no instrucciones', 'nop', 'ninguno'];
+        $declineKeywords = ['no', 'nada', 'ninguna', 'no hay', 'sin instrucciones', 'nop', 'ninguno', '0', '-', 'ningunas'];
 
         if (!in_array($text, $declineKeywords)) {
             $trip->update(['instructions' => $message]);
+            Log::info('Instructions saved', ['trip_id' => $trip->id, 'instructions' => $message]);
         }
 
+        // Update state to searching before broadcasting
         $session->update(['state' => 'SEARCHING_DRIVER']);
 
+        // Ensure price is calculated
         if (!$trip->price || $trip->price <= 0) {
-            $price = $this->tripFlow->calculateCost($trip);
+            $this->tripFlow->calculateCost($trip);
             $trip->refresh();
         }
 
-        try {
-            $this->driverService->broadcastToDrivers($trip, $language);
-        } catch (\Exception $e) {
-            Log::error('Courier broadcast failed', ['error' => $e->getMessage()]);
-        }
+        // CRITICAL FIX: Only send "searching" message if we actually have drivers to notify
+        // broadcastToDrivers now returns false if no drivers available and handles the message
+        $driversFound = $this->driverService->broadcastToDrivers($trip, $language);
 
-        $responseMessage = "Buscando un mensajero... Por favor espera un momento. 🚚";
-        $this->sendToUser($user, $responseMessage, $session->id, $trip->id, $language);
+        if ($driversFound) {
+            // Drivers were notified, now send the searching message
+            $responseMessage = "🔍 *Buscando mensajero...*\n\n" .
+                "Se ha notificado a los mensajeros disponibles. Tienen *5 minutos* para aceptar tu solicitud.\n\n" .
+                "⏳ Por favor espera un momento...\n\n" .
+                "Puedes escribir *ESTADO* para verificar el estado o *CANCELAR* para anular.";
+
+            $this->sendToUser($user, $responseMessage, $session->id, $trip->id, $language);
+        } else {
+            // No drivers available - broadcastToDrivers already sent the failure message
+            // Just update our local session state
+            $session->update(['state' => 'COMPLETED', 'trip_id' => null]);
+        }
     }
 
     protected function handleSearchingDriver($session, $user, string $message, string $language = 'es'): void
     {
+        $text = strtolower(trim($message));
         $trip = Trip::find($session->trip_id);
 
         if (!$trip) {
-            $errorMsg = "Error: Entrega no encontrada.";
+            $errorMsg = "❌ No se encontró información del envío activo.";
             $this->sendToUser($user, $errorMsg, $session->id, null, $language);
             return;
         }
 
-        if ($trip->driver_id && in_array($trip->status, ['assigned', 'en_route', 'arrived', 'in_progress'])) {
-            if ($trip->status === 'assigned') {
-                $session->update(['state' => 'DRIVER_ASSIGNED']);
-            } elseif ($trip->status === 'en_route') {
-                $session->update(['state' => 'DRIVER_EN_ROUTE']);
-            } elseif ($trip->status === 'arrived') {
-                $session->update(['state' => 'ARRIVED']);
-            } elseif ($trip->status === 'in_progress') {
-                $session->update(['state' => 'COMPLETED']);
-            }
-
-            $this->handleStateMachine($session, $user, ['text' => $message, 'location' => null, 'has_valid_coords' => false], $language);
+        // Check current trip status
+        if ($trip->status === 'assigned' && $trip->driver_id) {
+            $session->update(['state' => 'DRIVER_ASSIGNED']);
+            $this->handleDriverAssigned($session, $user, $message, $language);
             return;
         }
 
-        $text = strtolower(trim($message));
-        $cancelKeywords = ['cancelar', 'detener', 'abortar', 'terminar', 'cancel', 'stop'];
+        if ($trip->status === 'en_route') {
+            $session->update(['state' => 'DRIVER_EN_ROUTE']);
+            $this->handleDriverEnRoute($session, $user, $message, $language);
+            return;
+        }
 
-        if (in_array($text, $cancelKeywords)) {
+        if ($trip->status === 'arrived') {
+            $session->update(['state' => 'ARRIVED']);
+            $this->handleArrived($session, $user, $message, $language);
+            return;
+        }
+
+        if ($trip->status === 'in_progress') {
+            $session->update(['state' => 'COMPLETED']);
+            $this->handleCompleted($session, $user, $language);
+            return;
+        }
+
+        if ($trip->status === 'no_drivers') {
+            $msg = "❌ *No hay mensajeros disponibles*\n\n" .
+                "Lo sentimos, no hay mensajeros disponibles en este momento.\n\n" .
+                "Escribe *REINICIAR* para intentar de nuevo en unos minutos.";
+
+            $this->sendToUser($user, $msg, $session->id, null, $language);
+            $session->update(['state' => 'COMPLETED', 'trip_id' => null]);
+            return;
+        }
+
+        if ($trip->status === 'completed') {
+            $this->handleCompleted($session, $user, $language);
+            return;
+        }
+
+        // Handle user commands while searching
+        if (in_array($text, ['cancelar', 'detener', 'abortar', 'terminar'])) {
             $this->handleCancel($session, $user, $language);
             return;
         }
 
-        $statusKeywords = ['estado', 'status', 'situación', 'situacion'];
-        if (in_array($text, $statusKeywords)) {
-            $status = $this->getTripStatus($session->trip_id, 'delivery', $language);
-            $this->sendToUser($user, $status, $session->id, $session->trip_id, $language);
+        if (in_array($text, ['estado', 'status', 'situación', 'situacion'])) {
+            $msg = "⏳ *Buscando mensajero...*\n\n" .
+                "Todavía estamos buscando un mensajero disponible.\n\n" .
+                "Tiempo restante: aproximadamente 5 minutos desde que iniciaste la búsqueda.\n\n" .
+                "Escribe *CANCELAR* si deseas detener la búsqueda.";
+
+            $this->sendToUser($user, $msg, $session->id, $trip->id, $language);
             return;
         }
 
-        $responseMessage = "Buscando mensajeros disponibles... 🚚\n\n(Escribe 'cancelar' para detener)";
+        // Still searching
+        $responseMessage = "⏳ *Búsqueda en progreso...*\n\n" .
+            "Todavía estamos buscando un mensajero para tu envío.\n\n" .
+            "Por favor ten paciencia o escribe *CANCELAR* para detener la búsqueda.";
+
         $this->sendToUser($user, $responseMessage, $session->id, $trip->id, $language);
     }
 
     protected function handleDriverAssigned($session, $user, string $message, string $language = 'es'): void
     {
         $text = strtolower(trim($message));
+        $trip = Trip::find($session->trip_id);
 
-        $statusKeywords = ['estado', 'status', 'situación', 'situacion'];
-        if (in_array($text, $statusKeywords)) {
+        if (!$trip || !$trip->driver_id) {
+            $this->sendToUser($user, "❌ Error al obtener información del mensajero.", $session->id, null, $language);
+            return;
+        }
+
+        // Check for status update request
+        if (in_array($text, ['estado', 'status', 'situación', 'situacion', 'donde', 'dónde'])) {
             $status = $this->getTripStatus($session->trip_id, 'delivery', $language);
             $this->sendToUser($user, $status, $session->id, $session->trip_id, $language);
             return;
         }
 
-        $trip = Trip::find($session->trip_id);
-
-        if ($trip) {
-            if ($trip->status === 'en_route') {
-                $session->update(['state' => 'DRIVER_EN_ROUTE']);
-                $this->handleDriverEnRoute($session, $user, $message, $language);
-                return;
-            }
-
-            if ($trip->status === 'arrived') {
-                $session->update(['state' => 'ARRIVED']);
-                $this->handleArrived($session, $user, $message, $language);
-                return;
-            }
-
-            $driver = Driver::with('user')->find($trip->driver_id);
-            $vehicle = \App\Models\Vehicle::where('driver_id', $trip->driver_id)->first();
-
-            $templateSent = $this->metaWhatsApp->sendAssignedNotification(
-                $user->whatsapp_number,
-                'delivery',
-                [
-                    'driver_name' => $driver?->user?->name ?? 'Mensajero',
-                    'vehicle_type' => $vehicle?->type ?? 'Vehículo',
-                    'plate_number' => $vehicle?->plate_number ?? 'N/A',
-                    'origin' => $trip->origin_url ?? 'No especificado',
-                    'destination' => $trip->destination_url ?? 'No especificado',
-                    'price' => 'Bs ' . ($trip->price ?? '0'),
-                ],
-                $language
-            );
-
-            if (!$templateSent) {
-                $msg = $this->formatDriverAssignedMessage($trip, 'delivery', $language);
-                $this->sendToUser($user, $msg, $session->id, $trip->id, $language);
-            }
+        // Check if status has progressed
+        if ($trip->status === 'en_route') {
+            $session->update(['state' => 'DRIVER_EN_ROUTE']);
+            $this->handleDriverEnRoute($session, $user, $message, $language);
+            return;
         }
+
+        if ($trip->status === 'arrived') {
+            $session->update(['state' => 'ARRIVED']);
+            $this->handleArrived($session, $user, $message, $language);
+            return;
+        }
+
+        if ($trip->status === 'in_progress' || $trip->status === 'completed') {
+            $session->update(['state' => 'COMPLETED']);
+            $this->handleCompleted($session, $user, $language);
+            return;
+        }
+
+        // Show assigned driver info
+        $driver = Driver::with('user')->find($trip->driver_id);
+        $vehicle = \App\Models\Vehicle::where('driver_id', $trip->driver_id)->first();
+
+        $priceFormatted = $trip->price ? 'Bs ' . number_format($trip->price, 2) : 'Bs 0';
+
+        $msg = "✅ *Mensajero asignado*\n\n" .
+            "👤 *Nombre:* " . ($driver?->user?->name ?? 'Mensajero') . "\n";
+
+        if ($vehicle) {
+            $msg .= "🚗 *Vehículo:* " . ($vehicle->type ?? 'Vehículo') . "\n" .
+                   "🔢 *Placa:* " . ($vehicle->plate_number ?? 'N/A') . "\n";
+        }
+
+        $msg .= "📱 *Contacto:* " . ($driver?->user?->whatsapp_number ?? 'N/A') . "\n" .
+            "💰 *Precio:* " . $priceFormatted . "\n\n" .
+            "📍 *Estado:* Asignado, preparándose para la recogida\n\n" .
+            "Envía *ESTADO* para actualizaciones.";
+
+        $this->sendToUser($user, $msg, $session->id, $trip->id, $language);
     }
 
     protected function handleDriverEnRoute($session, $user, string $message, string $language = 'es'): void
     {
         $text = strtolower(trim($message));
+        $trip = Trip::find($session->trip_id);
 
-        $statusKeywords = ['estado', 'status', 'situación', 'situacion'];
-        if (in_array($text, $statusKeywords)) {
-            $status = $this->getTripStatus($session->trip_id, 'delivery', $language);
-            $this->sendToUser($user, $status, $session->id, $session->trip_id, $language);
+        if (in_array($text, ['estado', 'status'])) {
+            $msg = "🚚 *En camino a recogida*\n\n" .
+                "Tu mensajero está en camino al punto de recogida.\n\n" .
+                "Envía *ESTADO* para actualizaciones.";
+            $this->sendToUser($user, $msg, $session->id, $trip->id, $language);
             return;
         }
-
-        $trip = Trip::find($session->trip_id);
 
         if ($trip && $trip->status === 'arrived') {
             $session->update(['state' => 'ARRIVED']);
@@ -664,13 +637,16 @@ class WhatsAppService
             return;
         }
 
-        if ($trip && $trip->status === 'in_progress') {
+        if ($trip && ($trip->status === 'in_progress' || $trip->status === 'completed')) {
             $session->update(['state' => 'COMPLETED']);
             $this->handleCompleted($session, $user, $language);
             return;
         }
 
-        $responseMessage = "Tu mensajero se está acercando. Envía 'estado' para actualizaciones. 📍";
+        $responseMessage = "🚚 *En camino*\n\n" .
+            "Tu mensajero se está acercando al punto de recogida.\n\n" .
+            "Envía *ESTADO* para verificar la ubicación actual.";
+
         $this->sendToUser($user, $responseMessage, $session->id, $trip->id, $language);
     }
 
@@ -678,13 +654,16 @@ class WhatsAppService
     {
         $trip = Trip::find($session->trip_id);
 
-        if ($trip && $trip->status === 'in_progress') {
+        if ($trip && ($trip->status === 'in_progress' || $trip->status === 'completed')) {
             $session->update(['state' => 'COMPLETED']);
             $this->handleCompleted($session, $user, $language);
             return;
         }
 
-        $responseMessage = "Tu mensajero ha llegado a la recogida. Por favor entrega el paquete. ✅";
+        $responseMessage = "📍 *Mensajero en ubicación*\n\n" .
+            "Tu mensajero ha llegado al punto de recogida.\n\n" .
+            "Por favor entrega el paquete y confirma que todo esté correcto.";
+
         $this->sendToUser($user, $responseMessage, $session->id, $trip->id, $language);
     }
 
@@ -693,32 +672,28 @@ class WhatsAppService
         $trip = Trip::find($session->trip_id);
 
         if (!$trip) {
-            $msg = "Entrega completada. ¡Gracias!";
+            $msg = "✅ *Sesión completada*\n\n" .
+                "No hay envíos activos.\n\n" .
+                "Envía *HOLA* para realizar una nueva entrega.";
+
             $this->sendToUser($user, $msg, $session->id, null, $language);
-            $session->update(['state' => 'COMPLETED']);
+            $session->update(['state' => 'COMPLETED', 'trip_id' => null]);
             return;
         }
 
         $driver = Driver::with('user')->find($trip->driver_id);
         $driverName = $driver?->user?->name ?? 'No asignado';
-        $priceFormatted = $trip->price ? 'Bs ' . number_format($trip->price, 2, '.', '') : 'Bs 0';
+        $priceFormatted = $trip->price ? 'Bs ' . number_format($trip->price, 2) : 'Bs 0';
 
-        $templateSent = $this->metaWhatsApp->sendCompletedNotification(
-            $trip->customer->whatsapp_number,
-            'delivery',
-            [
-                'pickup' => $trip->origin_url ?? 'N/A',
-                'destination' => $trip->destination_url ?? 'N/A',
-                'price' => $priceFormatted,
-                'drivername' => $driverName,
-            ],
-            $language
-        );
+        $message = "✅ *Entrega completada*\n\n" .
+            "📍 Origen: " . ($trip->origin_url ?? 'N/A') . "\n" .
+            "📦 Destino: " . ($trip->destination_url ?? 'N/A') . "\n" .
+            "👤 Mensajero: {$driverName}\n" .
+            "💰 Total: {$priceFormatted}\n\n" .
+            "¡Gracias por usar Delivery Avaroa! 🚚\n\n" .
+            "Envía *HOLA* para realizar otra entrega.";
 
-        if (!$templateSent) {
-            $message = $this->formatFinalSummary($trip, 'delivery', $language);
-            $this->sendToUser($user, $message, $session->id, $trip->id, $language);
-        }
+        $this->sendToUser($user, $message, $session->id, $trip->id, $language);
 
         $session->update([
             'state' => 'COMPLETED',
@@ -729,48 +704,35 @@ class WhatsAppService
 
     protected function handleUnknownState($session, $user, string $language = 'es'): void
     {
-        Log::warning('Unknown state encountered', ['state' => $session->state, 'session_id' => $session->id]);
+        Log::warning('Unknown state encountered', ['state' => $session->state]);
         $this->handleReset($session, $user, $language);
     }
 
     protected function handleDriverMessage(Driver $driver, array $payload): string
     {
-        $text = strtolower(trim($payload['user_message'] ?? ''));
         $result = $this->driverService->processDriverMessage($driver, $payload);
         return json_encode($result);
-    }
-
-    protected function buildContext($session, $user, string $language = 'es'): array
-    {
-        $trip = $session->trip_id ? Trip::find($session->trip_id) : null;
-
-        $driverInfo = null;
-        if ($trip && $trip->driver_id) {
-            $driver = Driver::with('user')->find($trip->driver_id);
-            $vehicle = \App\Models\Vehicle::where('driver_id', $trip->driver_id)->first();
-            $driverInfo = [
-                'name' => $driver?->user?->name ?? 'Mensajero',
-                'vehicle' => $vehicle?->type ?? 'Vehículo',
-                'plate' => $vehicle?->plate_number ?? 'N/A'
-            ];
-        }
-
-        return [
-            'state' => $session->state,
-            'service_type' => 'delivery',
-            'pickup' => $trip?->origin_url,
-            'destination' => $trip?->destination_url,
-            'price' => $trip?->price,
-            'driver' => $driverInfo ? implode(', ', $driverInfo) : null,
-            'user_name' => $user->name,
-            'language' => $language,
-        ];
     }
 
     protected function handleCancel($session, $user, string $language = 'es'): void
     {
         if ($session->trip_id) {
-            Trip::where('id', $session->trip_id)->update(['status' => 'cancelled']);
+            $trip = Trip::find($session->trip_id);
+            if ($trip && !in_array($trip->status, ['completed', 'no_drivers'])) {
+                $trip->update(['status' => 'cancelled']);
+
+                // Notify assigned driver if any
+                if ($trip->driver_id) {
+                    $driver = Driver::find($trip->driver_id);
+                    if ($driver && $driver->user) {
+                        $this->metaWhatsApp->sendMessage(
+                            $driver->user->whatsapp_number,
+                            "❌ *Envío cancelado*\n\n" .
+                            "El cliente ha cancelado el envío. No es necesario continuar."
+                        );
+                    }
+                }
+            }
         }
 
         $session->update([
@@ -779,15 +741,19 @@ class WhatsAppService
             'flow_type' => null
         ]);
 
-        $responseMessage = "Tu solicitud de entrega ha sido cancelada. Envía 'reiniciar' para empezar de nuevo.";
+        $responseMessage = "❌ *Solicitud cancelada*\n\n" .
+            "Tu solicitud de entrega ha sido cancelada.\n\n" .
+            "Envía *HOLA* para comenzar una nueva solicitud.";
+
         $this->sendToUser($user, $responseMessage, $session->id, null, $language);
     }
 
     protected function handleReset($session, $user, string $language = 'es'): void
     {
+        // Cancel any active trip
         if ($session->trip_id) {
             $trip = Trip::find($session->trip_id);
-            if ($trip && !in_array($trip->status, ['completed', 'cancelled'])) {
+            if ($trip && !in_array($trip->status, ['completed', 'cancelled', 'no_drivers'])) {
                 $trip->update(['status' => 'cancelled']);
             }
         }
@@ -799,46 +765,18 @@ class WhatsAppService
             'language' => $language
         ]);
 
-        $msg = "¡Hola! Bienvenido a Delivery Avaroa 🚚\n\n¿Dónde recogemos tu paquete? 📍\n\n*IMPORTANTE:* Envía tu ubicación GPS real usando WhatsApp (botón adjuntar 📎 → Ubicación 📍)";
-
-        $this->sendToUser($user, $msg, $session->id, null, $language);
+        $this->handleStart($session, $user, $language);
     }
 
-    protected function getConversationHistory(int $sessionId, int $userId): array
-    {
-        $messages = Message::where('conversation_id', $sessionId)
-            ->orderBy('created_at', 'desc')
-            ->limit(10)
-            ->get()
-            ->reverse();
-
-        $history = [];
-        foreach ($messages as $msg) {
-            $role = $msg->sender_type === 'customer' ? 'user' : 'assistant';
-            $history[] = [
-                'role' => $role,
-                'content' => $msg->content
-            ];
-        }
-
-        return $history;
-    }
-
-    /**
-     * ✅ FIXED: Only parse if real GPS coordinates exist
-     */
     protected function parseLocationFromPayload(array $payload): ?array
     {
-        // STRICT: Must have numeric latitude and longitude
         if (!empty($payload['latitude']) && !empty($payload['longitude']) &&
             is_numeric($payload['latitude']) && is_numeric($payload['longitude'])) {
 
             $lat = (float) $payload['latitude'];
             $lng = (float) $payload['longitude'];
 
-            // Additional validation: coordinates must be valid numbers
             if ($lat === 0.0 && $lng === 0.0) {
-                Log::warning('Rejected 0,0 coordinates');
                 return null;
             }
 
@@ -856,18 +794,12 @@ class WhatsAppService
         return null;
     }
 
-    /**
-     * ✅ FIXED: Only extract from Google Maps URLs with actual coordinates
-     */
     protected function extractLocationFromText(string $text): ?array
     {
-        // Must have coordinates in the URL
         $coords = $this->extractCoordsFromGoogleMapsUrl($text);
 
         if ($coords) {
             list($lat, $lng) = explode(',', $coords);
-
-            // Validate extracted coordinates
             if (!is_numeric($lat) || !is_numeric($lng)) {
                 return null;
             }
@@ -886,15 +818,12 @@ class WhatsAppService
 
     protected function extractCoordsFromGoogleMapsUrl(string $url): ?string
     {
-        // q=lat,lng
         if (preg_match('/[?&]q=(-?\d+\.\d+),(-?\d+\.\d+)/', $url, $matches)) {
             return "{$matches[1]},{$matches[2]}";
         }
-        // ll=lat,lng
         if (preg_match('/[?&]ll=(-?\d+\.\d+),(-?\d+\.\d+)/', $url, $matches)) {
             return "{$matches[1]},{$matches[2]}";
         }
-        // @lat,lng
         if (preg_match('/@(-?\d+\.\d+),(-?\d+\.\d+)/', $url, $matches)) {
             return "{$matches[1]},{$matches[2]}";
         }
@@ -936,7 +865,8 @@ class WhatsAppService
             ]);
         }
 
-        if ($session->state === 'COMPLETED' && $session->trip_id !== null) {
+        // Reset completed sessions with no active trip
+        if ($session->state === 'COMPLETED') {
             $session->update(['trip_id' => null, 'flow_type' => null]);
         }
 
@@ -952,11 +882,11 @@ class WhatsAppService
         $sent = $this->metaWhatsApp->sendMessage($user->whatsapp_number, $message);
 
         if (!$sent) {
-            $templateName = 'delivery_notification_sp';
+            // Try template as fallback
             $sent = $this->metaWhatsApp->sendTemplateMessage(
                 $user->whatsapp_number,
-                $templateName,
-                [$message]
+                'delivery_notification_sp',
+                ['message' => $message]
             );
         }
 
@@ -971,54 +901,38 @@ class WhatsAppService
                 'trip_id' => $tripId,
                 'sender_type' => $senderType,
                 'sender_id' => $senderId,
-                'content' => $content,
-                'created_at' => now(),
-                'updated_at' => now()
+                'content' => $content
             ]);
         } catch (\Exception $e) {
-            Log::error('Failed to log message', [
-                'error' => $e->getMessage(),
-                'conversation_id' => $conversationId,
-                'trip_id' => $tripId
-            ]);
+            Log::error('Failed to log message', ['error' => $e->getMessage()]);
         }
-    }
-
-    protected function containsAny(string $haystack, array $needles): bool
-    {
-        foreach ($needles as $needle) {
-            if (str_contains($haystack, $needle)) {
-                return true;
-            }
-        }
-        return false;
     }
 
     protected function getTripStatus(?int $tripId, string $serviceType, string $language = 'es'): string
     {
         if (!$tripId) {
-            return "No hay un servicio activo en este momento.";
+            return "No hay un envío activo en este momento.";
         }
 
         $trip = Trip::with('driver.user')->find($tripId);
 
         if (!$trip) {
-            return "No se encontró información del servicio.";
+            return "No se encontró información del envío.";
         }
 
         $statusMessages = [
-            'NEW' => 'Servicio registrado, esperando confirmación.',
-            'pickup_set' => 'Ubicación de recogida establecida, esperando destino.',
-            'destination_set' => 'Destino establecido, calculando precio...',
-            'priced' => 'Precio calculado, esperando confirmación.',
-            'searching_driver' => 'Buscando mensajero disponible...',
-            'assigned' => 'Mensajero asignado, en camino a la recogida.',
-            'en_route' => 'Mensajero en camino al destino.',
-            'arrived' => 'El mensajero ha llegado a la ubicación.',
-            'in_progress' => 'Entrega en progreso.',
-            'completed' => 'Servicio completado.',
-            'cancelled' => 'Servicio cancelado.',
-            'no_drivers' => 'No hay mensajeros disponibles en este momento.'
+            'NEW' => '🆕 Envío registrado, esperando confirmación.',
+            'pickup_set' => '📍 Ubicación de recogida establecida.',
+            'destination_set' => '📦 Destino establecido, calculando precio...',
+            'priced' => '💰 Precio calculado, esperando confirmación.',
+            'searching' => '🔍 Buscando mensajero disponible...',
+            'assigned' => '✅ Mensajero asignado, en camino a la recogida.',
+            'en_route' => '🚚 Mensajero en camino al destino.',
+            'arrived' => '📍 El mensajero ha llegado a la ubicación.',
+            'in_progress' => '📦 Entrega en progreso.',
+            'completed' => '✅ Envío completado.',
+            'cancelled' => '❌ Envío cancelado.',
+            'no_drivers' => '❌ No hay mensajeros disponibles.'
         ];
 
         $status = $statusMessages[$trip->status] ?? 'Estado desconocido';
@@ -1033,39 +947,5 @@ class WhatsAppService
         }
 
         return $status;
-    }
-
-    protected function formatDriverAssignedMessage(Trip $trip, string $serviceType, string $language = 'es'): string
-    {
-        $driver = Driver::with('user')->find($trip->driver_id);
-        $vehicle = \App\Models\Vehicle::where('driver_id', $trip->driver_id)->first();
-
-        $driverName = $driver?->user?->name ?? 'Mensajero';
-        $vehicleType = $vehicle?->type ?? 'Vehículo';
-        $plateNumber = $vehicle?->plate_number ?? 'N/A';
-        $priceFormatted = $trip->price ? 'Bs ' . number_format($trip->price, 2) : 'Por confirmar';
-
-        return "✅ ¡Mensajero asignado!\n\n" .
-               "👤 {$driverName}\n" .
-               "🚗 {$vehicleType} - Placa: {$plateNumber}\n" .
-               "💰 Costo: {$priceFormatted}\n\n" .
-               "📍 Recogida: " . ($trip->origin_url ?? 'No especificado') . "\n" .
-               "📦 Destino: " . ($trip->destination_url ?? 'No especificado') . "\n\n" .
-               "Tu mensajero se comunicará contigo pronto.";
-    }
-
-    protected function formatFinalSummary(Trip $trip, string $serviceType, string $language = 'es'): string
-    {
-        $driver = Driver::with('user')->find($trip->driver_id);
-        $driverName = $driver?->user?->name ?? 'No asignado';
-        $priceFormatted = $trip->price ? 'Bs ' . number_format($trip->price, 2) : 'Bs 0';
-
-        return "✅ ¡Entrega completada!\n\n" .
-               "📍 Origen: " . ($trip->origin_url ?? 'N/A') . "\n" .
-               "📦 Destino: " . ($trip->destination_url ?? 'N/A') . "\n" .
-               "👤 Mensajero: {$driverName}\n" .
-               "💰 Total pagado: {$priceFormatted}\n\n" .
-               "¡Gracias por usar Delivery Avaroa! 🚚\n" .
-               "Envía 'reiniciar' para realizar otra entrega.";
     }
 }

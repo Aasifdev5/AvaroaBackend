@@ -24,13 +24,15 @@ class DeliveryController extends Controller
     protected FileUploadService $fileUploadService;
     protected MetaWhatsAppService $metaWhatsApp;
 
-    public function __construct(
-        DriverAssignmentService $assignmentService,
-        FileUploadService $fileUploadService
-    ) {
-        $this->assignmentService = $assignmentService;
-        $this->fileUploadService = $fileUploadService;
-    }
+   public function __construct(
+    DriverAssignmentService $assignmentService,
+    FileUploadService $fileUploadService,
+    MetaWhatsAppService $metaWhatsApp
+) {
+    $this->assignmentService = $assignmentService;
+    $this->fileUploadService = $fileUploadService;
+    $this->metaWhatsApp = $metaWhatsApp;
+}
 
     /**
      * Accept a delivery request - FIRST COME FIRST SERVED
@@ -141,7 +143,7 @@ public function available(Request $request)
     ->where('status', 'pending')
     ->whereNull('responded_at')
     ->whereHas('trip', function ($q) {
-        $q->whereIn('status', ['pending', 'searching', 'quoted']);
+        $q->whereIn('status', ['pending', 'searching', 'quoted', 'no_drivers']);
     })
     ->with(['trip.customer', 'trip.vehicle'])
     ->latest()
@@ -158,7 +160,7 @@ public function available(Request $request)
             'request_id' => $request->id,
             'status' => $request->status,
 
-           'expires_at' => optional($request->created_at)->addHour()->toIso8601String(),
+          'expires_at' => $request->created_at?->addHour()->toIso8601String(),
 
             'pickup_address' => $trip->origin_address ?? $trip->origin_url,
             'pickup_lat' => (float) $trip->origin_lat,
@@ -357,7 +359,7 @@ private function estimateDuration(?float $distance): int
                     'photos' => $photoUrls,
                     'signature' => $signatureUrl,
                     'receiver_name' => $request->receiver_name,
-                    'timestamp' => $pod->timestamp->toIso8601String(),
+                    'timestamp' => $pod->timestamp?->toIso8601String(),
                 ]
             ]);
 
