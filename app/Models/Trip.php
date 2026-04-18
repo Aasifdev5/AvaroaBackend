@@ -26,31 +26,51 @@ class Trip extends Model
         'destination_lat',
         'destination_lng',
         'destination_address',
-        'type', // now, scheduled
+        'type',
         'scheduled_time',
         'price',
         'estimated_fare',
         'currency',
-        'payment_method', // cash, QR, card, etc.
+        'payment_method',
         'num_passengers',
         'trunk_required',
-        'stops', // json array
+        'stops',
         'cargo_type',
         'weight',
         'volume',
-        'photos', // json urls
+        'photos',
         'notes',
-        'status', // NEW, COLLECTING_DATA, QUOTED, CONFIRMED, DISPATCHING, ASSIGNED, PICKUP, IN_TRIP, COMPLETED, CANCELLED, FAILED
+        'status',
         'eta',
         'distance',
         'actual_time_to_pickup',
         'cancellation_reason',
         'quote_id',
         'payment_id',
-        'pod_id', // proof of delivery
+        'pod_id',
+        'accepted_at',        // ADD THIS
+        'driver_arrived_at',  // ADD THIS
+        'picked_up_at',       // ADD THIS
+        'started_at',         // ADD THIS
+        'completed_at',       // ADD THIS
+        'cancelled_at',       // ADD THIS
         'cancelled_by'
     ];
-    // Add to Trip model
+
+    // Add casts for date fields
+    protected $casts = [
+        'accepted_at' => 'datetime',
+        'driver_arrived_at' => 'datetime',
+        'picked_up_at' => 'datetime',
+        'started_at' => 'datetime',
+        'completed_at' => 'datetime',
+        'cancelled_at' => 'datetime',
+        'scheduled_time' => 'datetime',
+        'created_at' => 'datetime',
+        'updated_at' => 'datetime',
+        'deleted_at' => 'datetime',
+    ];
+
     protected $appends = ['status_color'];
 
     public function getStatusColorAttribute(): string
@@ -101,10 +121,12 @@ class Trip extends Model
     {
         return $this->belongsTo(ProofOfDelivery::class, 'pod_id');
     }
+
     public function proofOfDelivery()
     {
         return $this->belongsTo(ProofOfDelivery::class, 'pod_id');
     }
+
     public function messages()
     {
         return $this->hasMany(Message::class);
@@ -119,7 +141,6 @@ class Trip extends Model
     {
         return $this->belongsTo(ConversationSession::class, 'conversation_id');
     }
-
 
     public function statusHistories()
     {

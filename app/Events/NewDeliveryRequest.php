@@ -18,7 +18,7 @@ class NewDeliveryRequest implements ShouldBroadcastNow
     public $broadcastId;
     public $notifiedDriverIds;
 
-    public function __construct(Trip $trip, array $notifiedDriverIds, int $expiresInSeconds = 60)
+    public function __construct(Trip $trip, array $notifiedDriverIds, int $expiresInSeconds = 300)
     {
         $this->broadcastId = uniqid('job_', true);
         $this->notifiedDriverIds = $notifiedDriverIds;
@@ -81,7 +81,6 @@ class NewDeliveryRequest implements ShouldBroadcastNow
 
     public function broadcastOn(): array
     {
-        // PUBLIC CHANNEL - no authentication needed
         return [
             new Channel('delivery.requests.all'),
         ];
