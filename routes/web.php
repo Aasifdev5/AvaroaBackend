@@ -378,14 +378,14 @@ Route::group(['prefix' => 'admin', 'middleware' => ['check.session']], function 
         Route::put('/referral-settings', [ReferralSettingController::class, 'update'])
             ->name('admin.referral.settings.update');
 
-            // History Routes
-    Route::get('/login-history', [HistoryController::class, 'loginHistory'])->name('login.history');
-    Route::get('/notification-history', [HistoryController::class, 'notificationHistory'])->name('notification.history');
-    Route::get('/transaction-history', [HistoryController::class, 'transactionHistory'])->name('transaction.history');
+        // History Routes
+        Route::get('/login-history', [HistoryController::class, 'loginHistory'])->name('login.history');
+        Route::get('/notification-history', [HistoryController::class, 'notificationHistory'])->name('notification.history');
+        Route::get('/transaction-history', [HistoryController::class, 'transactionHistory'])->name('transaction.history');
 
-    // Optional: Export routes
-    Route::get('/login-history/export', [HistoryController::class, 'exportLoginHistory'])->name('login.history.export');
-    Route::get('/transaction-history/export', [HistoryController::class, 'exportTransactionHistory'])->name('transaction.history.export');
+        // Optional: Export routes
+        Route::get('/login-history/export', [HistoryController::class, 'exportLoginHistory'])->name('login.history.export');
+        Route::get('/transaction-history/export', [HistoryController::class, 'exportTransactionHistory'])->name('transaction.history.export');
         Route::get('/notification-settings', [NotificationSettingController::class, 'index'])
             ->name('admin.notification.settings');
 
@@ -712,7 +712,7 @@ Route::group(['prefix' => 'admin', 'middleware' => ['check.session']], function 
 
 
         Route::get('dashboard', [Admin::class, 'dashboard'])->name('dashboard')->middleware('AdminIsLoggedIn');
-
+        Route::get('dashboard/stats', [Admin::class, 'getRealtimeStats'])->name('dashboard.stats');
         Route::get('/edit_profile', [Admin::class, 'edit_profile'])->name('edit_profile')->middleware('AdminIsLoggedIn');
         Route::post('update_profile', [Admin::class, 'update_profile'])->name('update_profile')->middleware('AdminIsLoggedIn');
 

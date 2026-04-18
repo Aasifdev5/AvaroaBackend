@@ -10,7 +10,11 @@ use App\Mail\SendMailreset;
 use App\Models\BackgroundCertificate;
 
 use App\Models\City;
-
+use App\Models\Trip;
+use App\Models\Driver;
+use App\Models\DriverRequest;
+use App\Models\WalletTransaction;
+use App\Models\ProofOfDelivery;
 use App\Models\Country;
 use App\Models\File;
 use App\Models\Folder;
@@ -148,33 +152,170 @@ class Admin extends Controller
     public function dashboard(Request $request)
     {
         if (!Session::has('LoggedIn')) {
-            return redirect('login')->with('fail', 'Please login first.');
+            return redirect('login')->with('fail', 'Por favor inicie sesión primero.');
         }
 
         $user_session = User::find(Session::get('LoggedIn'));
 
-        // Real data (keep this one)
-        $totalUsers = User::count();
+        // Fechas para filtros
+        $today = Carbon::today();
+        $startOfWeek = Carbon::now()->startOfWeek();
+        $startOfMonth = Carbon::now()->startOfMonth();
 
-        // Mock data for the new metrics
-        $todayOrders      = 142;
-        $activeDeliveries = 38;
-        $pendingJobs      = 19;
-        $cancellations    = 7;
-        $slaPercentage    = 94;   // SLA = Service Level Agreement compliance %
+        // Métricas reales de usuarios
+        $totalUsers = User::count();
+        $totalCustomers = User::where('role', 'customer')->count();
+        $totalDrivers = User::where('role', 'driver')->count();
+        $newUsersToday = User::whereDate('created_at', $today)->count();
+
+        // Métricas de viajes
+        $todayOrders = Trip::whereDate('created_at', $today)->count();
+        $weekOrders = Trip::whereDate('created_at', '>=', $startOfWeek)->count();
+        $monthOrders = Trip::whereDate('created_at', '>=', $startOfMonth)->count();
+        $totalOrders = Trip::count();
+
+        // Estados de viajes
+        $activeDeliveries = Trip::whereIn('status', ['accepted', 'driver_arrived', 'picked_up', 'in_progress'])->count();
+        $pendingJobs = Trip::where('status', 'searching')->count();
+        $completedToday = Trip::where('status', 'completed')->whereDate('completed_at', $today)->count();
+        $cancellationsToday = Trip::where('status', 'cancelled')->whereDate('cancelled_at', $today)->count();
+        $totalCancellations = Trip::where('status', 'cancelled')->count();
+
+        // Métricas de conductores
+        $onlineDrivers = Driver::where('is_online', 1)->where('status', 'available')->count();
+        $busyDrivers = Driver::where('status', 'busy')->count();
+        $offlineDrivers = Driver::where('is_online', 0)->orWhereNull('is_online')->count();
+        $pendingApproval = Driver::where('approval_status', 'pending')->count();
+
+        // Finanzas
+        $todayRevenue = Trip::whereDate('completed_at', $today)->where('status', 'completed')->sum('price') ?? 0;
+        $weekRevenue = Trip::whereDate('completed_at', '>=', $startOfWeek)->where('status', 'completed')->sum('price') ?? 0;
+        $totalRevenue = Trip::where('status', 'completed')->sum('price') ?? 0;
+
+        // Transacciones de billetera
+        $pendingTopups = \App\Models\TopUpRequest::where('status', 'pending')->count();
+        $totalWalletBalance = \App\Models\Wallet::sum('balance') ?? 0;
+
+        // SLA y rendimiento
+        $avgDeliveryTime = Trip::where('status', 'completed')
+            ->whereNotNull('completed_at')
+            ->whereNotNull('accepted_at')
+            ->selectRaw('AVG(TIMESTAMPDIFF(MINUTE, accepted_at, completed_at)) as avg_time')
+            ->first()
+            ->avg_time ?? 0;
+
+        $onTimeDeliveries = Trip::where('status', 'completed')
+            ->whereNotNull('eta')
+            ->whereNotNull('completed_at')
+            ->whereRaw('completed_at <= DATE_ADD(accepted_at, INTERVAL eta MINUTE)')
+            ->count();
+
+        $completedCount = Trip::where('status', 'completed')->count();
+        $slaPercentage = $completedCount > 0 ? round(($onTimeDeliveries / $completedCount) * 100, 1) : 0;
+
+        // Datos para gráficos - Tendencia de 7 días
+        $ordersTrend = [];
+        $revenueTrend = [];
+        $labels = [];
+
+        for ($i = 6; $i >= 0; $i--) {
+            $date = Carbon::now()->subDays($i);
+            $labels[] = $date->format('D');
+
+            $ordersTrend[] = Trip::whereDate('created_at', $date)->count();
+            $revenueTrend[] = Trip::whereDate('completed_at', $date)
+                ->where('status', 'completed')
+                ->sum('price') ?? 0;
+        }
+
+        // Datos para gráfico de estado de entregas
+        $deliveryStatus = [
+            'active' => $activeDeliveries,
+            'completed' => Trip::where('status', 'completed')->count(),
+            'cancelled' => Trip::where('status', 'cancelled')->count(),
+            'pending' => $pendingJobs,
+            'searching' => Trip::where('status', 'searching')->count(),
+        ];
+
+        // Viajes recientes
+        $recentTrips = Trip::with(['customer', 'driver'])
+            ->orderBy('created_at', 'desc')
+            ->take(10)
+            ->get();
+
+        // Top conductores
+        $topDrivers = Driver::with('user')
+            ->whereHas('user')
+            ->withCount(['trips as completed_trips' => function($q) {
+                $q->where('status', 'completed');
+            }])
+            ->orderByDesc('completed_trips')
+            ->take(5)
+            ->get();
+
+        // Solicitudes de recarga pendientes
+        $pendingTopupRequests = \App\Models\TopUpRequest::with(['driver.user', 'wallet'])
+            ->where('status', 'pending')
+            ->orderBy('created_at', 'desc')
+            ->take(5)
+            ->get();
 
         return view('dashboards.default_dashboard', compact(
             'user_session',
             'totalUsers',
+            'totalCustomers',
+            'totalDrivers',
+            'newUsersToday',
             'todayOrders',
+            'weekOrders',
+            'monthOrders',
+            'totalOrders',
             'activeDeliveries',
             'pendingJobs',
-            'cancellations',
-            'slaPercentage'
+            'completedToday',
+            'cancellationsToday',
+            'totalCancellations',
+            'onlineDrivers',
+            'busyDrivers',
+            'offlineDrivers',
+            'pendingApproval',
+            'todayRevenue',
+            'weekRevenue',
+            'totalRevenue',
+            'pendingTopups',
+            'totalWalletBalance',
+            'avgDeliveryTime',
+            'slaPercentage',
+            'labels',
+            'ordersTrend',
+            'revenueTrend',
+            'deliveryStatus',
+            'recentTrips',
+            'topDrivers',
+            'pendingTopupRequests'
         ));
     }
 
+    public function getRealtimeStats()
+    {
+        try {
+            $today = Carbon::today();
 
+            return response()->json([
+                'success' => true,
+                'online_drivers' => Driver::where('is_online', 1)->where('status', 'available')->count(),
+                'active_deliveries' => Trip::whereIn('status', ['accepted', 'driver_arrived', 'picked_up', 'in_progress'])->count(),
+                'pending_requests' => Trip::where('status', 'searching')->count(),
+                'today_revenue' => Trip::whereDate('completed_at', $today)->where('status', 'completed')->sum('price') ?? 0,
+                'today_orders' => Trip::whereDate('created_at', $today)->count(),
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage()
+            ], 500);
+        }
+    }
 
 
 
