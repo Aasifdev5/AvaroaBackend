@@ -578,19 +578,37 @@ class DeliveryController extends Controller
         $whatsappService = app(\App\Services\MetaWhatsAppService::class);
         $language = ConversationSession::where('trip_id', $trip->id)->value('language') ?? 'es';
 
-        $whatsappService->sendAssignedNotification(
+        $driverName = $driver->user->name ?? 'Mensajero';
+        $priceFormatted = 'Bs ' . number_format($trip->price ?? 0, 2);
+
+        // courier_assigned_sp template expects exactly 2 body parameters
+        $templateSent = $whatsappService->sendTemplateMessage(
             $trip->customer->whatsapp_number,
-            'delivery',
+            'courier_assigned_sp',
             [
-                'driver_name' => $driver->user->name,
-                'vehicle_type' => $driver->vehicle_type ?? 'pickup',
-                'plate_number' => $driver->vehicle?->plate_number ?? 'N/A',
-                'origin' => $trip->origin_url,
-                'destination' => $trip->destination_url,
-                'price' => 'Bs ' . number_format($trip->price ?? 0, 2),
-            ],
-            $language
+                $driverName,
+                $priceFormatted,
+            ]
         );
+
+        if (!$templateSent) {
+            $vehicle = \App\Models\Vehicle::where('driver_id', $driver->id)->first();
+
+            $message = "✅ *Mensajero asignado*\n\n" .
+                "👤 *Nombre:* " . $driverName . "\n";
+
+            if ($vehicle) {
+                $message .= "🚗 *Vehículo:* " . ($vehicle->type ?? 'Vehículo') . "\n" .
+                           "🔢 *Placa:* " . ($vehicle->plate_number ?? 'N/A') . "\n";
+            }
+
+            $message .= "📱 *Contacto:* " . ($driver->user->whatsapp_number ?? 'N/A') . "\n" .
+                "💰 *Precio:* " . $priceFormatted . "\n\n" .
+                "¡Tu mensajero está en camino! 🚚\n\n" .
+                "Envía *ESTADO* para actualizaciones.";
+
+            $whatsappService->sendMessage($trip->customer->whatsapp_number, $message);
+        }
     }
 
     protected function notifyCustomerDelivered(Trip $trip, Driver $driver, ProofOfDelivery $pod): void

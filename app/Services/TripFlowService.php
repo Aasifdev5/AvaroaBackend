@@ -11,8 +11,7 @@ class TripFlowService
 {
     protected const AVERAGE_SPEED_KMH = 25;
     protected const FARE_PER_MINUTE = 1.20;
-    protected const MINIMUM_PRICE = 15.00;
-    protected const MINIMUM_DISTANCE_KM = 1.0;
+    protected const MINIMUM_FARE = 7.00; // Minimum fare per trip: 7 Bs
 
     public function calculateCost(Trip $trip): ?float
     {
@@ -43,27 +42,17 @@ class TripFlowService
                 throw new \Exception('Invalid distance');
             }
 
-            if ($distanceKm < self::MINIMUM_DISTANCE_KM) {
-                $distanceKm = self::MINIMUM_DISTANCE_KM;
-            }
-
             // Calculate time based on average speed
             $minutes = ($distanceKm / self::AVERAGE_SPEED_KMH) * 60;
 
-            // Minimum time charge (12.5 minutes equivalent)
-            if ($minutes < 12.5) {
-                $minutes = 12.5;
-            }
+            // Calculate fare based on time
+            $calculatedFare = round($minutes * self::FARE_PER_MINUTE, 2);
 
-            $price = round($minutes * self::FARE_PER_MINUTE, 2);
-
-            // Ensure minimum price
-            if ($price < self::MINIMUM_PRICE) {
-                $price = self::MINIMUM_PRICE;
-            }
+            // Apply minimum fare: if calculated fare is less than 7 Bs, charge 7 Bs
+            $finalFare = max($calculatedFare, self::MINIMUM_FARE);
 
             $trip->update([
-                'price' => $price,
+                'price' => $finalFare,
                 'status' => 'priced',
                 'distance' => round($distanceKm, 2),
                 'eta' => (int) ceil($minutes)
@@ -74,18 +63,20 @@ class TripFlowService
                 'distance' => $trip->distance,
                 'duration' => $minutes,
                 'per_minute_rate' => self::FARE_PER_MINUTE,
-                'total_fare' => $price,
-                'base_fare' => self::MINIMUM_PRICE,
+                'total_fare' => $finalFare,
+                'base_fare' => self::MINIMUM_FARE,
                 'calculation_method' => 'gps_coordinates',
             ]);
 
             Log::info('Price calculated', [
                 'trip_id' => $trip->id,
                 'distance' => $distanceKm,
-                'price' => $price
+                'calculated_fare' => $calculatedFare,
+                'final_fare' => $finalFare,
+                'minimum_fare_applied' => $calculatedFare < self::MINIMUM_FARE
             ]);
 
-            return $price;
+            return $finalFare;
 
         } catch (\Exception $e) {
             Log::error('Calculation failed', ['error' => $e->getMessage()]);
@@ -142,7 +133,7 @@ class TripFlowService
                     if (isset($data['rows'][0]['elements'][0]['distance']['value'])) {
                         $distance = $data['rows'][0]['elements'][0]['distance']['value'] / 1000;
                         Log::info('Google API distance', ['distance_km' => $distance]);
-                        return max($distance, self::MINIMUM_DISTANCE_KM);
+                        return $distance;
                     }
                 }
             } catch (\Exception $e) {
@@ -153,7 +144,7 @@ class TripFlowService
         // Fallback to Haversine formula with adjustment factor
         $distance = $this->calculateHaversineDistance($originCoords, $destCoords) * 1.4;
         Log::info('Haversine distance', ['distance_km' => $distance]);
-        return max($distance, self::MINIMUM_DISTANCE_KM);
+        return $distance;
     }
 
     protected function calculateHaversineDistance(string $origin, string $destination): float
