@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: localhost:3306
--- Generation Time: Apr 18, 2026 at 09:39 AM
+-- Generation Time: Apr 23, 2026 at 05:16 PM
 -- Server version: 10.11.16-MariaDB
 -- PHP Version: 8.4.19
 
@@ -614,9 +614,9 @@ CREATE TABLE `conversation_sessions` (
 INSERT INTO `conversation_sessions` (`id`, `customer_id`, `flow_type`, `language`, `state`, `missing_data`, `trip_id`, `last_message_at`, `escalated_to_human`, `created_at`, `updated_at`) VALUES
 (1, 14, 'delivery', 'es', 'SEARCHING_DRIVER', NULL, 8, NULL, 0, '2026-03-24 20:47:21', '2026-04-09 19:10:07'),
 (2, 11, NULL, 'es', 'ASK_PICKUP', NULL, NULL, NULL, 0, '2026-04-08 10:16:16', '2026-04-10 15:24:37'),
-(3, 34, 'delivery', 'es', 'SHOW_PRICE', NULL, 20, NULL, 0, '2026-04-14 20:59:20', '2026-04-15 22:19:11'),
-(4, 15, 'delivery', 'es', 'SEARCHING_DRIVER', NULL, 14, NULL, 0, '2026-04-14 21:28:53', '2026-04-15 17:25:15'),
-(5, 35, 'delivery', 'es', 'SEARCHING_DRIVER', NULL, 18, NULL, 0, '2026-04-15 17:50:26', '2026-04-15 20:49:33');
+(3, 34, NULL, 'es', 'ASK_PICKUP', NULL, NULL, NULL, 0, '2026-04-14 20:59:20', '2026-04-18 18:34:33'),
+(4, 15, NULL, 'es', 'ASK_PICKUP', NULL, NULL, NULL, 0, '2026-04-14 21:28:53', '2026-04-23 16:33:48'),
+(5, 35, 'delivery', 'es', 'DRIVER_ASSIGNED', NULL, 76, NULL, 0, '2026-04-15 17:50:26', '2026-04-23 20:16:33');
 
 -- --------------------------------------------------------
 
@@ -714,9 +714,9 @@ CREATE TABLE `drivers` (
 --
 
 INSERT INTO `drivers` (`id`, `user_id`, `is_online`, `license_number`, `profile_photo`, `status`, `approval_status`, `is_verified`, `current_lat`, `current_long`, `last_location_update`, `score`, `total_ratings`, `penalties`, `acceptance_rate`, `cooldown_end`, `online_since`, `utilization_rate`, `created_at`, `updated_at`, `vehicle_id`) VALUES
-(7, 31, 1, NULL, 'uploads/drivers/7/profile/1775550330-J3IaPEUmFK.jpg', 'available', 'pending', 1, 21.3148775, 76.2236507, '2026-04-17 16:27:13', 5.00, 0, 0, 100.00, NULL, '2026-04-15 19:21:52', 0.00, '2026-04-05 16:27:07', '2026-04-18 14:21:24', NULL),
-(8, 32, 0, NULL, NULL, 'offline', 'pending', 1, -17.8043526, -63.1567470, '2026-04-15 02:39:22', 5.00, 0, 0, 100.00, NULL, NULL, 0.00, '2026-04-13 22:55:36', '2026-04-15 02:39:27', NULL),
-(9, 33, 1, NULL, NULL, 'available', 'pending', 1, -17.8045579, -63.1568303, '2026-04-17 16:27:13', 5.00, 0, 0, 100.00, NULL, '2026-04-15 20:15:46', 0.00, '2026-04-14 19:22:38', '2026-04-17 16:27:13', NULL);
+(7, 31, 1, NULL, 'uploads/drivers/7/profile/1775550330-J3IaPEUmFK.jpg', 'available', 'pending', 1, 21.3148840, 76.2236579, '2026-04-21 19:57:51', 5.00, 0, 0, 100.00, NULL, '2026-04-21 19:51:36', 0.00, '2026-04-05 16:27:07', '2026-04-23 10:15:24', NULL),
+(8, 32, 1, NULL, NULL, 'available', 'pending', 1, -17.8041332, -63.1568699, '2026-04-21 20:40:54', 5.00, 0, 0, 100.00, NULL, '2026-04-21 20:40:55', 0.00, '2026-04-13 22:55:36', '2026-04-23 20:20:04', NULL),
+(9, 33, 1, NULL, NULL, 'busy', 'pending', 1, -17.8044620, -63.1565362, '2026-04-20 23:49:28', 5.00, 0, 0, 100.00, NULL, '2026-04-20 23:42:28', 0.00, '2026-04-14 19:22:38', '2026-04-21 18:08:10', NULL);
 
 -- --------------------------------------------------------
 
@@ -745,15 +745,18 @@ CREATE TABLE `driver_availabilities` (
 --
 
 INSERT INTO `driver_availabilities` (`id`, `driver_id`, `status`, `current_lat`, `current_lng`, `location_address`, `last_location_at`, `went_online_at`, `went_offline_at`, `total_online_hours`, `vehicle_types`, `created_at`, `updated_at`) VALUES
-(1, 7, 'online', NULL, NULL, NULL, NULL, '2026-04-06 15:54:32', '2026-04-07 12:07:24', 0, NULL, '2026-04-07 12:07:24', '2026-04-18 14:21:24'),
-(2, 7, 'online', NULL, NULL, NULL, NULL, '2026-04-07 12:36:59', '2026-04-07 12:44:46', 0, NULL, '2026-04-07 12:44:46', '2026-04-18 14:21:24'),
-(3, 7, 'online', NULL, NULL, NULL, NULL, '2026-04-07 12:44:57', '2026-04-07 13:50:47', 0, NULL, '2026-04-07 13:50:47', '2026-04-18 14:21:24'),
-(4, 7, 'online', NULL, NULL, NULL, NULL, '2026-04-08 10:42:37', '2026-04-08 11:08:55', 0, NULL, '2026-04-08 11:08:55', '2026-04-18 14:21:24'),
-(5, 7, 'online', NULL, NULL, NULL, NULL, '2026-04-08 11:09:01', '2026-04-08 11:48:31', 0, NULL, '2026-04-08 11:48:31', '2026-04-18 14:21:24'),
-(6, 7, 'online', NULL, NULL, NULL, NULL, '2026-04-10 13:32:00', '2026-04-15 09:58:29', 0, NULL, '2026-04-15 09:58:29', '2026-04-18 14:21:24'),
-(7, 7, 'online', NULL, NULL, NULL, NULL, '2026-04-15 09:59:08', '2026-04-15 09:59:37', 0, NULL, '2026-04-15 09:59:37', '2026-04-18 14:21:24'),
-(8, 7, 'online', NULL, NULL, NULL, NULL, '2026-04-15 09:59:56', '2026-04-15 11:29:19', 0, NULL, '2026-04-15 11:29:19', '2026-04-18 14:21:24'),
-(9, 9, 'online', NULL, NULL, NULL, NULL, '2026-04-14 21:14:44', '2026-04-15 20:15:42', 0, NULL, '2026-04-15 20:15:42', '2026-04-15 21:18:09');
+(1, 7, 'online', NULL, NULL, NULL, NULL, '2026-04-06 15:54:32', '2026-04-07 12:07:24', 0, NULL, '2026-04-07 12:07:24', '2026-04-23 10:15:24'),
+(2, 7, 'online', NULL, NULL, NULL, NULL, '2026-04-07 12:36:59', '2026-04-07 12:44:46', 0, NULL, '2026-04-07 12:44:46', '2026-04-23 10:15:24'),
+(3, 7, 'online', NULL, NULL, NULL, NULL, '2026-04-07 12:44:57', '2026-04-07 13:50:47', 0, NULL, '2026-04-07 13:50:47', '2026-04-23 10:15:24'),
+(4, 7, 'online', NULL, NULL, NULL, NULL, '2026-04-08 10:42:37', '2026-04-08 11:08:55', 0, NULL, '2026-04-08 11:08:55', '2026-04-23 10:15:24'),
+(5, 7, 'online', NULL, NULL, NULL, NULL, '2026-04-08 11:09:01', '2026-04-08 11:48:31', 0, NULL, '2026-04-08 11:48:31', '2026-04-23 10:15:24'),
+(6, 7, 'online', NULL, NULL, NULL, NULL, '2026-04-10 13:32:00', '2026-04-15 09:58:29', 0, NULL, '2026-04-15 09:58:29', '2026-04-23 10:15:24'),
+(7, 7, 'online', NULL, NULL, NULL, NULL, '2026-04-15 09:59:08', '2026-04-15 09:59:37', 0, NULL, '2026-04-15 09:59:37', '2026-04-23 10:15:24'),
+(8, 7, 'online', NULL, NULL, NULL, NULL, '2026-04-15 09:59:56', '2026-04-15 11:29:19', 0, NULL, '2026-04-15 11:29:19', '2026-04-23 10:15:24'),
+(9, 9, 'busy', NULL, NULL, NULL, NULL, '2026-04-14 21:14:44', '2026-04-15 20:15:42', 0, NULL, '2026-04-15 20:15:42', '2026-04-21 18:08:10'),
+(10, 9, 'busy', NULL, NULL, NULL, NULL, '2026-04-15 20:15:46', '2026-04-20 23:42:21', 0, NULL, '2026-04-20 23:42:21', '2026-04-21 18:08:10'),
+(11, 8, 'online', NULL, NULL, NULL, NULL, '2026-04-21 18:49:08', '2026-04-21 19:59:37', 0, NULL, '2026-04-21 19:59:37', '2026-04-23 20:20:04'),
+(12, 8, 'online', NULL, NULL, NULL, NULL, '2026-04-21 19:59:43', '2026-04-21 20:40:09', 0, NULL, '2026-04-21 20:40:09', '2026-04-23 20:20:04');
 
 -- --------------------------------------------------------
 
@@ -827,8 +830,8 @@ INSERT INTO `driver_requests` (`id`, `trip_id`, `driver_id`, `status`, `sent_at`
 (12, 12, 8, 'accepted', '2026-04-14 23:12:30', '2026-04-15 19:55:00', NULL, '2026-04-14 23:12:30', '2026-04-15 19:55:00'),
 (13, 12, 9, 'rejected', '2026-04-14 23:12:31', '2026-04-15 19:51:35', NULL, '2026-04-14 23:12:31', '2026-04-15 19:51:35'),
 (14, 13, 8, 'rejected', '2026-04-15 02:38:50', NULL, NULL, '2026-04-15 02:38:50', '2026-04-15 17:40:52'),
-(15, 13, 9, 'pending', '2026-04-15 02:38:51', NULL, NULL, '2026-04-15 02:38:51', '2026-04-15 02:38:51'),
-(16, 14, 9, 'pending', '2026-04-15 17:25:15', NULL, NULL, '2026-04-15 17:25:15', '2026-04-15 14:07:55'),
+(15, 13, 9, 'rejected', '2026-04-15 02:38:51', '2026-04-20 23:46:07', NULL, '2026-04-15 02:38:51', '2026-04-20 23:46:07'),
+(16, 14, 9, 'rejected', '2026-04-15 17:25:15', '2026-04-20 23:46:16', NULL, '2026-04-15 17:25:15', '2026-04-20 23:46:16'),
 (17, 15, 9, 'accepted', '2026-04-15 17:53:10', '2026-04-15 21:17:28', NULL, '2026-04-15 17:53:10', '2026-04-15 21:17:28'),
 (18, 16, 9, 'accepted', '2026-04-15 18:07:05', '2026-04-15 20:24:51', NULL, '2026-04-15 18:07:05', '2026-04-15 20:24:51'),
 (19, 17, 7, 'rejected', '2026-04-15 20:18:37', NULL, NULL, '2026-04-15 20:18:37', '2026-04-15 20:30:28'),
@@ -842,29 +845,29 @@ INSERT INTO `driver_requests` (`id`, `trip_id`, `driver_id`, `status`, `sent_at`
 (27, 21, 7, 'accepted', '2026-04-17 16:27:25', '2026-04-18 13:56:17', NULL, '2026-04-17 16:27:25', '2026-04-18 13:56:17'),
 (28, 21, 9, 'rejected', '2026-04-17 16:27:25', NULL, NULL, '2026-04-17 16:27:25', '2026-04-18 13:56:17'),
 (29, 22, 7, 'pending', '2026-04-17 16:35:46', NULL, NULL, '2026-04-17 16:35:46', '2026-04-17 16:35:46'),
-(30, 22, 9, 'pending', '2026-04-17 16:35:46', NULL, NULL, '2026-04-17 16:35:46', '2026-04-17 16:35:46'),
+(30, 22, 9, 'rejected', '2026-04-17 16:35:46', '2026-04-20 23:46:03', NULL, '2026-04-17 16:35:46', '2026-04-20 23:46:03'),
 (31, 23, 7, 'pending', '2026-04-17 16:36:30', NULL, NULL, '2026-04-17 16:36:30', '2026-04-17 16:36:30'),
-(32, 23, 9, 'pending', '2026-04-17 16:36:30', NULL, NULL, '2026-04-17 16:36:30', '2026-04-17 16:36:30'),
+(32, 23, 9, 'rejected', '2026-04-17 16:36:30', '2026-04-20 23:46:19', NULL, '2026-04-17 16:36:30', '2026-04-20 23:46:19'),
 (33, 24, 7, 'pending', '2026-04-17 16:39:31', NULL, NULL, '2026-04-17 16:39:31', '2026-04-17 16:39:31'),
-(34, 24, 9, 'pending', '2026-04-17 16:39:31', NULL, NULL, '2026-04-17 16:39:31', '2026-04-17 16:39:31'),
+(34, 24, 9, 'rejected', '2026-04-17 16:39:31', '2026-04-20 23:46:01', NULL, '2026-04-17 16:39:31', '2026-04-20 23:46:01'),
 (35, 25, 7, 'rejected', '2026-04-17 16:54:35', '2026-04-18 13:55:34', NULL, '2026-04-17 16:54:35', '2026-04-18 13:55:34'),
-(36, 25, 9, 'pending', '2026-04-17 16:54:35', NULL, NULL, '2026-04-17 16:54:35', '2026-04-17 16:54:35'),
+(36, 25, 9, 'rejected', '2026-04-17 16:54:35', '2026-04-20 23:45:59', NULL, '2026-04-17 16:54:35', '2026-04-20 23:45:59'),
 (37, 26, 7, 'accepted', '2026-04-17 16:54:59', '2026-04-17 16:58:56', NULL, '2026-04-17 16:54:59', '2026-04-17 16:58:56'),
 (38, 26, 9, 'rejected', '2026-04-17 16:54:59', NULL, NULL, '2026-04-17 16:54:59', '2026-04-17 16:58:56'),
 (39, 27, 7, 'accepted', '2026-04-17 17:05:40', '2026-04-18 11:55:04', NULL, '2026-04-17 17:05:40', '2026-04-18 11:55:04'),
 (40, 27, 9, 'rejected', '2026-04-17 17:05:40', NULL, NULL, '2026-04-17 17:05:40', '2026-04-18 11:55:04'),
 (41, 28, 7, 'rejected', '2026-04-17 17:24:59', '2026-04-18 11:54:49', NULL, '2026-04-17 17:24:59', '2026-04-18 11:54:49'),
-(42, 28, 9, 'pending', '2026-04-17 17:24:59', NULL, NULL, '2026-04-17 17:24:59', '2026-04-17 17:24:59'),
+(42, 28, 9, 'rejected', '2026-04-17 17:24:59', '2026-04-20 23:45:58', NULL, '2026-04-17 17:24:59', '2026-04-20 23:45:58'),
 (43, 29, 7, 'rejected', '2026-04-17 17:38:23', '2026-04-18 11:54:47', NULL, '2026-04-17 17:38:23', '2026-04-18 11:54:47'),
-(44, 29, 9, 'pending', '2026-04-17 17:38:23', NULL, NULL, '2026-04-17 17:38:23', '2026-04-17 17:38:23'),
+(44, 29, 9, 'rejected', '2026-04-17 17:38:23', '2026-04-20 23:45:57', NULL, '2026-04-17 17:38:23', '2026-04-20 23:45:57'),
 (45, 30, 7, 'rejected', '2026-04-17 19:02:26', '2026-04-18 11:54:44', NULL, '2026-04-17 19:02:26', '2026-04-18 11:54:44'),
-(46, 30, 9, 'pending', '2026-04-17 19:02:26', NULL, NULL, '2026-04-17 19:02:26', '2026-04-17 19:02:26'),
+(46, 30, 9, 'rejected', '2026-04-17 19:02:26', '2026-04-20 23:45:56', NULL, '2026-04-17 19:02:26', '2026-04-20 23:45:56'),
 (47, 31, 7, 'rejected', '2026-04-17 19:03:28', '2026-04-18 11:54:41', NULL, '2026-04-17 19:03:28', '2026-04-18 11:54:41'),
-(48, 31, 9, 'pending', '2026-04-17 19:03:28', NULL, NULL, '2026-04-17 19:03:28', '2026-04-17 19:03:28'),
+(48, 31, 9, 'rejected', '2026-04-17 19:03:28', '2026-04-20 23:45:55', NULL, '2026-04-17 19:03:28', '2026-04-20 23:45:55'),
 (49, 32, 7, 'rejected', '2026-04-17 19:04:16', '2026-04-18 11:54:36', NULL, '2026-04-17 19:04:16', '2026-04-18 11:54:36'),
-(50, 32, 9, 'pending', '2026-04-17 19:04:16', NULL, NULL, '2026-04-17 19:04:16', '2026-04-17 19:04:16'),
+(50, 32, 9, 'rejected', '2026-04-17 19:04:16', '2026-04-20 23:45:53', NULL, '2026-04-17 19:04:16', '2026-04-20 23:45:53'),
 (51, 33, 7, 'rejected', '2026-04-17 19:05:13', '2026-04-18 11:54:20', NULL, '2026-04-17 19:05:13', '2026-04-18 11:54:20'),
-(52, 33, 9, 'pending', '2026-04-17 19:05:13', NULL, NULL, '2026-04-17 19:05:13', '2026-04-17 19:05:13'),
+(52, 33, 9, 'rejected', '2026-04-17 19:05:13', '2026-04-20 23:45:52', NULL, '2026-04-17 19:05:13', '2026-04-20 23:45:52'),
 (53, 34, 7, 'accepted', '2026-04-18 11:22:00', '2026-04-18 11:41:41', NULL, '2026-04-18 11:22:00', '2026-04-18 11:41:41'),
 (54, 34, 9, 'rejected', '2026-04-18 11:22:00', NULL, NULL, '2026-04-18 11:22:00', '2026-04-18 11:41:41'),
 (55, 35, 7, 'accepted', '2026-04-18 11:58:26', '2026-04-18 13:25:46', NULL, '2026-04-18 11:58:26', '2026-04-18 13:25:46'),
@@ -884,9 +887,51 @@ INSERT INTO `driver_requests` (`id`, `trip_id`, `driver_id`, `status`, `sent_at`
 (69, 42, 7, 'accepted', '2026-04-18 14:20:51', '2026-04-18 14:21:12', NULL, '2026-04-18 14:20:51', '2026-04-18 14:21:12'),
 (70, 42, 9, 'rejected', '2026-04-18 14:20:51', NULL, NULL, '2026-04-18 14:20:51', '2026-04-18 14:21:12'),
 (71, 43, 7, 'pending', '2026-04-18 14:58:37', NULL, NULL, '2026-04-18 14:58:37', '2026-04-18 14:58:37'),
-(72, 43, 9, 'pending', '2026-04-18 14:58:37', NULL, NULL, '2026-04-18 14:58:37', '2026-04-18 14:58:37'),
+(72, 43, 9, 'rejected', '2026-04-18 14:58:37', '2026-04-20 23:45:50', NULL, '2026-04-18 14:58:37', '2026-04-20 23:45:50'),
 (73, 44, 7, 'pending', '2026-04-18 15:06:29', NULL, NULL, '2026-04-18 15:06:29', '2026-04-18 15:06:29'),
-(74, 44, 9, 'pending', '2026-04-18 15:06:29', NULL, NULL, '2026-04-18 15:06:29', '2026-04-18 15:06:29');
+(74, 44, 9, 'rejected', '2026-04-18 15:06:29', '2026-04-20 23:45:49', NULL, '2026-04-18 15:06:29', '2026-04-20 23:45:49'),
+(75, 20, 7, 'pending', '2026-04-18 18:34:17', NULL, NULL, '2026-04-18 18:34:17', '2026-04-18 18:34:17'),
+(76, 20, 9, 'pending', '2026-04-18 18:34:18', NULL, NULL, '2026-04-18 18:34:18', '2026-04-18 18:34:18'),
+(77, 45, 7, 'pending', '2026-04-19 09:05:46', NULL, NULL, '2026-04-19 09:05:46', '2026-04-19 09:05:46'),
+(78, 45, 9, 'rejected', '2026-04-19 09:05:46', '2026-04-20 23:45:45', NULL, '2026-04-19 09:05:46', '2026-04-20 23:45:45'),
+(79, 46, 7, 'pending', '2026-04-19 10:09:13', NULL, NULL, '2026-04-19 10:09:13', '2026-04-19 10:09:13'),
+(80, 46, 9, 'rejected', '2026-04-19 10:09:13', '2026-04-20 23:45:44', NULL, '2026-04-19 10:09:13', '2026-04-20 23:45:44'),
+(81, 47, 7, 'pending', '2026-04-19 10:09:32', NULL, NULL, '2026-04-19 10:09:32', '2026-04-19 10:09:32'),
+(82, 47, 9, 'rejected', '2026-04-19 10:09:32', '2026-04-20 23:45:43', NULL, '2026-04-19 10:09:32', '2026-04-20 23:45:43'),
+(83, 48, 7, 'pending', '2026-04-19 10:10:02', NULL, NULL, '2026-04-19 10:10:02', '2026-04-19 10:10:02'),
+(84, 48, 9, 'rejected', '2026-04-19 10:10:02', '2026-04-20 23:45:42', NULL, '2026-04-19 10:10:02', '2026-04-20 23:45:42'),
+(85, 49, 7, 'pending', '2026-04-19 10:41:10', NULL, NULL, '2026-04-19 10:41:10', '2026-04-19 10:41:10'),
+(86, 49, 9, 'rejected', '2026-04-19 10:41:10', '2026-04-20 23:45:41', NULL, '2026-04-19 10:41:10', '2026-04-20 23:45:41'),
+(87, 50, 7, 'pending', '2026-04-19 10:41:37', NULL, NULL, '2026-04-19 10:41:37', '2026-04-19 10:41:37'),
+(88, 50, 9, 'rejected', '2026-04-19 10:41:37', '2026-04-20 23:45:41', NULL, '2026-04-19 10:41:37', '2026-04-20 23:45:41'),
+(89, 51, 7, 'pending', '2026-04-19 10:41:54', NULL, NULL, '2026-04-19 10:41:54', '2026-04-19 10:41:54'),
+(90, 51, 9, 'rejected', '2026-04-19 10:41:54', '2026-04-20 23:45:40', NULL, '2026-04-19 10:41:54', '2026-04-20 23:45:40'),
+(91, 52, 7, 'accepted', '2026-04-19 10:43:49', '2026-04-23 10:02:40', NULL, '2026-04-19 10:43:49', '2026-04-23 10:02:40'),
+(92, 52, 9, 'rejected', '2026-04-19 10:43:49', '2026-04-20 23:45:39', NULL, '2026-04-19 10:43:49', '2026-04-20 23:45:39'),
+(93, 53, 7, 'accepted', '2026-04-19 11:44:27', '2026-04-22 10:02:12', NULL, '2026-04-19 11:44:27', '2026-04-22 10:02:12'),
+(94, 53, 9, 'rejected', '2026-04-19 11:44:27', '2026-04-20 23:45:36', NULL, '2026-04-19 11:44:27', '2026-04-20 23:45:36'),
+(95, 54, 7, 'accepted', '2026-04-19 12:11:33', '2026-04-21 19:44:41', NULL, '2026-04-19 12:11:33', '2026-04-21 19:44:41'),
+(96, 54, 9, 'rejected', '2026-04-19 12:11:33', '2026-04-20 23:45:33', NULL, '2026-04-19 12:11:33', '2026-04-20 23:45:33'),
+(97, 55, 7, 'accepted', '2026-04-19 12:12:28', '2026-04-19 13:28:02', NULL, '2026-04-19 12:12:28', '2026-04-19 13:28:02'),
+(98, 55, 9, 'rejected', '2026-04-19 12:12:28', NULL, NULL, '2026-04-19 12:12:28', '2026-04-19 13:28:02'),
+(99, 56, 9, 'rejected', '2026-04-20 23:44:43', '2026-04-20 23:45:28', NULL, '2026-04-20 23:44:43', '2026-04-20 23:45:28'),
+(100, 57, 9, 'pending', '2026-04-20 23:48:56', NULL, NULL, '2026-04-20 23:48:56', '2026-04-20 23:48:56'),
+(101, 58, 9, 'rejected', '2026-04-21 18:04:50', '2026-04-21 18:08:06', NULL, '2026-04-21 18:04:50', '2026-04-21 18:08:06'),
+(102, 59, 9, 'accepted', '2026-04-21 18:06:56', '2026-04-21 18:08:10', NULL, '2026-04-21 18:06:56', '2026-04-21 18:08:10'),
+(103, 63, 7, 'pending', '2026-04-21 19:02:13', NULL, NULL, '2026-04-21 19:02:13', '2026-04-21 19:02:22'),
+(104, 64, 7, 'expired', '2026-04-21 20:00:18', '2026-04-21 20:05:18', NULL, '2026-04-21 20:00:18', '2026-04-21 20:05:18'),
+(105, 65, 7, 'rejected', '2026-04-21 20:30:33', NULL, NULL, '2026-04-21 20:30:33', '2026-04-21 20:30:39'),
+(106, 67, 7, 'pending', '2026-04-21 20:39:13', NULL, NULL, '2026-04-21 20:39:13', '2026-04-21 20:39:13'),
+(107, 68, 7, 'rejected', '2026-04-21 20:43:18', NULL, NULL, '2026-04-21 20:43:18', '2026-04-21 20:43:31'),
+(108, 69, 7, 'accepted', '2026-04-23 10:14:10', '2026-04-23 10:14:27', NULL, '2026-04-23 10:14:10', '2026-04-23 10:14:27'),
+(109, 69, 9, 'rejected', '2026-04-23 10:14:10', NULL, NULL, '2026-04-23 10:14:10', '2026-04-23 10:14:27'),
+(110, 70, 7, 'pending', '2026-04-23 19:48:59', NULL, NULL, '2026-04-23 19:48:59', '2026-04-23 19:48:59'),
+(111, 71, 7, 'pending', '2026-04-23 19:51:31', NULL, NULL, '2026-04-23 19:51:31', '2026-04-23 19:51:31'),
+(112, 72, 7, 'pending', '2026-04-23 19:55:34', NULL, NULL, '2026-04-23 19:55:34', '2026-04-23 19:55:34'),
+(113, 73, 7, 'pending', '2026-04-23 19:57:39', NULL, NULL, '2026-04-23 19:57:39', '2026-04-23 19:57:39'),
+(114, 74, 7, 'rejected', '2026-04-23 19:59:50', NULL, NULL, '2026-04-23 19:59:50', '2026-04-23 20:02:56'),
+(115, 75, 7, 'pending', '2026-04-23 20:13:51', NULL, NULL, '2026-04-23 20:13:51', '2026-04-23 20:13:51'),
+(116, 76, 7, 'rejected', '2026-04-23 20:16:20', NULL, NULL, '2026-04-23 20:16:20', '2026-04-23 20:16:33');
 
 -- --------------------------------------------------------
 
@@ -926,6 +971,22 @@ INSERT INTO `faq_questions` (`id`, `question`, `answer`, `created_at`, `updated_
 (1, 'which I enjoy with my whole heart am alone feel?', 'Ranquil existence, that I neglect my talents. I should be incapable of drawing a single stroke at the present moment; and yet I feel that was a  greater artist than now. When, while the lovely valley with vapour around me, and the meridian.', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
 (2, 'which I enjoy with my whole heart am alone feel?', 'Ranquil existence, that I neglect my talents. I should be incapable of drawing a single stroke at the present moment; and yet I feel that was a  greater artist than now. When, while the lovely valley with vapour around me, and the meridian.', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
 (3, 'which I enjoy with my whole heart am alone feel?', 'Ranquil existence, that I neglect my talents. I should be incapable of drawing a single stroke at the present moment; and yet I feel that was a  greater artist than now. When, while the lovely valley with vapour around me, and the meridian.', '2022-12-04 17:05:33', '2022-12-04 17:05:33');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `jobs`
+--
+
+CREATE TABLE `jobs` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `queue` varchar(255) NOT NULL,
+  `payload` longtext NOT NULL,
+  `attempts` tinyint(3) UNSIGNED NOT NULL,
+  `reserved_at` int(10) UNSIGNED DEFAULT NULL,
+  `available_at` int(10) UNSIGNED NOT NULL,
+  `created_at` int(10) UNSIGNED NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
 
 -- --------------------------------------------------------
 
@@ -1785,7 +1846,251 @@ INSERT INTO `messages` (`id`, `conversation_id`, `trip_id`, `sender_type`, `send
 (1149, 3, 20, 'customer', 34, 'No sé cómo enviar una ubicación real diferente a mi ubicación actual', 'text', 'sent', NULL, '2026-04-15 22:18:46', '2026-04-15 22:18:46'),
 (1150, 3, 20, 'system', 0, '❌ *Destino no válido*\n\n\"No sé cómo enviar una ubicación real diferente a mi ubicación actual\" no es una ubicación GPS real.\n\nPor favor envía la ubicación de destino usando WhatsApp:\n\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación* 📍\n3. Selecciona el punto en el mapa\n\nEl cálculo solo funciona con coordenadas GPS reales.', 'text', 'sent', NULL, '2026-04-15 22:18:46', '2026-04-15 22:18:46'),
 (1151, 3, 20, 'customer', 34, '#ATTACHMENT:location#0000, Santa Cruz de la Sierra, Bolivia#-17.781383734074#-63.156975544989', 'text', 'sent', NULL, '2026-04-15 22:19:11', '2026-04-15 22:19:11'),
-(1152, 3, 20, 'system', 0, '💰 *Paso 3 de 3:* Confirmar envío\n\n📍 Distancia: 1.3 km\n💵 Costo del servicio: *Bs 15.00*\n\n¿Deseas confirmar el envío?\n\nResponde *SÍ* para buscar un mensajero\nResponde *NO* para cancelar', 'text', 'sent', NULL, '2026-04-15 22:19:11', '2026-04-15 22:19:11');
+(1152, 3, 20, 'system', 0, '💰 *Paso 3 de 3:* Confirmar envío\n\n📍 Distancia: 1.3 km\n💵 Costo del servicio: *Bs 15.00*\n\n¿Deseas confirmar el envío?\n\nResponde *SÍ* para buscar un mensajero\nResponde *NO* para cancelar', 'text', 'sent', NULL, '2026-04-15 22:19:11', '2026-04-15 22:19:11'),
+(1153, 3, 20, 'customer', 34, 'Si', 'text', 'sent', NULL, '2026-04-18 18:33:56', '2026-04-18 18:33:56'),
+(1154, 3, 20, 'system', 0, '📝 *Instrucciones opcionales*\n\n¿Deseas agregar alguna instrucción para el mensajero?\n\nEjemplos:\n• Llamar antes de llegar\n• Pedir factura\n• Entregar a recepción\n\nEscribe las instrucciones o responde *NO* para continuar sin instrucciones.', 'text', 'sent', NULL, '2026-04-18 18:34:07', '2026-04-18 18:34:07'),
+(1155, 3, 20, 'customer', 34, 'Quiero cancelar', 'text', 'sent', NULL, '2026-04-18 18:34:11', '2026-04-18 18:34:11'),
+(1156, 3, 20, 'customer', 34, 'Quiero cancelar', 'text', 'sent', NULL, '2026-04-18 18:34:22', '2026-04-18 18:34:22'),
+(1157, 3, 20, 'system', 0, '⏳ *Búsqueda en progreso...*\n\nTodavía estamos buscando un mensajero para tu envío.\n\nPor favor ten paciencia o escribe *CANCELAR* para detener la búsqueda.', 'text', 'sent', NULL, '2026-04-18 18:34:22', '2026-04-18 18:34:22'),
+(1158, 3, 20, 'customer', 34, 'Quiero cancelar', 'text', 'sent', NULL, '2026-04-18 18:34:23', '2026-04-18 18:34:23'),
+(1159, 3, 20, 'system', 0, '⏳ *Búsqueda en progreso...*\n\nTodavía estamos buscando un mensajero para tu envío.\n\nPor favor ten paciencia o escribe *CANCELAR* para detener la búsqueda.', 'text', 'sent', NULL, '2026-04-18 18:34:23', '2026-04-18 18:34:23'),
+(1160, 3, NULL, 'system', 0, '¡Hola! Bienvenido a Delivery Avaroa 🚚\n\nTe ayudaré a coordinar tu envío.\n\n📍 *Paso 1 de 3:* Ubicación de recogida\n\nPor favor envía la ubicación de recogida usando WhatsApp:\n\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación*\n3. Envía la ubicación en el mapa\n\n⚠️ *Importante:* Debe ser una ubicación GPS real, no texto.', 'text', 'sent', NULL, '2026-04-18 18:34:33', '2026-04-18 18:34:33'),
+(1161, 5, NULL, 'system', 0, '¡Hola! Bienvenido a Delivery Avaroa 🚚\n\nTe ayudaré a coordinar tu envío.\n\n📍 *Paso 1 de 3:* Ubicación de recogida\n\nPor favor envía la ubicación de recogida usando WhatsApp:\n\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación*\n3. Envía la ubicación en el mapa\n\n⚠️ *Importante:* Debe ser una ubicación GPS real, no texto.', 'text', 'sent', NULL, '2026-04-20 23:42:54', '2026-04-20 23:42:54'),
+(1162, 5, NULL, 'customer', 35, 'Hola', 'text', 'sent', NULL, '2026-04-20 23:42:56', '2026-04-20 23:42:56'),
+(1163, 5, NULL, 'system', 0, '❌ *Ubicación no válida*\n\nNo puedo usar \"Hola\" porque no es una ubicación GPS real.\n\nPor favor envía la ubicación usando WhatsApp:\n\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación* 📍\n3. Selecciona el punto en el mapa\n\nNo escribas nombres de lugares, debe ser una ubicación GPS.', 'text', 'sent', NULL, '2026-04-20 23:42:56', '2026-04-20 23:42:56'),
+(1164, 5, NULL, 'system', 0, '¡Hola! Bienvenido a Delivery Avaroa 🚚\n\nTe ayudaré a coordinar tu envío.\n\n📍 *Paso 1 de 3:* Ubicación de recogida\n\nPor favor envía la ubicación de recogida usando WhatsApp:\n\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación*\n3. Envía la ubicación en el mapa\n\n⚠️ *Importante:* Debe ser una ubicación GPS real, no texto.', 'text', 'sent', NULL, '2026-04-20 23:43:19', '2026-04-20 23:43:19'),
+(1165, 5, NULL, 'customer', 35, 'Hola', 'text', 'sent', NULL, '2026-04-20 23:43:20', '2026-04-20 23:43:20'),
+(1166, 5, NULL, 'system', 0, '❌ *Ubicación no válida*\n\nNo puedo usar \"Hola\" porque no es una ubicación GPS real.\n\nPor favor envía la ubicación usando WhatsApp:\n\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación* 📍\n3. Selecciona el punto en el mapa\n\nNo escribas nombres de lugares, debe ser una ubicación GPS.', 'text', 'sent', NULL, '2026-04-20 23:43:20', '2026-04-20 23:43:20'),
+(1167, 5, NULL, 'customer', 35, '#ATTACHMENT:location#Lorgio San Vaca 3175, Santa Cruz de la Sierra, Bolivia#-17.793284056222#-63.154462650418', 'text', 'sent', NULL, '2026-04-20 23:43:47', '2026-04-20 23:43:47'),
+(1168, 5, 56, 'system', 0, '✅ *Recogida registrada*\n\n📍 Coordenadas guardadas correctamente.\n\n📦 *Paso 2 de 3:* Ubicación de destino\n\nAhora envía la ubicación de *DESTINO* usando el mismo método:\n\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación* 📍\n3. Envía la ubicación de entrega', 'text', 'sent', NULL, '2026-04-20 23:43:47', '2026-04-20 23:43:47'),
+(1169, 5, 56, 'customer', 35, '#ATTACHMENT:location#591-73114431, Santa Cruz de la Sierra, Bolivia#-17.797157651321#-63.154574632645', 'text', 'sent', NULL, '2026-04-20 23:44:14', '2026-04-20 23:44:14'),
+(1170, 5, 56, 'system', 0, '💰 *Paso 3 de 3:* Confirmar envío\n\n📍 Distancia: 1.0 km\n💵 Costo del servicio: *Bs 15.00*\n\n¿Deseas confirmar el envío?\n\nResponde *SÍ* para buscar un mensajero\nResponde *NO* para cancelar', 'text', 'sent', NULL, '2026-04-20 23:44:14', '2026-04-20 23:44:14'),
+(1171, 5, 56, 'customer', 35, 'Si', 'text', 'sent', NULL, '2026-04-20 23:44:32', '2026-04-20 23:44:32'),
+(1172, 5, 56, 'system', 0, '📝 *Instrucciones opcionales*\n\n¿Deseas agregar alguna instrucción para el mensajero?\n\nEjemplos:\n• Llamar antes de llegar\n• Pedir factura\n• Entregar a recepción\n\nEscribe las instrucciones o responde *NO* para continuar sin instrucciones.', 'text', 'sent', NULL, '2026-04-20 23:44:32', '2026-04-20 23:44:32'),
+(1173, 5, 56, 'customer', 35, 'No', 'text', 'sent', NULL, '2026-04-20 23:44:43', '2026-04-20 23:44:43'),
+(1174, 5, 56, 'customer', 35, 'No', 'text', 'sent', NULL, '2026-04-20 23:44:44', '2026-04-20 23:44:44'),
+(1175, 5, 56, 'system', 0, '⏳ *Búsqueda en progreso...*\n\nTodavía estamos buscando un mensajero para tu envío.\n\nPor favor ten paciencia o escribe *CANCELAR* para detener la búsqueda.', 'text', 'sent', NULL, '2026-04-20 23:44:44', '2026-04-20 23:44:44'),
+(1176, 5, NULL, 'system', 0, '¡Hola! Bienvenido a Delivery Avaroa 🚚\n\nTe ayudaré a coordinar tu envío.\n\n📍 *Paso 1 de 3:* Ubicación de recogida\n\nPor favor envía la ubicación de recogida usando WhatsApp:\n\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación*\n3. Envía la ubicación en el mapa\n\n⚠️ *Importante:* Debe ser una ubicación GPS real, no texto.', 'text', 'sent', NULL, '2026-04-20 23:46:27', '2026-04-20 23:46:27'),
+(1177, 5, NULL, 'system', 0, '¡Hola! Bienvenido a Delivery Avaroa 🚚\n\nTe ayudaré a coordinar tu envío.\n\n📍 *Paso 1 de 3:* Ubicación de recogida\n\nPor favor envía la ubicación de recogida usando WhatsApp:\n\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación*\n3. Envía la ubicación en el mapa\n\n⚠️ *Importante:* Debe ser una ubicación GPS real, no texto.', 'text', 'sent', NULL, '2026-04-20 23:46:43', '2026-04-20 23:46:43'),
+(1178, 5, NULL, 'customer', 35, 'Hola', 'text', 'sent', NULL, '2026-04-20 23:46:44', '2026-04-20 23:46:44'),
+(1179, 5, NULL, 'system', 0, '❌ *Ubicación no válida*\n\nNo puedo usar \"Hola\" porque no es una ubicación GPS real.\n\nPor favor envía la ubicación usando WhatsApp:\n\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación* 📍\n3. Selecciona el punto en el mapa\n\nNo escribas nombres de lugares, debe ser una ubicación GPS.', 'text', 'sent', NULL, '2026-04-20 23:46:44', '2026-04-20 23:46:44'),
+(1180, 5, NULL, 'customer', 35, '#ATTACHMENT:location#Padre José Ramón Hurtado 3165-3025, Santa Cruz de la Sierra, Bolivia#-17.7967835118#-63.156120590866', 'text', 'sent', NULL, '2026-04-20 23:47:18', '2026-04-20 23:47:18'),
+(1181, 5, 57, 'system', 0, '✅ *Recogida registrada*\n\n📍 Coordenadas guardadas correctamente.\n\n📦 *Paso 2 de 3:* Ubicación de destino\n\nAhora envía la ubicación de *DESTINO* usando el mismo método:\n\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación* 📍\n3. Envía la ubicación de entrega', 'text', 'sent', NULL, '2026-04-20 23:47:18', '2026-04-20 23:47:18'),
+(1182, 5, 57, 'customer', 35, '#ATTACHMENT:location#6R2V+H26, Capitán Luis de Fuentes, Santa Cruz de la Sierra, Bolivia#-17.79865292465#-63.157456666231', 'text', 'sent', NULL, '2026-04-20 23:48:13', '2026-04-20 23:48:13'),
+(1183, 5, 57, 'system', 0, '💰 *Paso 3 de 3:* Confirmar envío\n\n📍 Distancia: 1.0 km\n💵 Costo del servicio: *Bs 15.00*\n\n¿Deseas confirmar el envío?\n\nResponde *SÍ* para buscar un mensajero\nResponde *NO* para cancelar', 'text', 'sent', NULL, '2026-04-20 23:48:13', '2026-04-20 23:48:13'),
+(1184, 5, 57, 'customer', 35, 'Si', 'text', 'sent', NULL, '2026-04-20 23:48:32', '2026-04-20 23:48:32'),
+(1185, 5, 57, 'system', 0, '📝 *Instrucciones opcionales*\n\n¿Deseas agregar alguna instrucción para el mensajero?\n\nEjemplos:\n• Llamar antes de llegar\n• Pedir factura\n• Entregar a recepción\n\nEscribe las instrucciones o responde *NO* para continuar sin instrucciones.', 'text', 'sent', NULL, '2026-04-20 23:48:32', '2026-04-20 23:48:32'),
+(1186, 5, 57, 'customer', 35, 'No', 'text', 'sent', NULL, '2026-04-20 23:48:56', '2026-04-20 23:48:56'),
+(1187, 5, 57, 'customer', 35, 'No', 'text', 'sent', NULL, '2026-04-20 23:48:58', '2026-04-20 23:48:58'),
+(1188, 5, 57, 'system', 0, '⏳ *Búsqueda en progreso...*\n\nTodavía estamos buscando un mensajero para tu envío.\n\nPor favor ten paciencia o escribe *CANCELAR* para detener la búsqueda.', 'text', 'sent', NULL, '2026-04-20 23:48:58', '2026-04-20 23:48:58'),
+(1189, 5, NULL, 'system', 0, '¡Hola! Bienvenido a Delivery Avaroa 🚚\n\nTe ayudaré a coordinar tu envío.\n\n📍 *Paso 1 de 3:* Ubicación de recogida\n\nPor favor envía la ubicación de recogida usando WhatsApp:\n\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación*\n3. Envía la ubicación en el mapa\n\n⚠️ *Importante:* Debe ser una ubicación GPS real, no texto.', 'text', 'sent', NULL, '2026-04-20 23:49:59', '2026-04-20 23:49:59'),
+(1190, 5, NULL, 'system', 0, '¡Hola! Bienvenido a Delivery Avaroa 🚚\n\nTe ayudaré a coordinar tu envío.\n\n📍 *Paso 1 de 3:* Ubicación de recogida\n\nPor favor envía la ubicación de recogida usando WhatsApp:\n\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación*\n3. Envía la ubicación en el mapa\n\n⚠️ *Importante:* Debe ser una ubicación GPS real, no texto.', 'text', 'sent', NULL, '2026-04-21 17:36:22', '2026-04-21 17:36:22'),
+(1191, 5, NULL, 'customer', 35, 'Hola que necesito para pedir servicio', 'text', 'sent', NULL, '2026-04-21 17:36:23', '2026-04-21 17:36:23'),
+(1192, 5, NULL, 'system', 0, '❌ *Ubicación no válida*\n\nNo puedo usar \"Hola que necesito para pedir servicio\" porque no es una ubicación GPS real.\n\nPor favor envía la ubicación usando WhatsApp:\n\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación* 📍\n3. Selecciona el punto en el mapa\n\nNo escribas nombres de lugares, debe ser una ubicación GPS.', 'text', 'sent', NULL, '2026-04-21 17:36:23', '2026-04-21 17:36:23'),
+(1193, 5, NULL, 'customer', 35, '#ATTACHMENT:location#Av. 3 Pasos Al Frente 3075, Santa Cruz de la Sierra, Bolivia#-17.796233154969#-63.156061917543', 'text', 'sent', NULL, '2026-04-21 17:36:59', '2026-04-21 17:36:59'),
+(1194, 5, 58, 'system', 0, '✅ *Recogida registrada*\n\n📍 Coordenadas guardadas correctamente.\n\n📦 *Paso 2 de 3:* Ubicación de destino\n\nAhora envía la ubicación de *DESTINO* usando el mismo método:\n\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación* 📍\n3. Envía la ubicación de entrega', 'text', 'sent', NULL, '2026-04-21 17:36:59', '2026-04-21 17:36:59'),
+(1195, 5, 58, 'customer', 35, '#ATTACHMENT:location#6R4V+M45, Santa Cruz de la Sierra, Bolivia#-17.793291398702#-63.156944699585', 'text', 'sent', NULL, '2026-04-21 17:56:54', '2026-04-21 17:56:54'),
+(1196, 5, 58, 'system', 0, '💰 *Paso 3 de 3:* Confirmar envío\n\n📍 Distancia: 1.0 km\n💵 Costo del servicio: *Bs 15.00*\n\n¿Deseas confirmar el envío?\n\nResponde *SÍ* para buscar un mensajero\nResponde *NO* para cancelar', 'text', 'sent', NULL, '2026-04-21 17:56:54', '2026-04-21 17:56:54'),
+(1197, 5, 58, 'customer', 35, 'Si', 'text', 'sent', NULL, '2026-04-21 17:57:17', '2026-04-21 17:57:17'),
+(1198, 5, 58, 'system', 0, '📝 *Instrucciones opcionales*\n\n¿Deseas agregar alguna instrucción para el mensajero?\n\nEjemplos:\n• Llamar antes de llegar\n• Pedir factura\n• Entregar a recepción\n\nEscribe las instrucciones o responde *NO* para continuar sin instrucciones.', 'text', 'sent', NULL, '2026-04-21 17:57:17', '2026-04-21 17:57:17'),
+(1199, 5, 58, 'customer', 35, 'No', 'text', 'sent', NULL, '2026-04-21 18:04:50', '2026-04-21 18:04:50'),
+(1200, 5, 58, 'customer', 35, 'No', 'text', 'sent', NULL, '2026-04-21 18:04:51', '2026-04-21 18:04:51'),
+(1201, 5, 58, 'system', 0, '⏳ *Búsqueda en progreso...*\n\nTodavía estamos buscando un mensajero para tu envío.\n\nPor favor ten paciencia o escribe *CANCELAR* para detener la búsqueda.', 'text', 'sent', NULL, '2026-04-21 18:04:51', '2026-04-21 18:04:51'),
+(1202, 5, NULL, 'system', 0, '¡Hola! Bienvenido a Delivery Avaroa 🚚\n\nTe ayudaré a coordinar tu envío.\n\n📍 *Paso 1 de 3:* Ubicación de recogida\n\nPor favor envía la ubicación de recogida usando WhatsApp:\n\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación*\n3. Envía la ubicación en el mapa\n\n⚠️ *Importante:* Debe ser una ubicación GPS real, no texto.', 'text', 'sent', NULL, '2026-04-21 18:05:02', '2026-04-21 18:05:02'),
+(1203, 5, NULL, 'customer', 35, '#ATTACHMENT:location#Ubicación compartida#-17.8045319#-63.1568355', 'text', 'sent', NULL, '2026-04-21 18:05:20', '2026-04-21 18:05:20'),
+(1204, 5, 59, 'system', 0, '✅ *Recogida registrada*\n\n📍 Coordenadas guardadas correctamente.\n\n📦 *Paso 2 de 3:* Ubicación de destino\n\nAhora envía la ubicación de *DESTINO* usando el mismo método:\n\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación* 📍\n3. Envía la ubicación de entrega', 'text', 'sent', NULL, '2026-04-21 18:05:20', '2026-04-21 18:05:20'),
+(1205, 5, 59, 'customer', 35, '#ATTACHMENT:location#3er Anillo Interno, Santa Cruz de la Sierra, Bolivia#-17.7854363687#-63.158756867051', 'text', 'sent', NULL, '2026-04-21 18:05:40', '2026-04-21 18:05:40'),
+(1206, 5, 59, 'system', 0, '💰 *Paso 3 de 3:* Confirmar envío\n\n📍 Distancia: 3.0 km\n💵 Costo del servicio: *Bs 15.00*\n\n¿Deseas confirmar el envío?\n\nResponde *SÍ* para buscar un mensajero\nResponde *NO* para cancelar', 'text', 'sent', NULL, '2026-04-21 18:05:40', '2026-04-21 18:05:40'),
+(1207, 5, 59, 'customer', 35, 'Si', 'text', 'sent', NULL, '2026-04-21 18:05:56', '2026-04-21 18:05:56'),
+(1208, 5, 59, 'system', 0, '📝 *Instrucciones opcionales*\n\n¿Deseas agregar alguna instrucción para el mensajero?\n\nEjemplos:\n• Llamar antes de llegar\n• Pedir factura\n• Entregar a recepción\n\nEscribe las instrucciones o responde *NO* para continuar sin instrucciones.', 'text', 'sent', NULL, '2026-04-21 18:05:56', '2026-04-21 18:05:56'),
+(1209, 5, 59, 'customer', 35, 'Puerta roja. Toque timbre por favor. Pregunte por Marcelo', 'text', 'sent', NULL, '2026-04-21 18:06:56', '2026-04-21 18:06:56'),
+(1210, 5, 59, 'customer', 35, 'Puerta roja. Toque timbre por favor. Pregunte por Marcelo', 'text', 'sent', NULL, '2026-04-21 18:06:57', '2026-04-21 18:06:57'),
+(1211, 5, 59, 'system', 0, '⏳ *Búsqueda en progreso...*\n\nTodavía estamos buscando un mensajero para tu envío.\n\nPor favor ten paciencia o escribe *CANCELAR* para detener la búsqueda.', 'text', 'sent', NULL, '2026-04-21 18:06:57', '2026-04-21 18:06:57');
+INSERT INTO `messages` (`id`, `conversation_id`, `trip_id`, `sender_type`, `sender_id`, `content`, `type`, `status`, `whatsapp_id`, `created_at`, `updated_at`) VALUES
+(1212, 5, NULL, 'system', 0, '¡Hola! Bienvenido a Delivery Avaroa 🚚\n\nTe ayudaré a coordinar tu envío.\n\n📍 *Paso 1 de 3:* Ubicación de recogida\n\nPor favor envía la ubicación de recogida usando WhatsApp:\n\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación*\n3. Envía la ubicación en el mapa\n\n⚠️ *Importante:* Debe ser una ubicación GPS real, no texto.', 'text', 'sent', NULL, '2026-04-21 18:27:29', '2026-04-21 18:27:29'),
+(1213, 5, NULL, 'customer', 35, 'Ok', 'text', 'sent', NULL, '2026-04-21 18:27:43', '2026-04-21 18:27:43'),
+(1214, 5, NULL, 'system', 0, '❌ *Ubicación no válida*\n\nNo puedo usar \"Ok\" porque no es una ubicación GPS real.\n\nPor favor envía la ubicación usando WhatsApp:\n\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación* 📍\n3. Selecciona el punto en el mapa\n\nNo escribas nombres de lugares, debe ser una ubicación GPS.', 'text', 'sent', NULL, '2026-04-21 18:27:43', '2026-04-21 18:27:43'),
+(1215, 5, NULL, 'customer', 35, '#ATTACHMENT:location#Ubicación compartida#-17.8045217#-63.1568339', 'text', 'sent', NULL, '2026-04-21 18:28:09', '2026-04-21 18:28:09'),
+(1216, 5, 60, 'system', 0, '✅ *Recogida registrada*\n\n📍 Coordenadas guardadas correctamente.\n\n📦 *Paso 2 de 3:* Ubicación de destino\n\nAhora envía la ubicación de *DESTINO* usando el mismo método:\n\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación* 📍\n3. Envía la ubicación de entrega', 'text', 'sent', NULL, '2026-04-21 18:28:09', '2026-04-21 18:28:09'),
+(1217, 5, 60, 'customer', 35, '#ATTACHMENT:location#6R6R+9XV, Santa Cruz de la Sierra, Bolivia#-17.790194441546#-63.156868591905', 'text', 'sent', NULL, '2026-04-21 18:28:28', '2026-04-21 18:28:28'),
+(1218, 5, 60, 'system', 0, '💰 *Paso 3 de 3:* Confirmar envío\n\n📍 Distancia: 2.2 km\n💵 Costo del servicio: *Bs 15.00*\n\n¿Deseas confirmar el envío?\n\nResponde *SÍ* para buscar un mensajero\nResponde *NO* para cancelar', 'text', 'sent', NULL, '2026-04-21 18:28:28', '2026-04-21 18:28:28'),
+(1219, 5, 60, 'customer', 35, 'Si', 'text', 'sent', NULL, '2026-04-21 18:28:37', '2026-04-21 18:28:37'),
+(1220, 5, 60, 'system', 0, '📝 *Instrucciones opcionales*\n\n¿Deseas agregar alguna instrucción para el mensajero?\n\nEjemplos:\n• Llamar antes de llegar\n• Pedir factura\n• Entregar a recepción\n\nEscribe las instrucciones o responde *NO* para continuar sin instrucciones.', 'text', 'sent', NULL, '2026-04-21 18:28:37', '2026-04-21 18:28:37'),
+(1221, 5, 60, 'customer', 35, 'Por favor léeme rkfkdbshsjd', 'text', 'sent', NULL, '2026-04-21 18:50:45', '2026-04-21 18:50:45'),
+(1222, 5, NULL, 'customer', 35, 'Ok', 'text', 'sent', NULL, '2026-04-21 18:50:56', '2026-04-21 18:50:56'),
+(1223, 5, NULL, 'system', 0, '✅ *Sesión completada*\n\nNo hay envíos activos.\n\nEnvía *HOLA* para realizar una nueva entrega.', 'text', 'sent', NULL, '2026-04-21 18:50:56', '2026-04-21 18:50:56'),
+(1224, 5, NULL, 'system', 0, '¡Hola! Bienvenido a Delivery Avaroa 🚚\n\nTe ayudaré a coordinar tu envío.\n\n📍 *Paso 1 de 3:* Ubicación de recogida\n\nPor favor envía la ubicación de recogida usando WhatsApp:\n\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación*\n3. Envía la ubicación en el mapa\n\n⚠️ *Importante:* Debe ser una ubicación GPS real, no texto.', 'text', 'sent', NULL, '2026-04-21 18:51:10', '2026-04-21 18:51:10'),
+(1225, 5, NULL, 'customer', 35, 'Hola', 'text', 'sent', NULL, '2026-04-21 18:51:11', '2026-04-21 18:51:11'),
+(1226, 5, NULL, 'system', 0, '❌ *Ubicación no válida*\n\nNo puedo usar \"Hola\" porque no es una ubicación GPS real.\n\nPor favor envía la ubicación usando WhatsApp:\n\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación* 📍\n3. Selecciona el punto en el mapa\n\nNo escribas nombres de lugares, debe ser una ubicación GPS.', 'text', 'sent', NULL, '2026-04-21 18:51:11', '2026-04-21 18:51:11'),
+(1227, 5, NULL, 'customer', 35, '#ATTACHMENT:location#Padre José Ramón Hurtado 3025, Santa Cruz de la Sierra, Bolivia#-17.796236985765#-63.156471960247', 'text', 'sent', NULL, '2026-04-21 18:51:31', '2026-04-21 18:51:31'),
+(1228, 5, 61, 'system', 0, '✅ *Recogida registrada*\n\n📍 Coordenadas guardadas correctamente.\n\n📦 *Paso 2 de 3:* Ubicación de destino\n\nAhora envía la ubicación de *DESTINO* usando el mismo método:\n\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación* 📍\n3. Envía la ubicación de entrega', 'text', 'sent', NULL, '2026-04-21 18:51:31', '2026-04-21 18:51:31'),
+(1229, 5, 61, 'customer', 35, '#ATTACHMENT:location#Avenue Principal 136, Santa Cruz de la Sierra, Bolivia#-17.745787221555#-63.169578909874', 'text', 'sent', NULL, '2026-04-21 18:52:01', '2026-04-21 18:52:01'),
+(1230, 5, 61, 'system', 0, '💰 *Paso 3 de 3:* Confirmar envío\n\n📍 Distancia: 8.1 km\n💵 Costo del servicio: *Bs 23.30*\n\n¿Deseas confirmar el envío?\n\nResponde *SÍ* para buscar un mensajero\nResponde *NO* para cancelar', 'text', 'sent', NULL, '2026-04-21 18:52:01', '2026-04-21 18:52:01'),
+(1231, 5, 61, 'customer', 35, 'Si', 'text', 'sent', NULL, '2026-04-21 18:52:16', '2026-04-21 18:52:16'),
+(1232, 5, 61, 'system', 0, '📝 *Instrucciones opcionales*\n\n¿Deseas agregar alguna instrucción para el mensajero?\n\nEjemplos:\n• Llamar antes de llegar\n• Pedir factura\n• Entregar a recepción\n\nEscribe las instrucciones o responde *NO* para continuar sin instrucciones.', 'text', 'sent', NULL, '2026-04-21 18:52:16', '2026-04-21 18:52:16'),
+(1233, 5, 61, 'customer', 35, 'INSTRUCCIONES ALFA', 'text', 'sent', NULL, '2026-04-21 18:52:34', '2026-04-21 18:52:34'),
+(1234, 5, NULL, 'customer', 35, 'Ok', 'text', 'sent', NULL, '2026-04-21 18:55:08', '2026-04-21 18:55:08'),
+(1235, 5, NULL, 'system', 0, '✅ *Sesión completada*\n\nNo hay envíos activos.\n\nEnvía *HOLA* para realizar una nueva entrega.', 'text', 'sent', NULL, '2026-04-21 18:55:08', '2026-04-21 18:55:08'),
+(1236, 5, NULL, 'system', 0, '¡Hola! Bienvenido a Delivery Avaroa 🚚\n\nTe ayudaré a coordinar tu envío.\n\n📍 *Paso 1 de 3:* Ubicación de recogida\n\nPor favor envía la ubicación de recogida usando WhatsApp:\n\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación*\n3. Envía la ubicación en el mapa\n\n⚠️ *Importante:* Debe ser una ubicación GPS real, no texto.', 'text', 'sent', NULL, '2026-04-21 18:55:23', '2026-04-21 18:55:23'),
+(1237, 5, NULL, 'customer', 35, 'Hola', 'text', 'sent', NULL, '2026-04-21 18:55:24', '2026-04-21 18:55:24'),
+(1238, 5, NULL, 'system', 0, '❌ *Ubicación no válida*\n\nNo puedo usar \"Hola\" porque no es una ubicación GPS real.\n\nPor favor envía la ubicación usando WhatsApp:\n\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación* 📍\n3. Selecciona el punto en el mapa\n\nNo escribas nombres de lugares, debe ser una ubicación GPS.', 'text', 'sent', NULL, '2026-04-21 18:55:24', '2026-04-21 18:55:24'),
+(1239, 5, NULL, 'customer', 35, '1', 'text', 'sent', NULL, '2026-04-21 18:55:31', '2026-04-21 18:55:31'),
+(1240, 5, NULL, 'system', 0, '❌ *Ubicación no válida*\n\nNo puedo usar \"1\" porque no es una ubicación GPS real.\n\nPor favor envía la ubicación usando WhatsApp:\n\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación* 📍\n3. Selecciona el punto en el mapa\n\nNo escribas nombres de lugares, debe ser una ubicación GPS.', 'text', 'sent', NULL, '2026-04-21 18:55:31', '2026-04-21 18:55:31'),
+(1241, 5, NULL, 'customer', 35, '#ATTACHMENT:location#Ubicación compartida#-17.8044963#-63.1567857', 'text', 'sent', NULL, '2026-04-21 18:55:40', '2026-04-21 18:55:40'),
+(1242, 5, 62, 'system', 0, '✅ *Recogida registrada*\n\n📍 Coordenadas guardadas correctamente.\n\n📦 *Paso 2 de 3:* Ubicación de destino\n\nAhora envía la ubicación de *DESTINO* usando el mismo método:\n\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación* 📍\n3. Envía la ubicación de entrega', 'text', 'sent', NULL, '2026-04-21 18:55:40', '2026-04-21 18:55:40'),
+(1243, 5, 62, 'customer', 35, '#ATTACHMENT:location#Padre José Ramón Hurtado 3065, Santa Cruz de la Sierra, Bolivia#-17.796800431095#-63.155897632241', 'text', 'sent', NULL, '2026-04-21 18:55:57', '2026-04-21 18:55:57'),
+(1244, 5, 62, 'system', 0, '💰 *Paso 3 de 3:* Confirmar envío\n\n📍 Distancia: 1.2 km\n💵 Costo del servicio: *Bs 15.00*\n\n¿Deseas confirmar el envío?\n\nResponde *SÍ* para buscar un mensajero\nResponde *NO* para cancelar', 'text', 'sent', NULL, '2026-04-21 18:55:57', '2026-04-21 18:55:57'),
+(1245, 5, 62, 'customer', 35, 'Si', 'text', 'sent', NULL, '2026-04-21 18:56:09', '2026-04-21 18:56:09'),
+(1246, 5, 62, 'system', 0, '📝 *Instrucciones opcionales*\n\n¿Deseas agregar alguna instrucción para el mensajero?\n\nEjemplos:\n• Llamar antes de llegar\n• Pedir factura\n• Entregar a recepción\n\nEscribe las instrucciones o responde *NO* para continuar sin instrucciones.', 'text', 'sent', NULL, '2026-04-21 18:56:09', '2026-04-21 18:56:09'),
+(1247, 5, 62, 'customer', 35, 'No', 'text', 'sent', NULL, '2026-04-21 18:56:19', '2026-04-21 18:56:19'),
+(1248, 5, NULL, 'customer', 35, 'Ok', 'text', 'sent', NULL, '2026-04-21 18:56:49', '2026-04-21 18:56:49'),
+(1249, 5, NULL, 'system', 0, '✅ *Sesión completada*\n\nNo hay envíos activos.\n\nEnvía *HOLA* para realizar una nueva entrega.', 'text', 'sent', NULL, '2026-04-21 18:56:49', '2026-04-21 18:56:49'),
+(1250, 5, NULL, 'system', 0, '¡Hola! Bienvenido a Delivery Avaroa 🚚\n\nTe ayudaré a coordinar tu envío.\n\n📍 *Paso 1 de 3:* Ubicación de recogida\n\nPor favor envía la ubicación de recogida usando WhatsApp:\n\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación*\n3. Envía la ubicación en el mapa\n\n⚠️ *Importante:* Debe ser una ubicación GPS real, no texto.', 'text', 'sent', NULL, '2026-04-21 18:57:05', '2026-04-21 18:57:05'),
+(1251, 5, NULL, 'customer', 35, 'Hola', 'text', 'sent', NULL, '2026-04-21 18:57:05', '2026-04-21 18:57:05'),
+(1252, 5, NULL, 'system', 0, '❌ *Ubicación no válida*\n\nNo puedo usar \"Hola\" porque no es una ubicación GPS real.\n\nPor favor envía la ubicación usando WhatsApp:\n\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación* 📍\n3. Selecciona el punto en el mapa\n\nNo escribas nombres de lugares, debe ser una ubicación GPS.', 'text', 'sent', NULL, '2026-04-21 18:57:05', '2026-04-21 18:57:05'),
+(1253, 5, NULL, 'customer', 35, '#ATTACHMENT:location#Ubicación compartida#-17.8045221#-63.1568299', 'text', 'sent', NULL, '2026-04-21 19:01:28', '2026-04-21 19:01:28'),
+(1254, 5, 63, 'system', 0, '✅ *Recogida registrada*\n\n📍 Coordenadas guardadas correctamente.\n\n📦 *Paso 2 de 3:* Ubicación de destino\n\nAhora envía la ubicación de *DESTINO* usando el mismo método:\n\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación* 📍\n3. Envía la ubicación de entrega', 'text', 'sent', NULL, '2026-04-21 19:01:28', '2026-04-21 19:01:28'),
+(1255, 5, 63, 'customer', 35, '#ATTACHMENT:location#7RFQ+5GR, Santa Cruz de la Sierra, Bolivia#-17.726874951756#-63.161152414978', 'text', 'sent', NULL, '2026-04-21 19:01:51', '2026-04-21 19:01:51'),
+(1256, 5, 63, 'system', 0, '💰 *Paso 3 de 3:* Confirmar envío\n\n📍 Distancia: 12.1 km\n💵 Costo del servicio: *Bs 34.86*\n\n¿Deseas confirmar el envío?\n\nResponde *SÍ* para buscar un mensajero\nResponde *NO* para cancelar', 'text', 'sent', NULL, '2026-04-21 19:01:51', '2026-04-21 19:01:51'),
+(1257, 5, 63, 'customer', 35, 'Si', 'text', 'sent', NULL, '2026-04-21 19:02:03', '2026-04-21 19:02:03'),
+(1258, 5, 63, 'system', 0, '📝 *Instrucciones opcionales*\n\n¿Deseas agregar alguna instrucción para el mensajero?\n\nEjemplos:\n• Llamar antes de llegar\n• Pedir factura\n• Entregar a recepción\n\nEscribe las instrucciones o responde *NO* para continuar sin instrucciones.', 'text', 'sent', NULL, '2026-04-21 19:02:03', '2026-04-21 19:02:03'),
+(1259, 5, 63, 'customer', 35, 'No', 'text', 'sent', NULL, '2026-04-21 19:02:13', '2026-04-21 19:02:13'),
+(1260, 5, 63, 'system', 0, '🔍 *Buscando mensajero...*\n\nSe ha notificado a los mensajeros disponibles. Tienen *5 minutos* para aceptar tu solicitud.\n\n⏳ Por favor espera un momento...\n\nPuedes escribir *ESTADO* para verificar el estado o *CANCELAR* para anular.', 'text', 'sent', NULL, '2026-04-21 19:02:13', '2026-04-21 19:02:13'),
+(1261, 5, NULL, 'system', 0, '¡Hola! Bienvenido a Delivery Avaroa 🚚\n\nTe ayudaré a coordinar tu envío.\n\n📍 *Paso 1 de 3:* Ubicación de recogida\n\nPor favor envía la ubicación de recogida usando WhatsApp:\n\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación*\n3. Envía la ubicación en el mapa\n\n⚠️ *Importante:* Debe ser una ubicación GPS real, no texto.', 'text', 'sent', NULL, '2026-04-21 19:13:51', '2026-04-21 19:13:51'),
+(1262, 5, NULL, 'customer', 35, 'Hola', 'text', 'sent', NULL, '2026-04-21 19:13:52', '2026-04-21 19:13:52'),
+(1263, 5, NULL, 'system', 0, '❌ *Ubicación no válida*\n\nNo puedo usar \"Hola\" porque no es una ubicación GPS real.\n\nPor favor envía la ubicación usando WhatsApp:\n\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación* 📍\n3. Selecciona el punto en el mapa\n\nNo escribas nombres de lugares, debe ser una ubicación GPS.', 'text', 'sent', NULL, '2026-04-21 19:13:52', '2026-04-21 19:13:52'),
+(1264, 5, NULL, 'customer', 35, '#ATTACHMENT:location#Ubicación compartida#-17.8045262#-63.1568307', 'text', 'sent', NULL, '2026-04-21 19:14:51', '2026-04-21 19:14:51'),
+(1265, 5, 64, 'system', 0, '✅ *Recogida registrada*\n\n📍 Coordenadas guardadas correctamente.\n\n📦 *Paso 2 de 3:* Ubicación de destino\n\nAhora envía la ubicación de *DESTINO* usando el mismo método:\n\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación* 📍\n3. Envía la ubicación de entrega', 'text', 'sent', NULL, '2026-04-21 19:14:51', '2026-04-21 19:14:51'),
+(1266, 5, 64, 'customer', 35, '#ATTACHMENT:location#10260, Santa Cruz de la Sierra, Bolivia#-17.78939601104#-63.156811594963', 'text', 'sent', NULL, '2026-04-21 19:18:56', '2026-04-21 19:18:56'),
+(1267, 5, 64, 'system', 0, '💰 *Paso 3 de 3:* Confirmar envío\n\n📍 Distancia: 2.4 km\n💵 Costo del servicio: *Bs 15.00*\n\n¿Deseas confirmar el envío?\n\nResponde *SÍ* para buscar un mensajero\nResponde *NO* para cancelar', 'text', 'sent', NULL, '2026-04-21 19:18:56', '2026-04-21 19:18:56'),
+(1268, 5, 64, 'customer', 35, 'Si', 'text', 'sent', NULL, '2026-04-21 20:00:02', '2026-04-21 20:00:02'),
+(1269, 5, 64, 'system', 0, '📝 *Instrucciones opcionales*\n\n¿Deseas agregar alguna instrucción para el mensajero?\n\nEjemplos:\n• Llamar antes de llegar\n• Pedir factura\n• Entregar a recepción\n\nEscribe las instrucciones o responde *NO* para continuar sin instrucciones.', 'text', 'sent', NULL, '2026-04-21 20:00:02', '2026-04-21 20:00:02'),
+(1270, 5, 64, 'customer', 35, 'Grsxjh jghj bue', 'text', 'sent', NULL, '2026-04-21 20:00:18', '2026-04-21 20:00:18'),
+(1271, 5, 64, 'system', 0, '🔍 *Buscando mensajero...*\n\nSe ha notificado a los mensajeros disponibles. Tienen *5 minutos* para aceptar tu solicitud.\n\n⏳ Por favor espera un momento...\n\nPuedes escribir *ESTADO* para verificar el estado o *CANCELAR* para anular.', 'text', 'sent', NULL, '2026-04-21 20:00:18', '2026-04-21 20:00:18'),
+(1272, 5, NULL, 'customer', 35, 'Ok', 'text', 'sent', NULL, '2026-04-21 20:28:43', '2026-04-21 20:28:43'),
+(1273, 5, NULL, 'system', 0, '✅ *Sesión completada*\n\nNo hay envíos activos.\n\nEnvía *HOLA* para realizar una nueva entrega.', 'text', 'sent', NULL, '2026-04-21 20:28:43', '2026-04-21 20:28:43'),
+(1274, 5, NULL, 'system', 0, '¡Hola! Bienvenido a Delivery Avaroa 🚚\n\nTe ayudaré a coordinar tu envío.\n\n📍 *Paso 1 de 3:* Ubicación de recogida\n\nPor favor envía la ubicación de recogida usando WhatsApp:\n\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación*\n3. Envía la ubicación en el mapa\n\n⚠️ *Importante:* Debe ser una ubicación GPS real, no texto.', 'text', 'sent', NULL, '2026-04-21 20:28:50', '2026-04-21 20:28:50'),
+(1275, 5, NULL, 'customer', 35, 'Hola', 'text', 'sent', NULL, '2026-04-21 20:28:50', '2026-04-21 20:28:50'),
+(1276, 5, NULL, 'system', 0, '❌ *Ubicación no válida*\n\nNo puedo usar \"Hola\" porque no es una ubicación GPS real.\n\nPor favor envía la ubicación usando WhatsApp:\n\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación* 📍\n3. Selecciona el punto en el mapa\n\nNo escribas nombres de lugares, debe ser una ubicación GPS.', 'text', 'sent', NULL, '2026-04-21 20:28:50', '2026-04-21 20:28:50'),
+(1277, 5, NULL, 'customer', 35, '#ATTACHMENT:location#Av Virgen De Cotoca 3895, Santa Cruz de la Sierra, Bolivia#-17.7807675621#-63.151852525771', 'text', 'sent', NULL, '2026-04-21 20:29:24', '2026-04-21 20:29:24'),
+(1278, 5, 65, 'system', 0, '✅ *Recogida registrada*\n\n📍 Coordenadas guardadas correctamente.\n\n📦 *Paso 2 de 3:* Ubicación de destino\n\nAhora envía la ubicación de *DESTINO* usando el mismo método:\n\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación* 📍\n3. Envía la ubicación de entrega', 'text', 'sent', NULL, '2026-04-21 20:29:24', '2026-04-21 20:29:24'),
+(1279, 5, 65, 'customer', 35, '#ATTACHMENT:location#Ave 18 De Marzo 3, Santa Cruz de la Sierra, Bolivia#-17.736919719126#-63.168746754527', 'text', 'sent', NULL, '2026-04-21 20:29:58', '2026-04-21 20:29:58'),
+(1280, 5, 65, 'system', 0, '💰 *Paso 3 de 3:* Confirmar envío\n\n📍 Distancia: 7.3 km\n💵 Costo del servicio: *Bs 20.94*\n\n¿Deseas confirmar el envío?\n\nResponde *SÍ* para buscar un mensajero\nResponde *NO* para cancelar', 'text', 'sent', NULL, '2026-04-21 20:29:58', '2026-04-21 20:29:58'),
+(1281, 5, 65, 'customer', 35, 'Si', 'text', 'sent', NULL, '2026-04-21 20:30:11', '2026-04-21 20:30:11'),
+(1282, 5, 65, 'system', 0, '📝 *Instrucciones opcionales*\n\n¿Deseas agregar alguna instrucción para el mensajero?\n\nEjemplos:\n• Llamar antes de llegar\n• Pedir factura\n• Entregar a recepción\n\nEscribe las instrucciones o responde *NO* para continuar sin instrucciones.', 'text', 'sent', NULL, '2026-04-21 20:30:11', '2026-04-21 20:30:11'),
+(1283, 5, 65, 'customer', 35, 'RONSOCO SKA', 'text', 'sent', NULL, '2026-04-21 20:30:33', '2026-04-21 20:30:33'),
+(1284, 5, 65, 'system', 0, '🔍 *Buscando mensajero...*\n\nSe ha notificado a los mensajeros disponibles. Tienen *5 minutos* para aceptar tu solicitud.\n\n⏳ Por favor espera un momento...\n\nPuedes escribir *ESTADO* para verificar el estado o *CANCELAR* para anular.', 'text', 'sent', NULL, '2026-04-21 20:30:34', '2026-04-21 20:30:34'),
+(1285, 5, NULL, 'system', 0, '¡Hola! Bienvenido a Delivery Avaroa 🚚\n\nTe ayudaré a coordinar tu envío.\n\n📍 *Paso 1 de 3:* Ubicación de recogida\n\nPor favor envía la ubicación de recogida usando WhatsApp:\n\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación*\n3. Envía la ubicación en el mapa\n\n⚠️ *Importante:* Debe ser una ubicación GPS real, no texto.', 'text', 'sent', NULL, '2026-04-21 20:36:04', '2026-04-21 20:36:04'),
+(1286, 5, NULL, 'customer', 35, 'Hola', 'text', 'sent', NULL, '2026-04-21 20:36:04', '2026-04-21 20:36:04'),
+(1287, 5, NULL, 'system', 0, '❌ *Ubicación no válida*\n\nNo puedo usar \"Hola\" porque no es una ubicación GPS real.\n\nPor favor envía la ubicación usando WhatsApp:\n\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación* 📍\n3. Selecciona el punto en el mapa\n\nNo escribas nombres de lugares, debe ser una ubicación GPS.', 'text', 'sent', NULL, '2026-04-21 20:36:04', '2026-04-21 20:36:04'),
+(1288, 5, NULL, 'customer', 35, '#ATTACHMENT:location#Ubicación compartida#-17.8043923#-63.1566853', 'text', 'sent', NULL, '2026-04-21 20:36:23', '2026-04-21 20:36:23'),
+(1289, 5, 66, 'system', 0, '✅ *Recogida registrada*\n\n📍 Coordenadas guardadas correctamente.\n\n📦 *Paso 2 de 3:* Ubicación de destino\n\nAhora envía la ubicación de *DESTINO* usando el mismo método:\n\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación* 📍\n3. Envía la ubicación de entrega', 'text', 'sent', NULL, '2026-04-21 20:36:23', '2026-04-21 20:36:23'),
+(1290, 5, 66, 'customer', 35, '#ATTACHMENT:location#Fernando Paticu 2530, Santa Cruz de la Sierra, Bolivia#-17.783150826886#-63.158770948648', 'text', 'sent', NULL, '2026-04-21 20:37:33', '2026-04-21 20:37:33'),
+(1291, 5, 66, 'system', 0, '💰 *Paso 3 de 3:* Confirmar envío\n\n📍 Distancia: 3.3 km\n💵 Costo del servicio: *Bs 15.00*\n\n¿Deseas confirmar el envío?\n\nResponde *SÍ* para buscar un mensajero\nResponde *NO* para cancelar', 'text', 'sent', NULL, '2026-04-21 20:37:33', '2026-04-21 20:37:33'),
+(1292, 5, 66, 'customer', 35, 'No', 'text', 'sent', NULL, '2026-04-21 20:37:42', '2026-04-21 20:37:42'),
+(1293, 5, NULL, 'system', 0, '❌ *Solicitud cancelada*\n\nTu solicitud de entrega ha sido cancelada.\n\nEnvía *HOLA* para comenzar una nueva solicitud.', 'text', 'sent', NULL, '2026-04-21 20:37:42', '2026-04-21 20:37:42'),
+(1294, 5, NULL, 'system', 0, '¡Hola! Bienvenido a Delivery Avaroa 🚚\n\nTe ayudaré a coordinar tu envío.\n\n📍 *Paso 1 de 3:* Ubicación de recogida\n\nPor favor envía la ubicación de recogida usando WhatsApp:\n\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación*\n3. Envía la ubicación en el mapa\n\n⚠️ *Importante:* Debe ser una ubicación GPS real, no texto.', 'text', 'sent', NULL, '2026-04-21 20:37:56', '2026-04-21 20:37:56'),
+(1295, 5, NULL, 'customer', 35, 'Hola', 'text', 'sent', NULL, '2026-04-21 20:37:56', '2026-04-21 20:37:56'),
+(1296, 5, NULL, 'system', 0, '❌ *Ubicación no válida*\n\nNo puedo usar \"Hola\" porque no es una ubicación GPS real.\n\nPor favor envía la ubicación usando WhatsApp:\n\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación* 📍\n3. Selecciona el punto en el mapa\n\nNo escribas nombres de lugares, debe ser una ubicación GPS.', 'text', 'sent', NULL, '2026-04-21 20:37:56', '2026-04-21 20:37:56'),
+(1297, 5, NULL, 'customer', 35, '#ATTACHMENT:location#Ubicación compartida#-17.8041631#-63.1568526', 'text', 'sent', NULL, '2026-04-21 20:38:09', '2026-04-21 20:38:09'),
+(1298, 5, 67, 'system', 0, '✅ *Recogida registrada*\n\n📍 Coordenadas guardadas correctamente.\n\n📦 *Paso 2 de 3:* Ubicación de destino\n\nAhora envía la ubicación de *DESTINO* usando el mismo método:\n\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación* 📍\n3. Envía la ubicación de entrega', 'text', 'sent', NULL, '2026-04-21 20:38:09', '2026-04-21 20:38:09'),
+(1299, 5, 67, 'customer', 35, '#ATTACHMENT:location#123, Santa Cruz de la Sierra, Bolivia#-17.784728904209#-63.159233629704', 'text', 'sent', NULL, '2026-04-21 20:38:35', '2026-04-21 20:38:35'),
+(1300, 5, 67, 'system', 0, '💰 *Paso 3 de 3:* Confirmar envío\n\n📍 Distancia: 3.1 km\n💵 Costo del servicio: *Bs 15.00*\n\n¿Deseas confirmar el envío?\n\nResponde *SÍ* para buscar un mensajero\nResponde *NO* para cancelar', 'text', 'sent', NULL, '2026-04-21 20:38:35', '2026-04-21 20:38:35'),
+(1301, 5, 67, 'customer', 35, 'Si', 'text', 'sent', NULL, '2026-04-21 20:38:47', '2026-04-21 20:38:47'),
+(1302, 5, 67, 'system', 0, '📝 *Instrucciones opcionales*\n\n¿Deseas agregar alguna instrucción para el mensajero?\n\nEjemplos:\n• Llamar antes de llegar\n• Pedir factura\n• Entregar a recepción\n\nEscribe las instrucciones o responde *NO* para continuar sin instrucciones.', 'text', 'sent', NULL, '2026-04-21 20:38:47', '2026-04-21 20:38:47'),
+(1303, 5, 67, 'customer', 35, 'No', 'text', 'sent', NULL, '2026-04-21 20:39:13', '2026-04-21 20:39:13'),
+(1304, 5, 67, 'system', 0, '🔍 *Buscando mensajero...*\n\nSe ha notificado a los mensajeros disponibles. Tienen *5 minutos* para aceptar tu solicitud.\n\n⏳ Por favor espera un momento...\n\nPuedes escribir *ESTADO* para verificar el estado o *CANCELAR* para anular.', 'text', 'sent', NULL, '2026-04-21 20:39:14', '2026-04-21 20:39:14'),
+(1305, 5, 67, 'customer', 35, 'Estado', 'text', 'sent', NULL, '2026-04-21 20:40:44', '2026-04-21 20:40:44'),
+(1306, 5, 67, 'system', 0, '⏳ *Buscando mensajero...*\n\nTodavía estamos buscando un mensajero disponible.\n\nTiempo restante: aproximadamente 5 minutos desde que iniciaste la búsqueda.\n\nEscribe *CANCELAR* si deseas detener la búsqueda.', 'text', 'sent', NULL, '2026-04-21 20:40:44', '2026-04-21 20:40:44'),
+(1307, 5, NULL, 'system', 0, '¡Hola! Bienvenido a Delivery Avaroa 🚚\n\nTe ayudaré a coordinar tu envío.\n\n📍 *Paso 1 de 3:* Ubicación de recogida\n\nPor favor envía la ubicación de recogida usando WhatsApp:\n\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación*\n3. Envía la ubicación en el mapa\n\n⚠️ *Importante:* Debe ser una ubicación GPS real, no texto.', 'text', 'sent', NULL, '2026-04-21 20:41:33', '2026-04-21 20:41:33'),
+(1308, 5, NULL, 'customer', 35, '#ATTACHMENT:location#Ubicación compartida#-17.8041526#-63.1568536', 'text', 'sent', NULL, '2026-04-21 20:41:46', '2026-04-21 20:41:46'),
+(1309, 5, 68, 'system', 0, '✅ *Recogida registrada*\n\n📍 Coordenadas guardadas correctamente.\n\n📦 *Paso 2 de 3:* Ubicación de destino\n\nAhora envía la ubicación de *DESTINO* usando el mismo método:\n\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación* 📍\n3. Envía la ubicación de entrega', 'text', 'sent', NULL, '2026-04-21 20:41:46', '2026-04-21 20:41:46'),
+(1310, 5, 68, 'customer', 35, '#ATTACHMENT:location#Pasteleria para ti#-17.80445157#-63.15699626', 'text', 'sent', NULL, '2026-04-21 20:42:14', '2026-04-21 20:42:14'),
+(1311, 5, 68, 'system', 0, '❌ *Destino inválido*\n\nLa ubicación de destino es igual a la recogida. Por favor envía una ubicación diferente.', 'text', 'sent', NULL, '2026-04-21 20:42:14', '2026-04-21 20:42:14'),
+(1312, 5, 68, 'customer', 35, '#ATTACHMENT:location#7R6H+5RM, Santa Cruz de la Sierra, Bolivia#-17.739745526774#-63.170513659716', 'text', 'sent', NULL, '2026-04-21 20:42:39', '2026-04-21 20:42:39'),
+(1313, 5, 68, 'system', 0, '💰 *Paso 3 de 3:* Confirmar envío\n\n📍 Distancia: 10.2 km\n💵 Costo del servicio: *Bs 29.46*\n\n¿Deseas confirmar el envío?\n\nResponde *SÍ* para buscar un mensajero\nResponde *NO* para cancelar', 'text', 'sent', NULL, '2026-04-21 20:42:39', '2026-04-21 20:42:39'),
+(1314, 5, 68, 'customer', 35, 'Si', 'text', 'sent', NULL, '2026-04-21 20:42:55', '2026-04-21 20:42:55'),
+(1315, 5, 68, 'system', 0, '📝 *Instrucciones opcionales*\n\n¿Deseas agregar alguna instrucción para el mensajero?\n\nEjemplos:\n• Llamar antes de llegar\n• Pedir factura\n• Entregar a recepción\n\nEscribe las instrucciones o responde *NO* para continuar sin instrucciones.', 'text', 'sent', NULL, '2026-04-21 20:42:55', '2026-04-21 20:42:55'),
+(1316, 5, 68, 'customer', 35, 'CALLAU PACHECO', 'text', 'sent', NULL, '2026-04-21 20:43:18', '2026-04-21 20:43:18'),
+(1317, 5, 68, 'system', 0, '🔍 *Buscando mensajero...*\n\nSe ha notificado a los mensajeros disponibles. Tienen *5 minutos* para aceptar tu solicitud.\n\n⏳ Por favor espera un momento...\n\nPuedes escribir *ESTADO* para verificar el estado o *CANCELAR* para anular.', 'text', 'sent', NULL, '2026-04-21 20:43:19', '2026-04-21 20:43:19'),
+(1318, 4, NULL, 'system', 0, '¡Hola! Bienvenido a Delivery Avaroa 🚚\n\nTe ayudaré a coordinar tu envío.\n\n📍 *Paso 1 de 3:* Ubicación de recogida\n\nPor favor envía la ubicación de recogida usando WhatsApp:\n\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación*\n3. Envía la ubicación en el mapa\n\n⚠️ *Importante:* Debe ser una ubicación GPS real, no texto.', 'text', 'sent', NULL, '2026-04-23 16:33:48', '2026-04-23 16:33:48'),
+(1319, 5, NULL, 'system', 0, '¡Hola! Bienvenido a Delivery Avaroa 🚚\n\nTe ayudaré a coordinar tu envío.\n\n📍 *Paso 1 de 3:* Ubicación de recogida\n\nPor favor envía la ubicación de recogida usando WhatsApp:\n\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación*\n3. Envía la ubicación en el mapa\n\n⚠️ *Importante:* Debe ser una ubicación GPS real, no texto.', 'text', 'sent', NULL, '2026-04-23 19:47:41', '2026-04-23 19:47:41'),
+(1320, 5, NULL, 'customer', 35, 'Hey', 'text', 'sent', NULL, '2026-04-23 19:47:42', '2026-04-23 19:47:42'),
+(1321, 5, NULL, 'system', 0, '❌ *Ubicación no válida*\n\nNo puedo usar \"Hey\" porque no es una ubicación GPS real.\n\nPor favor envía la ubicación usando WhatsApp:\n\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación* 📍\n3. Selecciona el punto en el mapa\n\nNo escribas nombres de lugares, debe ser una ubicación GPS.', 'text', 'sent', NULL, '2026-04-23 19:47:42', '2026-04-23 19:47:42'),
+(1322, 5, NULL, 'customer', 35, '#ATTACHMENT:location#Ubicación compartida#-17.8045216#-63.1568376', 'text', 'sent', NULL, '2026-04-23 19:48:09', '2026-04-23 19:48:09'),
+(1323, 5, 70, 'system', 0, '✅ *Recogida registrada*\n\n📍 Coordenadas guardadas correctamente.\n\n📦 *Paso 2 de 3:* Ubicación de destino\n\nAhora envía la ubicación de *DESTINO* usando el mismo método:\n\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación* 📍\n3. Envía la ubicación de entrega', 'text', 'sent', NULL, '2026-04-23 19:48:09', '2026-04-23 19:48:09'),
+(1324, 5, 70, 'customer', 35, '#ATTACHMENT:location#Av Sta Gema 2015, Santa Cruz de la Sierra, Bolivia#-17.722299468443#-63.157790601254', 'text', 'sent', NULL, '2026-04-23 19:48:24', '2026-04-23 19:48:24'),
+(1325, 5, 70, 'system', 0, '💰 *Paso 3 de 3:* Confirmar envío\n\n📍 Distancia: 12.8 km\n💵 Costo del servicio: *Bs 36.87*\n\n¿Deseas confirmar el envío?\n\nResponde *SÍ* para buscar un mensajero\nResponde *NO* para cancelar', 'text', 'sent', NULL, '2026-04-23 19:48:24', '2026-04-23 19:48:24'),
+(1326, 5, 70, 'customer', 35, 'Si', 'text', 'sent', NULL, '2026-04-23 19:48:36', '2026-04-23 19:48:36'),
+(1327, 5, 70, 'system', 0, '📝 *Instrucciones opcionales*\n\n¿Deseas agregar alguna instrucción para el mensajero?\n\nEjemplos:\n• Llamar antes de llegar\n• Pedir factura\n• Entregar a recepción\n\nEscribe las instrucciones o responde *NO* para continuar sin instrucciones.', 'text', 'sent', NULL, '2026-04-23 19:48:36', '2026-04-23 19:48:36'),
+(1328, 5, 70, 'customer', 35, 'Loli', 'text', 'sent', NULL, '2026-04-23 19:48:59', '2026-04-23 19:48:59'),
+(1329, 5, 70, 'system', 0, '🔍 *Buscando mensajero...*\n\nSe ha notificado a los mensajeros disponibles. Tienen *5 minutos* para aceptar tu solicitud.\n\n⏳ Por favor espera un momento...\n\nPuedes escribir *ESTADO* para verificar el estado o *CANCELAR* para anular.', 'text', 'sent', NULL, '2026-04-23 19:48:59', '2026-04-23 19:48:59'),
+(1330, 5, 70, 'customer', 35, 'Estado', 'text', 'sent', NULL, '2026-04-23 19:50:26', '2026-04-23 19:50:26'),
+(1331, 5, 70, 'system', 0, '⏳ *Buscando mensajero...*\n\nTodavía estamos buscando un mensajero disponible.\n\nTiempo restante: aproximadamente 5 minutos desde que iniciaste la búsqueda.\n\nEscribe *CANCELAR* si deseas detener la búsqueda.', 'text', 'sent', NULL, '2026-04-23 19:50:26', '2026-04-23 19:50:26'),
+(1332, 5, NULL, 'system', 0, '¡Hola! Bienvenido a Delivery Avaroa 🚚\n\nTe ayudaré a coordinar tu envío.\n\n📍 *Paso 1 de 3:* Ubicación de recogida\n\nPor favor envía la ubicación de recogida usando WhatsApp:\n\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación*\n3. Envía la ubicación en el mapa\n\n⚠️ *Importante:* Debe ser una ubicación GPS real, no texto.', 'text', 'sent', NULL, '2026-04-23 19:50:37', '2026-04-23 19:50:37'),
+(1333, 5, NULL, 'customer', 35, '#ATTACHMENT:location#Av. Beni SN, Santa Cruz de la Sierra, Bolivia#-17.730477579645#-63.159196414053', 'text', 'sent', NULL, '2026-04-23 19:50:57', '2026-04-23 19:50:57'),
+(1334, 5, 71, 'system', 0, '✅ *Recogida registrada*\n\n📍 Coordenadas guardadas correctamente.\n\n📦 *Paso 2 de 3:* Ubicación de destino\n\nAhora envía la ubicación de *DESTINO* usando el mismo método:\n\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación* 📍\n3. Envía la ubicación de entrega', 'text', 'sent', NULL, '2026-04-23 19:50:57', '2026-04-23 19:50:57'),
+(1335, 5, 71, 'customer', 35, '#ATTACHMENT:location#4RGF+FV, Santa Cruz de la Sierra, Bolivia#-17.874006878107#-63.176473528147', 'text', 'sent', NULL, '2026-04-23 19:51:14', '2026-04-23 19:51:14'),
+(1336, 5, 71, 'system', 0, '💰 *Paso 3 de 3:* Confirmar envío\n\n📍 Distancia: 22.5 km\n💵 Costo del servicio: *Bs 64.77*\n\n¿Deseas confirmar el envío?\n\nResponde *SÍ* para buscar un mensajero\nResponde *NO* para cancelar', 'text', 'sent', NULL, '2026-04-23 19:51:14', '2026-04-23 19:51:14'),
+(1337, 5, 71, 'customer', 35, 'Si', 'text', 'sent', NULL, '2026-04-23 19:51:25', '2026-04-23 19:51:25'),
+(1338, 5, 71, 'system', 0, '📝 *Instrucciones opcionales*\n\n¿Deseas agregar alguna instrucción para el mensajero?\n\nEjemplos:\n• Llamar antes de llegar\n• Pedir factura\n• Entregar a recepción\n\nEscribe las instrucciones o responde *NO* para continuar sin instrucciones.', 'text', 'sent', NULL, '2026-04-23 19:51:25', '2026-04-23 19:51:25'),
+(1339, 5, 71, 'customer', 35, 'Chosfyjj', 'text', 'sent', NULL, '2026-04-23 19:51:31', '2026-04-23 19:51:31'),
+(1340, 5, 71, 'system', 0, '🔍 *Buscando mensajero...*\n\nSe ha notificado a los mensajeros disponibles. Tienen *5 minutos* para aceptar tu solicitud.\n\n⏳ Por favor espera un momento...\n\nPuedes escribir *ESTADO* para verificar el estado o *CANCELAR* para anular.', 'text', 'sent', NULL, '2026-04-23 19:51:32', '2026-04-23 19:51:32'),
+(1341, 5, 71, 'customer', 35, 'Hey', 'text', 'sent', NULL, '2026-04-23 19:52:08', '2026-04-23 19:52:08'),
+(1342, 5, 71, 'system', 0, '⏳ *Búsqueda en progreso...*\n\nTodavía estamos buscando un mensajero para tu envío.\n\nPor favor ten paciencia o escribe *CANCELAR* para detener la búsqueda.', 'text', 'sent', NULL, '2026-04-23 19:52:08', '2026-04-23 19:52:08'),
+(1343, 5, 71, 'customer', 35, 'Estado', 'text', 'sent', NULL, '2026-04-23 19:52:13', '2026-04-23 19:52:13'),
+(1344, 5, 71, 'system', 0, '⏳ *Buscando mensajero...*\n\nTodavía estamos buscando un mensajero disponible.\n\nTiempo restante: aproximadamente 5 minutos desde que iniciaste la búsqueda.\n\nEscribe *CANCELAR* si deseas detener la búsqueda.', 'text', 'sent', NULL, '2026-04-23 19:52:13', '2026-04-23 19:52:13'),
+(1345, 5, NULL, 'system', 0, '¡Hola! Bienvenido a Delivery Avaroa 🚚\n\nTe ayudaré a coordinar tu envío.\n\n📍 *Paso 1 de 3:* Ubicación de recogida\n\nPor favor envía la ubicación de recogida usando WhatsApp:\n\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación*\n3. Envía la ubicación en el mapa\n\n⚠️ *Importante:* Debe ser una ubicación GPS real, no texto.', 'text', 'sent', NULL, '2026-04-23 19:52:41', '2026-04-23 19:52:41'),
+(1346, 5, NULL, 'customer', 35, '#ATTACHMENT:location#6R6V+C83, Cap. M. Montenegro, Santa Cruz de la Sierra, Bolivia#-17.788363249772#-63.157499246299', 'text', 'sent', NULL, '2026-04-23 19:53:55', '2026-04-23 19:53:55'),
+(1347, 5, 72, 'system', 0, '✅ *Recogida registrada*\n\n📍 Coordenadas guardadas correctamente.\n\n📦 *Paso 2 de 3:* Ubicación de destino\n\nAhora envía la ubicación de *DESTINO* usando el mismo método:\n\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación* 📍\n3. Envía la ubicación de entrega', 'text', 'sent', NULL, '2026-04-23 19:53:55', '2026-04-23 19:53:55'),
+(1348, 5, 72, 'customer', 35, '#ATTACHMENT:location#Calle 8 56, Santa Cruz de la Sierra, Bolivia#-17.832514444393#-63.177719078958', 'text', 'sent', NULL, '2026-04-23 19:55:04', '2026-04-23 19:55:04'),
+(1349, 5, 72, 'system', 0, '💰 *Paso 3 de 3:* Confirmar envío\n\n📍 Distancia: 7.5 km\n💵 Costo del servicio: *Bs 21.59*\n\n¿Deseas confirmar el envío?\n\nResponde *SÍ* para buscar un mensajero\nResponde *NO* para cancelar', 'text', 'sent', NULL, '2026-04-23 19:55:04', '2026-04-23 19:55:04'),
+(1350, 5, 72, 'customer', 35, 'Frrh', 'text', 'sent', NULL, '2026-04-23 19:55:19', '2026-04-23 19:55:19'),
+(1351, 5, 72, 'system', 0, 'Por favor responde:\n✅ *SÍ* - Para confirmar el envío\n❌ *NO* - Para cancelar', 'text', 'sent', NULL, '2026-04-23 19:55:19', '2026-04-23 19:55:19'),
+(1352, 5, 72, 'customer', 35, 'Si', 'text', 'sent', NULL, '2026-04-23 19:55:27', '2026-04-23 19:55:27'),
+(1353, 5, 72, 'system', 0, '📝 *Instrucciones opcionales*\n\n¿Deseas agregar alguna instrucción para el mensajero?\n\nEjemplos:\n• Llamar antes de llegar\n• Pedir factura\n• Entregar a recepción\n\nEscribe las instrucciones o responde *NO* para continuar sin instrucciones.', 'text', 'sent', NULL, '2026-04-23 19:55:27', '2026-04-23 19:55:27'),
+(1354, 5, 72, 'customer', 35, 'Eyehege', 'text', 'sent', NULL, '2026-04-23 19:55:34', '2026-04-23 19:55:34'),
+(1355, 5, 72, 'system', 0, '🔍 *Buscando mensajero...*\n\nSe ha notificado a los mensajeros disponibles. Tienen *5 minutos* para aceptar tu solicitud.\n\n⏳ Por favor espera un momento...\n\nPuedes escribir *ESTADO* para verificar el estado o *CANCELAR* para anular.', 'text', 'sent', NULL, '2026-04-23 19:55:34', '2026-04-23 19:55:34'),
+(1356, 5, NULL, 'system', 0, '¡Hola! Bienvenido a Delivery Avaroa 🚚\n\nTe ayudaré a coordinar tu envío.\n\n📍 *Paso 1 de 3:* Ubicación de recogida\n\nPor favor envía la ubicación de recogida usando WhatsApp:\n\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación*\n3. Envía la ubicación en el mapa\n\n⚠️ *Importante:* Debe ser una ubicación GPS real, no texto.', 'text', 'sent', NULL, '2026-04-23 19:56:48', '2026-04-23 19:56:48'),
+(1357, 5, NULL, 'customer', 35, '#ATTACHMENT:location#Ave Centinelas Del Chaco 113, Santa Cruz de la Sierra, Bolivia#-17.82137832339#-63.165989108384', 'text', 'sent', NULL, '2026-04-23 19:57:06', '2026-04-23 19:57:06'),
+(1358, 5, 73, 'system', 0, '✅ *Recogida registrada*\n\n📍 Coordenadas guardadas correctamente.\n\n📦 *Paso 2 de 3:* Ubicación de destino\n\nAhora envía la ubicación de *DESTINO* usando el mismo método:\n\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación* 📍\n3. Envía la ubicación de entrega', 'text', 'sent', NULL, '2026-04-23 19:57:06', '2026-04-23 19:57:06'),
+(1359, 5, 73, 'customer', 35, '#ATTACHMENT:location#San Joaquin 2320, Santa Cruz de la Sierra, Bolivia#-17.77971399888#-63.161164484918', 'text', 'sent', NULL, '2026-04-23 19:57:22', '2026-04-23 19:57:22'),
+(1360, 5, 73, 'system', 0, '💰 *Paso 3 de 3:* Confirmar envío\n\n📍 Distancia: 6.5 km\n💵 Costo del servicio: *Bs 18.79*\n\n¿Deseas confirmar el envío?\n\nResponde *SÍ* para buscar un mensajero\nResponde *NO* para cancelar', 'text', 'sent', NULL, '2026-04-23 19:57:22', '2026-04-23 19:57:22'),
+(1361, 5, 73, 'customer', 35, 'Si', 'text', 'sent', NULL, '2026-04-23 19:57:31', '2026-04-23 19:57:31'),
+(1362, 5, 73, 'system', 0, '📝 *Instrucciones opcionales*\n\n¿Deseas agregar alguna instrucción para el mensajero?\n\nEjemplos:\n• Llamar antes de llegar\n• Pedir factura\n• Entregar a recepción\n\nEscribe las instrucciones o responde *NO* para continuar sin instrucciones.', 'text', 'sent', NULL, '2026-04-23 19:57:31', '2026-04-23 19:57:31'),
+(1363, 5, 73, 'customer', 35, 'No', 'text', 'sent', NULL, '2026-04-23 19:57:39', '2026-04-23 19:57:39'),
+(1364, 5, 73, 'system', 0, '🔍 *Buscando mensajero...*\n\nSe ha notificado a los mensajeros disponibles. Tienen *5 minutos* para aceptar tu solicitud.\n\n⏳ Por favor espera un momento...\n\nPuedes escribir *ESTADO* para verificar el estado o *CANCELAR* para anular.', 'text', 'sent', NULL, '2026-04-23 19:57:40', '2026-04-23 19:57:40'),
+(1365, 5, NULL, 'system', 0, '¡Hola! Bienvenido a Delivery Avaroa 🚚\n\nTe ayudaré a coordinar tu envío.\n\n📍 *Paso 1 de 3:* Ubicación de recogida\n\nPor favor envía la ubicación de recogida usando WhatsApp:\n\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación*\n3. Envía la ubicación en el mapa\n\n⚠️ *Importante:* Debe ser una ubicación GPS real, no texto.', 'text', 'sent', NULL, '2026-04-23 19:58:50', '2026-04-23 19:58:50'),
+(1366, 5, NULL, 'customer', 35, '#ATTACHMENT:location#Ubicación compartida#-17.777976244516#-63.159379139543', 'text', 'sent', NULL, '2026-04-23 19:59:17', '2026-04-23 19:59:17'),
+(1367, 5, 74, 'system', 0, '✅ *Recogida registrada*\n\n📍 Coordenadas guardadas correctamente.\n\n📦 *Paso 2 de 3:* Ubicación de destino\n\nAhora envía la ubicación de *DESTINO* usando el mismo método:\n\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación* 📍\n3. Envía la ubicación de entrega', 'text', 'sent', NULL, '2026-04-23 19:59:17', '2026-04-23 19:59:17'),
+(1368, 5, 74, 'customer', 35, '#ATTACHMENT:location#5RGQ+G5M, Cuarto Anillo, Santa Cruz de la Sierra, Bolivia#-17.823808923364#-63.161685839295', 'text', 'sent', NULL, '2026-04-23 19:59:33', '2026-04-23 19:59:33'),
+(1369, 5, 74, 'system', 0, '💰 *Paso 3 de 3:* Confirmar envío\n\n📍 Distancia: 7.1 km\n💵 Costo del servicio: *Bs 20.57*\n\n¿Deseas confirmar el envío?\n\nResponde *SÍ* para buscar un mensajero\nResponde *NO* para cancelar', 'text', 'sent', NULL, '2026-04-23 19:59:33', '2026-04-23 19:59:33'),
+(1370, 5, 74, 'customer', 35, 'Su', 'text', 'sent', NULL, '2026-04-23 19:59:40', '2026-04-23 19:59:40'),
+(1371, 5, 74, 'system', 0, '📝 *Instrucciones opcionales*\n\n¿Deseas agregar alguna instrucción para el mensajero?\n\nEjemplos:\n• Llamar antes de llegar\n• Pedir factura\n• Entregar a recepción\n\nEscribe las instrucciones o responde *NO* para continuar sin instrucciones.', 'text', 'sent', NULL, '2026-04-23 19:59:40', '2026-04-23 19:59:40'),
+(1372, 5, 74, 'customer', 35, 'No', 'text', 'sent', NULL, '2026-04-23 19:59:50', '2026-04-23 19:59:50'),
+(1373, 5, 74, 'system', 0, '🔍 *Buscando mensajero...*\n\nSe ha notificado a los mensajeros disponibles. Tienen *5 minutos* para aceptar tu solicitud.\n\n⏳ Por favor espera un momento...\n\nPuedes escribir *ESTADO* para verificar el estado o *CANCELAR* para anular.', 'text', 'sent', NULL, '2026-04-23 19:59:50', '2026-04-23 19:59:50'),
+(1374, 5, 74, 'customer', 35, 'H', 'text', 'sent', NULL, '2026-04-23 20:12:45', '2026-04-23 20:12:45'),
+(1375, 5, 74, 'system', 0, '✅ *Entrega completada*\n\n📍 Origen: https://www.google.com/maps?q=-17.777976244516,-63.159379139543\n📦 Destino: https://www.google.com/maps?q=-17.823808923364,-63.161685839295\n👤 Mensajero: prueba\n💰 Total: Bs 20.57\n\n¡Gracias por usar Delivery Avaroa! 🚚\n\nEnvía *HOLA* para realizar otra entrega.', 'text', 'sent', NULL, '2026-04-23 20:12:45', '2026-04-23 20:12:45'),
+(1376, 5, NULL, 'system', 0, '¡Hola! Bienvenido a Delivery Avaroa 🚚\n\nTe ayudaré a coordinar tu envío.\n\n📍 *Paso 1 de 3:* Ubicación de recogida\n\nPor favor envía la ubicación de recogida usando WhatsApp:\n\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación*\n3. Envía la ubicación en el mapa\n\n⚠️ *Importante:* Debe ser una ubicación GPS real, no texto.', 'text', 'sent', NULL, '2026-04-23 20:12:55', '2026-04-23 20:12:55'),
+(1377, 5, NULL, 'customer', 35, 'Hola', 'text', 'sent', NULL, '2026-04-23 20:12:56', '2026-04-23 20:12:56'),
+(1378, 5, NULL, 'system', 0, '❌ *Ubicación no válida*\n\nNo puedo usar \"Hola\" porque no es una ubicación GPS real.\n\nPor favor envía la ubicación usando WhatsApp:\n\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación* 📍\n3. Selecciona el punto en el mapa\n\nNo escribas nombres de lugares, debe ser una ubicación GPS.', 'text', 'sent', NULL, '2026-04-23 20:12:56', '2026-04-23 20:12:56'),
+(1379, 5, NULL, 'customer', 35, '#ATTACHMENT:location#Ubicación compartida#-17.8045327#-63.1568403', 'text', 'sent', NULL, '2026-04-23 20:13:11', '2026-04-23 20:13:11'),
+(1380, 5, 75, 'system', 0, '✅ *Recogida registrada*\n\n📍 Coordenadas guardadas correctamente.\n\n📦 *Paso 2 de 3:* Ubicación de destino\n\nAhora envía la ubicación de *DESTINO* usando el mismo método:\n\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación* 📍\n3. Envía la ubicación de entrega', 'text', 'sent', NULL, '2026-04-23 20:13:11', '2026-04-23 20:13:11'),
+(1381, 5, 75, 'customer', 35, '#ATTACHMENT:location#6R3V+Q7H, Av. Tres Pasos Al Frente, Santa Cruz de la Sierra, Bolivia#-17.795659492359#-63.156767338514', 'text', 'sent', NULL, '2026-04-23 20:13:34', '2026-04-23 20:13:34'),
+(1382, 5, 75, 'system', 0, '💰 *Paso 3 de 3:* Confirmar envío\n\n📍 Distancia: 1.4 km\n💵 Costo del servicio: *Bs 7.00*\n\n¿Deseas confirmar el envío?\n\nResponde *SÍ* para buscar un mensajero\nResponde *NO* para cancelar', 'text', 'sent', NULL, '2026-04-23 20:13:34', '2026-04-23 20:13:34'),
+(1383, 5, 75, 'customer', 35, 'Si', 'text', 'sent', NULL, '2026-04-23 20:13:43', '2026-04-23 20:13:43'),
+(1384, 5, 75, 'system', 0, '📝 *Instrucciones opcionales*\n\n¿Deseas agregar alguna instrucción para el mensajero?\n\nEjemplos:\n• Llamar antes de llegar\n• Pedir factura\n• Entregar a recepción\n\nEscribe las instrucciones o responde *NO* para continuar sin instrucciones.', 'text', 'sent', NULL, '2026-04-23 20:13:43', '2026-04-23 20:13:43'),
+(1385, 5, 75, 'customer', 35, 'Hola', 'text', 'sent', NULL, '2026-04-23 20:13:51', '2026-04-23 20:13:51'),
+(1386, 5, 75, 'system', 0, '🔍 *Buscando mensajero...*\n\nSe ha notificado a los mensajeros disponibles. Tienen *5 minutos* para aceptar tu solicitud.\n\n⏳ Por favor espera un momento...\n\nPuedes escribir *ESTADO* para verificar el estado o *CANCELAR* para anular.', 'text', 'sent', NULL, '2026-04-23 20:13:52', '2026-04-23 20:13:52'),
+(1387, 5, NULL, 'system', 0, '¡Hola! Bienvenido a Delivery Avaroa 🚚\n\nTe ayudaré a coordinar tu envío.\n\n📍 *Paso 1 de 3:* Ubicación de recogida\n\nPor favor envía la ubicación de recogida usando WhatsApp:\n\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación*\n3. Envía la ubicación en el mapa\n\n⚠️ *Importante:* Debe ser una ubicación GPS real, no texto.', 'text', 'sent', NULL, '2026-04-23 20:14:44', '2026-04-23 20:14:44'),
+(1388, 5, NULL, 'customer', 35, '#ATTACHMENT:location#6R3R+PWF, Av. 3 Pasos Al Frente, Santa Cruz de la Sierra, Bolivia#-17.795609691846#-63.157610557973', 'text', 'sent', NULL, '2026-04-23 20:15:01', '2026-04-23 20:15:01'),
+(1389, 5, 76, 'system', 0, '✅ *Recogida registrada*\n\n📍 Coordenadas guardadas correctamente.\n\n📦 *Paso 2 de 3:* Ubicación de destino\n\nAhora envía la ubicación de *DESTINO* usando el mismo método:\n\n1. Toca el ícono de adjuntar (📎)\n2. Selecciona *Ubicación* 📍\n3. Envía la ubicación de entrega', 'text', 'sent', NULL, '2026-04-23 20:15:01', '2026-04-23 20:15:01'),
+(1390, 5, 76, 'customer', 35, '#ATTACHMENT:location#Gobernador Seoane 149, Santa Cruz de la Sierra, Bolivia#-17.805228594757#-63.188527040184', 'text', 'sent', NULL, '2026-04-23 20:15:20', '2026-04-23 20:15:20'),
+(1391, 5, 76, 'system', 0, '💰 *Paso 3 de 3:* Confirmar envío\n\n📍 Distancia: 4.8 km\n💵 Costo del servicio: *Bs 13.88*\n\n¿Deseas confirmar el envío?\n\nResponde *SÍ* para buscar un mensajero\nResponde *NO* para cancelar', 'text', 'sent', NULL, '2026-04-23 20:15:21', '2026-04-23 20:15:21'),
+(1392, 5, 76, 'customer', 35, 'Si', 'text', 'sent', NULL, '2026-04-23 20:16:16', '2026-04-23 20:16:16'),
+(1393, 5, 76, 'system', 0, '📝 *Instrucciones opcionales*\n\n¿Deseas agregar alguna instrucción para el mensajero?\n\nEjemplos:\n• Llamar antes de llegar\n• Pedir factura\n• Entregar a recepción\n\nEscribe las instrucciones o responde *NO* para continuar sin instrucciones.', 'text', 'sent', NULL, '2026-04-23 20:16:16', '2026-04-23 20:16:16'),
+(1394, 5, 76, 'customer', 35, 'No', 'text', 'sent', NULL, '2026-04-23 20:16:20', '2026-04-23 20:16:20'),
+(1395, 5, 76, 'system', 0, '🔍 *Buscando mensajero...*\n\nSe ha notificado a los mensajeros disponibles. Tienen *5 minutos* para aceptar tu solicitud.\n\n⏳ Por favor espera un momento...\n\nPuedes escribir *ESTADO* para verificar el estado o *CANCELAR* para anular.', 'text', 'sent', NULL, '2026-04-23 20:16:21', '2026-04-23 20:16:21');
 
 -- --------------------------------------------------------
 
@@ -2216,7 +2521,11 @@ INSERT INTO `password_reset_otps` (`id`, `email`, `otp`, `token`, `expires_at`, 
 (21, 'arstech2a@gmail.com', '520232', 'dV20kWke1KdnhDPrWt84KqsG9aEgB5ZDxyR6IiQr2WeNhV9qlOswCJO9AmH77O6R', '2026-04-07 09:02:36', 1, '2026-04-07 14:04:39', '2026-04-07 14:32:36'),
 (22, 'arstech2a@gmail.com', '148097', 'qzSuvG5zKXEgjE8t9Phw2dErxvLMbMCMamwqm8BaX7shMrdOKHmRSScuiOVE7m4G', '2026-04-07 09:03:40', 1, '2026-04-07 14:32:36', '2026-04-07 14:33:40'),
 (23, 'arstech2a@gmail.com', '002326', 'SOOLyAIYu68BJHXfFPnrXpKPeHHzSFM6dmPTKVcdxvtmTIZ17BoIH1GseHvpAkHu', '2026-04-07 09:06:26', 1, '2026-04-07 14:35:29', '2026-04-07 14:36:26'),
-(24, 'ivanescobedo196@gmail.com', '157275', 'TtLzH8gvKqqV7tAXteMCOFil0hQF6LVIM8YhmA4nrEyXA4PeQuAtTTUb5QLCxKcp', '2026-04-14 15:49:23', 1, '2026-04-14 21:18:40', '2026-04-14 21:19:23');
+(24, 'ivanescobedo196@gmail.com', '157275', 'TtLzH8gvKqqV7tAXteMCOFil0hQF6LVIM8YhmA4nrEyXA4PeQuAtTTUb5QLCxKcp', '2026-04-14 15:49:23', 1, '2026-04-14 21:18:40', '2026-04-14 21:19:23'),
+(25, 'ivanescobedo196@gmail.com', '129988', '3Rq0jhMXraiIZIOk7DcLMor74ZIxxBbWc1s7KyzimgTdb4vY94nOsNyiqQdYDY3t', '2026-04-21 13:18:51', 1, '2026-04-21 18:44:38', '2026-04-21 18:48:51'),
+(26, 'ivanescobedo196@gmail.com', '313957', '866Qa6Zhe8gvzsjIGjsOYwi4nHkHe4rnHY3J5JgS8OC3dVPWn1tzVqiKFqZ6nLCv', '2026-04-21 14:28:45', 1, '2026-04-21 19:49:30', '2026-04-21 19:58:45'),
+(27, 'ivanescobedo196@gmail.com', '760619', 'EHQwMUQEpwyBs4lwHm7aBwcGPM010524K7JvzQ0yXDqM2RZp0s47tKoiWWXtVZKP', '2026-04-21 14:29:17', 1, '2026-04-21 19:58:45', '2026-04-21 19:59:17'),
+(28, 'ivanescobedo196@gmail.com', '765278', 'mOb9t3e4TlDhqcwAZOgD5C4WnXOl8Rouy8GSaZZjAQuNcbEZlpalw3IncBFpYf9E', '2026-04-23 14:17:09', 1, '2026-04-23 19:45:53', '2026-04-23 19:47:09');
 
 -- --------------------------------------------------------
 
@@ -2300,10 +2609,19 @@ INSERT INTO `personal_access_tokens` (`id`, `tokenable_type`, `tokenable_id`, `n
 (96, 'App\\Models\\User', 31, 'driver_auth', '7d020ba0eef56ae839a62d2460c781e7aba5069a0e3e2b178cdad177aac52f0e', '[\"driver:access\",\"driver:online\"]', NULL, '2026-04-17 12:38:11', '2026-04-11 13:18:34', '2026-04-17 12:38:11'),
 (100, 'App\\Models\\User', 33, 'auth', '64e0211e78ff69a6602b110a9d86a5c821efa8ffb51a94a913280e6162d08369', '[\"driver:pending\"]', NULL, NULL, '2026-04-14 19:23:55', '2026-04-14 19:23:55'),
 (101, 'App\\Models\\User', 33, 'driver_auth', '2fa57ba7623478135036681996484274dd0bc11bb5e2df597cfb480012aa64d4', '[\"driver:access\",\"driver:online\"]', NULL, '2026-04-14 21:17:16', '2026-04-14 19:37:57', '2026-04-14 21:17:16'),
-(102, 'App\\Models\\User', 32, 'password_reset', 'c4b76dfcdfa43dc532db5ac1df05cf565941df45c65c9ef6e8a6f7f3d7905f01', '[\"driver:access\"]', NULL, NULL, '2026-04-14 21:19:23', '2026-04-14 21:19:23'),
 (104, 'App\\Models\\User', 33, 'driver_auth', '38c427f2379193492bcf3c54046bb281a2997852f06c0cf4643bafc87196df9d', '[\"driver:access\",\"driver:online\"]', NULL, '2026-04-15 21:29:54', '2026-04-15 17:43:29', '2026-04-15 21:29:54'),
 (105, 'App\\Models\\User', 31, 'driver_auth', '69bf040801690178cf4e3e38cc2a3af5b9f45813924f0e995e6f2e32eca37038', '[\"driver:access\",\"driver:online\"]', NULL, '2026-04-18 11:27:43', '2026-04-17 13:13:39', '2026-04-18 11:27:43'),
-(106, 'App\\Models\\User', 31, 'driver_auth', '7fd02d70ec69c5ca3556e6e365059ce3385b6120c4075730c271de3b9e67d563', '[\"driver:access\",\"driver:online\"]', NULL, '2026-04-18 15:07:38', '2026-04-18 11:35:18', '2026-04-18 15:07:38');
+(106, 'App\\Models\\User', 31, 'driver_auth', '7fd02d70ec69c5ca3556e6e365059ce3385b6120c4075730c271de3b9e67d563', '[\"driver:access\",\"driver:online\"]', NULL, '2026-04-19 10:44:08', '2026-04-18 11:35:18', '2026-04-19 10:44:08'),
+(107, 'App\\Models\\User', 31, 'driver_auth', '6bfdb9da0442e6790de1d1499e79e3fdfe28b96d832e95e64f2f22e587d70bf6', '[\"driver:access\",\"driver:online\"]', NULL, '2026-04-19 09:06:19', '2026-04-19 09:05:31', '2026-04-19 09:06:19'),
+(108, 'App\\Models\\User', 31, 'driver_auth', 'a73f702834641d617c0de1823dd9b4e2ca6348ac5101de5e67483ed10da7c102', '[\"driver:access\",\"driver:online\"]', NULL, '2026-04-19 10:11:58', '2026-04-19 10:08:21', '2026-04-19 10:11:58'),
+(109, 'App\\Models\\User', 31, 'driver_auth', '460e5c31e2a4540e4742342e39c0ddf205ca4314393dbae727f399273ec18c68', '[\"driver:access\",\"driver:online\"]', NULL, '2026-04-19 12:07:16', '2026-04-19 10:40:55', '2026-04-19 12:07:16'),
+(110, 'App\\Models\\User', 31, 'driver_auth', '3b938ac39eb561e4b88a7dc06df097b4f9d2151e230c774199a4f9f22ff60f07', '[\"driver:access\",\"driver:online\"]', NULL, '2026-04-19 12:33:20', '2026-04-19 10:57:20', '2026-04-19 12:33:20'),
+(112, 'App\\Models\\User', 31, 'driver_auth', '3775ab081b7f6f0e50706d58f3fe254969d4e47ae02d14b1ed22df902d70bbb8', '[\"driver:access\",\"driver:online\"]', NULL, '2026-04-19 12:31:50', '2026-04-19 12:10:57', '2026-04-19 12:31:50'),
+(113, 'App\\Models\\User', 31, 'driver_auth', 'da9162dca3b554fa6744c950ad24f519948b3dc3cc30bbc5975dc6ef07d1c03c', '[\"driver:access\",\"driver:online\"]', NULL, '2026-04-23 10:19:06', '2026-04-19 13:27:38', '2026-04-23 10:19:06'),
+(115, 'App\\Models\\User', 33, 'driver_auth', '5a259cbaf749aa6e00d5259544946af62a24883021199c4a14fcdda17383cb70', '[\"driver:access\",\"driver:online\"]', NULL, '2026-04-21 18:32:18', '2026-04-20 23:42:13', '2026-04-21 18:32:18'),
+(118, 'App\\Models\\User', 31, 'driver_auth', '297a8f1c2d5ed75089549edc1bbe3d1cfc2cecf55e03b0dcdca2a014cc3b01ff', '[\"driver:access\",\"driver:online\"]', NULL, '2026-04-21 21:11:59', '2026-04-21 19:50:22', '2026-04-21 21:11:59'),
+(122, 'App\\Models\\User', 32, 'password_reset', 'bda64c535d64433451fed750e6b5b17548ebab1d0c0a47167b0f77ba9c43f75e', '[\"driver:access\"]', NULL, NULL, '2026-04-23 19:47:09', '2026-04-23 19:47:09'),
+(123, 'App\\Models\\User', 32, 'driver_auth', 'e27ef89bf1aa7a90e7c658e8ed01c6438653716fe6246609d9bec96ca06bf9d3', '[\"driver:access\",\"driver:online\"]', NULL, '2026-04-23 20:20:05', '2026-04-23 19:47:14', '2026-04-23 20:20:05');
 
 -- --------------------------------------------------------
 
@@ -2371,7 +2689,27 @@ INSERT INTO `pricing_quotes` (`id`, `trip_id`, `distance`, `per_minute_rate`, `d
 (15, 17, 2.45, 1.20, 13, 7.00, 15.00, NULL, NULL, '2026-04-15 20:18:20', '2026-04-15 20:18:20', 5.00, 10, 15.00, 0.00, 'Bs', 0, NULL),
 (16, 18, 3.42, 1.20, 13, 7.00, 15.00, NULL, NULL, '2026-04-15 20:48:38', '2026-04-15 20:48:38', 5.00, 10, 15.00, 0.00, 'Bs', 0, NULL),
 (17, 19, 1.00, 1.20, 13, 15.00, 15.00, NULL, NULL, '2026-04-15 21:15:03', '2026-04-15 21:15:03', 5.00, 10, 15.00, 0.00, 'Bs', 0, NULL),
-(18, 20, 1.33, 1.20, 13, 7.00, 15.00, NULL, NULL, '2026-04-15 22:19:11', '2026-04-15 22:19:11', 5.00, 10, 15.00, 0.00, 'Bs', 0, NULL);
+(18, 20, 1.33, 1.20, 13, 7.00, 15.00, NULL, NULL, '2026-04-15 22:19:11', '2026-04-15 22:19:11', 5.00, 10, 15.00, 0.00, 'Bs', 0, NULL),
+(19, 56, 1.00, 1.20, 13, 7.00, 15.00, NULL, NULL, '2026-04-20 23:44:14', '2026-04-20 23:44:14', 5.00, 10, 15.00, 0.00, 'Bs', 0, NULL),
+(20, 57, 1.00, 1.20, 13, 7.00, 15.00, NULL, NULL, '2026-04-20 23:48:13', '2026-04-20 23:48:13', 5.00, 10, 15.00, 0.00, 'Bs', 0, NULL),
+(21, 58, 1.00, 1.20, 13, 7.00, 15.00, NULL, NULL, '2026-04-21 17:56:54', '2026-04-21 17:56:54', 5.00, 10, 15.00, 0.00, 'Bs', 0, NULL),
+(22, 59, 2.99, 1.20, 13, 7.00, 15.00, NULL, NULL, '2026-04-21 18:05:40', '2026-04-21 18:05:40', 5.00, 10, 15.00, 0.00, 'Bs', 0, NULL),
+(23, 60, 2.23, 1.20, 13, 7.00, 15.00, NULL, NULL, '2026-04-21 18:28:28', '2026-04-21 18:28:28', 5.00, 10, 15.00, 0.00, 'Bs', 0, NULL),
+(24, 61, 8.09, 1.20, 19, 7.00, 23.30, NULL, NULL, '2026-04-21 18:52:01', '2026-04-21 18:52:01', 5.00, 10, 15.00, 0.00, 'Bs', 0, NULL),
+(25, 62, 1.21, 1.20, 13, 7.00, 15.00, NULL, NULL, '2026-04-21 18:55:57', '2026-04-21 18:55:57', 5.00, 10, 15.00, 0.00, 'Bs', 0, NULL),
+(26, 63, 12.10, 1.20, 29, 7.00, 34.86, NULL, NULL, '2026-04-21 19:01:51', '2026-04-21 19:01:51', 5.00, 10, 15.00, 0.00, 'Bs', 0, NULL),
+(27, 64, 2.36, 1.20, 13, 7.00, 15.00, NULL, NULL, '2026-04-21 19:18:56', '2026-04-21 19:18:56', 5.00, 10, 15.00, 0.00, 'Bs', 0, NULL),
+(28, 65, 7.27, 1.20, 17, 7.00, 20.94, NULL, NULL, '2026-04-21 20:29:58', '2026-04-21 20:29:58', 5.00, 10, 15.00, 0.00, 'Bs', 0, NULL),
+(29, 66, 3.32, 1.20, 13, 7.00, 15.00, NULL, NULL, '2026-04-21 20:37:33', '2026-04-21 20:37:33', 5.00, 10, 15.00, 0.00, 'Bs', 0, NULL),
+(30, 67, 3.05, 1.20, 13, 7.00, 15.00, NULL, NULL, '2026-04-21 20:38:35', '2026-04-21 20:38:35', 5.00, 10, 15.00, 0.00, 'Bs', 0, NULL),
+(31, 68, 10.23, 1.20, 25, 7.00, 29.46, NULL, NULL, '2026-04-21 20:42:39', '2026-04-21 20:42:39', 5.00, 10, 15.00, 0.00, 'Bs', 0, NULL),
+(32, 70, 12.80, 1.20, 31, 7.00, 36.87, NULL, NULL, '2026-04-23 19:48:24', '2026-04-23 19:48:24', 5.00, 10, 15.00, 0.00, 'Bs', 0, NULL),
+(33, 71, 22.49, 1.20, 54, 7.00, 64.77, NULL, NULL, '2026-04-23 19:51:14', '2026-04-23 19:51:14', 5.00, 10, 15.00, 0.00, 'Bs', 0, NULL),
+(34, 72, 7.50, 1.20, 18, 7.00, 21.59, NULL, NULL, '2026-04-23 19:55:04', '2026-04-23 19:55:04', 5.00, 10, 15.00, 0.00, 'Bs', 0, NULL),
+(35, 73, 6.53, 1.20, 16, 7.00, 18.79, NULL, NULL, '2026-04-23 19:57:22', '2026-04-23 19:57:22', 5.00, 10, 15.00, 0.00, 'Bs', 0, NULL),
+(36, 74, 7.14, 1.20, 17, 7.00, 20.57, NULL, NULL, '2026-04-23 19:59:33', '2026-04-23 19:59:33', 5.00, 10, 15.00, 0.00, 'Bs', 0, NULL),
+(37, 75, 1.38, 1.20, 3, 7.00, 7.00, NULL, NULL, '2026-04-23 20:13:34', '2026-04-23 20:13:34', 5.00, 10, 15.00, 0.00, 'Bs', 0, NULL),
+(38, 76, 4.82, 1.20, 12, 7.00, 13.88, NULL, NULL, '2026-04-23 20:15:21', '2026-04-23 20:15:21', 5.00, 10, 15.00, 0.00, 'Bs', 0, NULL);
 
 -- --------------------------------------------------------
 
@@ -2421,7 +2759,17 @@ INSERT INTO `proof_of_deliveries` (`id`, `trip_id`, `photo_url`, `photo_urls`, `
 (4, 26, 'https://deliveryavaroa.info/uploads/deliveries/26/photos/1776428475-ND0Y4wvDRp.jpg', '[\"https:\\/\\/deliveryavaroa.info\\/uploads\\/deliveries\\/26\\/photos\\/1776428475-ND0Y4wvDRp.jpg\",\"https:\\/\\/deliveryavaroa.info\\/uploads\\/deliveries\\/26\\/photos\\/1776428475-1rcx3X2IYv.jpg\",\"https:\\/\\/deliveryavaroa.info\\/uploads\\/deliveries\\/26\\/photos\\/1776428475-T507MnRKfb.jpg\",\"https:\\/\\/deliveryavaroa.info\\/uploads\\/deliveries\\/26\\/photos\\/1776428475-1fSmAkC5DE.heic\",\"https:\\/\\/deliveryavaroa.info\\/uploads\\/deliveries\\/26\\/photos\\/1776428475-ZAalZ506ZX.jpg\"]', 'https://deliveryavaroa.info/uploads/deliveries/26/signatures/1776428475-QysoIPnncJ.png', 'Aasif Ahmed', NULL, '2026-04-17 17:51:15', 21.3148918, 76.2236589, '2026-04-17 17:51:15', '2026-04-17 17:51:15'),
 (5, 39, 'https://deliveryavaroa.info/uploads/deliveries/39/photos/1776496591-2sP17EkgPA.jpg', '[\"https:\\/\\/deliveryavaroa.info\\/uploads\\/deliveries\\/39\\/photos\\/1776496591-2sP17EkgPA.jpg\",\"https:\\/\\/deliveryavaroa.info\\/uploads\\/deliveries\\/39\\/photos\\/1776496591-6sFAHZqy1u.jpg\",\"https:\\/\\/deliveryavaroa.info\\/uploads\\/deliveries\\/39\\/photos\\/1776496591-wBtYIYT99T.jpg\",\"https:\\/\\/deliveryavaroa.info\\/uploads\\/deliveries\\/39\\/photos\\/1776496591-CKiboXd1Tu.jpg\",\"https:\\/\\/deliveryavaroa.info\\/uploads\\/deliveries\\/39\\/photos\\/1776496591-AwsiT5NHDU.jpg\"]', 'https://deliveryavaroa.info/uploads/deliveries/39/signatures/1776496591-AKgFvV5BKs.png', 'Aasif Saifuddin', NULL, '2026-04-18 12:46:31', 21.3148839, 76.2236591, '2026-04-18 12:46:31', '2026-04-18 12:46:31'),
 (6, 37, 'https://deliveryavaroa.info/uploads/deliveries/37/photos/1776498565-46XpK1iX1x.jpg', '[\"https:\\/\\/deliveryavaroa.info\\/uploads\\/deliveries\\/37\\/photos\\/1776498565-46XpK1iX1x.jpg\"]', 'https://deliveryavaroa.info/uploads/deliveries/37/signatures/1776498565-xYoxEmKd6T.png', 'Aasif Ahmed', NULL, '2026-04-18 13:19:25', 21.3157892, 76.2226205, '2026-04-18 13:19:25', '2026-04-18 13:19:25'),
-(7, 41, 'https://deliveryavaroa.info/uploads/deliveries/41/photos/1776502176-OLXURkPDXi.jpg', '[\"https:\\/\\/deliveryavaroa.info\\/uploads\\/deliveries\\/41\\/photos\\/1776502176-OLXURkPDXi.jpg\"]', 'https://deliveryavaroa.info/uploads/deliveries/41/signatures/1776502176-rmAArCsuQk.png', 'Aasif Ahmed', NULL, '2026-04-18 14:19:36', 21.3148841, 76.2236583, '2026-04-18 14:19:36', '2026-04-18 14:19:36');
+(7, 41, 'https://deliveryavaroa.info/uploads/deliveries/41/photos/1776502176-OLXURkPDXi.jpg', '[\"https:\\/\\/deliveryavaroa.info\\/uploads\\/deliveries\\/41\\/photos\\/1776502176-OLXURkPDXi.jpg\"]', 'https://deliveryavaroa.info/uploads/deliveries/41/signatures/1776502176-rmAArCsuQk.png', 'Aasif Ahmed', NULL, '2026-04-18 14:19:36', 21.3148841, 76.2236583, '2026-04-18 14:19:36', '2026-04-18 14:19:36'),
+(8, 55, 'https://deliveryavaroa.info/uploads/deliveries/55/photos/1776778234-3r9jshv8gg.jpg', '[\"https:\\/\\/deliveryavaroa.info\\/uploads\\/deliveries\\/55\\/photos\\/1776778234-3r9jshv8gg.jpg\"]', 'https://deliveryavaroa.info/uploads/deliveries/55/signatures/1776778234-QhytQB30bH.png', 'Aasif', NULL, '2026-04-21 19:00:34', 21.3148839, 76.2236591, '2026-04-21 19:00:34', '2026-04-21 19:00:34'),
+(9, 63, 'https://deliveryavaroa.info/uploads/deliveries/63/photos/1776778372-j6Bl0ynXoe.jpg', '[\"https:\\/\\/deliveryavaroa.info\\/uploads\\/deliveries\\/63\\/photos\\/1776778372-j6Bl0ynXoe.jpg\"]', 'https://deliveryavaroa.info/uploads/deliveries/63/signatures/1776778372-Z5yAa5FG9h.png', 'jj', NULL, '2026-04-21 19:02:52', -17.8044421, -63.1567312, '2026-04-21 19:02:52', '2026-04-21 19:02:52'),
+(10, 54, 'https://deliveryavaroa.info/uploads/deliveries/54/photos/1776780929-2ih3y6msT7.jpg', '[\"https:\\/\\/deliveryavaroa.info\\/uploads\\/deliveries\\/54\\/photos\\/1776780929-2ih3y6msT7.jpg\"]', 'https://deliveryavaroa.info/uploads/deliveries/54/signatures/1776780929-vcOU0tJDBr.png', 'a', NULL, '2026-04-21 19:45:29', 21.3148828, 76.2236579, '2026-04-21 19:45:29', '2026-04-21 19:45:29'),
+(11, 65, 'https://deliveryavaroa.info/uploads/deliveries/65/photos/1776783675-Y2vLWR9ygV.jpg', '[\"https:\\/\\/deliveryavaroa.info\\/uploads\\/deliveries\\/65\\/photos\\/1776783675-Y2vLWR9ygV.jpg\"]', 'https://deliveryavaroa.info/uploads/deliveries/65/signatures/1776783675-bw1FpNafvT.png', 'hk', NULL, '2026-04-21 20:31:15', -17.8043922, -63.1567818, '2026-04-21 20:31:15', '2026-04-21 20:31:15'),
+(12, 68, 'https://deliveryavaroa.info/uploads/deliveries/68/photos/1776784500-5XVVOzFYfW.jpg', '[\"https:\\/\\/deliveryavaroa.info\\/uploads\\/deliveries\\/68\\/photos\\/1776784500-5XVVOzFYfW.jpg\"]', 'https://deliveryavaroa.info/uploads/deliveries/68/signatures/1776784500-91MZISEynC.png', 'jjjj hhh', NULL, '2026-04-21 20:45:00', -17.8041404, -63.1568718, '2026-04-21 20:45:00', '2026-04-21 20:45:00'),
+(13, 53, 'https://deliveryavaroa.info/uploads/deliveries/53/photos/1776832371-RUuozmVtpu.jpg', '[\"https:\\/\\/deliveryavaroa.info\\/uploads\\/deliveries\\/53\\/photos\\/1776832371-RUuozmVtpu.jpg\"]', 'https://deliveryavaroa.info/uploads/deliveries/53/signatures/1776832371-5lFgm4tkVu.png', 'a', NULL, '2026-04-22 10:02:51', 21.3148838, 76.2236577, '2026-04-22 10:02:51', '2026-04-22 10:02:51'),
+(14, 52, 'https://deliveryavaroa.info/uploads/deliveries/52/photos/1776918812-E12HWlSppW.jpg', '[\"https:\\/\\/deliveryavaroa.info\\/uploads\\/deliveries\\/52\\/photos\\/1776918812-E12HWlSppW.jpg\",\"https:\\/\\/deliveryavaroa.info\\/uploads\\/deliveries\\/52\\/photos\\/1776918812-JXicqHNBPY.jpg\"]', 'https://deliveryavaroa.info/uploads/deliveries/52/signatures/1776918812-xcmNvbCzD7.png', 'Aasif Ahmed', NULL, '2026-04-23 10:03:32', 21.3148741, 76.2236583, '2026-04-23 10:03:32', '2026-04-23 10:03:32'),
+(15, 69, 'https://deliveryavaroa.info/uploads/deliveries/69/photos/1776919524-ANsJg9eGvt.jpg', '[\"https:\\/\\/deliveryavaroa.info\\/uploads\\/deliveries\\/69\\/photos\\/1776919524-ANsJg9eGvt.jpg\",\"https:\\/\\/deliveryavaroa.info\\/uploads\\/deliveries\\/69\\/photos\\/1776919524-EqhbZYoXTn.jpg\",\"https:\\/\\/deliveryavaroa.info\\/uploads\\/deliveries\\/69\\/photos\\/1776919524-O7uKKPNczV.jpg\"]', 'https://deliveryavaroa.info/uploads/deliveries/69/signatures/1776919524-oR1CCAXKTr.png', 'Aasif Ahmed', NULL, '2026-04-23 10:15:24', 21.3148736, 76.2236599, '2026-04-23 10:15:24', '2026-04-23 10:15:24'),
+(16, 74, 'https://deliveryavaroa.info/uploads/deliveries/74/photos/1776954850-cJc9I4a6QG.jpg', '[\"https:\\/\\/deliveryavaroa.info\\/uploads\\/deliveries\\/74\\/photos\\/1776954850-cJc9I4a6QG.jpg\"]', 'https://deliveryavaroa.info/uploads/deliveries/74/signatures/1776954850-pAx56f7N4K.png', 'yoni', NULL, '2026-04-23 20:04:10', -17.8045033, -63.1568491, '2026-04-23 20:04:10', '2026-04-23 20:04:10'),
+(17, 76, 'https://deliveryavaroa.info/uploads/deliveries/76/photos/1776955804-UlbIgSehfm.jpg', '[\"https:\\/\\/deliveryavaroa.info\\/uploads\\/deliveries\\/76\\/photos\\/1776955804-UlbIgSehfm.jpg\"]', 'https://deliveryavaroa.info/uploads/deliveries/76/signatures/1776955804-dejgQIYmPY.png', 'Raúl', NULL, '2026-04-23 20:20:04', -17.8045237, -63.1568392, '2026-04-23 20:20:04', '2026-04-23 20:20:04');
 
 -- --------------------------------------------------------
 
@@ -3224,13 +3572,13 @@ INSERT INTO `trips` (`id`, `customer_id`, `conversation_id`, `driver_id`, `vehic
 (11, 34, 3, NULL, NULL, 'Delivery', 'https://www.google.com/maps?q=-17.772750747582,-63.161482326686', -17.77275075, -63.16148233, NULL, 'https://www.google.com/maps?q=-17.8045465,-63.1568291', -17.80454650, -63.15682910, NULL, NULL, 15.00, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'no_drivers', NULL, NULL, NULL, NULL, NULL, 13, 5.00, NULL, NULL, NULL, NULL, NULL, NULL, '2026-04-14 21:23:25', '2026-04-15 21:14:06', NULL, NULL),
 (12, 15, 4, 8, 8, 'Delivery', 'https://www.google.com/maps?q=-17.77504986,-63.1757232', -17.77504986, -63.17572320, NULL, 'https://www.google.com/maps?q=-17.7890862,-63.1621833', -17.78908620, -63.16218330, NULL, NULL, 15.00, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'assigned', NULL, NULL, NULL, NULL, NULL, 13, 2.97, NULL, NULL, NULL, NULL, NULL, NULL, '2026-04-14 22:50:13', '2026-04-15 19:55:00', NULL, NULL),
 (13, 15, 4, NULL, NULL, 'Delivery', 'https://www.google.com/maps?q=-17.8044461,-63.1566619', -17.80444610, -63.15666190, NULL, 'https://www.google.com/maps?q=-17.793713111937,-63.155461773276', -17.79371311, -63.15546177, NULL, NULL, 15.00, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'searching', NULL, NULL, NULL, NULL, NULL, 13, 1.68, NULL, NULL, NULL, NULL, NULL, NULL, '2026-04-15 02:38:14', '2026-04-15 14:11:32', NULL, NULL),
-(14, 15, 4, NULL, NULL, 'Delivery', 'https://www.google.com/maps?q=-17.777342820387,-63.157872073352', -17.77734282, -63.15787207, NULL, 'https://www.google.com/maps?q=-17.794533550425,-63.155872486532', -17.79453355, -63.15587249, NULL, NULL, 15.00, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'searching', NULL, NULL, NULL, NULL, NULL, 13, 2.69, NULL, NULL, NULL, NULL, NULL, NULL, '2026-04-15 17:24:30', '2026-04-15 14:11:32', NULL, NULL),
+(14, 15, 4, NULL, NULL, 'Delivery', 'https://www.google.com/maps?q=-17.777342820387,-63.157872073352', -17.77734282, -63.15787207, NULL, 'https://www.google.com/maps?q=-17.794533550425,-63.155872486532', -17.79453355, -63.15587249, NULL, NULL, 15.00, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'cancelled', NULL, NULL, NULL, NULL, NULL, 13, 2.69, NULL, NULL, NULL, NULL, NULL, NULL, '2026-04-15 17:24:30', '2026-04-23 16:33:48', NULL, NULL),
 (15, 35, 5, 9, NULL, 'Delivery', 'https://www.google.com/maps?q=-17.699846068135,-63.167444206774', -17.69984607, -63.16744421, NULL, 'https://www.google.com/maps?q=-17.901055339949,-63.167815357447', -17.90105534, -63.16781536, NULL, NULL, 90.20, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'completed', NULL, NULL, NULL, NULL, '2026-04-15 21:18:09', 76, 31.32, NULL, NULL, NULL, NULL, 3, NULL, '2026-04-15 17:51:46', '2026-04-15 21:18:09', NULL, NULL),
 (16, 35, 5, 9, NULL, 'Delivery', 'https://www.google.com/maps?q=-17.76345353819,-63.160494267941', -17.76345354, -63.16049427, NULL, 'https://www.google.com/maps?q=-17.790055889687,-63.208068609238', -17.79005589, -63.20806861, NULL, NULL, 23.55, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'completed', NULL, NULL, NULL, NULL, '2026-04-15 20:26:00', 20, 8.18, NULL, NULL, NULL, NULL, 2, NULL, '2026-04-15 18:05:26', '2026-04-15 20:26:00', NULL, NULL),
 (17, 35, 5, NULL, NULL, 'Delivery', 'https://www.google.com/maps?q=-17.797188616759,-63.156134001911', -17.79718862, -63.15613400, NULL, 'https://www.google.com/maps?q=-17.783019931722,-63.149035535753', -17.78301993, -63.14903554, NULL, NULL, 15.00, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'cancelled', NULL, NULL, NULL, NULL, NULL, 13, 2.45, NULL, NULL, NULL, NULL, NULL, NULL, '2026-04-15 20:18:10', '2026-04-15 20:47:53', NULL, NULL),
 (18, 35, 5, NULL, NULL, 'Delivery', 'https://www.google.com/maps?q=-17.776520387321,-63.163156360388', -17.77652039, -63.16315636, NULL, 'https://www.google.com/maps?q=-17.797926997191,-63.158194944262', -17.79792700, -63.15819494, NULL, NULL, 15.00, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'no_drivers', NULL, NULL, NULL, NULL, NULL, 13, 3.42, NULL, NULL, NULL, NULL, NULL, NULL, '2026-04-15 20:48:19', '2026-04-15 20:49:35', NULL, NULL),
 (19, 34, 3, NULL, NULL, 'Delivery', 'https://www.google.com/maps?q=-17.794505776888,-63.154383189976', -17.79450578, -63.15438319, NULL, 'https://www.google.com/maps?q=-17.788439230557,-63.155042342842', -17.78843923, -63.15504234, NULL, NULL, 15.00, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'no_drivers', NULL, NULL, NULL, NULL, NULL, 13, 1.00, NULL, NULL, NULL, NULL, NULL, NULL, '2026-04-15 21:14:46', '2026-04-15 21:16:56', NULL, NULL),
-(20, 34, 3, NULL, NULL, 'Delivery', 'https://www.google.com/maps?q=-17.775488828695,-63.163508400321', -17.77548883, -63.16350840, NULL, 'https://www.google.com/maps?q=-17.781383734074,-63.156975544989', -17.78138373, -63.15697554, NULL, NULL, 15.00, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'priced', NULL, NULL, NULL, NULL, NULL, 13, 1.33, NULL, NULL, NULL, NULL, NULL, NULL, '2026-04-15 22:18:17', '2026-04-15 22:19:11', NULL, NULL),
+(20, 34, 3, NULL, NULL, 'Delivery', 'https://www.google.com/maps?q=-17.775488828695,-63.163508400321', -17.77548883, -63.16350840, NULL, 'https://www.google.com/maps?q=-17.781383734074,-63.156975544989', -17.78138373, -63.15697554, NULL, NULL, 15.00, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'cancelled', NULL, NULL, NULL, NULL, NULL, 13, 1.33, NULL, NULL, NULL, NULL, NULL, NULL, '2026-04-15 22:18:17', '2026-04-18 18:34:33', NULL, NULL),
 (21, 14, 1, NULL, NULL, 'Delivery', NULL, -17.80432090, -63.15668260, 'Cine Center, Santa Cruz', NULL, -17.78070084, -63.19283165, 'Ventura Mall, Equipetrol', NULL, 42.50, 42.50, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'cancelled', '2026-04-18 13:56:17', NULL, NULL, NULL, NULL, NULL, 8.50, NULL, 'Conductor canceló', NULL, NULL, NULL, NULL, '2026-04-17 16:25:57', '2026-04-18 13:56:29', '2026-04-18 13:56:28', 'driver'),
 (22, 15, NULL, NULL, NULL, 'Delivery', NULL, NULL, NULL, 'Plaza 24 de Septiembre, Santa Cruz', NULL, NULL, NULL, 'Sambil Shopping, Santa Cruz', NULL, 55.00, 55.00, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'searching', NULL, NULL, NULL, NULL, NULL, NULL, 12.50, NULL, NULL, NULL, NULL, NULL, NULL, '2026-04-17 16:35:46', '2026-04-17 16:35:46', NULL, NULL),
 (23, 15, NULL, NULL, NULL, 'Delivery', NULL, NULL, NULL, 'Plaza 24 de Septiembre, Santa Cruz', NULL, NULL, NULL, 'Sambil Shopping, Santa Cruz', NULL, 55.00, 55.00, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'searching', NULL, NULL, NULL, NULL, NULL, NULL, 12.50, NULL, NULL, NULL, NULL, NULL, NULL, '2026-04-17 16:36:30', '2026-04-17 16:36:30', NULL, NULL),
@@ -3254,7 +3602,39 @@ INSERT INTO `trips` (`id`, `customer_id`, `conversation_id`, `driver_id`, `vehic
 (41, 15, NULL, 7, NULL, 'Delivery', NULL, NULL, NULL, 'gao ', NULL, NULL, NULL, 'banglore', NULL, 203.00, 203.00, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'completed', '2026-04-18 14:18:16', NULL, '2026-04-18 14:18:21', '2026-04-18 14:18:26', '2026-04-18 14:19:36', NULL, 12.50, NULL, NULL, NULL, NULL, 7, NULL, '2026-04-18 14:18:08', '2026-04-18 14:19:36', NULL, NULL),
 (42, 15, NULL, 7, NULL, 'Delivery', NULL, NULL, NULL, 'santA cRUZ ', NULL, NULL, NULL, 'banglore', NULL, 333.00, 333.00, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'cancelled', '2026-04-18 14:21:12', NULL, NULL, NULL, NULL, NULL, 12.50, NULL, 'Conductor canceló', NULL, NULL, NULL, NULL, '2026-04-18 14:20:51', '2026-04-18 14:21:24', '2026-04-18 14:21:24', 'driver'),
 (43, 15, NULL, NULL, NULL, 'Delivery', NULL, NULL, NULL, 'Santa Cruz de la Sierra', NULL, NULL, NULL, 'Oruro', NULL, 454.00, 454.00, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'searching', NULL, NULL, NULL, NULL, NULL, NULL, 12.50, NULL, NULL, NULL, NULL, NULL, NULL, '2026-04-18 14:58:37', '2026-04-18 14:58:37', NULL, NULL),
-(44, 15, NULL, NULL, NULL, 'Delivery', NULL, NULL, NULL, 'Cochabamba', NULL, NULL, NULL, 'La Paz', NULL, 297.00, 297.00, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'searching', NULL, NULL, NULL, NULL, NULL, NULL, 12.50, NULL, NULL, NULL, NULL, NULL, NULL, '2026-04-18 15:06:29', '2026-04-18 15:06:29', NULL, NULL);
+(44, 15, NULL, NULL, NULL, 'Delivery', NULL, NULL, NULL, 'Cochabamba', NULL, NULL, NULL, 'La Paz', NULL, 297.00, 297.00, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'searching', NULL, NULL, NULL, NULL, NULL, NULL, 12.50, NULL, NULL, NULL, NULL, NULL, NULL, '2026-04-18 15:06:29', '2026-04-18 15:06:29', NULL, NULL),
+(45, 15, NULL, NULL, NULL, 'Delivery', NULL, NULL, NULL, 'Sucre', NULL, NULL, NULL, 'Oruro', NULL, 297.00, 297.00, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'searching', NULL, NULL, NULL, NULL, NULL, NULL, 12.50, NULL, NULL, NULL, NULL, NULL, NULL, '2026-04-19 09:05:46', '2026-04-19 09:05:46', NULL, NULL),
+(46, 15, NULL, NULL, NULL, 'Delivery', NULL, NULL, NULL, 'Sucre', NULL, NULL, NULL, 'Oruro', NULL, 297.00, 297.00, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'searching', NULL, NULL, NULL, NULL, NULL, NULL, 12.50, NULL, NULL, NULL, NULL, NULL, NULL, '2026-04-19 10:09:13', '2026-04-19 10:09:13', NULL, NULL),
+(47, 15, NULL, NULL, NULL, 'Delivery', NULL, NULL, NULL, 'Sucre', NULL, NULL, NULL, 'Oruro', NULL, 297.00, 297.00, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'searching', NULL, NULL, NULL, NULL, NULL, NULL, 12.50, NULL, NULL, NULL, NULL, NULL, NULL, '2026-04-19 10:09:32', '2026-04-19 10:09:32', NULL, NULL),
+(48, 15, NULL, NULL, NULL, 'Delivery', NULL, NULL, NULL, 'Sucre', NULL, NULL, NULL, 'Oruro', NULL, 297.00, 297.00, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'searching', NULL, NULL, NULL, NULL, NULL, NULL, 12.50, NULL, NULL, NULL, NULL, NULL, NULL, '2026-04-19 10:10:02', '2026-04-19 10:10:02', NULL, NULL),
+(49, 15, NULL, NULL, NULL, 'Delivery', NULL, NULL, NULL, 'Sucre', NULL, NULL, NULL, 'Oruro', NULL, 297.00, 297.00, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'searching', NULL, NULL, NULL, NULL, NULL, NULL, 12.50, NULL, NULL, NULL, NULL, NULL, NULL, '2026-04-19 10:41:10', '2026-04-19 10:41:10', NULL, NULL),
+(50, 15, NULL, NULL, NULL, 'Delivery', NULL, NULL, NULL, 'Sucre', NULL, NULL, NULL, 'Oruro', NULL, 297.00, 297.00, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'searching', NULL, NULL, NULL, NULL, NULL, NULL, 12.50, NULL, NULL, NULL, NULL, NULL, NULL, '2026-04-19 10:41:37', '2026-04-19 10:41:37', NULL, NULL),
+(51, 15, NULL, NULL, NULL, 'Delivery', NULL, NULL, NULL, 'Sucre', NULL, NULL, NULL, 'Oruro', NULL, 297.00, 297.00, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'searching', NULL, NULL, NULL, NULL, NULL, NULL, 12.50, NULL, NULL, NULL, NULL, NULL, NULL, '2026-04-19 10:41:54', '2026-04-19 10:41:54', NULL, NULL),
+(52, 15, NULL, 7, NULL, 'Delivery', NULL, NULL, NULL, 'Sucre', NULL, NULL, NULL, 'Oruro', NULL, 297.00, 297.00, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'completed', '2026-04-23 10:02:40', NULL, '2026-04-23 10:02:43', '2026-04-23 10:02:49', '2026-04-23 10:03:32', NULL, 12.50, NULL, NULL, NULL, NULL, 14, NULL, '2026-04-19 10:43:49', '2026-04-23 10:03:32', NULL, NULL),
+(53, 15, NULL, 7, NULL, 'Delivery', NULL, NULL, NULL, 'Potosí', NULL, NULL, NULL, 'Tarija', NULL, 368.00, 368.00, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'completed', '2026-04-22 10:02:12', NULL, '2026-04-22 10:02:16', '2026-04-22 10:02:21', '2026-04-22 10:02:51', NULL, 12.50, NULL, NULL, NULL, NULL, 13, NULL, '2026-04-19 11:44:27', '2026-04-22 10:02:51', NULL, NULL),
+(54, 15, NULL, 7, NULL, 'Delivery', NULL, NULL, NULL, 'Trinidad', NULL, NULL, NULL, 'Cobija', NULL, 8.00, 8.00, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'completed', '2026-04-21 19:44:41', NULL, '2026-04-21 19:44:57', '2026-04-21 19:45:01', '2026-04-21 19:45:29', NULL, 12.50, NULL, NULL, NULL, NULL, 10, NULL, '2026-04-19 12:11:33', '2026-04-21 19:45:29', NULL, NULL),
+(55, 15, NULL, 7, NULL, 'Delivery', NULL, NULL, NULL, 'Sucre', NULL, NULL, NULL, 'La Paz', NULL, 19.00, 19.00, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'completed', '2026-04-19 13:28:02', NULL, '2026-04-21 18:45:19', '2026-04-21 18:45:22', '2026-04-21 19:00:34', NULL, 12.50, NULL, NULL, NULL, NULL, 8, NULL, '2026-04-19 12:12:28', '2026-04-21 19:00:34', NULL, NULL),
+(56, 35, 5, NULL, NULL, 'Delivery', 'https://www.google.com/maps?q=-17.793284056222,-63.154462650418', -17.79328406, -63.15446265, NULL, 'https://www.google.com/maps?q=-17.797157651321,-63.154574632645', -17.79715765, -63.15457463, NULL, NULL, 15.00, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'cancelled', NULL, NULL, NULL, NULL, NULL, 13, 1.00, NULL, NULL, NULL, NULL, NULL, NULL, '2026-04-20 23:43:47', '2026-04-20 23:46:27', NULL, NULL),
+(57, 35, 5, NULL, NULL, 'Delivery', 'https://www.google.com/maps?q=-17.7967835118,-63.156120590866', -17.79678351, -63.15612059, NULL, 'https://www.google.com/maps?q=-17.79865292465,-63.157456666231', -17.79865292, -63.15745667, NULL, NULL, 15.00, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'cancelled', NULL, NULL, NULL, NULL, NULL, 13, 1.00, NULL, NULL, NULL, NULL, NULL, NULL, '2026-04-20 23:47:18', '2026-04-20 23:49:59', NULL, NULL),
+(58, 35, 5, NULL, NULL, 'Delivery', 'https://www.google.com/maps?q=-17.796233154969,-63.156061917543', -17.79623315, -63.15606192, NULL, 'https://www.google.com/maps?q=-17.793291398702,-63.156944699585', -17.79329140, -63.15694470, NULL, NULL, 15.00, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'cancelled', NULL, NULL, NULL, NULL, NULL, 13, 1.00, NULL, NULL, NULL, NULL, NULL, NULL, '2026-04-21 17:36:59', '2026-04-21 18:05:02', NULL, NULL),
+(59, 35, 5, 9, NULL, 'Delivery', 'https://www.google.com/maps?q=-17.8045319,-63.1568355', -17.80453190, -63.15683550, NULL, 'https://www.google.com/maps?q=-17.7854363687,-63.158756867051', -17.78543637, -63.15875687, NULL, NULL, 15.00, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'accepted', '2026-04-21 18:08:10', NULL, '2026-04-21 18:19:03', '2026-04-21 18:19:08', NULL, 13, 2.99, NULL, NULL, NULL, NULL, NULL, NULL, '2026-04-21 18:05:20', '2026-04-21 18:27:29', NULL, NULL),
+(60, 35, 5, NULL, NULL, 'Delivery', 'https://www.google.com/maps?q=-17.8045217,-63.1568339', -17.80452170, -63.15683390, NULL, 'https://www.google.com/maps?q=-17.790194441546,-63.156868591905', -17.79019444, -63.15686859, NULL, NULL, 15.00, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'no_drivers', NULL, NULL, NULL, NULL, NULL, 13, 2.23, NULL, NULL, NULL, NULL, NULL, NULL, '2026-04-21 18:28:09', '2026-04-21 18:50:45', NULL, NULL),
+(61, 35, 5, NULL, NULL, 'Delivery', 'https://www.google.com/maps?q=-17.796236985765,-63.156471960247', -17.79623699, -63.15647196, NULL, 'https://www.google.com/maps?q=-17.745787221555,-63.169578909874', -17.74578722, -63.16957891, NULL, NULL, 23.30, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'no_drivers', NULL, NULL, NULL, NULL, NULL, 20, 8.09, NULL, NULL, NULL, NULL, NULL, NULL, '2026-04-21 18:51:31', '2026-04-21 18:52:34', NULL, NULL),
+(62, 35, 5, NULL, NULL, 'Delivery', 'https://www.google.com/maps?q=-17.8044963,-63.1567857', -17.80449630, -63.15678570, NULL, 'https://www.google.com/maps?q=-17.796800431095,-63.155897632241', -17.79680043, -63.15589763, NULL, NULL, 15.00, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'no_drivers', NULL, NULL, NULL, NULL, NULL, 13, 1.21, NULL, NULL, NULL, NULL, NULL, NULL, '2026-04-21 18:55:40', '2026-04-21 18:56:20', NULL, NULL),
+(63, 35, 5, 8, NULL, 'Delivery', 'https://www.google.com/maps?q=-17.8045221,-63.1568299', -17.80452210, -63.15682990, NULL, 'https://www.google.com/maps?q=-17.726874951756,-63.161152414978', -17.72687495, -63.16115241, NULL, NULL, 34.86, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'completed', '2026-04-21 19:02:22', NULL, '2026-04-21 19:02:25', '2026-04-21 19:02:30', '2026-04-21 19:02:52', 30, 12.10, NULL, NULL, NULL, NULL, 9, NULL, '2026-04-21 19:01:28', '2026-04-21 19:02:52', NULL, NULL),
+(64, 35, 5, NULL, NULL, 'Delivery', 'https://www.google.com/maps?q=-17.8045262,-63.1568307', -17.80452620, -63.15683070, NULL, 'https://www.google.com/maps?q=-17.78939601104,-63.156811594963', -17.78939601, -63.15681159, NULL, NULL, 15.00, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'no_drivers', NULL, NULL, NULL, NULL, NULL, 13, 2.36, NULL, NULL, NULL, NULL, NULL, NULL, '2026-04-21 19:14:51', '2026-04-21 20:05:18', NULL, NULL),
+(65, 35, 5, 8, NULL, 'Delivery', 'https://www.google.com/maps?q=-17.7807675621,-63.151852525771', -17.78076756, -63.15185253, NULL, 'https://www.google.com/maps?q=-17.736919719126,-63.168746754527', -17.73691972, -63.16874675, NULL, NULL, 20.94, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'completed', '2026-04-21 20:30:39', NULL, '2026-04-21 20:30:44', '2026-04-21 20:30:46', '2026-04-21 20:31:15', 18, 7.27, NULL, NULL, NULL, NULL, 11, NULL, '2026-04-21 20:29:24', '2026-04-21 20:31:15', NULL, NULL),
+(66, 35, 5, NULL, NULL, 'Delivery', 'https://www.google.com/maps?q=-17.8043923,-63.1566853', -17.80439230, -63.15668530, NULL, 'https://www.google.com/maps?q=-17.783150826886,-63.158770948648', -17.78315083, -63.15877095, NULL, NULL, 15.00, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'cancelled', NULL, NULL, NULL, NULL, NULL, 13, 3.32, NULL, NULL, NULL, NULL, NULL, NULL, '2026-04-21 20:36:23', '2026-04-21 20:37:42', NULL, NULL),
+(67, 35, 5, NULL, NULL, 'Delivery', 'https://www.google.com/maps?q=-17.8041631,-63.1568526', -17.80416310, -63.15685260, NULL, 'https://www.google.com/maps?q=-17.784728904209,-63.159233629704', -17.78472890, -63.15923363, NULL, NULL, 15.00, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'cancelled', NULL, NULL, NULL, NULL, NULL, 13, 3.05, NULL, NULL, NULL, NULL, NULL, NULL, '2026-04-21 20:38:09', '2026-04-21 20:41:33', NULL, NULL),
+(68, 35, 5, 8, NULL, 'Delivery', 'https://www.google.com/maps?q=-17.8041526,-63.1568536', -17.80415260, -63.15685360, NULL, 'https://www.google.com/maps?q=-17.739745526774,-63.170513659716', -17.73974553, -63.17051366, NULL, NULL, 29.46, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'completed', '2026-04-21 20:43:31', NULL, '2026-04-21 20:43:45', '2026-04-21 20:43:56', '2026-04-21 20:45:00', 25, 10.23, NULL, NULL, NULL, NULL, 12, NULL, '2026-04-21 20:41:46', '2026-04-21 20:45:00', NULL, NULL),
+(69, 15, 4, 7, NULL, 'Delivery', 'https://www.google.com/maps?q=-17.8043209,-63.1566826', -17.80432090, -63.15668260, 'Cine Center, Santa Cruz', 'https://www.google.com/maps?q=-17.78070084,-63.19283165', -17.78070084, -63.19283165, 'Ventura Mall, Equipetrol', NULL, 42.50, 42.50, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'completed', '2026-04-23 10:14:27', NULL, '2026-04-23 10:14:32', '2026-04-23 10:14:36', '2026-04-23 10:15:24', NULL, 8.50, NULL, NULL, NULL, NULL, 15, NULL, '2026-04-23 10:14:10', '2026-04-23 10:15:24', NULL, NULL),
+(70, 35, 5, NULL, NULL, 'Delivery', 'https://www.google.com/maps?q=-17.8045216,-63.1568376', -17.80452160, -63.15683760, NULL, 'https://www.google.com/maps?q=-17.722299468443,-63.157790601254', -17.72229947, -63.15779060, NULL, NULL, 36.87, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'cancelled', NULL, NULL, NULL, NULL, NULL, 31, 12.80, NULL, NULL, NULL, NULL, NULL, NULL, '2026-04-23 19:48:09', '2026-04-23 19:50:37', NULL, NULL),
+(71, 35, 5, NULL, NULL, 'Delivery', 'https://www.google.com/maps?q=-17.730477579645,-63.159196414053', -17.73047758, -63.15919641, NULL, 'https://www.google.com/maps?q=-17.874006878107,-63.176473528147', -17.87400688, -63.17647353, NULL, NULL, 64.77, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'cancelled', NULL, NULL, NULL, NULL, NULL, 54, 22.49, NULL, NULL, NULL, NULL, NULL, NULL, '2026-04-23 19:50:57', '2026-04-23 19:52:41', NULL, NULL),
+(72, 35, 5, NULL, NULL, 'Delivery', 'https://www.google.com/maps?q=-17.788363249772,-63.157499246299', -17.78836325, -63.15749925, NULL, 'https://www.google.com/maps?q=-17.832514444393,-63.177719078958', -17.83251444, -63.17771908, NULL, NULL, 21.59, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'cancelled', NULL, NULL, NULL, NULL, NULL, 18, 7.50, NULL, NULL, NULL, NULL, NULL, NULL, '2026-04-23 19:53:55', '2026-04-23 19:56:48', NULL, NULL),
+(73, 35, 5, NULL, NULL, 'Delivery', 'https://www.google.com/maps?q=-17.82137832339,-63.165989108384', -17.82137832, -63.16598911, NULL, 'https://www.google.com/maps?q=-17.77971399888,-63.161164484918', -17.77971400, -63.16116448, NULL, NULL, 18.79, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'cancelled', NULL, NULL, NULL, NULL, NULL, 16, 6.53, NULL, NULL, NULL, NULL, NULL, NULL, '2026-04-23 19:57:06', '2026-04-23 19:58:50', NULL, NULL),
+(74, 35, 5, 8, NULL, 'Delivery', 'https://www.google.com/maps?q=-17.777976244516,-63.159379139543', -17.77797624, -63.15937914, NULL, 'https://www.google.com/maps?q=-17.823808923364,-63.161685839295', -17.82380892, -63.16168584, NULL, NULL, 20.57, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'completed', '2026-04-23 20:02:56', NULL, '2026-04-23 20:03:06', '2026-04-23 20:03:34', '2026-04-23 20:04:10', 18, 7.14, NULL, NULL, NULL, NULL, 16, NULL, '2026-04-23 19:59:17', '2026-04-23 20:04:10', NULL, NULL),
+(75, 35, 5, NULL, NULL, 'Delivery', 'https://www.google.com/maps?q=-17.8045327,-63.1568403', -17.80453270, -63.15684030, NULL, 'https://www.google.com/maps?q=-17.795659492359,-63.156767338514', -17.79565949, -63.15676734, NULL, NULL, 7.00, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'cancelled', NULL, NULL, NULL, NULL, NULL, 4, 1.38, NULL, NULL, NULL, NULL, NULL, NULL, '2026-04-23 20:13:11', '2026-04-23 20:14:44', NULL, NULL),
+(76, 35, 5, 8, NULL, 'Delivery', 'https://www.google.com/maps?q=-17.795609691846,-63.157610557973', -17.79560969, -63.15761056, NULL, 'https://www.google.com/maps?q=-17.805228594757,-63.188527040184', -17.80522859, -63.18852704, NULL, NULL, 13.88, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'completed', '2026-04-23 20:16:33', NULL, '2026-04-23 20:17:02', '2026-04-23 20:17:32', '2026-04-23 20:20:04', 12, 4.82, NULL, NULL, NULL, NULL, 17, NULL, '2026-04-23 20:15:01', '2026-04-23 20:20:04', NULL, NULL);
 
 -- --------------------------------------------------------
 
@@ -3319,16 +3699,16 @@ CREATE TABLE `users` (
 --
 
 INSERT INTO `users` (`id`, `uid`, `fcm_token`, `rating`, `username`, `is_active`, `last_activity`, `last_whatsapp_message_at`, `profile_photo`, `mode`, `account_type`, `account_balance`, `is_subscribed`, `refer`, `level`, `is_online`, `last_seen`, `birth_date`, `role`, `permissions`, `name`, `email`, `google_id`, `email_verified_at`, `password`, `custom_password`, `whatsapp_number`, `about`, `city`, `facebook`, `instagram`, `linkedin`, `twitter`, `address`, `status`, `remember_token`, `ip_address`, `is_system`, `country`, `created_by`, `deleted_at`, `language`, `is_super_admin`, `created_at`, `updated_at`, `is_affiliate`, `referral_code`, `affiliate_earnings`, `commission_rate`) VALUES
-(1, NULL, NULL, NULL, NULL, 1, NULL, NULL, '', 'dark', 'admin', NULL, 0, NULL, NULL, 1, '2026-04-18 14:24:09', NULL, '1', NULL, 'SUPER ADMINISTRADOR', 'admin@avaroa.com', NULL, '2023-03-23 07:45:02', '$2y$10$sgLXLiwlfSqKV7pPTSgco.SLKcpQwOg.L4VrnH.DBVirfour.CGLa', '987654321', '8878326803', NULL, 'bolivia', NULL, NULL, NULL, NULL, 'sdfafa', 1, NULL, '127.0.0.1', 1, '1', NULL, NULL, 'es', 1, '2023-03-23 07:45:02', '2026-04-18 14:24:09', 0, NULL, 0.00, 18.00),
+(1, NULL, NULL, NULL, NULL, 1, NULL, NULL, '', 'dark', 'admin', NULL, 0, NULL, NULL, 1, '2026-04-23 10:17:48', NULL, '1', NULL, 'SUPER ADMINISTRADOR', 'admin@avaroa.com', NULL, '2023-03-23 07:45:02', '$2y$10$sgLXLiwlfSqKV7pPTSgco.SLKcpQwOg.L4VrnH.DBVirfour.CGLa', '987654321', '8878326803', NULL, 'bolivia', NULL, NULL, NULL, NULL, 'sdfafa', 1, NULL, '127.0.0.1', 1, '1', NULL, NULL, 'es', 1, '2023-03-23 07:45:02', '2026-04-23 10:17:48', 0, NULL, 0.00, 18.00),
 (7, NULL, NULL, NULL, NULL, 1, NULL, NULL, NULL, 'light', 'customer', NULL, NULL, NULL, '0', 0, NULL, NULL, 'Trabajador', NULL, 'User 6704', NULL, NULL, NULL, NULL, NULL, '8817016704', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 1, NULL, NULL, 0, NULL, NULL, NULL, '\'en\'', 0, '2026-01-31 09:20:33', '2026-01-31 09:20:33', 0, NULL, 0.00, 18.00),
 (10, NULL, NULL, NULL, NULL, 1, NULL, '2026-02-02 08:48:26', NULL, 'light', 'driver', NULL, NULL, NULL, '0', 0, NULL, NULL, 'driver', NULL, 'Driver 6704', NULL, NULL, NULL, NULL, NULL, '918817016704', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 1, NULL, NULL, 0, NULL, NULL, NULL, '\'en\'', 0, '2026-02-02 07:09:38', '2026-02-02 08:48:26', 0, NULL, 0.00, 18.00),
 (11, NULL, NULL, NULL, NULL, 1, NULL, NULL, NULL, 'light', 'customer', NULL, NULL, NULL, '0', 0, NULL, NULL, 'customer', NULL, 'Customer 5837', NULL, NULL, NULL, NULL, NULL, '919993605837', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 1, NULL, NULL, 0, NULL, NULL, NULL, '\'en\'', 0, '2026-02-02 14:12:25', '2026-02-02 14:12:25', 0, NULL, 0.00, 18.00),
 (13, NULL, NULL, NULL, NULL, 1, NULL, NULL, NULL, 'light', 'customer', NULL, NULL, NULL, '0', 0, NULL, NULL, 'customer', NULL, 'Customer 0046', NULL, NULL, NULL, NULL, NULL, '59175720046', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 1, NULL, NULL, 0, NULL, NULL, NULL, '\'en\'', 0, '2026-02-03 11:58:54', '2026-02-03 11:58:54', 0, NULL, 0.00, 18.00),
 (14, NULL, NULL, NULL, NULL, 1, NULL, NULL, NULL, 'light', 'customer', NULL, NULL, NULL, '0', 0, NULL, NULL, 'customer', NULL, 'Customer 5357', NULL, NULL, NULL, NULL, NULL, '59162095357', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 1, NULL, NULL, 0, NULL, NULL, NULL, '\'en\'', 0, '2026-02-03 12:00:39', '2026-02-03 12:00:39', 0, NULL, 0.00, 18.00),
 (15, NULL, NULL, NULL, NULL, 1, NULL, NULL, NULL, 'light', 'customer', NULL, NULL, NULL, '0', 0, NULL, NULL, 'customer', NULL, 'Customer 7655', NULL, NULL, NULL, NULL, NULL, '59177357655', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 1, NULL, NULL, 0, NULL, NULL, NULL, '\'en\'', 0, '2026-03-24 00:13:23', '2026-03-24 00:13:23', 0, NULL, 0.00, 18.00),
-(31, NULL, NULL, NULL, NULL, 1, '2026-04-18 11:35:18', NULL, 'uploads/drivers/7/profile/1775550330-J3IaPEUmFK.jpg', 'light', 'driver', NULL, NULL, NULL, '0', 0, NULL, NULL, 'Trabajador', NULL, 'Driver 5357', 'arstech2a@gmail.com', NULL, NULL, '$2y$10$KrCyLWnwnh7aVWfXXcI67u2iIWNWAFeYc7PaRJWXwIXwA5twl9vLa', NULL, '918817016704', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 1, NULL, NULL, 0, NULL, NULL, NULL, '\'en\'', 0, '2026-04-05 16:27:07', '2026-04-18 11:35:18', 0, NULL, 0.00, 18.00),
-(32, NULL, NULL, NULL, NULL, 1, '2026-04-14 21:19:45', NULL, NULL, 'light', 'driver', NULL, NULL, NULL, '0', 0, NULL, NULL, 'Trabajador', NULL, 'prueba', 'ivanescobedo196@gmail.com', NULL, NULL, '$2y$10$hfT3m8/Z50REzUpn5Hpnrup0SwceSyMAuAU0hV5SFy9xZ7dqkQK/S', NULL, '59162095357', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 1, NULL, NULL, 0, NULL, NULL, NULL, '\'en\'', 0, '2026-04-13 22:55:36', '2026-04-14 21:19:45', 0, NULL, 0.00, 18.00),
-(33, NULL, NULL, NULL, NULL, 1, '2026-04-15 17:43:29', NULL, NULL, 'light', 'driver', NULL, NULL, NULL, '0', 0, NULL, NULL, 'Trabajador', NULL, 'new', 'laupadilla639@gmail.com', NULL, NULL, '$2y$10$stQmTOP/1138TGgMlV3O5eF.qieM5wfY56GJbWh4G3Yddzm7Iq60y', NULL, '59162348975', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 1, NULL, NULL, 0, NULL, NULL, NULL, '\'en\'', 0, '2026-04-14 19:22:38', '2026-04-15 17:43:29', 0, NULL, 0.00, 18.00),
+(31, NULL, NULL, NULL, NULL, 1, '2026-04-21 19:50:22', NULL, 'uploads/drivers/7/profile/1775550330-J3IaPEUmFK.jpg', 'light', 'driver', NULL, NULL, NULL, '0', 0, NULL, NULL, 'Trabajador', NULL, 'Driver 5357', 'arstech2a@gmail.com', NULL, NULL, '$2y$10$KrCyLWnwnh7aVWfXXcI67u2iIWNWAFeYc7PaRJWXwIXwA5twl9vLa', NULL, '918817016704', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 1, NULL, NULL, 0, NULL, NULL, NULL, '\'en\'', 0, '2026-04-05 16:27:07', '2026-04-21 19:50:22', 0, NULL, 0.00, 18.00),
+(32, NULL, NULL, NULL, NULL, 1, '2026-04-23 19:47:14', NULL, NULL, 'light', 'driver', NULL, NULL, NULL, '0', 0, NULL, NULL, 'Trabajador', NULL, 'prueba', 'ivanescobedo196@gmail.com', NULL, NULL, '$2y$10$PJ.phimyM2ItpLKaprk55O0xdJthu2ghI/D2pXgA/TT7b75wSHaYS', NULL, '59162095357', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 1, NULL, NULL, 0, NULL, NULL, NULL, '\'en\'', 0, '2026-04-13 22:55:36', '2026-04-23 19:47:14', 0, NULL, 0.00, 18.00),
+(33, NULL, NULL, NULL, NULL, 1, '2026-04-20 23:42:13', NULL, NULL, 'light', 'driver', NULL, NULL, NULL, '0', 0, NULL, NULL, 'Trabajador', NULL, 'new', 'laupadilla639@gmail.com', NULL, NULL, '$2y$10$stQmTOP/1138TGgMlV3O5eF.qieM5wfY56GJbWh4G3Yddzm7Iq60y', NULL, '59162348975', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 1, NULL, NULL, 0, NULL, NULL, NULL, '\'en\'', 0, '2026-04-14 19:22:38', '2026-04-20 23:42:13', 0, NULL, 0.00, 18.00),
 (34, NULL, NULL, NULL, NULL, 1, NULL, NULL, NULL, 'light', 'customer', NULL, NULL, NULL, '0', 0, NULL, NULL, 'Trabajador', NULL, '⏱️', NULL, NULL, NULL, NULL, NULL, '59169548449', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 1, NULL, NULL, 0, NULL, NULL, NULL, '\'en\'', 0, '2026-04-14 20:59:20', '2026-04-14 20:59:20', 0, NULL, 0.00, 18.00),
 (35, NULL, NULL, NULL, NULL, 1, NULL, NULL, NULL, 'light', 'customer', NULL, NULL, NULL, '0', 0, NULL, NULL, 'Trabajador', NULL, 'Grafi', NULL, NULL, NULL, NULL, NULL, '59175971880', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 1, NULL, NULL, 0, NULL, NULL, NULL, '\'en\'', 0, '2026-04-15 17:50:26', '2026-04-15 17:50:26', 0, NULL, 0.00, 18.00);
 
@@ -3681,6 +4061,12 @@ ALTER TABLE `failed_jobs`
 -- Indexes for table `faq_questions`
 --
 ALTER TABLE `faq_questions`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- Indexes for table `jobs`
+--
+ALTER TABLE `jobs`
   ADD PRIMARY KEY (`id`);
 
 --
@@ -4107,7 +4493,7 @@ ALTER TABLE `drivers`
 -- AUTO_INCREMENT for table `driver_availabilities`
 --
 ALTER TABLE `driver_availabilities`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=13;
 
 --
 -- AUTO_INCREMENT for table `driver_documents`
@@ -4119,7 +4505,7 @@ ALTER TABLE `driver_documents`
 -- AUTO_INCREMENT for table `driver_requests`
 --
 ALTER TABLE `driver_requests`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=75;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=117;
 
 --
 -- AUTO_INCREMENT for table `failed_jobs`
@@ -4134,6 +4520,12 @@ ALTER TABLE `faq_questions`
   MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
 --
+-- AUTO_INCREMENT for table `jobs`
+--
+ALTER TABLE `jobs`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=13;
+
+--
 -- AUTO_INCREMENT for table `languages`
 --
 ALTER TABLE `languages`
@@ -4143,7 +4535,7 @@ ALTER TABLE `languages`
 -- AUTO_INCREMENT for table `messages`
 --
 ALTER TABLE `messages`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1153;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1396;
 
 --
 -- AUTO_INCREMENT for table `metas`
@@ -4203,7 +4595,7 @@ ALTER TABLE `password_resets`
 -- AUTO_INCREMENT for table `password_reset_otps`
 --
 ALTER TABLE `password_reset_otps`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=25;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=29;
 
 --
 -- AUTO_INCREMENT for table `payments`
@@ -4215,7 +4607,7 @@ ALTER TABLE `payments`
 -- AUTO_INCREMENT for table `personal_access_tokens`
 --
 ALTER TABLE `personal_access_tokens`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=107;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=124;
 
 --
 -- AUTO_INCREMENT for table `portfolio_items`
@@ -4227,7 +4619,7 @@ ALTER TABLE `portfolio_items`
 -- AUTO_INCREMENT for table `pricing_quotes`
 --
 ALTER TABLE `pricing_quotes`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=19;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=39;
 
 --
 -- AUTO_INCREMENT for table `pricing_rules`
@@ -4239,7 +4631,7 @@ ALTER TABLE `pricing_rules`
 -- AUTO_INCREMENT for table `proof_of_deliveries`
 --
 ALTER TABLE `proof_of_deliveries`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=18;
 
 --
 -- AUTO_INCREMENT for table `referral_settings`
@@ -4335,7 +4727,7 @@ ALTER TABLE `top_up_requests`
 -- AUTO_INCREMENT for table `trips`
 --
 ALTER TABLE `trips`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=45;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=77;
 
 --
 -- AUTO_INCREMENT for table `users`
