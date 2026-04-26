@@ -23,41 +23,44 @@ class NewDeliveryRequest implements ShouldBroadcastNow
         $this->broadcastId = uniqid('job_', true);
         $this->notifiedDriverIds = $notifiedDriverIds;
 
-        $this->job = [
-            'id' => $trip->id,
-            'broadcast_id' => $this->broadcastId,
-            'type' => 'delivery',
-            'service_type' => $trip->service_type,
-            'pickup' => [
-                'address' => $trip->origin_address ?? $trip->origin_url,
-                'lat' => (float) $trip->origin_lat,
-                'lng' => (float) $trip->origin_lng,
-                'url' => $trip->origin_url,
-            ],
-            'delivery' => [
-                'address' => $trip->destination_address ?? $trip->destination_url,
-                'lat' => (float) $trip->destination_lat,
-                'lng' => (float) $trip->destination_lng,
-                'url' => $trip->destination_url,
-            ],
-            'cargo' => [
-                'type' => $trip->cargo_type ?? 'General',
-                'weight' => $trip->weight ?? 0,
-                'instructions' => $trip->instructions ?? null,
-            ],
-            'customer' => [
-                'name' => $trip->customer->name ?? 'Customer',
-                'phone' => $trip->customer->whatsapp_number ?? null,
-            ],
-            'pricing' => [
-                'estimated_fare' => (float) ($trip->estimated_fare ?? $trip->price ?? 0),
-                'currency' => $trip->currency ?? 'Bs',
-                'estimated_duration' => $this->calculateDuration($trip),
-                'commission' => ceil(($trip->price ?? 0) * 0.15),
-            ],
-            'vehicle_required' => $this->determineVehicleType($trip),
-            'created_at' => $trip->created_at->toIso8601String(),
-        ];
+         $this->job = [
+        'id' => $trip->id,
+        'broadcast_id' => $this->broadcastId,
+        'type' => 'delivery',
+        'service_type' => $trip->service_type,
+        'customer_note' => $trip->notes ?? null, // ← ADDED for Flutter easy access
+        'pickup' => [
+            'address' => $trip->origin_address ?? $trip->origin_url,
+            'lat' => (float) $trip->origin_lat,
+            'lng' => (float) $trip->origin_lng,
+            'url' => $trip->origin_url,
+        ],
+        'delivery' => [
+            'address' => $trip->destination_address ?? $trip->destination_url,
+            'lat' => (float) $trip->destination_lat,
+            'lng' => (float) $trip->destination_lng,
+            'url' => $trip->destination_url,
+        ],
+        'cargo' => [
+            'type' => $trip->cargo_type ?? 'General',
+            'weight' => $trip->weight ?? 0,
+            'instructions' => $trip->notes ?? null, // ← FIXED: was $trip->instructions
+        ],
+        'customer' => [
+            'name' => $trip->customer->name ?? 'Customer',
+            'phone' => $trip->customer->whatsapp_number ?? null,
+            'note' => $trip->notes ?? null, // ← ADDED inside customer block too
+        ],
+        'pricing' => [
+            'estimated_fare' => (float) ($trip->estimated_fare ?? $trip->price ?? 0),
+            'currency' => $trip->currency ?? 'Bs',
+            'estimated_duration' => $this->calculateDuration($trip),
+            'commission' => ceil(($trip->price ?? 0) * 0.15),
+        ],
+        'vehicle_required' => $this->determineVehicleType($trip),
+        'created_at' => $trip->created_at->toIso8601String(),
+    ];
+
 
         $this->expiresAt = now()->addSeconds($expiresInSeconds)->toIso8601String();
     }

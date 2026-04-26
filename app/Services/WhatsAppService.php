@@ -453,8 +453,8 @@ class WhatsAppService
         $declineKeywords = ['no', 'nada', 'ninguna', 'no hay', 'sin instrucciones', 'nop', 'ninguno', '0', '-', 'ningunas'];
 
         if (!in_array($text, $declineKeywords)) {
-            $trip->update(['instructions' => $message]);
-            Log::info('Instructions saved', ['trip_id' => $trip->id, 'instructions' => $message]);
+            $trip->update(['notes' => $message]);
+            Log::info('Instructions saved', ['trip_id' => $trip->id, 'notes' => $message]);
         }
 
         // Update state to searching before broadcasting

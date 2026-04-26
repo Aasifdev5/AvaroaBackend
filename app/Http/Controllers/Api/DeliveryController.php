@@ -188,7 +188,7 @@ class DeliveryController extends Controller
                 'id' => $trip->id,
                 'request_id' => $request->id,
                 'status' => $request->status,
-                'expires_at' => $request->created_at?->addMinutes(5)->toIso8601String(),
+                'expires_at' => now()->addMinutes(5)->toIso8601String(),
                 'pickup_address' => $trip->origin_address ?? $trip->origin_url,
                 'pickup_lat' => (float) $trip->origin_lat,
                 'pickup_lng' => (float) $trip->origin_lng,
@@ -203,6 +203,7 @@ class DeliveryController extends Controller
                 'estimated_duration' => $this->estimateDuration($trip->distance),
                 'estimated_fare' => (float) $trip->price,
                 'commission' => ceil(($trip->price ?? 0) * 0.15),
+                'customer_note' => $trip->notes,
             ];
         })->filter()->values();
 
@@ -222,6 +223,7 @@ class DeliveryController extends Controller
 
     /**
      * Update delivery status (intermediate statuses)
+     * Sends WhatsApp notifications to customer for each step
      */
     public function updateStatus(Request $request, int $tripId)
     {
@@ -231,7 +233,7 @@ class DeliveryController extends Controller
             'reason' => 'sometimes|string|max:500',
         ]);
 
-       $driver = Auth::user()->driver;
+        $driver = Auth::user()->driver;
 
         if (!$driver) {
             return response()->json(['error' => 'Driver profile not found'], 404);
@@ -253,7 +255,7 @@ class DeliveryController extends Controller
 
         switch ($request->status) {
 
-            case 'arrived':
+            case 'driver_arrived':
                 $updateData = [
                     'status' => 'arrived',
                     'driver_arrived_at' => now(),
@@ -275,33 +277,25 @@ class DeliveryController extends Controller
                 break;
 
             case 'cancelled':
-
                 $updateData = [
                     'status' => 'cancelled',
                     'cancelled_at' => now(),
                     'cancellation_reason' => $request->reason ?? 'Driver cancelled',
-                    'cancelled_by' => 'driver', // ✅ FIXED
-
+                    'cancelled_by' => 'driver',
                 ];
 
                 // ✅ Free driver
                 $driver->update(['status' => 'available']);
-
                 \App\Models\DriverAvailability::where('driver_id', $driver->id)
                     ->update(['status' => 'online']);
-
-                // ✅ Notify customer
-                if ($trip->customer && $trip->customer->whatsapp_number) {
-                    $this->metaWhatsApp->sendMessage(
-                        $trip->customer->whatsapp_number,
-                        "❌ Your delivery has been cancelled by the driver."
-                    );
-                }
 
                 break;
         }
 
         $trip->update($updateData);
+
+        // ✅ Send WhatsApp notification to customer based on new status
+        $this->sendCustomerStatusNotification($trip, $request->status, $driver);
 
         // ✅ Broadcast cancel separately
         if ($request->status === 'cancelled') {
@@ -314,6 +308,76 @@ class DeliveryController extends Controller
             'success' => true,
             'trip' => $trip->fresh(),
         ]);
+    }
+
+    /**
+     * Send WhatsApp notification to customer for each delivery step
+     * Spanish only as requested
+     */
+    protected function sendCustomerStatusNotification(Trip $trip, string $status, Driver $driver): void
+    {
+        if (!$trip->customer || !$trip->customer->whatsapp_number) {
+            Log::warning('Cannot send status notification - customer has no WhatsApp', [
+                'trip_id' => $trip->id,
+                'status' => $status
+            ]);
+            return;
+        }
+
+        $phone = $trip->customer->whatsapp_number;
+        $orderId = $trip->id;
+        $driverName = $driver->user->name ?? 'Mensajero';
+
+        $message = match ($status) {
+            // 1. Start Delivery - Driver heading to pickup (accepted → en_route via app, but this is driver_arrived in API)
+            // Actually 'driver_arrived' means courier arrived at pickup
+            'driver_arrived' => "📍 Actualización de entrega\n\n" .
+                "Pedido: #{$orderId}\n\n" .
+                "✅ El mensajero ha llegado al punto de recojo.\n" .
+                "Tu pedido está por ser retirado.\n\n" .
+                "👤 Mensajero: {$driverName}",
+
+            // 2. Confirm Pickup / Cargo Collected
+            'picked_up' => "📦 Actualización de entrega\n\n" .
+                "Pedido: #{$orderId}\n\n" .
+                "✅ El mensajero confirmó el recojo de tu pedido.\n" .
+                "Ahora se dirige al punto de entrega.\n\n" .
+                "👤 Mensajero: {$driverName}",
+
+            // 3. In Transit / On the Way
+            'in_progress' => "🛵 Actualización de entrega\n\n" .
+                "Pedido: #{$orderId}\n\n" .
+                "✅ Tu pedido está en camino.\n" .
+                "El mensajero se dirige a tu ubicación.\n\n" .
+                "👤 Mensajero: {$driverName}",
+
+            // 4. Cancelled by driver
+            'cancelled' => "❌ Entrega cancelada\n\n" .
+                "Pedido: #{$orderId}\n\n" .
+                "Lo sentimos, el mensajero ha cancelado la entrega.\n" .
+                "Estamos buscando otro mensajero para ti.\n\n" .
+                "Motivo: " . ($trip->cancellation_reason ?? 'No especificado'),
+
+            default => null,
+        };
+
+        if ($message) {
+            try {
+                $sent = $this->metaWhatsApp->sendMessage($phone, $message);
+                Log::info('Customer status notification sent', [
+                    'trip_id' => $trip->id,
+                    'status' => $status,
+                    'sent' => $sent,
+                    'phone' => $phone
+                ]);
+            } catch (\Exception $e) {
+                Log::error('Failed to send customer status notification', [
+                    'trip_id' => $trip->id,
+                    'status' => $status,
+                    'error' => $e->getMessage()
+                ]);
+            }
+        }
     }
 
     /**
@@ -401,6 +465,9 @@ class DeliveryController extends Controller
 
             DB::commit();
 
+            // ✅ Send completion notification to customer
+            $this->sendCustomerCompletionNotification($trip, $pod, $driver);
+
             broadcast(new TripStatusChanged($trip, $previousStatus, [
                 'completed' => true,
                 'pod_id' => $pod->id,
@@ -430,6 +497,42 @@ class DeliveryController extends Controller
                 'success' => false,
                 'message' => 'Failed to complete delivery: ' . $e->getMessage()
             ], 500);
+        }
+    }
+
+    /**
+     * Send completion notification to customer (Spanish)
+     */
+    protected function sendCustomerCompletionNotification(Trip $trip, ProofOfDelivery $pod, Driver $driver): void
+    {
+        if (!$trip->customer || !$trip->customer->whatsapp_number) {
+            return;
+        }
+
+        $phone = $trip->customer->whatsapp_number;
+        $orderId = $trip->id;
+        $receiverName = $pod->receiver_name ?? 'No especificado';
+        $deliveryDateTime = now()->format('d/m/Y H:i');
+        $driverName = $driver->user->name ?? 'Mensajero';
+
+        $message = "✅ Entrega completada\n\n" .
+            "Pedido: #{$orderId}\n" .
+            "Recibido por: {$receiverName}\n" .
+            "Fecha y hora: {$deliveryDateTime}\n" .
+            "👤 Mensajero: {$driverName}\n\n" .
+            "Gracias por usar nuestro servicio. 🚚";
+
+        try {
+            $sent = $this->metaWhatsApp->sendMessage($phone, $message);
+            Log::info('Customer completion notification sent', [
+                'trip_id' => $trip->id,
+                'sent' => $sent
+            ]);
+        } catch (\Exception $e) {
+            Log::error('Failed to send completion notification', [
+                'trip_id' => $trip->id,
+                'error' => $e->getMessage()
+            ]);
         }
     }
 
@@ -476,12 +579,10 @@ class DeliveryController extends Controller
             return response()->json(['error' => 'Driver profile not found'], 404);
         }
 
-        // ✅ FIXED: Explicitly exclude cancelled and completed trips
-        // Also ensure driver_id is still assigned (not nullified by cancellation)
         $trip = Trip::where('driver_id', $driver->id)
             ->whereIn('status', ['accepted', 'driver_arrived', 'picked_up', 'in_progress'])
             ->whereNotIn('status', ['cancelled', 'completed', 'no_drivers'])
-            ->whereNull('cancelled_at') // ✅ Extra safety check
+            ->whereNull('cancelled_at')
             ->with(['customer', 'quote'])
             ->first();
 
@@ -581,7 +682,6 @@ class DeliveryController extends Controller
         $driverName = $driver->user->name ?? 'Mensajero';
         $priceFormatted = 'Bs ' . number_format($trip->price ?? 0, 2);
 
-        // courier_assigned_sp template expects exactly 2 body parameters
         $templateSent = $whatsappService->sendTemplateMessage(
             $trip->customer->whatsapp_number,
             'courier_assigned_sp',
