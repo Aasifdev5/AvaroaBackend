@@ -11,6 +11,7 @@ use App\Models\ConversationSession;
 use App\Models\Driver;
 use App\Models\DriverRequest;
 use App\Models\ProofOfDelivery;
+use Carbon\Carbon;
 use App\Models\Trip;
 use App\Services\DriverAssignmentService;
 use App\Services\FileUploadService;
@@ -156,64 +157,77 @@ class DeliveryController extends Controller
         }
     }
 
-    /**
-     * Get available deliveries for driver
-     */
     public function available(Request $request)
-    {
-        $driver = Auth::user()->driver;
+{
+    $driver = Auth::user()->driver;
 
-        if (!$driver) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Driver profile not found'
-            ], 404);
-        }
-
-        $requests = DriverRequest::where('driver_id', $driver->id)
-            ->where('status', 'pending')
-            ->whereNull('responded_at')
-            ->whereHas('trip', function ($q) {
-                $q->whereIn('status', ['pending', 'searching', 'quoted', 'no_drivers']);
-            })
-            ->with(['trip.customer', 'trip.vehicle'])
-            ->latest()
-            ->get();
-
-        $deliveries = $requests->map(function ($request) {
-            $trip = $request->trip;
-            if (!$trip) return null;
-
-            return [
-                'id' => $trip->id,
-                'request_id' => $request->id,
-                'status' => $request->status,
-                'expires_at' => now()->addMinutes(5)->toIso8601String(),
-                'pickup_address' => $trip->origin_address ?? $trip->origin_url,
-                'pickup_lat' => (float) $trip->origin_lat,
-                'pickup_lng' => (float) $trip->origin_lng,
-                'delivery_address' => $trip->destination_address ?? $trip->destination_url,
-                'delivery_lat' => (float) $trip->destination_lat,
-                'delivery_lng' => (float) $trip->destination_lng,
-                'customer_name' => optional($trip->customer)->name ?? 'Customer',
-                'customer_phone' => optional($trip->customer)->whatsapp_number ?? '',
-                'vehicle_type' => optional($trip->vehicle)->type ?? 'pickup',
-                'weight' => $trip->weight,
-                'cargo_type' => $trip->cargo_type,
-                'estimated_duration' => $this->estimateDuration($trip->distance),
-                'estimated_fare' => (float) $trip->price,
-                'commission' => ceil(($trip->price ?? 0) * 0.15),
-                'customer_note' => $trip->notes,
-            ];
-        })->filter()->values();
-
+    if (!$driver) {
         return response()->json([
-            'success' => true,
-            'deliveries' => $deliveries,
-            'driver_status' => $driver->status,
-            'is_online' => (bool) $driver->is_online,
-        ]);
+            'success' => false,
+            'message' => 'Driver profile not found'
+        ], 404);
     }
+
+    $requests = DriverRequest::where('driver_id', $driver->id)
+        ->where('status', 'pending')
+        ->whereNull('responded_at')
+        ->where('created_at', '>=', now()->subMinutes(5)) // IMPORTANT
+        ->whereHas('trip', function ($q) {
+            $q->whereIn('status', ['pending', 'searching', 'quoted', 'no_drivers']);
+        })
+        ->with(['trip.customer', 'trip.vehicle'])
+        ->latest()
+        ->get();
+
+    $now = Carbon::now();
+
+    $deliveries = $requests->map(function ($driverRequest) use ($now) {
+
+        $trip = $driverRequest->trip;
+        if (!$trip) return null;
+
+        $createdAt = $driverRequest->created_at;
+        $expiresAt = $createdAt->copy()->addMinutes(5);
+
+        return [
+            'id' => $trip->id,
+            'request_id' => $driverRequest->id,
+            'status' => $driverRequest->status,
+
+            'created_at' => $createdAt->toIso8601String(),
+            'expires_at' => $expiresAt->toIso8601String(),
+
+            // BEST FOR FLUTTER
+            'expires_in_seconds' => max(0, $expiresAt->diffInSeconds($now)),
+
+            'pickup_address' => $trip->origin_address ?? $trip->origin_url,
+            'pickup_lat' => (float) $trip->origin_lat,
+            'pickup_lng' => (float) $trip->origin_lng,
+            'delivery_address' => $trip->destination_address ?? $trip->destination_url,
+            'delivery_lat' => (float) $trip->destination_lat,
+            'delivery_lng' => (float) $trip->destination_lng,
+
+            'customer_name' => optional($trip->customer)->name ?? 'Customer',
+            'customer_phone' => optional($trip->customer)->whatsapp_number ?? '',
+            'vehicle_type' => optional($trip->vehicle)->type ?? 'pickup',
+
+            'weight' => $trip->weight,
+            'cargo_type' => $trip->cargo_type,
+            'estimated_duration' => $this->estimateDuration($trip->distance),
+            'estimated_fare' => (float) $trip->price,
+            'commission' => ceil(($trip->price ?? 0) * 0.15),
+            'customer_note' => $trip->notes,
+        ];
+    })->filter()->values();
+
+    return response()->json([
+        'success' => true,
+        'deliveries' => $deliveries,
+        'driver_status' => $driver->status,
+        'is_online' => (bool) $driver->is_online,
+        'server_time' => $now->toIso8601String(),
+    ]);
+}
 
     private function estimateDuration(?float $distance): int
     {
