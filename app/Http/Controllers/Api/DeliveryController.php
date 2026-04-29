@@ -393,193 +393,188 @@ class DeliveryController extends Controller
         }
     }
 
-    /**
-     * COMPLETE DELIVERY WITH POD
-     */
-    public function completeWithPod(Request $request, int $tripId)
-    {
-        $request->validate([
-            'receiver_name' => 'required|string|max:255',
-            'photos' => 'required|array|min:1|max:5',
-            'photos.*' => 'required|file|image|max:5120',
-            'signature' => 'required|file|image|max:2048',
-            'notes' => 'nullable|string|max:500',
-            'location' => 'sometimes|array:lat,lng',
+   /**
+ * COMPLETE DELIVERY WITH POD
+ */
+public function completeWithPod(Request $request, int $tripId)
+{
+    $request->validate([
+        'receiver_name' => 'required|string|max:255',
+        'photos' => 'required|array|min:1|max:5',
+        'photos.*' => 'required|file|image|max:5120',
+        'signature' => 'required|file|image|max:2048',
+        'notes' => 'nullable|string|max:500',
+        'location' => 'sometimes|array:lat,lng',
+    ]);
+
+    $driver = Auth::user()->driver;
+
+    if (!$driver) {
+        return response()->json(['error' => 'Driver profile not found'], 404);
+    }
+
+    $trip = Trip::where('driver_id', $driver->id)
+        ->where('id', $tripId)
+        ->first();
+
+    if (!$trip) {
+        return response()->json(['error' => 'Trip not found or not assigned to you'], 404);
+    }
+
+    if (!in_array($trip->status, ['accepted', 'picked_up', 'in_progress', 'driver_arrived'])) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Trip cannot be completed. Current status: ' . $trip->status
+        ], 422);
+    }
+
+    DB::beginTransaction();
+
+    try {
+        // ─── 1. Handle POD uploads ───
+        $photoUrls = [];
+
+        if ($request->hasFile('photos')) {
+            foreach ($request->file('photos') as $photo) {
+                $path = $this->fileUploadService->upload(
+                    $photo,
+                    'deliveries/' . $trip->id . '/photos'
+                );
+                $photoUrls[] = $this->fileUploadService->getUrl($path);
+            }
+        }
+
+        $signatureUrl = null;
+
+        if ($request->hasFile('signature')) {
+            $sigPath = $this->fileUploadService->upload(
+                $request->file('signature'),
+                'deliveries/' . $trip->id . '/signatures'
+            );
+            $signatureUrl = $this->fileUploadService->getUrl($sigPath);
+        }
+
+        $pod = ProofOfDelivery::create([
+            'trip_id' => $trip->id,
+            'photo_url' => $photoUrls[0] ?? null,
+            'photo_urls' => $photoUrls,
+            'signature' => $signatureUrl,
+            'receiver_name' => $request->receiver_name,
+            'timestamp' => now(),
+            'geolocation_lat' => $request->input('location.lat'),
+            'geolocation_long' => $request->input('location.lng'),
+            'notes' => $request->notes,
         ]);
 
-        $driver = Auth::user()->driver;
+        $previousStatus = $trip->status;
 
-        if (!$driver) {
-            return response()->json(['error' => 'Driver profile not found'], 404);
-        }
+        // ─── 2. Complete the trip ───
+        $trip->update([
+            'status' => 'completed',
+            'pod_id' => $pod->id,
+            'completed_at' => now(),
+        ]);
 
-        $trip = Trip::where('driver_id', $driver->id)
-            ->where('id', $tripId)
+        // ─── 3. Commission Deduction (13%) ───
+        $tripPrice = (float) ($trip->price ?? 0);
+        $commissionAmount = (float) number_format($tripPrice * 0.13, 2, '.', '');
+
+        $wallet = \App\Models\Wallet::where('driver_id', $driver->id)
+            ->lockForUpdate()
             ->first();
 
-        if (!$trip) {
-            return response()->json(['error' => 'Trip not found or not assigned to you'], 404);
+        if (!$wallet) {
+            throw new \Exception('Driver wallet not found');
         }
 
-        if (!in_array($trip->status, ['accepted', 'picked_up', 'in_progress', 'driver_arrived'])) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Trip cannot be completed. Current status: ' . $trip->status
-            ], 422);
+        if ($commissionAmount > 0) {
+            $newBalance = $wallet->balance - $commissionAmount;
+
+            // Update wallet balance
+            $wallet->update([
+                'balance' => max($newBalance, 0),
+            ]);
+
+            // Save transaction
+            \App\Models\WalletTransaction::create([
+                'wallet_id' => $wallet->id,
+                'type' => 'commission',
+                'amount' => $commissionAmount,
+                'direction' => 'DEBIT',
+                'reference_type' => 'trip',
+                'reference_id' => $trip->id,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+
+            // ─── 4. Block driver if balance depleted ───
+            if ($newBalance <= 0) {
+                $wallet->update([
+                    'is_blocked' => 1,
+                    'blocked_reason' => 'Insufficient balance',
+                    'blocked_at' => now(),
+                ]);
+
+                $driver->update([
+                    'status' => 'balance_depleted',
+                    'is_online' => 0,
+                ]);
+            }
         }
 
-        DB::beginTransaction();
+        // ─── 5. Release driver only if wallet is OK ───
+        $freshWallet = \App\Models\Wallet::where('driver_id', $driver->id)->first();
 
-        try {
-            // ─── 1. Handle POD uploads ───
-            $photoUrls = [];
+        if ($freshWallet && $freshWallet->balance > 0 && !$freshWallet->is_blocked) {
+            $driver->update([
+                'status' => 'available',
+                'is_online' => 1,
+            ]);
+        }
 
-            if ($request->hasFile('photos')) {
-                foreach ($request->file('photos') as $photo) {
-                    $path = $this->fileUploadService->upload(
-                        $photo,
-                        'deliveries/' . $trip->id . '/photos'
-                    );
-                    $photoUrls[] = $this->fileUploadService->getUrl($path);
-                }
-            }
+        DB::commit();
 
-            $signatureUrl = null;
+        // ─── 6. Notifications & Broadcasting ───
+        $this->sendCustomerCompletionNotification($trip, $pod, $driver);
 
-            if ($request->hasFile('signature')) {
-                $sigPath = $this->fileUploadService->upload(
-                    $request->file('signature'),
-                    'deliveries/' . $trip->id . '/signatures'
-                );
-                $signatureUrl = $this->fileUploadService->getUrl($sigPath);
-            }
+        broadcast(new TripStatusChanged($trip, $previousStatus, [
+            'completed' => true,
+            'pod_id' => $pod->id,
+            'commission_deducted' => $commissionAmount,
+            'wallet_balance' => $freshWallet->balance ?? 0,
+        ]));
 
-            $pod = ProofOfDelivery::create([
-                'trip_id' => $trip->id,
-                'photo_url' => $photoUrls[0] ?? null,
-                'photo_urls' => $photoUrls,
+        broadcast(new TripCompleted($trip, $driver->id));
+
+        $this->notifyCustomerDelivered($trip, $driver, $pod);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Delivery completed successfully',
+            'trip' => $trip->fresh(),
+            'pod' => [
+                'id' => $pod->id,
+                'photos' => $photoUrls,
                 'signature' => $signatureUrl,
                 'receiver_name' => $request->receiver_name,
-                'timestamp' => now(),
-                'geolocation_lat' => $request->input('location.lat'),
-                'geolocation_long' => $request->input('location.lng'),
-                'notes' => $request->notes,
-            ]);
+                'timestamp' => $pod->timestamp?->toIso8601String(),
+            ],
+            'commission_deducted' => $commissionAmount,
+            'wallet_balance' => $freshWallet->balance ?? 0,
+            'driver_blocked' => ($freshWallet->balance ?? 0) <= 0,
+        ]);
 
-            $previousStatus = $trip->status;
+    } catch (\Exception $e) {
+        DB::rollBack();
 
-            // ─── 2. Complete the trip ───
-            $trip->update([
-                'status' => 'completed',
-                'pod_id' => $pod->id,
-                'completed_at' => now(),
-            ]);
+        Log::error('POD completion failed: ' . $e->getMessage());
 
-            // ─── 3. Commission Deduction (13%) ───
-            $tripPrice = (float) ($trip->price ?? 0);
-            $commissionAmount = (float) number_format($tripPrice * 0.13, 2, '.', '');
-
-            $wallet = \App\Models\Wallet::where('driver_id', $driver->id)
-                ->lockForUpdate()
-                ->first();
-
-            if (!$wallet) {
-                throw new \Exception('Driver wallet not found');
-            }
-
-            if ($commissionAmount > 0) {
-                $newBalance = $wallet->balance - $commissionAmount;
-
-                // Update wallet balance
-                $wallet->update([
-                    'balance' => max($newBalance, 0),
-                ]);
-
-                // Save transaction
-                \App\Models\WalletTransaction::create([
-                    'wallet_id' => $wallet->id,
-                    'type' => 'commission',
-                    'amount' => $commissionAmount,
-                    'direction' => 'DEBIT',
-                    'reference_type' => 'trip',
-                    'reference_id' => $trip->id,
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                ]);
-
-                // ─── 4. Block driver if balance depleted ───
-                if ($newBalance <= 0) {
-                    $wallet->update([
-                        'is_blocked' => 1,
-                        'blocked_reason' => 'Insufficient balance',
-                        'blocked_at' => now(),
-                    ]);
-
-                    $driver->update(['status' => 'balance_depleted']);
-
-                    \App\Models\DriverAvailability::where('driver_id', $driver->id)
-                        ->update([
-                            'status' => 'offline',
-                            'is_available' => false,
-                        ]);
-                }
-            }
-
-            // ─── 5. Release driver only if wallet is OK ───
-            $freshWallet = \App\Models\Wallet::where('driver_id', $driver->id)->first();
-
-            if ($freshWallet && $freshWallet->balance > 0 && !$freshWallet->is_blocked) {
-                $driver->update(['status' => 'available']);
-
-                \App\Models\DriverAvailability::where('driver_id', $driver->id)
-                    ->update([
-                        'status' => 'online',
-                        'is_available' => true,
-                    ]);
-            }
-
-            DB::commit();
-
-            // ─── 6. Notifications & Broadcasting ───
-            $this->sendCustomerCompletionNotification($trip, $pod, $driver);
-
-            broadcast(new TripStatusChanged($trip, $previousStatus, [
-                'completed' => true,
-                'pod_id' => $pod->id,
-                'commission_deducted' => $commissionAmount,
-                'wallet_balance' => $freshWallet->balance ?? 0,
-            ]));
-
-            broadcast(new TripCompleted($trip, $driver->id));
-
-            $this->notifyCustomerDelivered($trip, $driver, $pod);
-
-            return response()->json([
-                'success' => true,
-                'message' => 'Delivery completed successfully',
-                'trip' => $trip->fresh(),
-                'pod' => [
-                    'id' => $pod->id,
-                    'photos' => $photoUrls,
-                    'signature' => $signatureUrl,
-                    'receiver_name' => $request->receiver_name,
-                    'timestamp' => $pod->timestamp?->toIso8601String(),
-                ],
-                'commission_deducted' => $commissionAmount,
-                'wallet_balance' => $freshWallet->balance ?? 0,
-                'driver_blocked' => ($freshWallet->balance ?? 0) <= 0,
-            ]);
-        } catch (\Exception $e) {
-            DB::rollBack();
-
-            Log::error('POD completion failed: ' . $e->getMessage());
-
-            return response()->json([
-                'success' => false,
-                'message' => 'Failed to complete delivery: ' . $e->getMessage()
-            ], 500);
-        }
+        return response()->json([
+            'success' => false,
+            'message' => 'Failed to complete delivery: ' . $e->getMessage()
+        ], 500);
     }
+}
     /**
      * Send completion notification to customer (Spanish)
      */
