@@ -147,7 +147,6 @@ class DeliveryController extends Controller
                     'message' => 'Delivery assigned successfully',
                 ]);
             });
-
         } catch (\Exception $e) {
             Log::error('Accept delivery failed: ' . $e->getMessage());
             return response()->json([
@@ -158,76 +157,76 @@ class DeliveryController extends Controller
     }
 
     public function available(Request $request)
-{
-    $driver = Auth::user()->driver;
+    {
+        $driver = Auth::user()->driver;
 
-    if (!$driver) {
+        if (!$driver) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Driver profile not found'
+            ], 404);
+        }
+
+        $requests = DriverRequest::where('driver_id', $driver->id)
+            ->where('status', 'pending')
+            ->whereNull('responded_at')
+            ->where('created_at', '>=', now()->subMinutes(5)) // IMPORTANT
+            ->whereHas('trip', function ($q) {
+                $q->whereIn('status', ['pending', 'searching', 'quoted', 'no_drivers']);
+            })
+            ->with(['trip.customer', 'trip.vehicle'])
+            ->latest()
+            ->get();
+
+        $now = Carbon::now();
+
+        $deliveries = $requests->map(function ($driverRequest) use ($now) {
+
+            $trip = $driverRequest->trip;
+            if (!$trip) return null;
+
+            $createdAt = $driverRequest->created_at;
+            $expiresAt = $createdAt->copy()->addMinutes(5);
+
+            return [
+                'id' => $trip->id,
+                'request_id' => $driverRequest->id,
+                'status' => $driverRequest->status,
+
+                'created_at' => $createdAt->toIso8601String(),
+                'expires_at' => $expiresAt->toIso8601String(),
+
+                // BEST FOR FLUTTER
+                'expires_in_seconds' => max(0, $expiresAt->diffInSeconds($now)),
+
+                'pickup_address' => $trip->origin_address ?? $trip->origin_url,
+                'pickup_lat' => (float) $trip->origin_lat,
+                'pickup_lng' => (float) $trip->origin_lng,
+                'delivery_address' => $trip->destination_address ?? $trip->destination_url,
+                'delivery_lat' => (float) $trip->destination_lat,
+                'delivery_lng' => (float) $trip->destination_lng,
+
+                'customer_name' => optional($trip->customer)->name ?? 'Customer',
+                'customer_phone' => optional($trip->customer)->whatsapp_number ?? '',
+                'vehicle_type' => optional($trip->vehicle)->type ?? 'pickup',
+
+                'weight' => $trip->weight,
+                'cargo_type' => $trip->cargo_type,
+                'estimated_duration' => $this->estimateDuration($trip->distance),
+                'estimated_fare' => (float) $trip->price,
+                'commission' => ceil(($trip->price ?? 0) * 0.15),
+                'customer_note' => $trip->notes,
+            ];
+        })->filter()->values();
+
         return response()->json([
-            'success' => false,
-            'message' => 'Driver profile not found'
-        ], 404);
+            'success' => true,
+            'deliveries' => $deliveries,
+            'driver_status' => $driver->status,
+            'is_online' => (bool) $driver->is_online,
+            'server_time' => $now->toIso8601String(),
+        ]);
     }
-
-    $requests = DriverRequest::where('driver_id', $driver->id)
-        ->where('status', 'pending')
-        ->whereNull('responded_at')
-        ->where('created_at', '>=', now()->subMinutes(5)) // IMPORTANT
-        ->whereHas('trip', function ($q) {
-            $q->whereIn('status', ['pending', 'searching', 'quoted', 'no_drivers']);
-        })
-        ->with(['trip.customer', 'trip.vehicle'])
-        ->latest()
-        ->get();
-
-    $now = Carbon::now();
-
-    $deliveries = $requests->map(function ($driverRequest) use ($now) {
-
-        $trip = $driverRequest->trip;
-        if (!$trip) return null;
-
-        $createdAt = $driverRequest->created_at;
-        $expiresAt = $createdAt->copy()->addMinutes(5);
-
-        return [
-            'id' => $trip->id,
-            'request_id' => $driverRequest->id,
-            'status' => $driverRequest->status,
-
-            'created_at' => $createdAt->toIso8601String(),
-            'expires_at' => $expiresAt->toIso8601String(),
-
-            // BEST FOR FLUTTER
-            'expires_in_seconds' => max(0, $expiresAt->diffInSeconds($now)),
-
-            'pickup_address' => $trip->origin_address ?? $trip->origin_url,
-            'pickup_lat' => (float) $trip->origin_lat,
-            'pickup_lng' => (float) $trip->origin_lng,
-            'delivery_address' => $trip->destination_address ?? $trip->destination_url,
-            'delivery_lat' => (float) $trip->destination_lat,
-            'delivery_lng' => (float) $trip->destination_lng,
-
-            'customer_name' => optional($trip->customer)->name ?? 'Customer',
-            'customer_phone' => optional($trip->customer)->whatsapp_number ?? '',
-            'vehicle_type' => optional($trip->vehicle)->type ?? 'pickup',
-
-            'weight' => $trip->weight,
-            'cargo_type' => $trip->cargo_type,
-            'estimated_duration' => $this->estimateDuration($trip->distance),
-            'estimated_fare' => (float) $trip->price,
-            'commission' => ceil(($trip->price ?? 0) * 0.15),
-            'customer_note' => $trip->notes,
-        ];
-    })->filter()->values();
-
-    return response()->json([
-        'success' => true,
-        'deliveries' => $deliveries,
-        'driver_status' => $driver->status,
-        'is_online' => (bool) $driver->is_online,
-        'server_time' => $now->toIso8601String(),
-    ]);
-}
 
     private function estimateDuration(?float $distance): int
     {
@@ -432,6 +431,7 @@ class DeliveryController extends Controller
         DB::beginTransaction();
 
         try {
+            // ─── 1. Handle POD uploads ───
             $photoUrls = [];
 
             if ($request->hasFile('photos')) {
@@ -445,6 +445,7 @@ class DeliveryController extends Controller
             }
 
             $signatureUrl = null;
+
             if ($request->hasFile('signature')) {
                 $sigPath = $this->fileUploadService->upload(
                     $request->file('signature'),
@@ -467,24 +468,86 @@ class DeliveryController extends Controller
 
             $previousStatus = $trip->status;
 
+            // ─── 2. Complete the trip ───
             $trip->update([
                 'status' => 'completed',
                 'pod_id' => $pod->id,
                 'completed_at' => now(),
             ]);
 
-            $driver->update(['status' => 'available']);
-            \App\Models\DriverAvailability::where('driver_id', $driver->id)
-                ->update(['status' => 'online']);
+            // ─── 3. Commission Deduction (13%) ───
+            $tripPrice = (float) ($trip->price ?? 0);
+            $commissionAmount = (float) number_format($tripPrice * 0.13, 2, '.', '');
+
+            $wallet = \App\Models\Wallet::where('driver_id', $driver->id)
+                ->lockForUpdate()
+                ->first();
+
+            if (!$wallet) {
+                throw new \Exception('Driver wallet not found');
+            }
+
+            if ($commissionAmount > 0) {
+                $newBalance = $wallet->balance - $commissionAmount;
+
+                // Update wallet balance
+                $wallet->update([
+                    'balance' => max($newBalance, 0),
+                ]);
+
+                // Save transaction
+                \App\Models\WalletTransaction::create([
+                    'wallet_id' => $wallet->id,
+                    'type' => 'commission',
+                    'amount' => $commissionAmount,
+                    'direction' => 'DEBIT',
+                    'reference_type' => 'trip',
+                    'reference_id' => $trip->id,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+
+                // ─── 4. Block driver if balance depleted ───
+                if ($newBalance <= 0) {
+                    $wallet->update([
+                        'is_blocked' => 1,
+                        'blocked_reason' => 'Insufficient balance',
+                        'blocked_at' => now(),
+                    ]);
+
+                    $driver->update(['status' => 'balance_depleted']);
+
+                    \App\Models\DriverAvailability::where('driver_id', $driver->id)
+                        ->update([
+                            'status' => 'offline',
+                            'is_available' => false,
+                        ]);
+                }
+            }
+
+            // ─── 5. Release driver only if wallet is OK ───
+            $freshWallet = \App\Models\Wallet::where('driver_id', $driver->id)->first();
+
+            if ($freshWallet && $freshWallet->balance > 0 && !$freshWallet->is_blocked) {
+                $driver->update(['status' => 'available']);
+
+                \App\Models\DriverAvailability::where('driver_id', $driver->id)
+                    ->update([
+                        'status' => 'online',
+                        'is_available' => true,
+                    ]);
+            }
 
             DB::commit();
 
-            // ✅ Send completion notification to customer
+            // ─── 6. Notifications & Broadcasting ───
             $this->sendCustomerCompletionNotification($trip, $pod, $driver);
 
             broadcast(new TripStatusChanged($trip, $previousStatus, [
                 'completed' => true,
                 'pod_id' => $pod->id,
+                'commission_deducted' => $commissionAmount,
+                'wallet_balance' => $freshWallet->balance ?? 0,
             ]));
 
             broadcast(new TripCompleted($trip, $driver->id));
@@ -501,19 +564,22 @@ class DeliveryController extends Controller
                     'signature' => $signatureUrl,
                     'receiver_name' => $request->receiver_name,
                     'timestamp' => $pod->timestamp?->toIso8601String(),
-                ]
+                ],
+                'commission_deducted' => $commissionAmount,
+                'wallet_balance' => $freshWallet->balance ?? 0,
+                'driver_blocked' => ($freshWallet->balance ?? 0) <= 0,
             ]);
-
         } catch (\Exception $e) {
             DB::rollBack();
+
             Log::error('POD completion failed: ' . $e->getMessage());
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to complete delivery: ' . $e->getMessage()
             ], 500);
         }
     }
-
     /**
      * Send completion notification to customer (Spanish)
      */
@@ -713,7 +779,7 @@ class DeliveryController extends Controller
 
             if ($vehicle) {
                 $message .= "🚗 *Vehículo:* " . ($vehicle->type ?? 'Vehículo') . "\n" .
-                           "🔢 *Placa:* " . ($vehicle->plate_number ?? 'N/A') . "\n";
+                    "🔢 *Placa:* " . ($vehicle->plate_number ?? 'N/A') . "\n";
             }
 
             $message .= "📱 *Contacto:* " . ($driver->user->whatsapp_number ?? 'N/A') . "\n" .
@@ -733,15 +799,15 @@ class DeliveryController extends Controller
 
             $message = $language === 'es'
                 ? "✅ ¡Entrega completada!\\n\\n" .
-                  "Pedido: #{$trip->id}\\n" .
-                  "Recibido por: {$pod->receiver_name}\\n" .
-                  "Fecha: " . now()->format('d/m/Y H:i') . "\\n\\n" .
-                  "Gracias por usar nuestro servicio!"
+                "Pedido: #{$trip->id}\\n" .
+                "Recibido por: {$pod->receiver_name}\\n" .
+                "Fecha: " . now()->format('d/m/Y H:i') . "\\n\\n" .
+                "Gracias por usar nuestro servicio!"
                 : "✅ Delivery completed!\\n\\n" .
-                  "Order: #{$trip->id}\\n" .
-                  "Received by: {$pod->receiver_name}\\n" .
-                  "Date: " . now()->format('Y-m-d H:i') . "\\n\\n" .
-                  "Thank you for using our service!";
+                "Order: #{$trip->id}\\n" .
+                "Received by: {$pod->receiver_name}\\n" .
+                "Date: " . now()->format('Y-m-d H:i') . "\\n\\n" .
+                "Thank you for using our service!";
 
             $whatsappService->sendMessage($trip->customer->whatsapp_number, $message);
         } catch (\Exception $e) {
