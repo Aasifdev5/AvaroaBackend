@@ -772,50 +772,71 @@ class Admin extends Controller
             return view('admin.edit_profile', compact('user_session'));
         }
     }
-    public function update_profile(Request $request)
-    {
-        $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|email|max:255|unique:users,email,' . $request->user_id,
-            'country' => 'nullable|string|max:255',
-            'profile_photo' => 'nullable|image|mimes:png,jpg,jpeg|max:2048',
-            'password' => 'nullable|min:8|confirmed',
-        ]);
+     public function update_profile(Request $request)
+{
+    $validator = Validator::make($request->all(), [
+        'user_id' => 'required|exists:users,id',
+        'name' => 'required|string|max:255',
+        'email' => 'required|email|max:255|unique:users,email,' . $request->user_id,
+        'profile_photo' => 'nullable|image|mimes:png,jpg,jpeg',
+        'password' => 'nullable|min:8',
+    ]);
 
+    if ($validator->fails()) {
+        return response()->json([
+            'status' => false,
+            'errors' => $validator->errors()
+        ]);
+    }
+
+    try {
         $user = User::find($request->user_id);
-        if (!$user) {
-            return back()->with('fail', 'Usuario no encontrado');
-        }
 
         $profile_photo = $user->profile_photo;
 
         if ($request->hasFile('profile_photo')) {
+
             $image = $request->file('profile_photo');
-            $image_name = time() . '_' . $image->getClientOriginalName();
-            $image->move(public_path('profile_photo'), $image_name);
+
+            if ($user->profile_photo && file_exists(public_path('profile_photo/' . $user->profile_photo))) {
+                @unlink(public_path('profile_photo/' . $user->profile_photo));
+            }
+
+            $path = public_path('profile_photo');
+            if (!file_exists($path)) {
+                mkdir($path, 0777, true);
+            }
+
+            $image_name = time().'_'.uniqid().'.'.$image->getClientOriginalExtension();
+            $image->move($path, $image_name);
+
             $profile_photo = $image_name;
         }
 
-        $update_data = [
+        $data = [
             'name' => $request->name,
             'email' => $request->email,
-            'custom_password' => $request->password,
-            'country' => $request->country,
             'profile_photo' => $profile_photo,
         ];
 
         if ($request->filled('password')) {
-            $update_data['password'] = Hash::make($request->password);
+            $data['password'] = Hash::make($request->password);
         }
 
-        $updated = User::where('id', $request->user_id)->update($update_data);
+        $user->update($data);
 
-        if ($updated) {
-            return redirect('admin/dashboard')->with('success', 'Perfil actualizado correctamente');
-        } else {
-            return back()->with('fail', 'No se pudo actualizar el perfil');
-        }
+        return response()->json([
+            'status' => true,
+            'message' => 'Perfil actualizado correctamente'
+        ]);
+
+    } catch (\Exception $e) {
+        return response()->json([
+            'status' => false,
+            'message' => $e->getMessage()
+        ]);
     }
+}
 
     public function update_user(Request $request)
     {

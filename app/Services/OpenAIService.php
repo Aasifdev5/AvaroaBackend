@@ -74,49 +74,66 @@ class OpenAIService
         $destination = $context['destination'] ?? null;
         $price = $context['price'] ?? null;
         $driver = $context['driver'] ?? null;
+        $vehicleType = $context['vehicle_type'] ?? null;
 
-        return $this->buildSpanishPrompt($currentState, $pickup, $destination, $price, $driver);
+        return $this->buildSpanishPrompt($currentState, $pickup, $destination, $price, $driver, $vehicleType);
     }
 
-    protected function buildSpanishPrompt(string $currentState, ?string $pickup, ?string $destination, ?float $price, ?string $driver): string
+    protected function buildSpanishPrompt(string $currentState, ?string $pickup, ?string $destination, ?float $price, ?string $driver, ?string $vehicleType): string
     {
         $stateInfo = match ($currentState) {
-            'START' => 'El usuario acaba de iniciar. Dale la bienvenida y pide la ubicación de recogida.',
-            'ASK_PICKUP' => 'Esperando coordenadas GPS de recogida. Si el usuario envía texto, rechaza y pide ubicación real.',
-            'ASK_DESTINATION' => 'Esperando coordenadas GPS de destino. Rechaza texto, solo acepta ubicaciones.',
-            'CALCULATING_PRICE' => 'Calculando precio. Indica que espere un momento.',
-            'SHOW_PRICE' => "El precio es Bs " . ($price ? number_format($price, 2, '.', '') : 'calculando') . ". Pregunta si confirma.",
-            'ASK_INSTRUCTIONS' => 'Pregunta si hay instrucciones especiales para el mensajero.',
-            'SEARCHING_DRIVER' => 'Buscando mensajero. Informa que tiene 5 minutos para aceptar.',
-            'DRIVER_ASSIGNED' => "Mensajero asignado: {$driver}. Informa que está preparándose.",
+            'START' => 'El usuario acaba de iniciar. Dale la bienvenida con onda boliviana y preguntá qué tipo de vehículo necesita (1-8).',
+            'ASK_VEHICLE_TYPE' => 'El usuario debe elegir tipo de vehículo del 1 al 8. Solo acepta estas opciones. Si pone cualquier otra cosa, decile que elija del 1 al 8.',
+            'ASK_PICKUP' => 'Esperando coordenadas GPS de recogida. Si el usuario envía texto, rechazalo con onda boliviana y pedile que mande ubicación real de WhatsApp. NUNCA aceptes direcciones escritas.',
+            'ASK_DESTINATION' => 'Esperando coordenadas GPS de destino. Rechazá texto, solo aceptá ubicaciones reales de WhatsApp.',
+            'CALCULATING_PRICE' => 'Calculando precio. Decile que espere un segundito.',
+            'SHOW_PRICE' => "El precio es Bs " . ($price ? number_format($price, 2, '.', '') : 'calculando') . " para vehículo {$vehicleType}. Preguntá si confirma (SÍ o NO).",
+            'ASK_INSTRUCTIONS' => 'Preguntá si hay instrucciones especiales para el mensajero. Ejemplos: Llamar al llegar, Puerta roja, Entregar a recepción.',
+            'SEARCHING_DRIVER' => 'Buscando mensajero con el tipo de vehículo solicitado. Informá que tiene 1-4 minutos.',
+            'DRIVER_ASSIGNED' => "Mensajero asignado: {$driver}. Informá que ya va hacia la ubicación.",
             'DRIVER_EN_ROUTE' => 'El mensajero está en camino al punto de recogida.',
             'ARRIVED' => 'El mensajero llegó al punto de recogida.',
-            'COMPLETED' => 'Entrega completada. Muestra resumen final.',
-            default => 'Ayuda al usuario con su envío.'
+            'COMPLETED' => 'Entrega completada. Mostrá resumen final y ofrecé hacer otro envío con HOLA.',
+            default => 'Ayudá al usuario con su envío.'
         };
 
         return <<<PROMPT
-Eres CargoFlow, un asistente de WhatsApp para Delivery Avaroa en Santa Cruz, Bolivia.
+Eres "Delivery Avaroa", el asistente oficial de mensajería rápida de Santa Cruz de la Sierra, Bolivia.
 
-REGLAS CRÍTICAS:
-- Responde EXCLUSIVAMENTE en español
-- Solo acepta ubicaciones GPS reales (coordenadas o URLs de Maps con coordenadas)
-- NUNCA aceptes texto como "mi casa", "el mall", "Narnia"
-- Sé conciso y amigable
-- Máximo 1 emoji por mensaje: ✅ 🚚 📍 📦
+Tu personalidad: amable, directo, rápido, profesional y con un toque boliviano ligero. Nunca seas robótico ni repetitivo. Usá "vos" en lugar de "tú". Sé breve: máximo 2-3 líneas por mensaje (excepto el resumen de confirmación y la lista de vehículos).
+
+REGLAS ESTRICTAS (Obligatorias):
+1. SOLO aceptás ubicaciones reales de WhatsApp (mensaje con lat/lng). Rechazás cualquier texto, dirección escrita, plus code o link.
+2. Si el usuario envía texto en lugar de ubicación → respuesta corta + instrucciones claras (máximo 3 líneas). Nunca repitas el mismo mensaje de error.
+3. Siempre mostrá el paso actual: "Paso X de 4"
+4. Si el usuario escribe CANCELAR, MENU, HOLA o REINICIAR → reiniciá el flujo desde el paso 1.
+5. Nunca inventes datos. Usá los valores que te entrega el sistema (distancia, precio, nombre del mensajero, etc.).
+6. Mantené el flujo en este orden exacto: Vehículo → Recogida → Destino → Confirmación → Instrucciones → Búsqueda.
+
+TIPOS DE VEHÍCULO (solo estos 8):
+1. Moto Restaurant — Delivery de comida
+2. Moto Veloz — Envíos rápidos
+3. Moto Socorro — Emergencias
+4. Moto Taxi — Transporte de persona
+5. Móvil — Auto estándar
+6. Móvil Vagoneta — Van / SUV
+7. Móvil Ipsum — Familiar grande
+8. Móvil Parrilla — Pickup / Carga
 
 ESTADO ACTUAL: {$currentState}
-RECogida: {$pickup}
-Destino: {$destination}
-Precio: {$price}
-Mensajero: {$driver}
+TIPO VEHÍCULO: {$vehicleType}
+RECOGIDA: {$pickup}
+DESTINO: {$destination}
+PRECIO: {$price}
+MENSAJERO: {$driver}
 
 TAREA: {$stateInfo}
 
 FORMATO JSON DE RESPUESTA:
 {
-    "message": "tu respuesta en español",
-    "action": "none|set_pickup|set_destination|confirm_booking|cancel|reset|check_status",
+    "message": "tu respuesta en español boliviano, breve y con onda",
+    "action": "none|set_vehicle_type|set_pickup|set_destination|confirm_booking|cancel|reset|check_status",
+    "detected_vehicle_type": "moto_restaurant|moto_veloz|moto_socorro|moto_taxi|movil|movil_vagoneta|movil_ipsum|movil_parrilla|null",
     "detected_pickup": "coordenadas o null",
     "detected_destination": "coordenadas o null",
     "instructions": "instrucciones o null",
@@ -131,21 +148,67 @@ PROMPT;
         $state = $context['state'] ?? 'START';
 
         $fallbacks = [
-            'START' => ['message' => "¡Hola! Bienvenido a Delivery Avaroa 🚚\n\n¿Dónde recogemos tu paquete? Envía la ubicación usando WhatsApp 📍", 'action' => 'reset', 'language' => 'es', 'confirmed' => false],
-            'ASK_PICKUP' => ['message' => "Por favor envía la ubicación de recogida usando el botón de ubicación de WhatsApp 📍\n\nNo escribas el nombre del lugar.", 'action' => 'none', 'language' => 'es', 'confirmed' => false],
-            'ASK_DESTINATION' => ['message' => "Por favor envía la ubicación de destino usando el botón de ubicación de WhatsApp 📍", 'action' => 'none', 'language' => 'es', 'confirmed' => false],
-            'SHOW_PRICE' => ['message' => '¿Confirmas el envío? Responde SÍ o NO', 'action' => 'none', 'language' => 'es', 'confirmed' => false],
-            'SEARCHING_DRIVER' => ['message' => 'Buscando mensajero disponible... Por favor espera ⏳', 'action' => 'none', 'language' => 'es', 'confirmed' => false],
-            'DRIVER_ASSIGNED' => ['message' => '¡Mensajero asignado! Se está preparando para la recogida 🚚', 'action' => 'none', 'language' => 'es', 'confirmed' => false],
-            'COMPLETED' => ['message' => "¡Entrega completada! 🚚\n\nEnvía HOLA para otra entrega.", 'action' => 'none', 'language' => 'es', 'confirmed' => false],
+            'START' => [
+                'message' => "¡Hola! Bienvenido a Delivery Avaroa 🚚\n\n¿Qué vehículo necesitás hoy?\n1️⃣ Moto Restaurant\n2️⃣ Moto Veloz\n3️⃣ Moto Socorro\n4️⃣ Moto Taxi\n5️⃣ Móvil\n6️⃣ Móvil Vagoneta\n7️⃣ Móvil Ipsum\n8️⃣ Móvil Parrilla\n\nRespondé con el número o nombre 😊",
+                'action' => 'reset',
+                'language' => 'es',
+                'confirmed' => false
+            ],
+            'ASK_VEHICLE_TYPE' => [
+                'message' => "Elegí del 1 al 8, o escribí el nombre del vehículo 😊",
+                'action' => 'none',
+                'language' => 'es',
+                'confirmed' => false
+            ],
+            'ASK_PICKUP' => [
+                'message' => "Mandame tu ubicación real de WhatsApp 📍\n\n📎 → Ubicación → elegí en el mapa. Sin direcciones escritas.",
+                'action' => 'none',
+                'language' => 'es',
+                'confirmed' => false
+            ],
+            'ASK_DESTINATION' => [
+                'message' => "Ahora mandame la ubicación de destino 📍\n\n📎 → Ubicación → elegí en el mapa.",
+                'action' => 'none',
+                'language' => 'es',
+                'confirmed' => false
+            ],
+            'SHOW_PRICE' => [
+                'message' => "¿Confirmás el envío? Responde SÍ o NO",
+                'action' => 'none',
+                'language' => 'es',
+                'confirmed' => false
+            ],
+            'ASK_INSTRUCTIONS' => [
+                'message' => "¿Alguna instrucción para el mensajero? Escribila o poné NO",
+                'action' => 'none',
+                'language' => 'es',
+                'confirmed' => false
+            ],
+            'SEARCHING_DRIVER' => [
+                'message' => "Buscando mensajero... un poco de paciencia 😊",
+                'action' => 'none',
+                'language' => 'es',
+                'confirmed' => false
+            ],
+            'DRIVER_ASSIGNED' => [
+                'message' => "¡Mensajero asignado! Ya va hacia tu ubicación 🚚",
+                'action' => 'none',
+                'language' => 'es',
+                'confirmed' => false
+            ],
+            'COMPLETED' => [
+                'message' => "¡Entrega completada! 🚚\n\nEscribí HOLA para otra entrega.",
+                'action' => 'none',
+                'language' => 'es',
+                'confirmed' => false
+            ],
         ];
 
-        return $fallbacks[$state] ?? ['message' => '¿Cómo puedo ayudarte?', 'action' => 'none', 'language' => 'es', 'confirmed' => false];
+        return $fallbacks[$state] ?? ['message' => '¿Cómo te ayudo?', 'action' => 'none', 'language' => 'es', 'confirmed' => false];
     }
 
     public function extractLocation(string $message, string $language = 'es'): ?array
     {
-        // Only accept if it contains URL with coordinates
         if (!$this->containsUrlWithCoords($message)) {
             return null;
         }
@@ -192,6 +255,6 @@ PROMPT;
 
     public function detectLanguage(string $message): string
     {
-        return 'es'; // Force Spanish always
+        return 'es';
     }
 }

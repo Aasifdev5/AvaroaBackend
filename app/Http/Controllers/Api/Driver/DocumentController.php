@@ -7,7 +7,7 @@ use App\Models\DriverDocument;
 use App\Services\FileUploadService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Support\Facades\Log; // Add this
+use Illuminate\Support\Facades\Log;
 
 class DocumentController extends Controller
 {
@@ -18,9 +18,6 @@ class DocumentController extends Controller
         $this->fileUploadService = $fileUploadService;
     }
 
-    /**
-     * List all documents
-     */
     public function index(Request $request)
     {
         $driver = $request->user()->driver;
@@ -48,13 +45,9 @@ class DocumentController extends Controller
         ]);
     }
 
-    /**
-     * Upload or replace document
-     */
     public function upload(Request $request)
     {
         try {
-            // Log request details for debugging
             Log::info('Document upload request', [
                 'content_type' => $request->header('Content-Type'),
                 'has_files' => $request->hasFile('document'),
@@ -63,7 +56,7 @@ class DocumentController extends Controller
             ]);
 
             $validator = Validator::make($request->all(), [
-                'type' => 'required|in:license_front,license_back,vehicle_registration,insurance_certificate,profile_photo',
+                'type' => 'required|in:id_card_front,id_card_back,license_front,license_back,ruat,soat,insurance_certificate,profile_photo',
                 'document' => 'required|file|mimes:jpg,jpeg,png,pdf|max:10240',
                 'expiry_date' => 'nullable|date|after:today',
             ]);
@@ -81,7 +74,6 @@ class DocumentController extends Controller
                 return response()->json(['error' => 'Driver profile not found'], 404);
             }
 
-            // ✅ Check if file exists and is valid
             if (!$request->hasFile('document')) {
                 return response()->json([
                     'success' => false,
@@ -91,7 +83,6 @@ class DocumentController extends Controller
 
             $file = $request->file('document');
 
-            // ✅ Check if file is valid
             if (!$file->isValid()) {
                 return response()->json([
                     'success' => false,
@@ -99,7 +90,6 @@ class DocumentController extends Controller
                 ], 400);
             }
 
-            // ✅ Get file info safely
             try {
                 $fileSize = $file->getSize();
                 $originalName = $file->getClientOriginalName();
@@ -112,7 +102,6 @@ class DocumentController extends Controller
                 ], 500);
             }
 
-            // ✅ Check file size
             if ($fileSize === 0) {
                 return response()->json([
                     'success' => false,
@@ -121,10 +110,13 @@ class DocumentController extends Controller
             }
 
             $folder = match($request->type) {
-                'license_front' => 'licencias/frente',
-                'license_back' => 'licencias/reverso',
-                'vehicle_registration' => 'vehiculos/registro',
-                'insurance_certificate' => 'vehiculos/seguro',
+                'id_card_front' => 'documentos/carnet/frente',
+                'id_card_back' => 'documentos/carnet/reverso',
+                'license_front' => 'documentos/licencia/frente',
+                'license_back' => 'documentos/licencia/reverso',
+                'ruat' => 'documentos/ruat',
+                'soat' => 'documentos/soat',
+                'insurance_certificate' => 'documentos/seguro',
                 'profile_photo' => 'fotos',
                 default => 'documents',
             };
@@ -194,9 +186,6 @@ class DocumentController extends Controller
         }
     }
 
-    /**
-     * Delete document
-     */
     public function destroy(Request $request, $id)
     {
         $driver = $request->user()->driver;
@@ -219,10 +208,13 @@ class DocumentController extends Controller
     private function getDocumentLabel($type): string
     {
         return match($type) {
-            'license_front' => 'Licencia de Conducir (Frente)',
+            'id_card_front' => 'Carnet de Identidad (Anverso)',
+            'id_card_back' => 'Carnet de Identidad (Reverso)',
+            'license_front' => 'Licencia de Conducir (Anverso)',
             'license_back' => 'Licencia de Conducir (Reverso)',
-            'vehicle_registration' => 'Registro de Vehículo',
-            'insurance_certificate' => 'Certificado de Seguro',
+            'ruat' => 'RUAT',
+            'soat' => 'SOAT',
+            'insurance_certificate' => 'Seguro Vehicular',
             'profile_photo' => 'Foto de Perfil',
             default => 'Documento',
         };

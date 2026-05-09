@@ -103,59 +103,126 @@ class DriverController extends Controller
         ]);
     }
   /**
-     * Get driver profile
-     */
-    public function profile(Request $request)
-    {
-        $driver = $request->user()
-            ->driver()
-            ->with(['user', 'vehicles', 'documents'])
-            ->firstOrFail();
+ * Obtener perfil del conductor
+ */
+public function profile(Request $request)
+{
+    $driver = $request->user()
+        ->driver()
+        ->with(['user', 'vehicles', 'documents'])
+        ->firstOrFail();
 
-        $vehicle = $driver->vehicles->first();
+    $vehicle = $driver->vehicles->first();
 
-        $documents = $driver->documents->map(function ($doc) {
-            return [
-                'id' => $doc->id,
-                'type' => $doc->type,
-                'name' => $this->getDocumentName($doc->type),
-                'status' => $doc->status,
-                'expiryDate' => $doc->expiry_date?->toIso8601String(),
-                'url' => $this->fileUploadService->getUrl($doc->file_path),
-            ];
-        });
+    $documents = $driver->documents->map(function ($doc) {
+        return [
+            'id' => $doc->id,
+            'type' => $doc->type,
+            'name' => $this->getDocumentName($doc->type),
+            'status' => $doc->status,
+            'expiryDate' => $doc->expiry_date?->toIso8601String(),
+            'url' => $this->fileUploadService->getUrl($doc->file_path),
+        ];
+    });
 
-        // Get profile photo URL using FileUploadService
-        $photoUrl = null;
-        if ($driver->user->profile_photo) {
-            $photoUrl = $this->fileUploadService->getUrl($driver->user->profile_photo);
-        } elseif ($driver->profile_photo) {
-            $photoUrl = $this->fileUploadService->getUrl($driver->profile_photo);
-        }
-
-        return response()->json([
-            'success' => true,
-            'data' => [
-                'profile' => [
-                    'id' => $driver->user->id,
-                    'fullName' => $driver->user->name,
-                    'phone' => $driver->user->whatsapp_number,
-                    'email' => $driver->user->email,
-                    'licenseNumber' => $driver->license_number,
-                    'vehicleType' => $vehicle?->type,
-                    'vehicleNumber' => $vehicle?->plate_number,
-                    'rating' => (float) $driver->score,
-                    'totalTrips' => 0,
-                    'photoUrl' => $photoUrl,
-                ],
-                'documents' => $documents,
-                'status' => $this->mapAvailabilityStatus($driver),
-                'isOnline' => $driver->is_online,
-            ],
-        ]);
+    $photoUrl = null;
+    if ($driver->user->profile_photo) {
+        $photoUrl = $this->fileUploadService->getUrl($driver->user->profile_photo);
+    } elseif ($driver->profile_photo) {
+        $photoUrl = $this->fileUploadService->getUrl($driver->profile_photo);
     }
 
+    $vehicleType = $this->normalizarTipoVehiculo($vehicle?->type);
+    $vehicleNumber = $vehicle?->plate_number ? strtoupper(trim($vehicle->plate_number)) : null;
+    $vehicleModel = $vehicle?->model ? trim($vehicle->model) : null;
+    $vehicleYear = $vehicle?->year ? (int) $vehicle->year : null;
 
+    // ✅ CONTAR VIAJES COMPLETADOS REALES DEL CONDUCTOR
+    $totalTrips = Trip::where('driver_id', $driver->id)
+        ->where('status', 'completed')
+        ->count();
+
+    return response()->json([
+        'success' => true,
+        'data' => [
+            'profile' => [
+                'id' => $driver->user->id,
+                'fullName' => $driver->user->name,
+                'phone' => $driver->user->whatsapp_number,
+                'email' => $driver->user->email,
+                'licenseNumber' => $driver->license_number,
+                'vehicleType' => $vehicleType,
+                'vehicleNumber' => $vehicleNumber,
+                'vehicleModel' => $vehicleModel,
+                'vehicleYear' => $vehicleYear,
+                'rating' => (float) $driver->score,
+                'totalTrips' => $totalTrips,   // ← AHORA USA LA CONSULTA REAL
+                'photoUrl' => $photoUrl,
+            ],
+            'documents' => $documents,
+            'status' => $this->mapAvailabilityStatus($driver),
+            'isOnline' => (bool) $driver->is_online,
+        ],
+    ]);
+}
+
+/**
+ * Normalizar el tipo de vehículo de la BD al código que espera Flutter.
+ *
+ * Valores en tu BD:
+ * - minivan    → MINIVAN
+ * - automovil  → CAR
+ * - vagoneta   → SUV
+ * - car        → CAR
+ * - moto       → MOTORCYCLE
+ */
+private function normalizarTipoVehiculo(?string $tipoRaw): string
+{
+    if (empty($tipoRaw)) {
+        return 'CAR';
+    }
+
+    $tipo = strtolower(trim($tipoRaw));
+
+    $mapa = [
+        // Moto
+        'moto'           => 'MOTORCYCLE',
+        'motorcycle'     => 'MOTORCYCLE',
+        'motocicleta'    => 'MOTORCYCLE',
+
+        // Mototaxi
+        'mototaxi'       => 'MOTOTAXI',
+        'torito'         => 'MOTOTAXI',
+
+        // Automóvil / Carro
+        'car'            => 'CAR',
+        'automovil'      => 'CAR',
+        'automóvil'      => 'CAR',
+        'auto'           => 'CAR',
+
+        // Vagoneta / SUV
+        'suv'            => 'SUV',
+        'vagoneta'       => 'SUV',
+        'vagonetta'      => 'SUV',
+
+        // Minivan
+        'minivan'        => 'MINIVAN',
+        'van'            => 'MINIVAN',
+        'minibus'        => 'MINIVAN',
+
+        // Pickup / Camioneta
+        'pickup'         => 'PICKUP',
+        'camioneta'      => 'PICKUP',
+        'truck'          => 'PICKUP',
+
+        // Bicicleta
+        'bicycle'        => 'BICYCLE',
+        'bicicleta'      => 'BICYCLE',
+        'bike'           => 'BICYCLE',
+    ];
+
+    return $mapa[$tipo] ?? 'CAR';
+}
     /**
      * Update availability
      */

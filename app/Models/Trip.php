@@ -17,6 +17,7 @@ class Trip extends Model
         'customer_id',
         'driver_id',
         'vehicle_id',
+        'vehicle_type',
         'service_type',
         'origin_url',
         'origin_lat',

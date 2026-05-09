@@ -205,15 +205,30 @@
                                         </div>
                                     </td>
                                     <td>
-                                        @if($vehicle)
-                                            <span class="badge bg-info text-dark">
-                                                <i class="fas fa-car me-1"></i>{{ ucfirst($vehicle->type) }}
-                                            </span>
-                                            <p class="mb-0 small text-muted mt-1">{{ $vehicle->plate_number }}</p>
-                                        @else
-                                            <span class="badge bg-secondary">No Vehicle</span>
-                                        @endif
-                                    </td>
+    @php
+        $vehicleLabels = [
+            'moto_veloz'     => 'Moto',
+            'movil'          => 'Auto',
+            'movil_vagoneta' => 'Minivan',
+            'movil_parrilla' => 'Camión',
+            'moto'           => 'Moto',
+            'automovil'      => 'Automóvil',
+            'vagoneta'       => 'Vagoneta',
+            'minivan'        => 'Minivan',
+            'camioneta'      => 'Camioneta',
+            'car'            => 'Auto',
+        ];
+    @endphp
+
+    @if($vehicle)
+        <span class="badge bg-info text-dark">
+            <i class="fas fa-car me-1"></i>{{ $vehicleLabels[$vehicle->type] ?? ucfirst(str_replace('_', ' ', $vehicle->type)) }}
+        </span>
+        <p class="mb-0 small text-muted mt-1">{{ $vehicle->plate_number }}</p>
+    @else
+        <span class="badge bg-secondary">Sin Vehículo</span>
+    @endif
+</td>
                                     <td>
                                         @php
                                             $statusColors = [

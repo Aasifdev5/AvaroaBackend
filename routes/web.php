@@ -10,16 +10,17 @@ use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\BankController;
 use App\Http\Controllers\Admin\BannerController;
 
-
+use App\Http\Controllers\Admin\WalletController;
+use App\Http\Controllers\Admin\WalletTransactionController;
+use App\Http\Controllers\Admin\TopUpController;
 use App\Http\Controllers\Admin\BlogCategoryController;
 
 use App\Http\Controllers\Admin\BlogController;
 
-
+use App\Http\Controllers\Admin\HistoryController;
 use App\Http\Controllers\Admin\CategoryController;
 
 
-use App\Http\Controllers\Admin\ChatController;
 
 use App\Http\Controllers\Admin\ContactUsController;
 
@@ -29,24 +30,20 @@ use App\Http\Controllers\Admin\CurrencyController;
 
 use App\Http\Controllers\Admin\DriverController;
 
-use App\Http\Controllers\Admin\HistoryController;
 use App\Http\Controllers\Admin\LanguageController;
 use App\Http\Controllers\Admin\LocationController;
-
 use App\Http\Controllers\Admin\NewsController;
 
-
 use App\Http\Controllers\Admin\NotificationSettingController;
+
+use App\Http\Controllers\Admin\ProofOfDeliveryController;
 use App\Http\Controllers\Admin\NotificationTemplateController;
 use App\Http\Controllers\Admin\PortfolioController;
 use App\Http\Controllers\Admin\PricingRuleController;
-
-use App\Http\Controllers\Admin\ProofOfDeliveryController;
 use App\Http\Controllers\Admin\QRCodeController;
 
 use App\Http\Controllers\Admin\ReferralSettingController;
 use App\Http\Controllers\Admin\ResetPasswordController;
-
 
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\SubcategoryController;
@@ -54,12 +51,11 @@ use App\Http\Controllers\Admin\SubcategoryController;
 
 use App\Http\Controllers\Admin\SupportTicketController;
 use App\Http\Controllers\Admin\TagController;
+
+
 use App\Http\Controllers\Admin\TestimonialController;
-use App\Http\Controllers\Admin\TopUpController;
 use App\Http\Controllers\Admin\TripController;
 use App\Http\Controllers\Admin\VehicleController;
-use App\Http\Controllers\Admin\WalletController;
-use App\Http\Controllers\Admin\WalletTransactionController;
 use App\Http\Controllers\UserController;
 use App\Http\Middleware\SetLocale;
 use App\Models\Language;
@@ -69,11 +65,6 @@ use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Session;
-
-
-
-
-
 
 
 
@@ -182,10 +173,15 @@ Route::get('/verify-email/{id}', function ($id) {
         ->with('verified', true);
 })->name('verify.email.simple')->middleware('signed');
 
-Route::post('/log', [UserController::class, 'login'])->name('login');
+// Route::post('/log', [UserController::class, 'login'])->name('login');
 Route::group(['middleware' => ['prevent-back-history', SetLocale::class]], function () {
     Route::get('/', [UserController::class, 'home'])->name('home');
-    Route::get('/index', [UserController::class, 'home'])->name('home');
+
+Route::get('/index', [UserController::class, 'home'])->name('index');
+
+Route::get('/home', [UserController::class, 'home'])
+    ->name('user.home')
+    ->middleware('isLoggedIn');
     Route::get('/local/{ln}', function ($ln) {
         return redirect()->back()->with('local', $ln);
     });
@@ -196,7 +192,7 @@ Route::group(['middleware' => ['prevent-back-history', SetLocale::class]], funct
 
     Route::get('newsDetails/{id}', [UserController::class, 'newsDetails'])->name('newsDetails');
 
-    Route::get('/dashboard', [UserController::class, 'dashboard'])->name('dashboard')->middleware('isLoggedIn');
+    // Route::get('/dashboard', [UserController::class, 'dashboard'])->name('dashboard')->middleware('isLoggedIn');
     Route::get('/overview', [UserController::class, 'overview'])->name('overview')->middleware('isLoggedIn');
 
 
@@ -218,8 +214,8 @@ Route::group(['middleware' => ['prevent-back-history', SetLocale::class]], funct
 
     Route::post('/comments/store', [UserController::class, 'Commentstore'])->name('comments.store');
     Route::post('/reactions', [UserController::class, 'Reactionstore']);
-    Route::get('/dashboard', [UserController::class, 'dashboard'])->name('dashboard')->middleware('isLoggedIn');
-    Route::get('/logout', [UserController::class, 'logout'])->name('logout');
+    // Route::get('/dashboard', [UserController::class, 'dashboard'])->name('dashboard')->middleware('isLoggedIn');
+    // Route::get('/logout', [UserController::class, 'logout'])->name('logout');
 
     Route::get('/blog_detail/{slug}', [UserController::class, 'blog_detail'])->name('blog.detail');
     Route::post('/blog/{id}/like', [BlogController::class, 'incrementLike'])->name('blog.like');
@@ -243,9 +239,7 @@ Route::group(['middleware' => ['prevent-back-history', SetLocale::class]], funct
     Route::get('/workUs', [UserController::class, 'workUs'])->name('workUs');
     Route::get('/faq', [UserController::class, 'faq'])->name('faq');
     Route::get('/userNotifications', [UserController::class, 'userNotifications'])->name('userNotifications');
-    Route::get('/chat', [ChatController::class, 'index'])->name('chat.index');
-    Route::get('/chat/messages', [ChatController::class, 'getChatMessages'])->name('chat.messages');
-    Route::post('/chat/send', [ChatController::class, 'sendChatMessage'])->name('chat.send');
+
 
 
     Route::get('/faq', [UserController::class, 'faqs'])->name('faqs');
@@ -258,7 +252,7 @@ Route::group(['middleware' => ['prevent-back-history', SetLocale::class]], funct
     Route::get('/partners', [UserController::class, 'partners'])->name('partners')->middleware('isLoggedIn');
     Route::get('/events', [UserController::class, 'events'])->name('events')->middleware('isLoggedIn');
     Route::get('/verification', [UserController::class, 'verification'])->name('verification')->middleware('isLoggedIn');
-    Route::get('/home', [UserController::class, 'home'])->name('home')->middleware('isLoggedIn');
+
 });
 
 
@@ -350,7 +344,7 @@ Route::group(['prefix' => 'admin', 'middleware' => ['check.session']], function 
         Route::get('/wallet-transactions', [WalletTransactionController::class, 'index'])->name('wallet-transactions.index');
         Route::get('/wallet-transactions/export', [WalletTransactionController::class, 'export'])->name('wallet-transactions.export');
 
-        // Proof of Delivery Routes
+// Proof of Delivery Routes
         Route::prefix('proof-of-delivery')->name('proof-of-delivery.')->group(function () {
             Route::get('/', [ProofOfDeliveryController::class, 'index'])->name('index');
             Route::get('/{id}', [ProofOfDeliveryController::class, 'show'])->name('show');
@@ -359,6 +353,7 @@ Route::group(['prefix' => 'admin', 'middleware' => ['check.session']], function 
             Route::delete('/{id}', [ProofOfDeliveryController::class, 'destroy'])->name('destroy');
             Route::get('/export/csv', [ProofOfDeliveryController::class, 'export'])->name('export');
         });
+
         Route::get('/withdrawals', [AdminWithdrawalController::class, 'index'])
             ->name('withdrawals.index');
 
@@ -378,14 +373,14 @@ Route::group(['prefix' => 'admin', 'middleware' => ['check.session']], function 
         Route::put('/referral-settings', [ReferralSettingController::class, 'update'])
             ->name('admin.referral.settings.update');
 
-        // History Routes
-        Route::get('/login-history', [HistoryController::class, 'loginHistory'])->name('login.history');
-        Route::get('/notification-history', [HistoryController::class, 'notificationHistory'])->name('notification.history');
-        Route::get('/transaction-history', [HistoryController::class, 'transactionHistory'])->name('transaction.history');
+            // History Routes
+    Route::get('/login-history', [HistoryController::class, 'loginHistory'])->name('login.history');
+    Route::get('/notification-history', [HistoryController::class, 'notificationHistory'])->name('notification.history');
+    Route::get('/transaction-history', [HistoryController::class, 'transactionHistory'])->name('transaction.history');
 
-        // Optional: Export routes
-        Route::get('/login-history/export', [HistoryController::class, 'exportLoginHistory'])->name('login.history.export');
-        Route::get('/transaction-history/export', [HistoryController::class, 'exportTransactionHistory'])->name('transaction.history.export');
+    // Optional: Export routes
+    Route::get('/login-history/export', [HistoryController::class, 'exportLoginHistory'])->name('login.history.export');
+    Route::get('/transaction-history/export', [HistoryController::class, 'exportTransactionHistory'])->name('transaction.history.export');
         Route::get('/notification-settings', [NotificationSettingController::class, 'index'])
             ->name('admin.notification.settings');
 
@@ -446,10 +441,7 @@ Route::group(['prefix' => 'admin', 'middleware' => ['check.session']], function 
         Route::get('/get/messages', [Admin::class, 'getMessages'])->name('get.messages');
 
         Route::get('/get-notifications', [Admin::class, 'getNotifications'])->name('get.notifications');
-        Route::get('/chat', [ChatController::class, 'index'])->name('chat.index');
-        Route::get('/chat/messages', [ChatController::class, 'getChatMessages'])->name('chat.messages');
-        Route::post('/chat/send', [ChatController::class, 'sendChatMessage'])->name('chat.send');
-        Route::post('/chat/update-seen', [ChatController::class, 'updateSeen'])->name('chat.updateSeen');
+
         //icons
         Route::get('flag-icon', [Admin::class, 'flag_icon'])->name('flag_icon');
         Route::get('font-awesome', [Admin::class, 'font_awesome'])->name('font_awesome');
@@ -735,7 +727,7 @@ Route::group(['prefix' => 'admin', 'middleware' => ['check.session']], function 
     });
 });
 // Public routes (accessible without authentication)
-Route::get('/admin/login', [Admin::class, 'admin'])->name('admin')->middleware('AdminAlreadyLoggedIn');
+// Route::get('/admin/login', [Admin::class, 'admin'])->name('admin')->middleware('AdminAlreadyLoggedIn');
 Route::get('/', [Admin::class, 'admin'])->name('admin')->middleware('AdminAlreadyLoggedIn');
 Route::post('/admin/log', [Admin::class, 'login'])->name('login');
 Route::get('/admin/forget_password', [Admin::class, 'forget_password'])->name('forget_password');
