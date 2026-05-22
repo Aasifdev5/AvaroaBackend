@@ -25,20 +25,38 @@ class DriverAssignmentService
     protected array $startKeywords = ['start', 'begin', 'go', 'started', 'comenzar', 'iniciar', 'empezar', 'comence', 'inicie', 'recogido', 'recogí', 'tengo el paquete', 'paquete recogido'];
     protected array $completeKeywords = ['complete', 'done', 'finished', 'end', 'completar', 'terminar', 'finalizar', 'completado', 'terminado', 'listo', 'entregado', 'entregar'];
 
+    /**
+     * CRITICAL FIX: Base type mapping unifies customer categories with driver subtypes.
+     * Customer requests 'moto' → matches drivers with moto, moto_veloz, moto_taxi, etc.
+     * Legacy drivers with old subtypes will still receive notifications.
+     */
+    protected array $baseVehicleTypeMap = [
+        'moto'        => ['moto', 'moto_restaurant', 'moto_veloz', 'moto_socorro', 'moto_taxi'],
+        'automovil'   => ['automovil', 'movil', 'movil_vagoneta', 'movil_ipsum', 'movil_parrilla', 'carro', 'sedan', 'sedán'],
+        'minivan'     => ['minivan', 'vagoneta', 'van', 'furgon', 'furgón', 'suv'],
+        'camioneta'   => ['camioneta', 'camion', 'camión', 'truck', 'pickup', 'pick up', 'torito'],
+    ];
+
     protected array $vehicleLabels = [
+        'moto' => 'Moto',
         'moto_restaurant' => 'Moto Restaurant',
         'moto_veloz' => 'Moto Veloz',
         'moto_socorro' => 'Moto Socorro',
         'moto_taxi' => 'Moto Taxi',
+        'automovil' => 'Automóvil',
         'movil' => 'Móvil',
         'movil_vagoneta' => 'Móvil Vagoneta',
         'movil_ipsum' => 'Móvil Ipsum',
         'movil_parrilla' => 'Móvil Parrilla',
-        'moto' => 'Moto',
-        'automovil' => 'Automóvil',
-        'vagoneta' => 'Vagoneta',
         'minivan' => 'Minivan',
+        'vagoneta' => 'Vagoneta',
+        'van' => 'Van',
         'camioneta' => 'Camioneta',
+        'camion' => 'Camión',
+        'camión' => 'Camión',
+        'truck' => 'Truck',
+        'pickup' => 'Pickup',
+        'pick up' => 'Pick Up',
         'torito' => 'Torito',
         'bicicleta' => 'Bicicleta'
     ];
@@ -119,9 +137,30 @@ class DriverAssignmentService
     }
 
     /**
+     * CRITICAL FIX: Returns all vehicle types that match a base customer category.
+     * Handles legacy subtypes (moto_veloz) and base types (moto).
+     */
+    protected function getMatchingVehicleTypes(string $baseType): array
+    {
+        return $this->baseVehicleTypeMap[$baseType] ?? [$baseType];
+    }
+
+    /**
+     * CRITICAL FIX: Finds the correct vehicle for a driver even if registered under a legacy subtype.
+     */
+    protected function findDriverVehicleForTrip(Driver $driver, Trip $trip): ?Vehicle
+    {
+        $matchingTypes = $this->getMatchingVehicleTypes($trip->vehicle_type);
+
+        return Vehicle::where('driver_id', $driver->id)
+            ->whereIn('type', $matchingTypes)
+            ->where('is_active', true)
+            ->first();
+    }
+
+    /**
      * Broadcast delivery request to available drivers
-     * CRITICAL FIX: Now filters by vehicle type from trip.vehicle_type
-     * Returns true if drivers were found and notified, false otherwise
+     * CRITICAL FIX: Uses whereIn with baseVehicleTypeMap so legacy subtypes match.
      */
     public function broadcastToDrivers(Trip $trip, string $language = 'es'): bool
     {
@@ -132,11 +171,13 @@ class DriverAssignmentService
         $trip->update(['status' => 'searching']);
 
         $vehicleType = $trip->vehicle_type;
+        $matchingTypes = $this->getMatchingVehicleTypes($vehicleType);
         $vehicleLabel = $this->vehicleLabels[$vehicleType] ?? $vehicleType;
 
         Log::info('Starting broadcast to online drivers', [
             'trip_id' => $trip->id,
             'vehicle_type' => $vehicleType,
+            'matching_types' => $matchingTypes,
             'language' => $language
         ]);
 
@@ -146,12 +187,12 @@ class DriverAssignmentService
             ->whereDoesntHave('trips', function ($q) {
                 $q->whereIn('status', ['assigned', 'en_route', 'in_progress']);
             })
-            ->whereHas('vehicles', function ($query) use ($vehicleType) {
-                $query->where('type', $vehicleType)
+            ->whereHas('vehicles', function ($query) use ($matchingTypes) {
+                $query->whereIn('type', $matchingTypes)
                     ->where('is_active', true);
             })
-            ->with(['user', 'vehicles' => function ($query) use ($vehicleType) {
-                $query->where('type', $vehicleType)
+            ->with(['user', 'vehicles' => function ($query) use ($matchingTypes) {
+                $query->whereIn('type', $matchingTypes)
                     ->where('is_active', true);
             }])
             ->get();
@@ -159,13 +200,15 @@ class DriverAssignmentService
         Log::info('Found online drivers with matching vehicle type', [
             'trip_id' => $trip->id,
             'vehicle_type' => $vehicleType,
+            'matching_types' => $matchingTypes,
             'count' => $drivers->count()
         ]);
 
         if ($drivers->isEmpty()) {
             Log::warning('No drivers available for vehicle type', [
                 'trip_id' => $trip->id,
-                'vehicle_type' => $vehicleType
+                'vehicle_type' => $vehicleType,
+                'matching_types' => $matchingTypes
             ]);
 
             $trip->update(['status' => 'no_drivers']);
@@ -211,6 +254,7 @@ class DriverAssignmentService
         Log::info('Broadcast completed, expiration scheduled for 5 minutes', [
             'trip_id' => $trip->id,
             'vehicle_type' => $vehicleType,
+            'matching_types' => $matchingTypes,
             'driver_count' => count($driverIds)
         ]);
 
@@ -276,12 +320,15 @@ class DriverAssignmentService
             $phone = $driver->user->whatsapp_number;
             $priceFormatted = $trip->price ? 'Bs ' . number_format($trip->price, 2, '.', '') : 'Bs 0';
 
-            $matchingVehicle = $driver->vehicles
-                ->firstWhere('type', $trip->vehicle_type);
+            // CRITICAL FIX: Use first matching vehicle from the preloaded relationship
+            $matchingTypes = $this->getMatchingVehicleTypes($trip->vehicle_type);
+            $matchingVehicle = $driver->vehicles->first(function ($v) use ($matchingTypes) {
+                return in_array($v->type, $matchingTypes) && $v->is_active;
+            });
 
             $vehicleInfo = $matchingVehicle
-                ? "🚗 {$matchingVehicle->vehicle_type_label} ({$matchingVehicle->plate_number})"
-                : "🚗 " . ucfirst($trip->vehicle_type);
+                ? $this->formatVehicleForDisplay($matchingVehicle)
+                : "🚗 " . ucfirst($trip->vehicle_type) . " - Placa: N/A";
 
             $rideDetails = [
                 'name' => $customer->name ?? 'Cliente',
@@ -298,7 +345,8 @@ class DriverAssignmentService
                 'driver_id' => $driver->id,
                 'phone' => $phone,
                 'trip_id' => $trip->id,
-                'vehicle_type' => $trip->vehicle_type
+                'vehicle_type' => $trip->vehicle_type,
+                'matching_types' => $matchingTypes
             ]);
 
             $sent = $this->metaWhatsApp->sendDriverRequestTemplate($phone, $rideDetails);
@@ -389,16 +437,15 @@ class DriverAssignmentService
                 return ['status' => 'error', 'message' => 'Delivery no longer available'];
             }
 
-            $vehicle = Vehicle::where('driver_id', $driver->id)
-                ->where('type', $trip->vehicle_type)
-                ->where('is_active', true)
-                ->first();
+            // CRITICAL FIX: Use base type mapping to find the driver's vehicle
+            $vehicle = $this->findDriverVehicleForTrip($driver, $trip);
 
             if (!$vehicle) {
                 Log::warning('Driver accepted but no matching vehicle found', [
                     'driver_id' => $driver->id,
                     'trip_id' => $trip->id,
-                    'required_type' => $trip->vehicle_type
+                    'required_base_type' => $trip->vehicle_type,
+                    'matching_types' => $this->getMatchingVehicleTypes($trip->vehicle_type)
                 ]);
 
                 $request->update(['status' => 'rejected']);
@@ -418,6 +465,9 @@ class DriverAssignmentService
                 'status' => 'assigned',
                 'assigned_at' => now()
             ]);
+
+            // CRITICAL FIX: Mark driver as on_trip so they don't receive other requests
+            $driver->update(['status' => 'on_trip']);
 
             $request->update([
                 'status' => 'accepted',
@@ -452,12 +502,14 @@ class DriverAssignmentService
             $this->notifyCustomerDriverAssigned($trip, $driver, $vehicle);
 
             $priceFormatted = $trip->price ? 'Bs ' . number_format($trip->price, 2, '.', '') : 'Bs 0';
+            $vehicleDisplay = $this->formatVehicleForDisplay($vehicle);
+
             $message = "✅ ¡ENTREGA ASIGNADA!\n\n" .
                 "👤 Cliente: " . ($trip->customer->name ?? 'Cliente') . "\n" .
                 "📞 Teléfono: " . ($trip->customer->whatsapp_number ?? 'N/A') . "\n" .
                 "📍 Recogida: " . ($trip->origin_url ?? 'No especificado') . "\n" .
                 "💰 Precio: " . $priceFormatted . "\n" .
-                "🚗 Vehículo asignado: " . ($vehicle->vehicle_type_label ?? $vehicle->type) . " (" . ($vehicle->plate_number ?? 'N/A') . ")\n\n" .
+                "{$vehicleDisplay}\n\n" .
                 "📢 Comandos disponibles:\n" .
                 "• SALGO - En camino a recogida\n" .
                 "• LLEGUÉ - En ubicación de recogida\n" .
@@ -606,6 +658,9 @@ class DriverAssignmentService
 
         $this->updateTripStatus($trip->id, 'completed');
 
+        // CRITICAL FIX: Free up driver for new requests
+        $driver->update(['status' => 'available']);
+
         $this->metaWhatsApp->sendMessage(
             $driver->user->whatsapp_number,
             "✅ ¡Entrega completada!\n" .
@@ -621,27 +676,20 @@ class DriverAssignmentService
     {
         $priceFormatted = $trip->price ? 'Bs ' . number_format($trip->price, 2, '.', '') : 'Bs 0';
 
-        // Build vehicle description from model + color
-        $vehicleDescription = $this->buildVehicleDescription($vehicle);
-        $plateNumber = $vehicle?->plate_number ?? 'N/A';
+        $driverName = $driver->user->name ?? 'Mensajero';
+        $driverPhone = $driver->user->whatsapp_number ?? 'N/A';
+        $vehicleDisplay = $this->formatVehicleForDisplay($vehicle);
 
-        $message = "Un mensajero ha sido asignado a su solicitud de entrega.\n\n" .
-            "Nombre del mensajero:\n" .
-            ($driver->user->name ?? 'Mensajero') . "\n\n" .
-            "Tipo de vehículo:\n" .
-            "{$vehicleDescription}\n" .
-            "Placa {$plateNumber}\n\n" .
-            "Precio a pagar:\n" .
-            "{$priceFormatted}\n\n" .
-            "El mensajero está en camino hacia el lugar de recogida.";
+        $message = "✅ *¡Mensajero asignado!*\n\n" .
+            "👤 *Nombre:* {$driverName}\n" .
+            "{$vehicleDisplay}\n" .
+            "📱 *Teléfono:* {$driverPhone}\n\n" .
+            "💰 *Precio:* {$priceFormatted}\n\n" .
+            "🚚 El mensajero ya va hacia tu ubicación de recogida.";
 
         $this->metaWhatsApp->sendMessage($trip->customer->whatsapp_number, $message);
     }
 
-    /**
-     * Build a human-readable vehicle description.
-     * Priority: model + color → model + year → model → type label → raw type
-     */
     protected function buildVehicleDescription(?Vehicle $vehicle): string
     {
         if (!$vehicle) {
@@ -649,6 +697,12 @@ class DriverAssignmentService
         }
 
         $parts = [];
+
+        if (!empty($vehicle->brand)) {
+            $parts[] = trim($vehicle->brand);
+        } elseif (!empty($vehicle->make)) {
+            $parts[] = trim($vehicle->make);
+        }
 
         if (!empty($vehicle->model)) {
             $parts[] = trim($vehicle->model);
@@ -665,6 +719,23 @@ class DriverAssignmentService
         }
 
         return $vehicle->vehicle_type_label ?? $vehicle->type ?? 'Vehículo';
+    }
+
+    protected function formatVehicleForDisplay(?Vehicle $vehicle): string
+    {
+        if (!$vehicle) {
+            return '🚗 Vehículo no especificado';
+        }
+
+        $description = $this->buildVehicleDescription($vehicle);
+        $plate = $vehicle->plate_number ?? 'N/A';
+        $typeLabel = $vehicle->vehicle_type_label ?? $this->vehicleLabels[$vehicle->type] ?? $vehicle->type ?? 'Vehículo';
+
+        if ($description === $typeLabel || $description === 'Vehículo') {
+            return "🚗 {$typeLabel} - Placa: {$plate}";
+        }
+
+        return "🚗 {$description} - Placa: {$plate}";
     }
 
     public function updateTripStatus(int $tripId, string $status): void
@@ -694,7 +765,6 @@ class DriverAssignmentService
             return;
         }
 
-        // Set timestamps based on status
         $timestampUpdates = [];
         switch ($status) {
             case 'assigned':
@@ -724,10 +794,15 @@ class DriverAssignmentService
 
         $session = ConversationSession::where('trip_id', $tripId)->first();
 
+        $driver = Driver::find($trip->driver_id);
+        $vehicle = Vehicle::find($trip->vehicle_id);
+        $driverName = $driver?->user?->name ?? 'Mensajero';
+        $vehicleDisplay = $vehicle ? $this->formatVehicleForDisplay($vehicle) : '🚗 Vehículo no especificado';
+
         $customerMessage = match ($status) {
-            'en_route' => "🚚 Tu mensajero está en camino a la recogida",
-            'arrived' => "📍 Tu mensajero ha llegado a la recogida",
-            'in_progress' => "✅ ¡Entrega iniciada! Yendo al destino.",
+            'en_route' => "🚚 *Tu mensajero está en camino*\n\n👤 *Mensajero:* {$driverName}\n{$vehicleDisplay}\n\nSe dirige a tu ubicación de recogida.",
+            'arrived' => "📍 *Tu mensajero ha llegado*\n\n👤 *Mensajero:* {$driverName}\n{$vehicleDisplay}\n\nYa está en el punto de recogida.",
+            'in_progress' => "✅ *¡Entrega iniciada!*\n\n👤 *Mensajero:* {$driverName}\n{$vehicleDisplay}\n\nYendo al destino final.",
             'completed' => null,
             default => null
         };
@@ -736,10 +811,11 @@ class DriverAssignmentService
             $this->metaWhatsApp->sendMessage($trip->customer->whatsapp_number, $customerMessage);
         }
 
+        // CRITICAL FIX: Proper session state mapping including IN_PROGRESS
         $sessionState = match ($status) {
             'en_route' => 'DRIVER_EN_ROUTE',
             'arrived' => 'ARRIVED',
-            'in_progress' => 'COMPLETED',
+            'in_progress' => 'IN_PROGRESS',
             'completed' => 'COMPLETED',
             default => null
         };
@@ -762,15 +838,19 @@ class DriverAssignmentService
         $driver = Driver::find($trip->driver_id);
         $driverName = $driver?->user?->name ?? 'No asignado';
 
+        $vehicle = Vehicle::find($trip->vehicle_id);
+        $vehicleDisplay = $this->formatVehicleForDisplay($vehicle);
+
         $completedAt = $trip->completed_at
             ? $trip->completed_at->format('d/m/Y H:i')
             : ($trip->updated_at ? $trip->updated_at->format('d/m/Y H:i') : now()->format('d/m/Y H:i'));
 
-        $message = "✅ *¡Entrega completada!*\n" .
-            "Pedido: #{$trip->id}\n" .
-            "Recibido por: {$driverName}\n" .
-            "Fecha: {$completedAt}\n" .
-            "Gracias por usar nuestro servicio!";
+        $message = "✅ *¡Entrega completada!*\n\n" .
+            "📦 *Pedido:* #{$trip->id}\n" .
+            "👤 *Mensajero:* {$driverName}\n" .
+            "{$vehicleDisplay}\n" .
+            "📅 *Fecha:* {$completedAt}\n\n" .
+            "Gracias por usar nuestro servicio! 🚚";
 
         $this->metaWhatsApp->sendMessage($trip->customer->whatsapp_number, $message);
     }

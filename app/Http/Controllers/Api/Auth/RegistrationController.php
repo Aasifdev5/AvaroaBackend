@@ -29,22 +29,24 @@ class RegistrationController extends Controller
             'full_name' => 'required|string|max:255',
             'email' => 'required|email|unique:users,email',
             'phone' => 'required|string|min:8|max:20',
-            'password' => 'required|string|min:6',
+            'password' => 'required|string|min:8',
         ], [
             'full_name.required' => 'El nombre completo es requerido',
+            'full_name.max' => 'El nombre no debe exceder 255 caracteres',
             'email.required' => 'El correo electrónico es requerido',
             'email.email' => 'El correo electrónico no es válido',
-            'email.unique' => 'Este correo ya está registrado',
+            'email.unique' => 'Este correo ya está registrado. Use otro correo.',
             'phone.required' => 'El teléfono es requerido',
             'phone.min' => 'El teléfono debe tener al menos 8 dígitos',
+            'phone.max' => 'El teléfono no debe exceder 20 dígitos',
             'password.required' => 'La contraseña es requerida',
-            'password.min' => 'La contraseña debe tener al menos 6 caracteres',
+            'password.min' => 'La contraseña debe tener al menos 8 caracteres',
         ]);
 
         if ($validator->fails()) {
             return response()->json([
                 'success' => false,
-                'message' => 'Validation error',
+                'message' => 'Error de validación',
                 'errors' => $validator->errors(),
             ], 422);
         }
@@ -96,75 +98,80 @@ class RegistrationController extends Controller
     }
 
     public function registerVehicleInfo(Request $request)
-{
-    $validator = Validator::make($request->all(), [
-        'driver_id' => 'required|exists:drivers,id',
-        'vehicle_type' => ['required', Rule::in([
-            'moto_restaurant',
-            'moto_veloz',
-            'moto_socorro',
-            'moto_taxi',
-            'movil',
-            'movil_vagoneta',
-            'movil_ipsum',
-            'movil_parrilla'
-        ])],
-        'license_plate' => 'required|string|max:20|unique:vehicles,plate_number',
-        'vehicle_model' => 'required|string|max:255',
-        'vehicle_year' => 'required|integer|min:1990|max:' . (date('Y') + 1),
-        'vehicle_color' => 'required|string|max:50', // ✅ Added
-    ], [
-        'vehicle_type.required' => 'El tipo de vehículo es requerido',
-        'license_plate.required' => 'La placa es requerida',
-        'license_plate.unique' => 'Esta placa ya está registrada',
-        'vehicle_model.required' => 'El modelo es requerido',
-        'vehicle_year.required' => 'El año es requerido',
-        'vehicle_color.required' => 'El color del vehículo es requerido', // ✅ Added
-    ]);
-
-    if ($validator->fails()) {
-        return response()->json([
-            'success' => false,
-            'message' => 'Validation error',
-            'errors' => $validator->errors(),
-        ], 422);
-    }
-
-    try {
-        DB::beginTransaction();
-
-        $driver = Driver::findOrFail($request->driver_id);
-
-        $vehicle = Vehicle::create([
-            'driver_id' => $driver->id,
-            'plate_number' => strtoupper($request->license_plate),
-            'type' => $request->vehicle_type,
-            'model' => $request->vehicle_model,
-            'year' => $request->vehicle_year,
-            'color' => $request->vehicle_color, // ✅ Added
-            'capacity_weight' => $this->getDefaultCapacityWeight($request->vehicle_type),
-            'capacity_volume' => $this->getDefaultCapacityVolume($request->vehicle_type),
+    {
+        $validator = Validator::make($request->all(), [
+            'driver_id' => 'required|exists:drivers,id',
+            'vehicle_type' => ['required', Rule::in([
+                'moto',
+                'automovil',
+                'minivan',
+                'camioneta'
+            ])],
+            'license_plate' => 'required|string|max:20|unique:vehicles,plate_number',
+            'vehicle_model' => 'required|string|max:255',
+            'vehicle_year' => 'required|integer|min:1990|max:' . (date('Y') + 1),
+            'vehicle_color' => 'required|string|max:50',
+        ], [
+            'driver_id.required' => 'ID de conductor requerido',
+            'driver_id.exists' => 'Conductor no encontrado',
+            'vehicle_type.required' => 'El tipo de vehículo es requerido',
+            'vehicle_type.in' => 'Tipo de vehículo no válido',
+            'license_plate.required' => 'La placa es requerida',
+            'license_plate.unique' => 'Esta placa ya está registrada. Use otra placa.',
+            'license_plate.max' => 'La placa no debe exceder 20 caracteres',
+            'vehicle_model.required' => 'El modelo es requerido',
+            'vehicle_model.max' => 'El modelo no debe exceder 255 caracteres',
+            'vehicle_year.required' => 'El año es requerido',
+            'vehicle_year.integer' => 'El año debe ser un número',
+            'vehicle_year.min' => 'El año debe ser 1990 o posterior',
+            'vehicle_year.max' => 'El año no puede ser mayor a ' . (date('Y') + 1),
+            'vehicle_color.required' => 'El color del vehículo es requerido',
+            'vehicle_color.max' => 'El color no debe exceder 50 caracteres',
         ]);
 
-        DB::commit();
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Error de validación',
+                'errors' => $validator->errors(),
+            ], 422);
+        }
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Información del vehículo guardada',
-            'data' => [
-                'vehicle_id' => $vehicle->id,
-                'next_step' => 'documents',
-            ],
-        ], 200);
-    } catch (\Exception $e) {
-        DB::rollBack();
-        return response()->json([
-            'success' => false,
-            'message' => 'Error al guardar la información del vehículo',
-            'error' => $e->getMessage(),
-        ], 500);
+        try {
+            DB::beginTransaction();
+
+            $driver = Driver::findOrFail($request->driver_id);
+
+            $vehicle = Vehicle::create([
+                'driver_id' => $driver->id,
+                'plate_number' => strtoupper($request->license_plate),
+                'type' => $request->vehicle_type,
+                'model' => $request->vehicle_model,
+                'year' => $request->vehicle_year,
+                'color' => $request->vehicle_color,
+                'capacity_weight' => $this->getDefaultCapacityWeight($request->vehicle_type),
+                'capacity_volume' => $this->getDefaultCapacityVolume($request->vehicle_type),
+            ]);
+
+            DB::commit();
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Información del vehículo guardada',
+                'data' => [
+                    'vehicle_id' => $vehicle->id,
+                    'next_step' => 'documents',
+                ],
+            ], 200);
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return response()->json([
+                'success' => false,
+                'message' => 'Error al guardar la información del vehículo',
+                'error' => $e->getMessage(),
+            ], 500);
+        }
     }
-}
 
     public function uploadDocuments(Request $request)
     {
@@ -178,6 +185,8 @@ class RegistrationController extends Controller
             'soat' => 'required|file|mimes:jpg,jpeg,png,pdf|max:10240',
             'insurance_certificate' => 'required|file|mimes:jpg,jpeg,png,pdf|max:10240',
         ], [
+            'driver_id.required' => 'ID de conductor requerido',
+            'driver_id.exists' => 'Conductor no encontrado',
             'id_card_front.required' => 'Foto anverso de carnet requerida',
             'id_card_back.required' => 'Foto reverso de carnet requerida',
             'drivers_license_front.required' => 'Foto anverso de licencia requerida',
@@ -192,7 +201,7 @@ class RegistrationController extends Controller
         if ($validator->fails()) {
             return response()->json([
                 'success' => false,
-                'message' => 'Validation error',
+                'message' => 'Error de validación',
                 'errors' => $validator->errors(),
             ], 422);
         }
@@ -203,31 +212,24 @@ class RegistrationController extends Controller
             $driver = Driver::with('user')->findOrFail($request->driver_id);
             $documentIds = [];
 
-            // 1. ID Card Front
             $idFront = $this->uploadDocument($request->file('id_card_front'), $driver->id, 'id_card_front', 'documentos/carnet/frente');
             $documentIds[] = $idFront->id;
 
-            // 2. ID Card Back
             $idBack = $this->uploadDocument($request->file('id_card_back'), $driver->id, 'id_card_back', 'documentos/carnet/reverso');
             $documentIds[] = $idBack->id;
 
-            // 3. License Front
             $licenseFront = $this->uploadDocument($request->file('drivers_license_front'), $driver->id, 'license_front', 'documentos/licencia/frente');
             $documentIds[] = $licenseFront->id;
 
-            // 4. License Back
             $licenseBack = $this->uploadDocument($request->file('drivers_license_back'), $driver->id, 'license_back', 'documentos/licencia/reverso');
             $documentIds[] = $licenseBack->id;
 
-            // 5. RUAT
             $ruat = $this->uploadDocument($request->file('ruat'), $driver->id, 'ruat', 'documentos/ruat');
             $documentIds[] = $ruat->id;
 
-            // 6. SOAT
             $soat = $this->uploadDocument($request->file('soat'), $driver->id, 'soat', 'documentos/soat');
             $documentIds[] = $soat->id;
 
-            // 7. Insurance
             $insurance = $this->uploadDocument($request->file('insurance_certificate'), $driver->id, 'insurance_certificate', 'documentos/seguro');
             $documentIds[] = $insurance->id;
 
@@ -276,15 +278,20 @@ class RegistrationController extends Controller
             ];
         });
 
+        // ✅ CORREGIDO: can_login depende de approval_status + is_verified, NO de status operativo
+        $canLogin = $driver->approval_status === 'approved' && $driver->is_verified;
+
         return response()->json([
             'success' => true,
             'data' => [
                 'driver_id' => $driver->id,
-                'status' => $driver->status,
-                'is_active' => $driver->user->is_active,
+                'status' => $driver->status,                    // offline / available / busy
+                'approval_status' => $driver->approval_status,    // pending / approved / suspended
+                'is_verified' => (bool) $driver->is_verified,
+                'is_active' => (bool) $driver->user->is_active,
                 'documents' => $documents,
-                'can_login' => in_array($driver->status, ['available', 'busy', 'offline']),
-                'message' => $this->getStatusMessage($driver->status),
+                'can_login' => $canLogin,
+                'message' => $this->getStatusMessage($driver->approval_status, $driver->is_verified),
             ],
         ]);
     }
@@ -333,33 +340,29 @@ class RegistrationController extends Controller
         ]);
     }
 
-    private function getDefaultCapacityWeight($type)
+    protected function getDefaultCapacityWeight(string $vehicleType): float
     {
-        return match($type) {
-            'moto_restaurant' => 30,
-            'moto_veloz' => 50,
-            'moto_socorro' => 50,
-            'moto_taxi' => 50,
-            'movil' => 300,
-            'movil_vagoneta' => 500,
-            'movil_ipsum' => 600,
-            'movil_parrilla' => 1000,
-            default => 300,
+        return match ($vehicleType) {
+            'moto' => 50.00,
+            'automovil' => 300.00,
+            'minivan' => 600.00,
+            'camioneta' => 1500.00,
+            'moto_restaurant', 'moto_veloz', 'moto_socorro', 'moto_taxi' => 50.00,
+            'movil', 'movil_vagoneta', 'movil_ipsum', 'movil_parrilla' => 300.00,
+            default => 300.00,
         };
     }
 
-    private function getDefaultCapacityVolume($type)
+    protected function getDefaultCapacityVolume(string $vehicleType): float
     {
-        return match($type) {
-            'moto_restaurant' => 0.15,
-            'moto_veloz' => 0.2,
-            'moto_socorro' => 0.2,
-            'moto_taxi' => 0.2,
-            'movil' => 2.0,
-            'movil_vagoneta' => 3.0,
-            'movil_ipsum' => 4.0,
-            'movil_parrilla' => 5.0,
-            default => 2.0,
+        return match ($vehicleType) {
+            'moto' => 0.20,
+            'automovil' => 2.00,
+            'minivan' => 4.00,
+            'camioneta' => 10.00,
+            'moto_restaurant', 'moto_veloz', 'moto_socorro', 'moto_taxi' => 0.20,
+            'movil', 'movil_vagoneta', 'movil_ipsum', 'movil_parrilla' => 2.00,
+            default => 2.00,
         };
     }
 

@@ -262,9 +262,6 @@ class DriverController extends Controller
         return response()->json(['success' => true, 'message' => 'Selected drivers deleted']);
     }
 
-    /**
-     * Verify driver and activate account
-     */
    public function verifyDriver(Request $request, $id)
 {
     if (!Session::has('LoggedIn')) {
@@ -276,7 +273,7 @@ class DriverController extends Controller
 
         $driver = Driver::with(['user', 'documents'])->findOrFail($id);
 
-        // ✅ 1. Approve ALL documents automatically
+        // ✅ 1. Aprobar TODOS los documentos
         $driver->documents()->update([
             'status' => 'verified',
             'verified_at' => now(),
@@ -284,27 +281,28 @@ class DriverController extends Controller
             'rejection_reason' => null,
         ]);
 
-        // ✅ 2. Update driver status
+        // ✅ 2. Actualizar driver: aprobado y listo para operar
         $driver->update([
             'is_verified' => true,
-            'status' => 'offline',
+            'approval_status' => 'approved',   // ← CORREGIDO: actualiza approval_status
+            'status' => 'offline',             // ← Listo pero offline hasta que se conecte
             'verified_at' => now(),
             'verified_by' => Session::get('LoggedIn'),
         ]);
 
-        // ✅ 3. Activate user
+        // ✅ 3. Activar usuario
         $driver->user->update([
             'is_active' => true
         ]);
 
-        // ✅ 4. Notify driver
+        // ✅ 4. Notificar conductor
         $this->notifyDriverApproved($driver);
 
         DB::commit();
 
         return response()->json([
             'success' => true,
-            'message' => 'Driver and all documents verified successfully.',
+            'message' => 'Conductor verificado correctamente. Ya puede iniciar sesión.',
         ]);
 
     } catch (\Exception $e) {
@@ -312,7 +310,7 @@ class DriverController extends Controller
 
         return response()->json([
             'success' => false,
-            'message' => 'Verification failed: ' . $e->getMessage()
+            'message' => 'Error de verificación: ' . $e->getMessage()
         ], 500);
     }
 }

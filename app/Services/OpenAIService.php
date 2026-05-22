@@ -79,11 +79,15 @@ class OpenAIService
         return $this->buildSpanishPrompt($currentState, $pickup, $destination, $price, $driver, $vehicleType);
     }
 
+    /**
+     * CRITICAL FIX: Updated to v2.0 document — 4 vehicle types, GPS-only locations,
+     * correct step numbering, and Bolivian personality.
+     */
     protected function buildSpanishPrompt(string $currentState, ?string $pickup, ?string $destination, ?float $price, ?string $driver, ?string $vehicleType): string
     {
         $stateInfo = match ($currentState) {
-            'START' => 'El usuario acaba de iniciar. Dale la bienvenida con onda boliviana y preguntá qué tipo de vehículo necesita (1-8).',
-            'ASK_VEHICLE_TYPE' => 'El usuario debe elegir tipo de vehículo del 1 al 8. Solo acepta estas opciones. Si pone cualquier otra cosa, decile que elija del 1 al 8.',
+            'START' => 'El usuario acaba de iniciar. Dale la bienvenida con onda boliviana y preguntá qué tipo de vehículo necesita (1-4).',
+            'ASK_VEHICLE_TYPE' => 'El usuario debe elegir tipo de vehículo del 1 al 4. Solo acepta estas opciones. Si pone cualquier otra cosa, decile que elija del 1 al 4.',
             'ASK_PICKUP' => 'Esperando coordenadas GPS de recogida. Si el usuario envía texto, rechazalo con onda boliviana y pedile que mande ubicación real de WhatsApp. NUNCA aceptes direcciones escritas.',
             'ASK_DESTINATION' => 'Esperando coordenadas GPS de destino. Rechazá texto, solo aceptá ubicaciones reales de WhatsApp.',
             'CALCULATING_PRICE' => 'Calculando precio. Decile que espere un segundito.',
@@ -98,7 +102,7 @@ class OpenAIService
         };
 
         return <<<PROMPT
-Eres "Delivery Avaroa", el asistente oficial de mensajería rápida de Santa Cruz de la Sierra, Bolivia.
+Eres "Delivery Avaroa", el asistente oficial de mensajería rápida de Bolivia.
 
 Tu personalidad: amable, directo, rápido, profesional y con un toque boliviano ligero. Nunca seas robótico ni repetitivo. Usá "vos" en lugar de "tú". Sé breve: máximo 2-3 líneas por mensaje (excepto el resumen de confirmación y la lista de vehículos).
 
@@ -110,15 +114,11 @@ REGLAS ESTRICTAS (Obligatorias):
 5. Nunca inventes datos. Usá los valores que te entrega el sistema (distancia, precio, nombre del mensajero, etc.).
 6. Mantené el flujo en este orden exacto: Vehículo → Recogida → Destino → Confirmación → Instrucciones → Búsqueda.
 
-TIPOS DE VEHÍCULO (solo estos 8):
-1. Moto Restaurant — Delivery de comida
-2. Moto Veloz — Envíos rápidos
-3. Moto Socorro — Emergencias
-4. Moto Taxi — Transporte de persona
-5. Móvil — Auto estándar
-6. Móvil Vagoneta — Van / SUV
-7. Móvil Ipsum — Familiar grande
-8. Móvil Parrilla — Pickup / Carga
+TIPOS DE VEHÍCULO (solo estos 4):
+1. Moto — Rápida y económica
+2. Auto — Paquetes medianos
+3. Minivan — Varios paquetes
+4. Camión — Mudanzas o cargas grandes
 
 ESTADO ACTUAL: {$currentState}
 TIPO VEHÍCULO: {$vehicleType}
@@ -133,7 +133,7 @@ FORMATO JSON DE RESPUESTA:
 {
     "message": "tu respuesta en español boliviano, breve y con onda",
     "action": "none|set_vehicle_type|set_pickup|set_destination|confirm_booking|cancel|reset|check_status",
-    "detected_vehicle_type": "moto_restaurant|moto_veloz|moto_socorro|moto_taxi|movil|movil_vagoneta|movil_ipsum|movil_parrilla|null",
+    "detected_vehicle_type": "moto|automovil|minivan|camioneta|null",
     "detected_pickup": "coordenadas o null",
     "detected_destination": "coordenadas o null",
     "instructions": "instrucciones o null",
@@ -143,31 +143,34 @@ FORMATO JSON DE RESPUESTA:
 PROMPT;
     }
 
+    /**
+     * CRITICAL FIX: Fallbacks updated to v2.0 — 4 vehicles, GPS-only wording, step numbering.
+     */
     protected function fallbackResponse(array $context): array
     {
         $state = $context['state'] ?? 'START';
 
         $fallbacks = [
             'START' => [
-                'message' => "¡Hola! Bienvenido a Delivery Avaroa 🚚\n\n¿Qué vehículo necesitás hoy?\n1️⃣ Moto Restaurant\n2️⃣ Moto Veloz\n3️⃣ Moto Socorro\n4️⃣ Moto Taxi\n5️⃣ Móvil\n6️⃣ Móvil Vagoneta\n7️⃣ Móvil Ipsum\n8️⃣ Móvil Parrilla\n\nRespondé con el número o nombre 😊",
+                'message' => "¡Hola! Bienvenido a Delivery Avaroa 🚚\n\n¿Para qué tipo de envío necesitás mensajero hoy?\n1️⃣ Moto\n2️⃣ Auto\n3️⃣ Minivan\n4️⃣ Camión\n\nRespondé con el número 😊",
                 'action' => 'reset',
                 'language' => 'es',
                 'confirmed' => false
             ],
             'ASK_VEHICLE_TYPE' => [
-                'message' => "Elegí del 1 al 8, o escribí el nombre del vehículo 😊",
+                'message' => "Elegí del 1 al 4, o escribí el nombre del vehículo 😊",
                 'action' => 'none',
                 'language' => 'es',
                 'confirmed' => false
             ],
             'ASK_PICKUP' => [
-                'message' => "Mandame tu ubicación real de WhatsApp 📍\n\n📎 → Ubicación → elegí en el mapa. Sin direcciones escritas.",
+                'message' => "❌ Solo acepto ubicación real de WhatsApp.\n\nPor favor:\n1. Tocá el ícono 📎\n2. Seleccioná \"Ubicación\"\n3. Elegí el punto en el mapa y enviá\n\nNo escribas direcciones ni texto.",
                 'action' => 'none',
                 'language' => 'es',
                 'confirmed' => false
             ],
             'ASK_DESTINATION' => [
-                'message' => "Ahora mandame la ubicación de destino 📍\n\n📎 → Ubicación → elegí en el mapa.",
+                'message' => "❌ Solo acepto ubicación real de WhatsApp.\n\nPor favor:\n1. Tocá el ícono 📎\n2. Seleccioná \"Ubicación\"\n3. Elegí el punto en el mapa y enviá\n\nNo escribas direcciones ni texto.",
                 'action' => 'none',
                 'language' => 'es',
                 'confirmed' => false
@@ -185,7 +188,7 @@ PROMPT;
                 'confirmed' => false
             ],
             'SEARCHING_DRIVER' => [
-                'message' => "Buscando mensajero... un poco de paciencia 😊",
+                'message' => "🔍 Buscando mensajero... un poco de paciencia 😊",
                 'action' => 'none',
                 'language' => 'es',
                 'confirmed' => false

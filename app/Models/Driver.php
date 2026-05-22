@@ -18,6 +18,7 @@
             'profile_photo',
             'status',
             'is_verified',
+             'approval_status',
             'current_lat',
             'current_long',
             'last_location_update',
