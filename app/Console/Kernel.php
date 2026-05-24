@@ -20,19 +20,11 @@ class Kernel extends ConsoleKernel
         |--------------------------------------------------------------------------
         */
 
-        // Contract Generator – Monthly expiries
-        $schedule->command('market:generate-contracts')
-            ->hourly()
-            ->withoutOverlapping()
-            ->onSuccess(fn () => Log::info('Contract generator executed'))
-            ->onFailure(fn () => Log::error('Contract generator failed'));
+// 1. Expire inactive wallets daily at 00:01 (after midnight)
+        $schedule->command('wallets:expire-inactive')->dailyAt('00:01');
 
-        // Database Pruning – Clean up old granular candle data (OHLC)
-        // 🔥 NEW: Essential to prevent database bloat
-        $schedule->command('market:prune')
-            ->dailyAt('01:00')
-            ->withoutOverlapping()
-            ->onSuccess(fn () => Log::info('Market pruning completed'));
+        // 2. Send reminder emails daily at 09:00 (morning)
+        $schedule->command('wallets:send-reminders')->dailyAt('09:00');
 
         /*
         |--------------------------------------------------------------------------
@@ -40,19 +32,7 @@ class Kernel extends ConsoleKernel
         |--------------------------------------------------------------------------
         */
 
-        // News Engine – Synthetic market news
-        $schedule->command('market:run-news')
-            ->everyFiveMinutes()
-            ->withoutOverlapping()
-            ->onSuccess(fn () => Log::info('News engine executed'))
-            ->onFailure(fn () => Log::error('News engine failed'));
 
-        // Auto-Close Simulated Trades (Paper Trading Logic)
-        $schedule->job(new AutoCloseSimulatedTrades())
-            ->everyFiveSeconds()
-            ->withoutOverlapping()
-            ->onSuccess(fn () => Log::debug('AutoCloseSimulatedTrades completed'))
-            ->onFailure(fn () => Log::error('AutoCloseSimulatedTrades failed'));
 
         /*
         |--------------------------------------------------------------------------

@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: localhost:3306
--- Generation Time: May 22, 2026 at 11:39 AM
+-- Generation Time: May 24, 2026 at 06:01 AM
 -- Server version: 10.11.17-MariaDB
 -- PHP Version: 8.4.21
 
@@ -642,7 +642,7 @@ INSERT INTO `conversation_sessions` (`id`, `customer_id`, `flow_type`, `language
 (28, 75, 'delivery', 'es', 'ASK_PICKUP', NULL, 152, NULL, 0, '2026-05-07 20:37:14', '2026-05-07 20:37:47'),
 (29, 97, 'delivery', 'es', 'DRIVER_ASSIGNED', NULL, 180, NULL, 0, '2026-05-19 19:41:29', '2026-05-22 04:09:09'),
 (30, 99, 'delivery', 'es', 'DRIVER_ASSIGNED', NULL, 179, NULL, 0, '2026-05-19 19:52:18', '2026-05-22 03:54:36'),
-(31, 114, NULL, 'es', 'COMPLETED', NULL, NULL, NULL, 0, '2026-05-21 21:12:33', '2026-05-22 05:10:03'),
+(31, 114, 'delivery', 'es', 'SHOW_PRICE', NULL, 186, NULL, 0, '2026-05-21 21:12:33', '2026-05-22 18:02:28'),
 (32, 115, 'delivery', 'es', 'ASK_PICKUP', NULL, 169, NULL, 0, '2026-05-21 21:16:51', '2026-05-21 21:25:29'),
 (33, 116, 'delivery', 'es', 'DRIVER_ASSIGNED', NULL, 184, NULL, 0, '2026-05-22 04:18:52', '2026-05-22 05:45:48'),
 (34, 118, 'delivery', 'es', 'ASK_PICKUP', NULL, 185, NULL, 0, '2026-05-22 08:52:28', '2026-05-22 08:53:52'),
@@ -697,17 +697,17 @@ CREATE TABLE `currencies` (
 --
 
 INSERT INTO `currencies` (`id`, `currency_code`, `symbol`, `currency_placement`, `current_currency`, `created_at`, `updated_at`) VALUES
-(1, 'USD', '$', 'before', 'off', NULL, '2026-03-05 03:39:55'),
-(2, 'BDT', '৳', 'before', 'off', NULL, '2026-03-05 03:39:55'),
-(3, 'INR', '₹', 'before', 'off', NULL, '2026-03-05 03:39:55'),
-(4, 'GBP', '£', 'after', 'off', NULL, '2026-03-05 03:39:55'),
-(5, 'MXN', '$', 'before', 'off', NULL, '2026-03-05 03:39:55'),
-(6, 'SAR', 'SR', 'before', 'off', NULL, '2026-03-05 03:39:55'),
-(7, 'TRY', '₺', 'after', 'off', NULL, '2026-03-05 03:39:55'),
-(8, 'ARS', '$', 'before', 'off', NULL, '2026-03-05 03:39:55'),
-(9, 'EUR', '€', 'before', 'off', NULL, '2026-03-05 03:39:55'),
-(11, 'BS', 'Bs', 'before', 'on', '2024-06-07 04:12:21', '2026-03-05 03:39:55'),
-(12, 'Dinars', 'Dinar', 'after', 'off', '2024-06-07 04:20:07', '2026-03-05 03:39:55');
+(1, 'USD', '$', 'before', 'off', NULL, '2026-05-23 11:33:14'),
+(2, 'BDT', '৳', 'before', 'off', NULL, '2026-05-23 11:33:14'),
+(3, 'INR', '₹', 'before', 'off', NULL, '2026-05-23 11:33:14'),
+(4, 'GBP', '£', 'after', 'off', NULL, '2026-05-23 11:33:14'),
+(5, 'MXN', '$', 'before', 'off', NULL, '2026-05-23 11:33:14'),
+(6, 'SAR', 'SR', 'before', 'off', NULL, '2026-05-23 11:33:14'),
+(7, 'TRY', '₺', 'after', 'off', NULL, '2026-05-23 11:33:14'),
+(8, 'ARS', '$', 'before', 'off', NULL, '2026-05-23 11:33:14'),
+(9, 'EUR', '€', 'before', 'off', NULL, '2026-05-23 11:33:14'),
+(11, 'BS', 'Bs', 'before', 'on', '2024-06-07 04:12:21', '2026-05-23 11:33:14'),
+(12, 'Dinars', 'Dinar', 'after', 'off', '2024-06-07 04:20:07', '2026-05-23 11:33:14');
 
 -- --------------------------------------------------------
 
@@ -750,10 +750,10 @@ INSERT INTO `drivers` (`id`, `user_id`, `is_online`, `license_number`, `profile_
 (45, 94, 1, NULL, 'uploads/drivers/45/profile/1779314009-edxJOl7Wze.jpg', 'offline', 'pending', 1, -21.5470439, -64.7011056, '2026-05-19 04:56:17', 5.00, 0, 0, 100.00, NULL, '2026-05-19 04:56:17', 0.00, '2026-05-19 03:13:13', '2026-05-21 03:23:29', NULL),
 (46, 95, 1, NULL, NULL, 'available', 'pending', 1, -21.5355687, -64.7124420, '2026-05-20 00:54:35', 5.00, 0, 0, 100.00, NULL, '2026-05-20 00:49:21', 0.00, '2026-05-19 05:21:47', '2026-05-20 00:54:35', NULL),
 (47, 96, 0, NULL, NULL, 'offline', 'pending', 0, NULL, NULL, NULL, 5.00, 0, 0, 100.00, NULL, NULL, 0.00, '2026-05-19 19:38:10', '2026-05-19 19:38:10', NULL),
-(48, 98, 0, NULL, 'uploads/drivers/48/profile/1779201652-jflIYzT14m.jpg', 'offline', 'pending', 1, -21.5398000, -64.7142000, '2026-05-21 22:00:08', 5.00, 0, 0, 100.00, NULL, NULL, 0.00, '2026-05-19 19:42:27', '2026-05-22 00:20:55', NULL),
+(48, 98, 0, NULL, 'uploads/drivers/48/profile/1779201652-jflIYzT14m.jpg', 'offline', 'pending', 1, -21.5511717, -64.6971583, '2026-05-23 20:12:18', 5.00, 0, 0, 100.00, NULL, NULL, 0.00, '2026-05-19 19:42:27', '2026-05-24 00:09:13', NULL),
 (49, 100, 0, NULL, NULL, 'offline', 'pending', 1, -21.5189788, -64.7286957, '2026-05-20 20:40:22', 5.00, 0, 0, 100.00, NULL, NULL, 0.00, '2026-05-19 19:53:26', '2026-05-20 20:40:38', NULL),
 (50, 101, 0, NULL, NULL, 'offline', 'pending', 0, NULL, NULL, NULL, 5.00, 0, 0, 100.00, NULL, NULL, 0.00, '2026-05-19 20:06:19', '2026-05-19 20:06:19', NULL),
-(51, 102, 1, NULL, 'uploads/drivers/51/profile/1779204696-LrMA917Yoi.jpg', 'available', 'pending', 1, -21.5201683, -64.7337483, '2026-05-22 05:15:29', 5.00, 0, 0, 100.00, NULL, '2026-05-22 01:03:22', 0.00, '2026-05-19 20:06:50', '2026-05-22 05:15:29', NULL),
+(51, 102, 1, NULL, 'uploads/drivers/51/profile/1779204696-LrMA917Yoi.jpg', 'available', 'pending', 1, -21.5298400, -64.7204467, '2026-05-24 08:42:58', 5.00, 0, 0, 100.00, NULL, '2026-05-24 08:42:58', 0.00, '2026-05-19 20:06:50', '2026-05-24 08:42:58', NULL),
 (54, 105, 1, NULL, NULL, 'available', 'pending', 0, -17.8044255, -63.1568545, '2026-05-22 04:14:06', 5.00, 0, 0, 100.00, NULL, '2026-05-22 04:03:26', 0.00, '2026-05-20 20:44:13', '2026-05-22 04:14:06', NULL),
 (55, 106, 1, NULL, NULL, 'busy', 'pending', 1, -21.5198646, -64.7305030, '2026-05-20 21:45:20', 5.00, 0, 0, 100.00, NULL, '2026-05-20 20:54:36', 0.00, '2026-05-20 20:47:48', '2026-05-22 03:04:13', NULL),
 (57, 108, 0, NULL, NULL, 'offline', 'approved', 1, NULL, NULL, NULL, 5.00, 0, 0, 100.00, NULL, NULL, 0.00, '2026-05-20 21:18:51', '2026-05-22 17:01:16', NULL),
@@ -762,7 +762,9 @@ INSERT INTO `drivers` (`id`, `user_id`, `is_online`, `license_number`, `profile_
 (60, 111, 0, NULL, NULL, 'offline', 'pending', 0, NULL, NULL, NULL, 5.00, 0, 0, 100.00, NULL, NULL, 0.00, '2026-05-21 03:01:43', '2026-05-21 03:01:43', NULL),
 (61, 112, 1, NULL, NULL, 'busy', 'pending', 1, -21.5204317, -64.7306067, '2026-05-21 21:29:28', 5.00, 0, 0, 100.00, NULL, '2026-05-21 21:28:22', 0.00, '2026-05-21 17:56:26', '2026-05-22 05:45:48', NULL),
 (62, 113, 1, NULL, NULL, 'available', 'pending', 1, -21.5239324, -64.7433040, '2026-05-21 23:03:29', 5.00, 0, 0, 100.00, NULL, '2026-05-21 21:54:24', 0.00, '2026-05-21 20:21:51', '2026-05-22 03:59:47', NULL),
-(63, 117, 0, NULL, NULL, 'offline', 'pending', 0, NULL, NULL, NULL, 5.00, 0, 0, 100.00, NULL, NULL, 0.00, '2026-05-22 04:48:19', '2026-05-22 04:48:19', NULL);
+(63, 117, 0, NULL, NULL, 'offline', 'pending', 0, NULL, NULL, NULL, 5.00, 0, 0, 100.00, NULL, NULL, 0.00, '2026-05-22 04:48:19', '2026-05-22 04:48:19', NULL),
+(64, 120, 0, NULL, NULL, 'offline', 'approved', 1, NULL, NULL, NULL, 5.00, 0, 0, 100.00, NULL, NULL, 0.00, '2026-05-22 20:55:01', '2026-05-22 20:59:24', NULL),
+(65, 121, 0, NULL, NULL, 'offline', 'pending', 0, -21.5355663, -64.7413507, '2026-05-23 18:07:25', 5.00, 0, 0, 100.00, NULL, NULL, 0.00, '2026-05-22 21:08:58', '2026-05-23 21:20:54', NULL);
 
 -- --------------------------------------------------------
 
@@ -846,7 +848,17 @@ INSERT INTO `driver_availabilities` (`id`, `driver_id`, `status`, `current_lat`,
 (53, 48, 'offline', NULL, NULL, NULL, NULL, '2026-05-21 21:02:23', '2026-05-21 21:03:09', 0, NULL, '2026-05-21 21:03:09', '2026-05-21 21:03:09'),
 (54, 51, 'offline', NULL, NULL, NULL, NULL, '2026-05-21 03:57:31', '2026-05-21 21:12:28', 0, NULL, '2026-05-21 21:12:28', '2026-05-21 21:12:28'),
 (55, 62, 'busy', NULL, NULL, NULL, NULL, '2026-05-21 21:28:28', '2026-05-21 21:54:20', 0, NULL, '2026-05-21 21:54:20', '2026-05-22 03:54:36'),
-(56, 48, 'offline', NULL, NULL, NULL, NULL, '2026-05-21 22:00:08', '2026-05-22 00:20:55', 0, NULL, '2026-05-22 00:20:55', '2026-05-22 00:20:55');
+(56, 48, 'offline', NULL, NULL, NULL, NULL, '2026-05-21 22:00:08', '2026-05-22 00:20:55', 0, NULL, '2026-05-22 00:20:55', '2026-05-22 00:20:55'),
+(57, 48, 'offline', NULL, NULL, NULL, NULL, '2026-05-22 18:29:24', '2026-05-22 20:38:05', 0, NULL, '2026-05-22 20:38:05', '2026-05-22 20:38:05'),
+(58, 65, 'offline', NULL, NULL, NULL, NULL, '2026-05-22 21:17:58', '2026-05-22 21:22:54', 0, NULL, '2026-05-22 21:22:54', '2026-05-22 21:22:54'),
+(59, 48, 'offline', NULL, NULL, NULL, NULL, '2026-05-22 21:50:31', '2026-05-22 23:58:16', 0, NULL, '2026-05-22 23:58:16', '2026-05-22 23:58:16'),
+(60, 65, 'offline', NULL, NULL, NULL, NULL, '2026-05-22 21:22:58', '2026-05-23 04:29:54', 0, NULL, '2026-05-23 04:29:54', '2026-05-23 04:29:54'),
+(61, 51, 'offline', NULL, NULL, NULL, NULL, '2026-05-22 01:03:22', '2026-05-23 08:47:06', 0, NULL, '2026-05-23 08:47:06', '2026-05-23 08:47:06'),
+(62, 48, 'offline', NULL, NULL, NULL, NULL, '2026-05-23 03:27:32', '2026-05-23 09:16:29', 0, NULL, '2026-05-23 09:16:29', '2026-05-23 09:16:29'),
+(63, 65, 'offline', NULL, NULL, NULL, NULL, '2026-05-23 18:07:25', '2026-05-23 21:20:54', 0, NULL, '2026-05-23 21:20:54', '2026-05-23 21:20:54'),
+(64, 51, 'offline', NULL, NULL, NULL, NULL, '2026-05-23 16:01:18', '2026-05-23 22:32:12', 0, NULL, '2026-05-23 22:32:12', '2026-05-23 22:32:12'),
+(65, 48, 'offline', NULL, NULL, NULL, NULL, '2026-05-23 20:12:18', '2026-05-24 00:09:13', 0, NULL, '2026-05-24 00:09:13', '2026-05-24 00:09:13'),
+(66, 51, 'offline', NULL, NULL, NULL, NULL, '2026-05-24 05:21:52', '2026-05-24 08:42:57', 0, NULL, '2026-05-24 08:42:57', '2026-05-24 08:42:57');
 
 -- --------------------------------------------------------
 
@@ -953,7 +965,14 @@ INSERT INTO `driver_documents` (`id`, `driver_id`, `type`, `file_path`, `origina
 (142, 63, 'license_back', 'uploads/drivers/63/documentos/licencia/reverso/1779405727-gtLh7MHOwv.jpg', 'license_back_1779405726844.jpg', 147838, 'image/jpeg', 'pending', NULL, NULL, NULL, NULL, '2026-05-22 04:52:07', '2026-05-22 04:52:07'),
 (143, 63, 'ruat', 'uploads/drivers/63/documentos/ruat/1779405727-tOhUBf8Tm8.jpg', 'ruat_1779405726845.jpg', 169594, 'image/jpeg', 'pending', NULL, NULL, NULL, NULL, '2026-05-22 04:52:07', '2026-05-22 04:52:07'),
 (144, 63, 'soat', 'uploads/drivers/63/documentos/soat/1779405727-3VtQs42Dza.jpg', 'soat_1779405726845.jpg', 154177, 'image/jpeg', 'pending', NULL, NULL, NULL, NULL, '2026-05-22 04:52:07', '2026-05-22 04:52:07'),
-(145, 63, 'insurance_certificate', 'uploads/drivers/63/documentos/seguro/1779405727-XlzVJbnPmB.jpg', 'insurance_1779405726845.jpg', 166495, 'image/jpeg', 'pending', NULL, NULL, NULL, NULL, '2026-05-22 04:52:07', '2026-05-22 04:52:07');
+(145, 63, 'insurance_certificate', 'uploads/drivers/63/documentos/seguro/1779405727-XlzVJbnPmB.jpg', 'insurance_1779405726845.jpg', 166495, 'image/jpeg', 'pending', NULL, NULL, NULL, NULL, '2026-05-22 04:52:07', '2026-05-22 04:52:07'),
+(146, 64, 'id_card_front', 'uploads/drivers/64/documentos/carnet/frente/1779463721-yP8iJyOVab.jpg', 'id_front_1779463710497.jpg', 272907, 'image/jpeg', 'verified', NULL, '2026-05-22 20:59:24', 1, NULL, '2026-05-22 20:58:41', '2026-05-22 20:59:24'),
+(147, 64, 'id_card_back', 'uploads/drivers/64/documentos/carnet/reverso/1779463721-OaT84NIpd2.jpg', 'id_back_1779463710499.jpg', 241966, 'image/jpeg', 'verified', NULL, '2026-05-22 20:59:24', 1, NULL, '2026-05-22 20:58:41', '2026-05-22 20:59:24'),
+(148, 64, 'license_front', 'uploads/drivers/64/documentos/licencia/frente/1779463721-F8oofRUhEz.jpg', 'license_front_1779463710500.jpg', 259716, 'image/jpeg', 'verified', NULL, '2026-05-22 20:59:24', 1, NULL, '2026-05-22 20:58:41', '2026-05-22 20:59:24'),
+(149, 64, 'license_back', 'uploads/drivers/64/documentos/licencia/reverso/1779463721-xIGoaiuitg.jpg', 'license_back_1779463710500.jpg', 236089, 'image/jpeg', 'verified', NULL, '2026-05-22 20:59:24', 1, NULL, '2026-05-22 20:58:41', '2026-05-22 20:59:24'),
+(150, 64, 'ruat', 'uploads/drivers/64/documentos/ruat/1779463721-GZ674xoRAX.jpg', 'ruat_1779463710501.jpg', 632739, 'image/jpeg', 'verified', NULL, '2026-05-22 20:59:24', 1, NULL, '2026-05-22 20:58:41', '2026-05-22 20:59:24'),
+(151, 64, 'soat', 'uploads/drivers/64/documentos/soat/1779463721-UGlPbJUBVQ.jpg', 'soat_1779463710501.jpg', 595472, 'image/jpeg', 'verified', NULL, '2026-05-22 20:59:24', 1, NULL, '2026-05-22 20:58:41', '2026-05-22 20:59:24'),
+(152, 64, 'insurance_certificate', 'uploads/drivers/64/documentos/seguro/1779463721-feZadzjCrl.jpg', 'insurance_1779463710502.jpg', 435000, 'image/jpeg', 'verified', NULL, '2026-05-22 20:59:24', 1, NULL, '2026-05-22 20:58:41', '2026-05-22 20:59:24');
 
 -- --------------------------------------------------------
 
@@ -1084,10 +1103,10 @@ CREATE TABLE `languages` (
 --
 
 INSERT INTO `languages` (`id`, `language`, `iso_code`, `flag`, `rtl`, `status`, `default_language`, `created_at`, `updated_at`) VALUES
-(2, 'Spanish', 'es', '<i class=\"flag-icon flag-icon-es\"></i>', 0, 1, 'off', '2024-04-03 08:08:17', '2026-03-05 03:39:55'),
-(3, 'Portuguese', 'pt', '<i class=\"flag-icon flag-icon-pt\"></i>', 0, 1, 'off', '2024-10-30 05:02:08', '2026-03-05 03:39:55'),
-(4, 'English', 'gb', '<i class=\"flag-icon flag-icon-gb\"></i>', 0, 1, 'on', '2024-10-30 05:02:08', '2026-03-05 03:39:55'),
-(10, 'Hindi', 'in', 'in', 0, 1, 'off', '2025-01-13 02:33:50', '2026-03-05 03:39:55');
+(2, 'Spanish', 'es', '<i class=\"flag-icon flag-icon-es\"></i>', 0, 1, 'off', '2024-04-03 08:08:17', '2026-05-23 11:33:14'),
+(3, 'Portuguese', 'pt', '<i class=\"flag-icon flag-icon-pt\"></i>', 0, 1, 'off', '2024-10-30 05:02:08', '2026-05-23 11:33:14'),
+(4, 'English', 'gb', '<i class=\"flag-icon flag-icon-gb\"></i>', 0, 1, 'on', '2024-10-30 05:02:08', '2026-05-23 11:33:14'),
+(10, 'Hindi', 'in', 'in', 0, 1, 'off', '2025-01-13 02:33:50', '2026-05-23 11:33:14');
 
 -- --------------------------------------------------------
 
@@ -3498,7 +3517,15 @@ INSERT INTO `messages` (`id`, `conversation_id`, `trip_id`, `sender_type`, `send
 (2720, 35, NULL, 'customer', 119, '[sticker message]', 'text', 'sent', NULL, '2026-05-22 09:20:29', '2026-05-22 09:20:29'),
 (2721, 35, NULL, 'system', 0, '¡Hola! Bienvenido a *Delivery Avaroa* 🚚\n\n¿Para qué tipo de envío necesitás mensajero hoy?\n\n1️⃣ *Moto* — Rápida y económica\n2️⃣ *Auto* — Paquetes medianos\n3️⃣ *Minivan* — Varios paquetes\n4️⃣ *Camión* — Mudanzas o cargas grandes\n\nResponde con el *número* 😊', 'text', 'sent', NULL, '2026-05-22 09:20:29', '2026-05-22 09:20:29'),
 (2722, 35, NULL, 'customer', 119, 'Buen dia', 'text', 'sent', NULL, '2026-05-22 09:20:30', '2026-05-22 09:20:30'),
-(2723, 35, NULL, 'system', 0, 'No te entendí bien 🤔\n\n¿Moto, Auto, Minivan o Camión?\nTambién podés usar 1, 2, 3 o 4', 'text', 'sent', NULL, '2026-05-22 09:20:30', '2026-05-22 09:20:30');
+(2723, 35, NULL, 'system', 0, 'No te entendí bien 🤔\n\n¿Moto, Auto, Minivan o Camión?\nTambién podés usar 1, 2, 3 o 4', 'text', 'sent', NULL, '2026-05-22 09:20:30', '2026-05-22 09:20:30'),
+(2724, 31, NULL, 'system', 0, '¡Hola! Bienvenido a *Delivery Avaroa* 🚚\n\n¿Para qué tipo de envío necesitás mensajero hoy?\n\n1️⃣ *Moto* — Rápida y económica\n2️⃣ *Auto* — Paquetes medianos\n3️⃣ *Minivan* — Varios paquetes\n4️⃣ *Camión* — Mudanzas o cargas grandes\n\nResponde con el *número* 😊', 'text', 'sent', NULL, '2026-05-22 18:00:52', '2026-05-22 18:00:52'),
+(2725, 31, NULL, 'customer', 114, '1', 'text', 'sent', NULL, '2026-05-22 18:01:00', '2026-05-22 18:01:00'),
+(2726, 31, 186, 'system', 0, '✅ 🛵 Moto seleccionada\n\n📍 *Paso 2 de 4* — ¿Dónde recogemos el paquete?\n\nEnvía tu ubicación real usando WhatsApp:\n1. Tocá el ícono 📎\n2. Seleccioná *Ubicación*\n3. Elegí el punto en el mapa y presioná Enviar\n\n⚠️ No escribas direcciones. Solo ubicaciones GPS reales.', 'text', 'sent', NULL, '2026-05-22 18:01:00', '2026-05-22 18:01:00'),
+(2727, 31, 186, 'customer', 114, '#ATTACHMENT:location#Ubicación compartida#-21.5090917#-64.7392', 'text', 'sent', NULL, '2026-05-22 18:02:07', '2026-05-22 18:02:07'),
+(2728, 31, 186, 'system', 0, '✅ Recogida registrada\n\n📍 *Paso 3 de 4* — ¿A dónde lo llevamos?\n\nEnvía la ubicación de entrega usando el mismo método (📎 → Ubicación).', 'text', 'sent', NULL, '2026-05-22 18:02:07', '2026-05-22 18:02:07'),
+(2729, 31, 186, 'customer', 114, '#ATTACHMENT:location#G73M+449, Tarija, Bolivia#-21.49641616989#-64.717279225588', 'text', 'sent', NULL, '2026-05-22 18:02:27', '2026-05-22 18:02:27'),
+(2730, 31, 186, 'system', 0, '⏳ Calculando... un segundito', 'text', 'sent', NULL, '2026-05-22 18:02:27', '2026-05-22 18:02:27'),
+(2731, 31, 186, 'system', 0, '📊 *Resumen de tu envío*\n\n🚗 Vehículo: 🛵 Moto\n📍 Distancia: 3.7 km\n💰 Precio: *Bs 10.77*\n\n¿Confirmás el envío?\n(Responde *SÍ* o *NO*)', 'text', 'sent', NULL, '2026-05-22 18:02:28', '2026-05-22 18:02:28');
 
 -- --------------------------------------------------------
 
@@ -4086,13 +4113,13 @@ INSERT INTO `personal_access_tokens` (`id`, `tokenable_type`, `tokenable_id`, `n
 (203, 'App\\Models\\User', 82, 'driver_auth', '1d54db1fb37253c029f9f9a6c0221c89c4ad2aa6d1313ba07540ffb559edf534', '[\"driver:access\",\"driver:online\"]', NULL, '2026-05-19 02:49:15', '2026-05-19 02:37:53', '2026-05-19 02:49:15'),
 (204, 'App\\Models\\User', 90, 'registration', 'be186791b7ac4dd5f9a4d6157f3171b7226607db7e8dea69f78db2bb350d68a5', '[\"driver:register\"]', NULL, '2026-05-19 02:43:23', '2026-05-19 02:39:27', '2026-05-19 02:43:23'),
 (206, 'App\\Models\\User', 91, 'auth', 'f215c9489b99b4b08c850b61b616e45e21b6fc4b5c66a1e305485b1eb066f345', '[\"driver:pending\"]', NULL, NULL, '2026-05-19 02:48:19', '2026-05-19 02:48:19'),
-(207, 'App\\Models\\User', 91, 'driver_auth', 'aee1e472cc0ff6c1191e64924681db19f324953ec934f6b8616099de1a7099f2', '[\"driver:access\",\"driver:online\"]', NULL, '2026-05-20 00:34:33', '2026-05-19 02:49:10', '2026-05-20 00:34:33'),
+(207, 'App\\Models\\User', 91, 'driver_auth', 'aee1e472cc0ff6c1191e64924681db19f324953ec934f6b8616099de1a7099f2', '[\"driver:access\",\"driver:online\"]', NULL, '2026-05-22 22:13:43', '2026-05-19 02:49:10', '2026-05-22 22:13:43'),
 (208, 'App\\Models\\User', 92, 'registration', 'adfcebacf8a7849aae76faecb0d1d0a997f25d07fbe1c4ce5c2309b9f04f9f8e', '[\"driver:register\"]', NULL, '2026-05-19 02:56:57', '2026-05-19 02:55:57', '2026-05-19 02:56:57'),
 (209, 'App\\Models\\User', 93, 'registration', '1e05928305f5bf1610d5c7dc72f2a3b0b03d449211f80bbcde93db4e17ef9fca', '[\"driver:register\"]', NULL, '2026-05-19 03:10:26', '2026-05-19 03:06:05', '2026-05-19 03:10:26'),
-(210, 'App\\Models\\User', 93, 'driver_auth', '65bdf4c310f2017714647aab6ac661f332791d8b769cf2e95cc17b66c2e53c4e', '[\"driver:access\",\"driver:online\"]', NULL, '2026-05-21 18:21:55', '2026-05-19 03:11:38', '2026-05-21 18:21:55'),
+(210, 'App\\Models\\User', 93, 'driver_auth', '65bdf4c310f2017714647aab6ac661f332791d8b769cf2e95cc17b66c2e53c4e', '[\"driver:access\",\"driver:online\"]', NULL, '2026-05-23 18:24:29', '2026-05-19 03:11:38', '2026-05-23 18:24:29'),
 (212, 'App\\Models\\User', 94, 'auth', '68d81c423e15a6b3e1bed49108957397b0ed421d8d7cae9380e3640b6a39c643', '[\"driver:pending\"]', NULL, NULL, '2026-05-19 04:54:33', '2026-05-19 04:54:33'),
 (213, 'App\\Models\\User', 94, 'driver_auth', '03e3463bbca998bf6629a72e39c4b1eb083dc1fd8e2612e5c7ef10a563a6a931', '[\"driver:access\",\"driver:online\"]', NULL, '2026-05-20 19:03:10', '2026-05-19 04:55:12', '2026-05-20 19:03:10'),
-(214, 'App\\Models\\User', 95, 'registration', 'de200f1a047e144921e3c0b89849b1dda2899f7db73e3d05680ab0f08decb2fc', '[\"driver:register\"]', NULL, '2026-05-22 04:09:13', '2026-05-19 05:21:47', '2026-05-22 04:09:13'),
+(214, 'App\\Models\\User', 95, 'registration', 'de200f1a047e144921e3c0b89849b1dda2899f7db73e3d05680ab0f08decb2fc', '[\"driver:register\"]', NULL, '2026-05-23 03:23:31', '2026-05-19 05:21:47', '2026-05-23 03:23:31'),
 (215, 'App\\Models\\User', 76, 'password_reset', 'f688cdae1bd0bacd2bac15ecb71f6b582bb0137be137e4b4092e5723dbeb71ad', '[\"driver:access\"]', NULL, NULL, '2026-05-19 07:23:52', '2026-05-19 07:23:52'),
 (216, 'App\\Models\\User', 86, 'password_reset', '92abedfe828beebb9d4110dc3c0fd2613a0f29c7dcc982fdac48788ef26af180', '[\"driver:access\"]', NULL, NULL, '2026-05-19 19:32:54', '2026-05-19 19:32:54'),
 (217, 'App\\Models\\User', 96, 'registration', 'e62d6776dde7bfbea3bc233aa8abfe1ec5dbca138a075330561069a48bdc31ed', '[\"driver:register\"]', NULL, NULL, '2026-05-19 19:38:11', '2026-05-19 19:38:11'),
@@ -4102,7 +4129,7 @@ INSERT INTO `personal_access_tokens` (`id`, `tokenable_type`, `tokenable_id`, `n
 (223, 'App\\Models\\User', 100, 'driver_auth', 'c51e80bc17647a26e8b6ea8679ecd0d1bc3e10f76bec336659eff598abc94f45', '[\"driver:access\",\"driver:online\"]', NULL, '2026-05-20 20:40:38', '2026-05-19 20:01:11', '2026-05-20 20:40:38'),
 (224, 'App\\Models\\User', 101, 'registration', 'da6d8c5d6fb918bdc3cac9a27ae1f10330d200802880263e338dc17447d41a41', '[\"driver:register\"]', NULL, '2026-05-19 20:07:11', '2026-05-19 20:06:19', '2026-05-19 20:07:11'),
 (226, 'App\\Models\\User', 102, 'auth', 'c8818f7bfab69e28a3b8c30955a92f11a1a047382bdd3725b5d696eeac59a5bc', '[\"driver:pending\"]', NULL, NULL, '2026-05-19 20:13:25', '2026-05-19 20:13:25'),
-(227, 'App\\Models\\User', 102, 'driver_auth', '6bf8ba062acccec228282bce0b1696c7879fc40d09bd7e92982e19ba555d8c61', '[\"driver:access\",\"driver:online\"]', NULL, '2026-05-22 05:15:32', '2026-05-19 20:14:08', '2026-05-22 05:15:32'),
+(227, 'App\\Models\\User', 102, 'driver_auth', '6bf8ba062acccec228282bce0b1696c7879fc40d09bd7e92982e19ba555d8c61', '[\"driver:access\",\"driver:online\"]', NULL, '2026-05-24 08:42:58', '2026-05-19 20:14:08', '2026-05-24 08:42:58'),
 (228, 'App\\Models\\User', 94, 'driver_auth', 'a2bddc64322f0dfbbc4273d987371b41d361976b0ddcb67314f269c803776736', '[\"driver:access\",\"driver:online\"]', NULL, '2026-05-21 03:58:15', '2026-05-20 19:29:00', '2026-05-21 03:58:15'),
 (229, 'App\\Models\\User', 103, 'registration', '5af8064676d2433d4fd673cde2b7dce6c2f3615d825824beeace13c23e82b74c', '[\"driver:register\"]', NULL, '2026-05-20 19:40:10', '2026-05-20 19:30:07', '2026-05-20 19:40:10'),
 (230, 'App\\Models\\User', 103, 'driver_auth', 'dcbf8f20e848ae220a38423abee2b4fd8493b3f6e3d2abdce24c555e9ee66ce4', '[\"driver:access\",\"driver:online\"]', NULL, '2026-05-20 19:47:44', '2026-05-20 19:40:43', '2026-05-20 19:47:44'),
@@ -4110,8 +4137,8 @@ INSERT INTO `personal_access_tokens` (`id`, `tokenable_type`, `tokenable_id`, `n
 (233, 'App\\Models\\User', 105, 'auth', 'fba2ba01d6e781c49900029ea6c1c84d64baa87f8e4abe1e7d9c1cb34649c9ab', '[\"driver:pending\"]', NULL, NULL, '2026-05-20 20:47:20', '2026-05-20 20:47:20'),
 (236, 'App\\Models\\User', 106, 'auth', 'c0b4ee962435aa6d9bb02359648666270bf1f486f48c3bb72b4b164c458f1421', '[\"driver:pending\"]', NULL, NULL, '2026-05-20 20:52:45', '2026-05-20 20:52:45'),
 (237, 'App\\Models\\User', 107, 'registration', '7029bde5337200ab7c31013c136e00b5d8c124035c1416579f75d8caa87d3721', '[\"driver:register\"]', NULL, '2026-05-20 20:53:33', '2026-05-20 20:53:18', '2026-05-20 20:53:33'),
-(238, 'App\\Models\\User', 106, 'driver_auth', '310de423fc852cc949af7eb3a9dad6658ab7d0029949b928b8d41b470a4a8227', '[\"driver:access\",\"driver:online\"]', NULL, '2026-05-22 03:04:16', '2026-05-20 20:53:24', '2026-05-22 03:04:16'),
-(239, 'App\\Models\\User', 105, 'driver_auth', 'e144d4dd1a717618866cd9568f59ce40dc17f50a423643aedddd55909ad8ac28', '[\"driver:access\",\"driver:online\"]', NULL, '2026-05-22 04:14:20', '2026-05-20 21:03:07', '2026-05-22 04:14:20'),
+(238, 'App\\Models\\User', 106, 'driver_auth', '310de423fc852cc949af7eb3a9dad6658ab7d0029949b928b8d41b470a4a8227', '[\"driver:access\",\"driver:online\"]', NULL, '2026-05-22 21:21:03', '2026-05-20 20:53:24', '2026-05-22 21:21:03'),
+(239, 'App\\Models\\User', 105, 'driver_auth', 'e144d4dd1a717618866cd9568f59ce40dc17f50a423643aedddd55909ad8ac28', '[\"driver:access\",\"driver:online\"]', NULL, '2026-05-23 07:43:14', '2026-05-20 21:03:07', '2026-05-23 07:43:14'),
 (241, 'App\\Models\\User', 108, 'auth', '65e8317b4ba643c9749e0cb4f64e174338ab1189eb6dd62846205b68f0ecd455', '[\"driver:pending\"]', NULL, NULL, '2026-05-20 21:20:14', '2026-05-20 21:20:14'),
 (243, 'App\\Models\\User', 109, 'auth', '808b4940ffff7a2680536720e22fec1da28625e88a9aa92ecb02db9580df6447', '[\"driver:pending\"]', NULL, NULL, '2026-05-20 21:24:56', '2026-05-20 21:24:56'),
 (244, 'App\\Models\\User', 109, 'driver_auth', '2e4131c10c2d8ffecd0cfc8112f3d3ec8b82a0ec317dcacd9d57f495c9958438', '[\"driver:access\",\"driver:online\"]', NULL, '2026-05-20 23:56:19', '2026-05-20 21:34:49', '2026-05-20 23:56:19'),
@@ -4123,12 +4150,13 @@ INSERT INTO `personal_access_tokens` (`id`, `tokenable_type`, `tokenable_id`, `n
 (251, 'App\\Models\\User', 112, 'driver_auth', '4035365c1d6f68a793742f2c90bbb753b2ee10503d68157aa7f1832525a69a2b', '[\"driver:access\",\"driver:online\"]', NULL, '2026-05-22 07:54:25', '2026-05-21 19:51:41', '2026-05-22 07:54:25'),
 (252, 'App\\Models\\User', 113, 'registration', '96b5d4d6835fe33d542298a018c1ca981887f766e3a504f7c766382463f7d88d', '[\"driver:register\"]', NULL, '2026-05-21 20:23:34', '2026-05-21 20:21:51', '2026-05-21 20:23:34'),
 (253, 'App\\Models\\User', 113, 'driver_auth', 'c34857d2c9d0e446068812084fba8c7f4581d64da964ba2ed5f287681b87ab4e', '[\"driver:access\",\"driver:online\"]', NULL, '2026-05-22 04:03:55', '2026-05-21 20:24:21', '2026-05-22 04:03:55'),
-(254, 'App\\Models\\User', 98, 'driver_auth', 'c7dfafc46ddb6afb1093e2227d56d6186e875efa906061cf06282882c5ba7fa5', '[\"driver:access\",\"driver:online\"]', NULL, '2026-05-22 05:01:37', '2026-05-21 21:02:17', '2026-05-22 05:01:37'),
+(254, 'App\\Models\\User', 98, 'driver_auth', 'c7dfafc46ddb6afb1093e2227d56d6186e875efa906061cf06282882c5ba7fa5', '[\"driver:access\",\"driver:online\"]', NULL, '2026-05-24 00:09:13', '2026-05-21 21:02:17', '2026-05-24 00:09:13'),
 (256, 'App\\Models\\User', 117, 'auth', '4bebe9fdbacc15866612f3adb864c23d1b1587513a78df411764438fc85dffbd', '[\"driver:pending\"]', NULL, NULL, '2026-05-22 04:52:07', '2026-05-22 04:52:07'),
-(257, 'App\\Models\\User', 117, 'driver_auth', '8d91d163d41da6ecbdd5147c8ff6dbcd4c0943798dcf1602d596323debb663bf', '[\"driver:access\",\"driver:online\"]', NULL, '2026-05-22 07:00:53', '2026-05-22 04:53:58', '2026-05-22 07:00:53'),
+(257, 'App\\Models\\User', 117, 'driver_auth', '8d91d163d41da6ecbdd5147c8ff6dbcd4c0943798dcf1602d596323debb663bf', '[\"driver:access\",\"driver:online\"]', NULL, '2026-05-22 21:15:45', '2026-05-22 04:53:58', '2026-05-22 21:15:45'),
 (259, 'App\\Models\\User', 108, 'driver_auth', '5a3c2ab2d007fcb45af3a649b114578bd5272c101b9289725ae8d5760d249053', '[\"driver:access\",\"driver:online\"]', NULL, NULL, '2026-05-22 16:48:32', '2026-05-22 16:48:32'),
 (260, 'App\\Models\\User', 108, 'driver_auth', '80eb8aeedc41b994d2e2d3828ba2a056c4ff5c21954755ecae4df4f3a0b2881d', '[\"driver:access\",\"driver:online\"]', NULL, NULL, '2026-05-22 16:52:17', '2026-05-22 16:52:17'),
-(263, 'App\\Models\\User', 108, 'driver_auth', '00b2e6c4b42e537c5567f6c4d51a2ba03b64dcc84040126128b46b2cb085fb71', '[\"driver:access\",\"driver:online\"]', NULL, '2026-05-22 17:04:52', '2026-05-22 17:02:08', '2026-05-22 17:04:52');
+(265, 'App\\Models\\User', 120, 'auth', '88af901ad6bbf4401d5a64c48a791f02be103164a60b0ddc2472fc5bfa3f32b5', '[\"driver:pending\"]', NULL, NULL, '2026-05-22 20:58:41', '2026-05-22 20:58:41'),
+(266, 'App\\Models\\User', 121, 'registration', '737cc5904a88dc0f05d8c9d03d2e4a511ac6e4243694d6a1f63c3ed839c1bf0c', '[\"driver:register\"]', NULL, '2026-05-23 21:25:44', '2026-05-22 21:08:58', '2026-05-23 21:25:44');
 
 -- --------------------------------------------------------
 
@@ -4302,7 +4330,8 @@ INSERT INTO `pricing_quotes` (`id`, `trip_id`, `distance`, `per_minute_rate`, `d
 (121, 180, 3.75, 1.20, 9, 7.00, 10.81, NULL, NULL, '2026-05-22 04:07:01', '2026-05-22 04:07:01', 5.00, 10, 15.00, 0.00, 'Bs', 0, NULL),
 (122, 181, 0.51, 1.20, 1, 7.00, 7.00, NULL, NULL, '2026-05-22 05:07:56', '2026-05-22 05:07:56', 5.00, 10, 15.00, 0.00, 'Bs', 0, NULL),
 (123, 183, 3.88, 1.20, 9, 7.00, 11.19, NULL, NULL, '2026-05-22 05:39:47', '2026-05-22 05:39:47', 5.00, 10, 15.00, 0.00, 'Bs', 0, NULL),
-(124, 184, 1.67, 1.20, 4, 7.00, 7.00, NULL, NULL, '2026-05-22 05:45:14', '2026-05-22 05:45:14', 5.00, 10, 15.00, 0.00, 'Bs', 0, NULL);
+(124, 184, 1.67, 1.20, 4, 7.00, 7.00, NULL, NULL, '2026-05-22 05:45:14', '2026-05-22 05:45:14', 5.00, 10, 15.00, 0.00, 'Bs', 0, NULL),
+(125, 186, 3.74, 1.20, 9, 7.00, 10.77, NULL, NULL, '2026-05-22 18:02:28', '2026-05-22 18:02:28', 5.00, 10, 15.00, 0.00, 'Bs', 0, NULL);
 
 -- --------------------------------------------------------
 
@@ -4447,17 +4476,17 @@ CREATE TABLE `sessions` (
 --
 
 INSERT INTO `sessions` (`id`, `user_id`, `ip_address`, `user_agent`, `payload`, `last_activity`) VALUES
-('AnjdWfLfmznVnQb2JNGl3u5UakvtcWE7DEm0SEvY', NULL, '45.198.224.186', 'Mozilla/5.0', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoiUm1ucW9OcU0xWGcyeUVoRFhnZnp5MDltRk4yelNoaEY2RFR5WWYzZiI7czo5OiJfcHJldmlvdXMiO2E6MTp7czozOiJ1cmwiO3M6MjA6Imh0dHBzOi8vMTg3LjEyNy44Ljc4Ijt9czo2OiJfZmxhc2giO2E6Mjp7czozOiJvbGQiO2E6MDp7fXM6MzoibmV3IjthOjA6e319fQ==', 1779449284),
-('dDBSc0XoFudKBLn0yeDu9bTKPrBBZ4WkAbwPtIHZ', NULL, '45.205.1.196', 'Mozilla/5.0', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoiWUV3WENqSUcwNWg5QXhFbVFCeTRFTDM3bk1QR0dWcVJ1OXcwd0hBaCI7czo5OiJfcHJldmlvdXMiO2E6MTp7czozOiJ1cmwiO3M6MjA6Imh0dHBzOi8vMTg3LjEyNy44Ljc4Ijt9czo2OiJfZmxhc2giO2E6Mjp7czozOiJvbGQiO2E6MDp7fXM6MzoibmV3IjthOjA6e319fQ==', 1779445791),
-('H08FgjyKEe0X1ofUQ9Fx1CS7ZHNYVtPTTowpD553', 1, '152.59.27.164', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Safari/537.36 Edg/148.0.0.0', 'YTo3OntzOjY6Il90b2tlbiI7czo0MDoidXBSSUx6VUlrM0xROFZxb0hXOElFc29jZ1hwazVQTlFJdFlmS1BYVSI7czo5OiJfcHJldmlvdXMiO2E6MTp7czozOiJ1cmwiO3M6NDE6Imh0dHBzOi8vZGVsaXZlcnlhdmFyb2EuaW5mby9hZG1pbi9kcml2ZXJzIjt9czo2OiJfZmxhc2giO2E6Mjp7czozOiJvbGQiO2E6MDp7fXM6MzoibmV3IjthOjA6e319czo1MDoibG9naW5fd2ViXzU5YmEzNmFkZGMyYjJmOTQwMTU4MGYwMTRjN2Y1OGVhNGUzMDk4OWQiO2k6MTtzOjg6IkxvZ2dlZEluIjtpOjE7czoxNzoiTG9nZ2VkSW5UaW1lc3RhbXAiO086MjU6IklsbHVtaW5hdGVcU3VwcG9ydFxDYXJib24iOjM6e3M6NDoiZGF0ZSI7czoyNjoiMjAyNi0wNS0yMiAxNjoxODoyNS4wNDU2NzEiO3M6MTM6InRpbWV6b25lX3R5cGUiO2k6MztzOjg6InRpbWV6b25lIjtzOjEyOiJBc2lhL0tvbGthdGEiO31zOjU6ImxvY2FsIjtzOjI6ImdiIjt9', 1779449678),
-('hkeTQ0MJv9Wjvz0QeT9cx8MS2qaqcSGZHuGvk9EL', NULL, '104.28.219.192', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoiQ05rNEEzMThyN3JqanBDRm1HR2xqVU9vTk1RNU9PZjF5b0JBUzFWSCI7czo5OiJfcHJldmlvdXMiO2E6MTp7czozOiJ1cmwiO3M6NDI6Imh0dHBzOi8vbWFpbC5kZWxpdmVyeWF2YXJvYS5pbmZvLy5naXQvSEVBRCI7fXM6NjoiX2ZsYXNoIjthOjI6e3M6Mzoib2xkIjthOjA6e31zOjM6Im5ldyI7YTowOnt9fX0=', 1779445384),
-('nCYdYLRux1NA5oktwFNH0Q8o4hzTCjjx0ivVMG5n', NULL, '45.198.224.186', 'Mozilla/5.0', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoibTZUVWtUQXFHeHRaYnRNc0hCdTY5aWRHbk5wTU5oTGx4Umx2d3VIOCI7czo5OiJfcHJldmlvdXMiO2E6MTp7czozOiJ1cmwiO3M6MjA6Imh0dHBzOi8vMTg3LjEyNy44Ljc4Ijt9czo2OiJfZmxhc2giO2E6Mjp7czozOiJvbGQiO2E6MDp7fXM6MzoibmV3IjthOjA6e319fQ==', 1779442980),
-('Nd3dDMk2ZeixUZpBoeitPgf0HwWNXr9fwtz13ops', NULL, '104.28.219.192', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoiaWp4THdyVmY1NkZsdFAyVnNmN3FjT2VjZ1ROU21tN1pjSHpJSFNsNiI7czo5OiJfcHJldmlvdXMiO2E6MTp7czozOiJ1cmwiO3M6NDQ6Imh0dHBzOi8vbWFpbC5kZWxpdmVyeWF2YXJvYS5pbmZvLy5naXQvY29uZmlnIjt9czo2OiJfZmxhc2giO2E6Mjp7czozOiJvbGQiO2E6MDp7fXM6MzoibmV3IjthOjA6e319fQ==', 1779445383),
-('oqI7A7iAML9quIr0vmLgPcpj2ossAAoVftxdrWT7', NULL, '172.70.85.47', 'http://deliveryavaroa.info/wp-admin/install.php?step=1', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoiN1FtVUFXZUJMZDh3bFgwbG1lSzRhMXlFNkQ4MFBOVENhSGw5RTJ5NSI7czo5OiJfcHJldmlvdXMiO2E6MTp7czozOiJ1cmwiO3M6NTU6Imh0dHBzOi8vZGVsaXZlcnlhdmFyb2EuaW5mby93cC1hZG1pbi9pbnN0YWxsLnBocD9zdGVwPTEiO31zOjY6Il9mbGFzaCI7YToyOntzOjM6Im9sZCI7YTowOnt9czozOiJuZXciO2E6MDp7fX19', 1779448951),
-('rOtTSm8p62iKknyzdhQQLMRiwaXgiIooeBRfLxXw', NULL, '45.198.224.186', 'Mozilla/5.0', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoiczRnZmYwY2hNcXNXd1kyOFFQV2ZDbUZVdTlvQ2JUTlRUbmRKeWhqeCI7czo5OiJfcHJldmlvdXMiO2E6MTp7czozOiJ1cmwiO3M6MjA6Imh0dHBzOi8vMTg3LjEyNy44Ljc4Ijt9czo2OiJfZmxhc2giO2E6Mjp7czozOiJvbGQiO2E6MDp7fXM6MzoibmV3IjthOjA6e319fQ==', 1779447085),
-('sh6qnCVIO98u4KyNeIcp0lVeflgPiSDW2KA7DsXc', NULL, '104.28.219.192', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoiZ1NneVR6QXlRT0s0dnYwT291YllTTHdNeWFTT3R1ZGtTZVpZbXFUMyI7czo5OiJfcHJldmlvdXMiO2E6MTp7czozOiJ1cmwiO3M6MzI6Imh0dHBzOi8vbWFpbC5kZWxpdmVyeWF2YXJvYS5pbmZvIjt9czo2OiJfZmxhc2giO2E6Mjp7czozOiJvbGQiO2E6MDp7fXM6MzoibmV3IjthOjA6e319fQ==', 1779445383),
-('t8o3gRrUqgKwRx45SLPPX7v8zLTDbE3vjSeYqTTw', NULL, '45.198.224.186', 'Mozilla/5.0', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoiVXFIVEJNZFFacmxNd1A0eFA1YlAxV01BTVdOOEsybG04RzNtOGxyciI7czo5OiJfcHJldmlvdXMiO2E6MTp7czozOiJ1cmwiO3M6MjA6Imh0dHBzOi8vMTg3LjEyNy44Ljc4Ijt9czo2OiJfZmxhc2giO2E6Mjp7czozOiJvbGQiO2E6MDp7fXM6MzoibmV3IjthOjA6e319fQ==', 1779445059),
-('Zk2rsmGAvpaC7URxWMEdRrgzjN45IBJoU8Zb4Yl9', NULL, '104.23.223.71', 'http://deliveryavaroa.info/wp-admin/install.php?step=1', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoiRmliaFJmVWRpUEc3bnh2aWNxSTV3ekx4VXZmV203NTVIbXBXdm0ydCI7czo5OiJfcHJldmlvdXMiO2E6MTp7czozOiJ1cmwiO3M6NTU6Imh0dHBzOi8vZGVsaXZlcnlhdmFyb2EuaW5mby93cC1hZG1pbi9pbnN0YWxsLnBocD9zdGVwPTEiO31zOjY6Il9mbGFzaCI7YToyOntzOjM6Im9sZCI7YTowOnt9czozOiJuZXciO2E6MDp7fX19', 1779444939);
+('1po0bKFwNTZxnKCVcpTe5LFUkjxUxSYHDTLpOkqE', NULL, '45.198.224.186', 'Mozilla/5.0', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoiV1lQSXlVZXl2MzRrNGcwaDhkU0NnRlQ2Q05FNURZMFhBcGNFNkVOWCI7czo5OiJfcHJldmlvdXMiO2E6MTp7czozOiJ1cmwiO3M6MjA6Imh0dHBzOi8vMTg3LjEyNy44Ljc4Ijt9czo2OiJfZmxhc2giO2E6Mjp7czozOiJvbGQiO2E6MDp7fXM6MzoibmV3IjthOjA6e319fQ==', 1779599270),
+('9l5mP8HvHXKKFZMidFyxpVsggV7dTNhs1Vrj4sKD', NULL, '172.68.183.42', 'http://deliveryavaroa.info/wp-admin/install.php?step=1', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoiR3AyT1ZOeGNQVFZ6MWgySlZCa3hKYW9tM0ZLZzZ2aElqQWJzZ2xKVSI7czo5OiJfcHJldmlvdXMiO2E6MTp7czozOiJ1cmwiO3M6NTU6Imh0dHBzOi8vZGVsaXZlcnlhdmFyb2EuaW5mby93cC1hZG1pbi9pbnN0YWxsLnBocD9zdGVwPTEiO31zOjY6Il9mbGFzaCI7YToyOntzOjM6Im9sZCI7YTowOnt9czozOiJuZXciO2E6MDp7fX19', 1779598106),
+('LrPRP15KVLdP6eqhVzLh43sMM8ddmDjix5qFWdLA', NULL, '45.198.224.186', 'Mozilla/5.0', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoiTm5xZjlWV0d5OXF0VUZiajZXTFoxUDdIM3hxVDJzaTR4dEk1cVgyUiI7czo5OiJfcHJldmlvdXMiO2E6MTp7czozOiJ1cmwiO3M6MjA6Imh0dHBzOi8vMTg3LjEyNy44Ljc4Ijt9czo2OiJfZmxhc2giO2E6Mjp7czozOiJvbGQiO2E6MDp7fXM6MzoibmV3IjthOjA6e319fQ==', 1779597129),
+('rY53CtKsSTCd2CXONQWrgFJwSjFq6ObdfjEqd3u6', NULL, '45.198.224.186', 'Mozilla/5.0', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoiMkZFRGp0SGhRNVhxQ1Bnd2lMQlZ1SjBUOGRpWGlWV2RpU1owdE4zaiI7czo5OiJfcHJldmlvdXMiO2E6MTp7czozOiJ1cmwiO3M6MjA6Imh0dHBzOi8vMTg3LjEyNy44Ljc4Ijt9czo2OiJfZmxhc2giO2E6Mjp7czozOiJvbGQiO2E6MDp7fXM6MzoibmV3IjthOjA6e319fQ==', 1779601483),
+('Ug2PwNe15ZV5P4LwQzEr7ZTPJA4m3UnNAsZlFTnn', NULL, '45.205.1.196', 'Mozilla/5.0', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoiYk9JdmxjbGtydDFtMURESGVYdE9KSEhoM1FjRWtLQUxMdnJrbzE5ZiI7czo5OiJfcHJldmlvdXMiO2E6MTp7czozOiJ1cmwiO3M6MjA6Imh0dHBzOi8vMTg3LjEyNy44Ljc4Ijt9czo2OiJfZmxhc2giO2E6Mjp7czozOiJvbGQiO2E6MDp7fXM6MzoibmV3IjthOjA6e319fQ==', 1779599513),
+('VA9UefQBjCFEUod9QnEpLNJkuEURnYUedrCsR5zJ', NULL, '45.143.83.37', 'Go-http-client/1.1', 'YToyOntzOjY6Il90b2tlbiI7czo0MDoiOXBTMHhhOGFxc0xXdUxST3d5S2tlcWZGaEVUTGVyNXNMNWtXT0ZXZSI7czo2OiJfZmxhc2giO2E6Mjp7czozOiJvbGQiO2E6MDp7fXM6MzoibmV3IjthOjA6e319fQ==', 1779596466),
+('vyloeQvXZRH8k4oBalJgSBRTBl83HQMKgUzo6w0B', NULL, '193.203.175.153', '', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoiSTVhNjF6c2xuVDJpckRjRmFtNFRUMUZFeFlqaVhDSkpYQ3ZFNFVzViI7czo5OiJfcHJldmlvdXMiO2E6MTp7czozOiJ1cmwiO3M6NzA6Imh0dHBzOi8vZGVsaXZlcnlhdmFyb2EuaW5mby8ud2VsbC1rbm93bi9ob3N0aW5nZXItY2hhbGxlbmdlL3IyanRwcVU1VGEiO31zOjY6Il9mbGFzaCI7YToyOntzOjM6Im9sZCI7YTowOnt9czozOiJuZXciO2E6MDp7fX19', 1779601532),
+('wxdAWyF13tAu0haBuL9j1oLsejAxP7erwWyrVEyy', 1, '152.58.24.22', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Safari/537.36 Edg/148.0.0.0', 'YTo3OntzOjY6Il90b2tlbiI7czo0MDoiRXhTM29RTDR0S29SaGI1MlJZY2tpVTBqek9CRVF0TkZGYjdsZWlXciI7czo5OiJfcHJldmlvdXMiO2E6MTp7czozOiJ1cmwiO3M6NDE6Imh0dHBzOi8vZGVsaXZlcnlhdmFyb2EuaW5mby9hZG1pbi93YWxsZXRzIjt9czo2OiJfZmxhc2giO2E6Mjp7czozOiJvbGQiO2E6MDp7fXM6MzoibmV3IjthOjA6e319czo1MDoibG9naW5fd2ViXzU5YmEzNmFkZGMyYjJmOTQwMTU4MGYwMTRjN2Y1OGVhNGUzMDk4OWQiO2k6MTtzOjg6IkxvZ2dlZEluIjtpOjE7czoxNzoiTG9nZ2VkSW5UaW1lc3RhbXAiO086MjU6IklsbHVtaW5hdGVcU3VwcG9ydFxDYXJib24iOjM6e3M6NDoiZGF0ZSI7czoyNjoiMjAyNi0wNS0yNCAxMTowNjo0Mi43MDE5NDMiO3M6MTM6InRpbWV6b25lX3R5cGUiO2k6MztzOjg6InRpbWV6b25lIjtzOjEyOiJBc2lhL0tvbGthdGEiO31zOjU6ImxvY2FsIjtzOjI6ImdiIjt9', 1779601490),
+('XYyuYXsabHTakUpQeelWUx0I98pvIAFlcCT1oKDq', NULL, '172.68.183.42', 'http://deliveryavaroa.info/wp-admin/install.php?step=1', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoieDZEcjBadEhEVW5SYnJOZnl5SkY2R1A0WFJlR0RQdjRZbE1oa01PTiI7czo5OiJfcHJldmlvdXMiO2E6MTp7czozOiJ1cmwiO3M6NTU6Imh0dHBzOi8vZGVsaXZlcnlhdmFyb2EuaW5mby93cC1hZG1pbi9pbnN0YWxsLnBocD9zdGVwPTEiO31zOjY6Il9mbGFzaCI7YToyOntzOjM6Im9sZCI7YTowOnt9czozOiJuZXciO2E6MDp7fX19', 1779602220),
+('yIjc4qDF0GqdybQFR94LR6VvkoRYdHcgTF7XeoBe', NULL, '45.205.1.196', 'Mozilla/5.0', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoiVkJJSnIwY1VsVUxUc2V4MW1kTEF5Uzh4Y0dLblBxeDVUcVJHRUNTQiI7czo5OiJfcHJldmlvdXMiO2E6MTp7czozOiJ1cmwiO3M6MjA6Imh0dHBzOi8vMTg3LjEyNy44Ljc4Ijt9czo2OiJfZmxhc2giO2E6Mjp7czozOiJvbGQiO2E6MDp7fXM6MzoibmV3IjthOjA6e319fQ==', 1779594859),
+('yyn3sGBfhHimjaEjMJ6R8ZQ77dA1CGF8mwTp8V1q', NULL, '40.77.167.20', 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm) Chrome/116.0.1938.76 Safari/537.36', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoid2tKOU1OT0pKYnp5UHFpRk1HQmhvaHBhOE53enVwTEE3ZWdIcmZuRSI7czo5OiJfcHJldmlvdXMiO2E6MTp7czozOiJ1cmwiO3M6Mzc6Imh0dHBzOi8vZGVsaXZlcnlhdmFyb2EuaW5mby9hZG1pbi9sb2ciO31zOjY6Il9mbGFzaCI7YToyOntzOjM6Im9sZCI7YTowOnt9czozOiJuZXciO2E6MDp7fX19', 1779595206);
 
 -- --------------------------------------------------------
 
@@ -4484,10 +4513,10 @@ INSERT INTO `settings` (`id`, `option_key`, `option_value`, `created_at`, `updat
 (4, 'app_location', 'Bolivia', '2022-12-04 17:05:33', '2026-01-30 11:28:11'),
 (5, 'app_date_format', 'd F, Y', '2022-12-04 17:05:33', '2024-10-27 00:11:55'),
 (6, 'app_timezone', 'Asia/Dhaka', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
-(7, 'allow_preloader', NULL, '2022-12-04 17:05:33', '2026-03-05 03:39:55'),
-(8, 'app_preloader', 'uploads/setting/1772681995-gPeawIeY5P.png', '2022-12-04 17:05:33', '2026-03-05 03:39:55'),
-(9, 'app_logo', 'uploads/setting/1772681995-JGRCV3okRH.png', '2022-12-04 17:05:33', '2026-03-05 03:39:55'),
-(10, 'app_fav_icon', 'uploads/setting/1772681995-VYgOSaIfun.png', '2022-12-04 17:05:33', '2026-03-05 03:39:55'),
+(7, 'allow_preloader', '0', '2022-12-04 17:05:33', '2026-05-23 11:33:14'),
+(8, 'app_preloader', 'uploads/setting/1779516194-ttB9Nhmwu6.png', '2022-12-04 17:05:33', '2026-05-23 11:33:14'),
+(9, 'app_logo', 'uploads/setting/1779516194-w4f7uPTR6U.png', '2022-12-04 17:05:33', '2026-05-23 11:33:14'),
+(10, 'app_fav_icon', 'uploads/setting/1779516194-fBD4F1Eka6.png', '2022-12-04 17:05:33', '2026-05-23 11:33:14'),
 (11, 'app_copyright', 'AVAROA', '2022-12-04 17:05:33', '2026-03-05 03:39:55'),
 (12, 'app_developed', 'AAsif', '2022-12-04 17:05:33', '2024-10-27 00:11:55'),
 (13, 'og_title', 'LMS - Learning Management System', '2022-12-04 17:05:33', '2022-12-04 17:05:33'),
@@ -4652,7 +4681,7 @@ INSERT INTO `settings` (`id`, `option_key`, `option_value`, `created_at`, `updat
 (266, 'pwa_enable', '0', '2024-03-07 01:46:36', '2024-03-07 01:46:36'),
 (267, 'instagram_url', NULL, '2024-03-07 01:46:36', '2024-06-07 01:01:03'),
 (268, 'tiktok_url', NULL, '2024-03-07 01:46:36', '2024-06-07 01:01:03'),
-(269, 'app_black_logo', 'uploads/setting/1772681995-IHH3RB4Hb7.png', '2024-03-07 01:46:37', '2026-03-05 03:39:55'),
+(269, 'app_black_logo', 'uploads/setting/1779516194-xlk5luvfJH.png', '2024-03-07 01:46:37', '2026-05-23 11:33:14'),
 (270, 'app_pwa_icon', NULL, '2024-03-07 01:46:37', '2024-03-07 01:46:37'),
 (271, 'theme', '1', '2024-03-07 06:41:34', '2024-03-07 06:43:45'),
 (272, 'mercado_currency', 'AFA', '2024-06-07 06:34:59', '2024-06-07 06:34:59'),
@@ -4693,7 +4722,7 @@ INSERT INTO `settings` (`id`, `option_key`, `option_value`, `created_at`, `updat
 (307, 'braintree_merchant_id', NULL, '2024-06-07 06:34:59', '2024-06-07 06:34:59'),
 (308, 'braintree_public_key', NULL, '2024-06-07 06:34:59', '2024-06-07 06:34:59'),
 (309, 'braintree_private_key', NULL, '2024-06-07 06:34:59', '2024-06-07 06:34:59'),
-(310, 'app_footer_payment_image', 'uploads/setting/1772681995-AMOY8LKeUl.png', '2024-10-27 00:11:55', '2026-03-05 03:39:55');
+(310, 'app_footer_payment_image', 'uploads/setting/1779516194-e5O29ulBjb.png', '2024-10-27 00:11:55', '2026-05-23 11:33:14');
 
 -- --------------------------------------------------------
 
@@ -5353,7 +5382,8 @@ INSERT INTO `trips` (`id`, `customer_id`, `conversation_id`, `driver_id`, `vehic
 (182, 114, 31, NULL, NULL, 'moto', 'Delivery', 'https://www.google.com/maps?q=-21.502353668213,-64.735260009766', -21.50235367, -64.73526001, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'cancelled', NULL, NULL, NULL, NULL, NULL, NULL, 0.00, NULL, NULL, NULL, NULL, NULL, NULL, '2026-05-22 05:08:12', '2026-05-22 05:10:03', NULL, NULL),
 (183, 116, 33, 61, NULL, 'moto', 'Delivery', 'https://www.google.com/maps?q=-21.5205229,-64.7302993', -21.52052290, -64.73029930, NULL, 'https://www.google.com/maps?q=-21.5382793,-64.7114574', -21.53827930, -64.71145740, NULL, NULL, 11.19, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'completed', '2026-05-22 05:40:49', NULL, '2026-05-22 05:41:10', '2026-05-22 05:41:34', '2026-05-22 05:42:34', 10, 3.88, NULL, NULL, NULL, NULL, 44, NULL, '2026-05-22 05:37:57', '2026-05-22 05:42:34', NULL, NULL),
 (184, 116, 33, 61, NULL, 'moto', 'Delivery', 'https://www.google.com/maps?q=-21.52000127,-64.74186974', -21.52000127, -64.74186974, NULL, 'https://www.google.com/maps?q=-21.5205083,-64.7303226', -21.52050830, -64.73032260, NULL, NULL, 7.00, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'picked_up', '2026-05-22 05:45:48', NULL, '2026-05-22 05:45:53', NULL, NULL, 5, 1.67, NULL, NULL, NULL, NULL, NULL, NULL, '2026-05-22 05:43:55', '2026-05-22 05:45:53', NULL, NULL),
-(185, 118, 34, NULL, NULL, 'automovil', 'Delivery', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'NEW', NULL, NULL, NULL, NULL, NULL, NULL, 0.00, NULL, NULL, NULL, NULL, NULL, NULL, '2026-05-22 08:53:52', '2026-05-22 08:53:52', NULL, NULL);
+(185, 118, 34, NULL, NULL, 'automovil', 'Delivery', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'NEW', NULL, NULL, NULL, NULL, NULL, NULL, 0.00, NULL, NULL, NULL, NULL, NULL, NULL, '2026-05-22 08:53:52', '2026-05-22 08:53:52', NULL, NULL),
+(186, 114, 31, NULL, NULL, 'moto', 'Delivery', 'https://www.google.com/maps?q=-21.5090917,-64.7392', -21.50909170, -64.73920000, NULL, 'https://www.google.com/maps?q=-21.49641616989,-64.717279225588', -21.49641617, -64.71727923, NULL, NULL, 10.77, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'priced', NULL, NULL, NULL, NULL, NULL, 9, 3.74, NULL, NULL, NULL, NULL, NULL, NULL, '2026-05-22 18:01:00', '2026-05-22 18:02:28', NULL, NULL);
 
 -- --------------------------------------------------------
 
@@ -5418,7 +5448,7 @@ CREATE TABLE `users` (
 --
 
 INSERT INTO `users` (`id`, `uid`, `fcm_token`, `rating`, `username`, `is_active`, `last_activity`, `last_whatsapp_message_at`, `profile_photo`, `mode`, `account_type`, `account_balance`, `is_subscribed`, `refer`, `level`, `is_online`, `last_seen`, `birth_date`, `role`, `permissions`, `name`, `email`, `google_id`, `email_verified_at`, `password`, `custom_password`, `whatsapp_number`, `about`, `city`, `facebook`, `instagram`, `linkedin`, `twitter`, `address`, `status`, `remember_token`, `ip_address`, `is_system`, `country`, `created_by`, `deleted_at`, `language`, `is_super_admin`, `created_at`, `updated_at`, `is_affiliate`, `referral_code`, `affiliate_earnings`, `commission_rate`) VALUES
-(1, NULL, NULL, NULL, NULL, 1, NULL, NULL, '1777533671_WhatsApp Image 2026-03-02 at 09.51.52.jpeg', 'dark', 'admin', NULL, 0, NULL, NULL, 1, '2026-05-22 16:18:24', NULL, '1', NULL, 'SUPER ADMINISTRADOR', 'admin@avaroa.com', NULL, '2023-03-23 07:45:02', '$2y$12$/cMaB9VtW3FNj1Gt1YBNuOxXW0uPZSZ6PhW4KJpSw2DN8YFo51RcS', '987654321', '8878326803', NULL, 'bolivia', NULL, NULL, NULL, NULL, 'sdfafa', 1, NULL, '127.0.0.1', 1, '1', NULL, NULL, 'es', 1, '2023-03-23 07:45:02', '2026-05-22 16:18:24', 0, NULL, 0.00, 18.00),
+(1, NULL, NULL, NULL, NULL, 1, NULL, NULL, '1777533671_WhatsApp Image 2026-03-02 at 09.51.52.jpeg', 'dark', 'admin', NULL, 0, NULL, NULL, 1, '2026-05-24 11:06:42', NULL, '1', NULL, 'SUPER ADMINISTRADOR', 'admin@avaroa.com', NULL, '2023-03-23 07:45:02', '$2y$12$/cMaB9VtW3FNj1Gt1YBNuOxXW0uPZSZ6PhW4KJpSw2DN8YFo51RcS', '987654321', '8878326803', NULL, 'bolivia', NULL, NULL, NULL, NULL, 'sdfafa', 1, NULL, '127.0.0.1', 1, '1', NULL, NULL, 'es', 1, '2023-03-23 07:45:02', '2026-05-24 11:06:42', 0, NULL, 0.00, 18.00),
 (91, NULL, NULL, NULL, NULL, 1, '2026-05-19 02:49:10', NULL, NULL, 'light', 'driver', NULL, NULL, NULL, '0', 0, NULL, NULL, 'Trabajador', NULL, 'Marcelo vidaurre', 'vidaurremarcelo87@gmail.com', NULL, NULL, '$2y$10$9TpMuDGeN/mrYOyZu8HNPOvnCk7pTBWmnuK4yV0fTECcMkOD8Z.lW', NULL, '59167796539', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 1, NULL, NULL, 0, NULL, NULL, NULL, '\'en\'', 0, '2026-05-19 02:44:47', '2026-05-19 02:50:29', 0, NULL, 0.00, 18.00),
 (92, NULL, NULL, NULL, NULL, 0, NULL, NULL, NULL, 'light', 'driver', NULL, NULL, NULL, '0', 0, NULL, NULL, 'Trabajador', NULL, 'Carlos villca', 'carlos_villc@hotmail.com', NULL, NULL, '$2y$10$HSa9HUh0x5nKk1/7tCfEiuKSxFTY5mLHVXv/9PCvk2UBKOa2S0HxS', NULL, '59178224888', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 1, NULL, NULL, 0, NULL, NULL, NULL, '\'en\'', 0, '2026-05-19 02:55:57', '2026-05-19 02:55:57', 0, NULL, 0.00, 18.00),
 (93, NULL, NULL, NULL, NULL, 1, '2026-05-19 03:11:38', NULL, 'uploads/drivers/44/profile/1779140686-T7Y2Omagc5.jpg', 'light', 'driver', NULL, NULL, NULL, '0', 0, NULL, NULL, 'Trabajador', NULL, 'Reyder vallejos cartillo', 'reydervallejos412@gmail.com', NULL, NULL, '$2y$10$U.maQoG1ZpeXjhhhMRQ.3.yhvlCkl.zWnInhf2EhqU.4.2YEVKYkG', NULL, '59163792820', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 1, NULL, NULL, 0, NULL, NULL, NULL, '\'en\'', 0, '2026-05-19 03:06:05', '2026-05-19 19:03:42', 0, NULL, 0.00, 18.00),
@@ -5447,7 +5477,9 @@ INSERT INTO `users` (`id`, `uid`, `fcm_token`, `rating`, `username`, `is_active`
 (116, NULL, NULL, NULL, NULL, 1, NULL, NULL, NULL, 'light', 'customer', NULL, NULL, NULL, '0', 0, NULL, NULL, 'Trabajador', NULL, 'Chelo', NULL, NULL, NULL, NULL, NULL, '59177874429', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 1, NULL, NULL, 0, NULL, NULL, NULL, '\'en\'', 0, '2026-05-22 04:18:52', '2026-05-22 04:18:52', 0, NULL, 0.00, 18.00),
 (117, NULL, NULL, NULL, NULL, 0, '2026-05-22 04:53:58', NULL, NULL, 'light', 'driver', NULL, NULL, NULL, '0', 0, NULL, NULL, 'Trabajador', NULL, 'Paola salazar', 'hugocardozogarzon123@gmail.com', NULL, NULL, '$2y$10$tszAV8CFcZLol9ENtL4HAuVJNsTq2qHR69PUwYNu55iO.YDNkNO1W', NULL, '59169301223', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 1, NULL, NULL, 0, NULL, NULL, NULL, '\'en\'', 0, '2026-05-22 04:48:19', '2026-05-22 04:53:58', 0, NULL, 0.00, 18.00),
 (118, NULL, NULL, NULL, NULL, 1, NULL, NULL, NULL, 'light', 'customer', NULL, NULL, NULL, '0', 0, NULL, NULL, 'Trabajador', NULL, 'Invitado', NULL, NULL, NULL, NULL, NULL, '59164586770', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 1, NULL, NULL, 0, NULL, NULL, NULL, '\'en\'', 0, '2026-05-22 08:52:28', '2026-05-22 08:52:28', 0, NULL, 0.00, 18.00),
-(119, NULL, NULL, NULL, NULL, 1, NULL, NULL, NULL, 'light', 'customer', NULL, NULL, NULL, '0', 0, NULL, NULL, 'Trabajador', NULL, 'Radio Movil Avaroa', NULL, NULL, NULL, NULL, NULL, '59175112122', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 1, NULL, NULL, 0, NULL, NULL, NULL, '\'en\'', 0, '2026-05-22 09:20:29', '2026-05-22 09:20:29', 0, NULL, 0.00, 18.00);
+(119, NULL, NULL, NULL, NULL, 1, NULL, NULL, NULL, 'light', 'customer', NULL, NULL, NULL, '0', 0, NULL, NULL, 'Trabajador', NULL, 'Radio Movil Avaroa', NULL, NULL, NULL, NULL, NULL, '59175112122', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 1, NULL, NULL, 0, NULL, NULL, NULL, '\'en\'', 0, '2026-05-22 09:20:29', '2026-05-22 09:20:29', 0, NULL, 0.00, 18.00),
+(120, NULL, NULL, NULL, NULL, 1, NULL, NULL, NULL, 'light', 'driver', NULL, NULL, NULL, '0', 0, NULL, NULL, 'Trabajador', NULL, 'efrain refigo torrez', 'erenfigo470@gmail.com', NULL, NULL, '$2y$10$MxOouJO7B1BsC/9CJ3mm/u3xSSsZ.fwT.uKwHL0RZprvn5iTIPZua', NULL, '59172994729', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 1, NULL, NULL, 0, NULL, NULL, NULL, '\'en\'', 0, '2026-05-22 20:55:01', '2026-05-22 20:59:24', 0, NULL, 0.00, 18.00),
+(121, NULL, NULL, NULL, NULL, 0, NULL, NULL, NULL, 'light', 'driver', NULL, NULL, NULL, '0', 0, NULL, NULL, 'Trabajador', NULL, 'efrain renfigo torrez', 'erengifo470@gmail.com', NULL, NULL, '$2y$10$KnvVZTN.64PeSNdFJ3Dl..Rlb86M9sUKNIuj8ySkbmtSdjuru6v.q', NULL, '59172994729', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 1, NULL, NULL, 0, NULL, NULL, NULL, '\'en\'', 0, '2026-05-22 21:08:58', '2026-05-22 21:08:58', 0, NULL, 0.00, 18.00);
 
 -- --------------------------------------------------------
 
@@ -5530,7 +5562,8 @@ INSERT INTO `vehicles` (`id`, `driver_id`, `is_active`, `is_verified`, `plate_nu
 (40, 57, 1, 0, 'DSCD', NULL, 'Rojo', 'minivan', NULL, 'idle', 600.00, 4.00, '[118,119,120,121,122,123,124]', NULL, NULL, '2026-05-20 21:19:16', '2026-05-20 21:20:14', 'Toyota Camry', '2021'),
 (41, 58, 1, 0, 'QOWK777', NULL, 'Rojo', 'automovil', NULL, 'idle', 300.00, 2.00, '[125,126,127,128,129,130,131]', NULL, NULL, '2026-05-20 21:23:46', '2026-05-20 21:24:56', 'yaris', '2020'),
 (42, 61, 1, 0, '3105 IKA', NULL, 'Blanco', 'moto', NULL, 'idle', 50.00, 0.20, '[132,133,134,135,136,137,138]', NULL, NULL, '2026-05-21 18:04:19', '2026-05-21 19:50:31', 'moto', '2013'),
-(43, 63, 1, 0, '5026EYL', NULL, 'Rojo', 'moto', NULL, 'idle', 50.00, 0.20, '[139,140,141,142,143,144,145]', NULL, NULL, '2026-05-22 04:50:27', '2026-05-22 04:52:07', 'trueno', '2000');
+(43, 63, 1, 0, '5026EYL', NULL, 'Rojo', 'moto', NULL, 'idle', 50.00, 0.20, '[139,140,141,142,143,144,145]', NULL, NULL, '2026-05-22 04:50:27', '2026-05-22 04:52:07', 'trueno', '2000'),
+(44, 64, 1, 0, '964GBE', NULL, 'Blanco', 'automovil', NULL, 'idle', 300.00, 2.00, '[146,147,148,149,150,151,152]', NULL, NULL, '2026-05-22 20:56:11', '2026-05-22 20:58:41', 'toyota', '2020');
 
 -- --------------------------------------------------------
 
@@ -5546,6 +5579,11 @@ CREATE TABLE `wallets` (
   `is_blocked` tinyint(1) NOT NULL DEFAULT 0,
   `blocked_reason` varchar(255) DEFAULT NULL,
   `blocked_at` timestamp NULL DEFAULT NULL,
+  `last_recharge_date` timestamp NULL DEFAULT NULL,
+  `balance_expiration_date` timestamp NULL DEFAULT NULL,
+  `wallet_status` varchar(255) DEFAULT 'active',
+  `expired_balance_amount` decimal(10,2) DEFAULT NULL,
+  `expiration_reason` varchar(255) DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -5554,23 +5592,24 @@ CREATE TABLE `wallets` (
 -- Dumping data for table `wallets`
 --
 
-INSERT INTO `wallets` (`id`, `driver_id`, `balance`, `currency`, `is_blocked`, `blocked_reason`, `blocked_at`, `created_at`, `updated_at`) VALUES
-(29, 42, 85, 'Bs', 0, NULL, NULL, '2026-05-19 02:49:11', '2026-05-19 19:19:12'),
-(30, 44, 85, 'Bs', 0, NULL, NULL, '2026-05-19 03:11:40', '2026-05-19 19:16:49'),
-(31, 45, 85, 'Bs', 0, NULL, NULL, '2026-05-19 04:55:13', '2026-05-19 19:16:27'),
-(32, 46, 85, 'Bs', 0, NULL, NULL, '2026-05-19 11:21:13', '2026-05-19 19:16:02'),
-(33, 48, 85, 'Bs', 0, NULL, NULL, '2026-05-19 19:50:08', '2026-05-19 19:51:24'),
-(34, 49, 85, 'Bs', 0, NULL, NULL, '2026-05-19 20:01:12', '2026-05-19 20:04:33'),
-(35, 51, 85, 'Bs', 0, NULL, NULL, '2026-05-19 20:14:11', '2026-05-19 20:17:02'),
-(37, 54, 9, 'Bs', 0, NULL, NULL, '2026-05-20 20:47:56', '2026-05-22 04:13:22'),
-(38, 55, 81, 'Bs', 0, NULL, NULL, '2026-05-20 20:53:26', '2026-05-22 03:00:20'),
-(39, 58, 0, 'Bs', 0, NULL, NULL, '2026-05-20 21:34:51', '2026-05-20 21:34:51'),
-(40, 57, 0, 'Bs', 0, NULL, NULL, '2026-05-20 21:38:12', '2026-05-20 21:38:12'),
-(41, 59, 160, 'Bs', 0, NULL, NULL, '2026-05-21 02:59:26', '2026-05-21 19:50:31'),
-(42, 60, 0, 'Bs', 0, NULL, NULL, '2026-05-21 03:05:24', '2026-05-21 03:05:24'),
-(43, 61, 159, 'Bs', 0, NULL, NULL, '2026-05-21 19:51:43', '2026-05-22 05:42:34'),
-(44, 62, 97, 'Bs', 0, NULL, NULL, '2026-05-21 20:24:23', '2026-05-22 03:59:47'),
-(45, 63, 0, 'Bs', 0, NULL, NULL, '2026-05-22 04:54:00', '2026-05-22 04:54:00');
+INSERT INTO `wallets` (`id`, `driver_id`, `balance`, `currency`, `is_blocked`, `blocked_reason`, `blocked_at`, `last_recharge_date`, `balance_expiration_date`, `wallet_status`, `expired_balance_amount`, `expiration_reason`, `created_at`, `updated_at`) VALUES
+(29, 42, 85, 'Bs', 0, NULL, NULL, NULL, NULL, 'active', NULL, NULL, '2026-05-19 02:49:11', '2026-05-19 19:19:12'),
+(30, 44, 85, 'Bs', 0, NULL, NULL, NULL, NULL, 'active', NULL, NULL, '2026-05-19 03:11:40', '2026-05-19 19:16:49'),
+(31, 45, 85, 'Bs', 0, NULL, NULL, NULL, NULL, 'active', NULL, NULL, '2026-05-19 04:55:13', '2026-05-19 19:16:27'),
+(32, 46, 85, 'Bs', 0, NULL, NULL, NULL, NULL, 'active', NULL, NULL, '2026-05-19 11:21:13', '2026-05-19 19:16:02'),
+(33, 48, 85, 'Bs', 0, NULL, NULL, NULL, NULL, 'active', NULL, NULL, '2026-05-19 19:50:08', '2026-05-19 19:51:24'),
+(34, 49, 85, 'Bs', 0, NULL, NULL, NULL, NULL, 'active', NULL, NULL, '2026-05-19 20:01:12', '2026-05-19 20:04:33'),
+(35, 51, 85, 'Bs', 0, NULL, NULL, NULL, NULL, 'active', NULL, NULL, '2026-05-19 20:14:11', '2026-05-19 20:17:02'),
+(37, 54, 9, 'Bs', 0, NULL, NULL, NULL, NULL, 'active', NULL, NULL, '2026-05-20 20:47:56', '2026-05-22 04:13:22'),
+(38, 55, 81, 'Bs', 0, NULL, NULL, NULL, NULL, 'active', NULL, NULL, '2026-05-20 20:53:26', '2026-05-22 03:00:20'),
+(39, 58, 0, 'Bs', 0, NULL, NULL, NULL, NULL, 'active', NULL, NULL, '2026-05-20 21:34:51', '2026-05-20 21:34:51'),
+(40, 57, 0, 'Bs', 0, NULL, NULL, NULL, NULL, 'active', NULL, NULL, '2026-05-20 21:38:12', '2026-05-20 21:38:12'),
+(41, 59, 160, 'Bs', 0, NULL, NULL, NULL, NULL, 'active', NULL, NULL, '2026-05-21 02:59:26', '2026-05-21 19:50:31'),
+(42, 60, 0, 'Bs', 0, NULL, NULL, NULL, NULL, 'active', NULL, NULL, '2026-05-21 03:05:24', '2026-05-21 03:05:24'),
+(43, 61, 159, 'Bs', 0, NULL, NULL, NULL, NULL, 'active', NULL, NULL, '2026-05-21 19:51:43', '2026-05-22 05:42:34'),
+(44, 62, 97, 'Bs', 0, NULL, NULL, NULL, NULL, 'active', NULL, NULL, '2026-05-21 20:24:23', '2026-05-22 03:59:47'),
+(45, 63, 85, 'Bs', 0, NULL, NULL, NULL, NULL, 'active', NULL, NULL, '2026-05-22 04:54:00', '2026-05-22 21:14:33'),
+(46, 65, 100, 'Bs', 0, NULL, NULL, NULL, NULL, 'active', NULL, NULL, '2026-05-22 21:16:42', '2026-05-22 21:17:33');
 
 -- --------------------------------------------------------
 
@@ -5646,7 +5685,9 @@ INSERT INTO `wallet_transactions` (`id`, `wallet_id`, `type`, `amount`, `directi
 (51, 44, 'commission', 1.45, 'DEBIT', 'trip', '176', NULL, '2026-05-22 03:00:24', '2026-05-22 03:00:24'),
 (52, 44, 'commission', 1.31, 'DEBIT', 'trip', '179', NULL, '2026-05-22 03:59:47', '2026-05-22 03:59:47'),
 (53, 37, 'commission', 1.41, 'DEBIT', 'trip', '180', NULL, '2026-05-22 04:13:22', '2026-05-22 04:13:22'),
-(54, 43, 'commission', 1.45, 'DEBIT', 'trip', '183', NULL, '2026-05-22 05:42:34', '2026-05-22 05:42:34');
+(54, 43, 'commission', 1.45, 'DEBIT', 'trip', '183', NULL, '2026-05-22 05:42:34', '2026-05-22 05:42:34'),
+(55, 45, 'adjustment', 85.00, 'CREDIT', 'adjustment', 'pago', 1, '2026-05-22 21:14:33', '2026-05-22 21:14:33'),
+(56, 46, 'adjustment', 100.00, 'CREDIT', 'adjustment', 'pago', 1, '2026-05-22 21:17:33', '2026-05-22 21:17:33');
 
 -- --------------------------------------------------------
 
@@ -6295,19 +6336,19 @@ ALTER TABLE `currencies`
 -- AUTO_INCREMENT for table `drivers`
 --
 ALTER TABLE `drivers`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=64;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=66;
 
 --
 -- AUTO_INCREMENT for table `driver_availabilities`
 --
 ALTER TABLE `driver_availabilities`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=57;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=67;
 
 --
 -- AUTO_INCREMENT for table `driver_documents`
 --
 ALTER TABLE `driver_documents`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=146;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=153;
 
 --
 -- AUTO_INCREMENT for table `driver_requests`
@@ -6343,7 +6384,7 @@ ALTER TABLE `languages`
 -- AUTO_INCREMENT for table `messages`
 --
 ALTER TABLE `messages`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2724;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2732;
 
 --
 -- AUTO_INCREMENT for table `metas`
@@ -6415,7 +6456,7 @@ ALTER TABLE `payments`
 -- AUTO_INCREMENT for table `personal_access_tokens`
 --
 ALTER TABLE `personal_access_tokens`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=264;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=267;
 
 --
 -- AUTO_INCREMENT for table `portfolio_items`
@@ -6427,7 +6468,7 @@ ALTER TABLE `portfolio_items`
 -- AUTO_INCREMENT for table `pricing_quotes`
 --
 ALTER TABLE `pricing_quotes`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=125;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=126;
 
 --
 -- AUTO_INCREMENT for table `pricing_rules`
@@ -6535,31 +6576,31 @@ ALTER TABLE `top_up_requests`
 -- AUTO_INCREMENT for table `trips`
 --
 ALTER TABLE `trips`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=186;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=187;
 
 --
 -- AUTO_INCREMENT for table `users`
 --
 ALTER TABLE `users`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=120;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=122;
 
 --
 -- AUTO_INCREMENT for table `vehicles`
 --
 ALTER TABLE `vehicles`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=44;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=45;
 
 --
 -- AUTO_INCREMENT for table `wallets`
 --
 ALTER TABLE `wallets`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=46;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=47;
 
 --
 -- AUTO_INCREMENT for table `wallet_transactions`
 --
 ALTER TABLE `wallet_transactions`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=55;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=57;
 
 --
 -- AUTO_INCREMENT for table `withdrawals`

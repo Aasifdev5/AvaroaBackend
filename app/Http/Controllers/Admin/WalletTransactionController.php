@@ -1,5 +1,4 @@
 <?php
-// app/Http/Controllers/Admin/WalletTransactionController.php
 
 namespace App\Http\Controllers\Admin;
 
@@ -78,7 +77,7 @@ class WalletTransactionController extends Controller
             'today_transactions' => WalletTransaction::whereDate('created_at', today())->count(),
         ];
 
-        $types = ['topup', 'commission_debit', 'adjustment'];
+        $types = ['topup', 'commission_debit', 'adjustment', 'balance_expiration'];
 
         return view('admin.wallet-transactions.index', compact('transactions', 'stats', 'types', 'user_session'));
     }

@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Log;
 class TripFlowService
 {
     protected const AVERAGE_SPEED_KMH = 25;
-    protected const FARE_PER_MINUTE = 1.20;
+    protected const FARE_PER_MINUTE = 1.15;
     protected const MINIMUM_FARE = 7.00; // Minimum fare per trip: 7 Bs
 
     public function calculateCost(Trip $trip): ?float

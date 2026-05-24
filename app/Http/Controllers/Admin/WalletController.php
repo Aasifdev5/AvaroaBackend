@@ -1,5 +1,4 @@
 <?php
-// app/Http/Controllers/Admin/WalletController.php
 
 namespace App\Http\Controllers\Admin;
 
@@ -35,12 +34,18 @@ class WalletController extends Controller
                 $q->where('direction', 'DEBIT');
             });
 
-        // Filter by status
+        // Filter by status (active / blocked / expired)
         if ($request->has('status')) {
             if ($request->status === 'blocked') {
                 $query->where('is_blocked', true);
             } elseif ($request->status === 'active') {
-                $query->where('is_blocked', false);
+                $query->where('is_blocked', false)
+                      ->where(function ($q) {
+                          $q->where('wallet_status', '!=', 'expired')
+                            ->orWhereNull('wallet_status');
+                      });
+            } elseif ($request->status === 'expired') {
+                $query->where('wallet_status', 'expired');
             }
         }
 
@@ -65,7 +70,11 @@ class WalletController extends Controller
             'total_balance' => Wallet::sum('balance'),
             'total_wallets' => Wallet::count(),
             'blocked_wallets' => Wallet::where('is_blocked', true)->count(),
-            'active_wallets' => Wallet::where('is_blocked', false)->count(),
+            'active_wallets' => Wallet::where('is_blocked', false)
+                ->where(function ($q) {
+                    $q->where('wallet_status', '!=', 'expired')
+                      ->orWhereNull('wallet_status');
+                })->count(),
         ];
 
         return view('admin.wallets.index', compact('wallets', 'stats', 'user_session'));
@@ -88,6 +97,7 @@ class WalletController extends Controller
             'topup_count' => $wallet->transactions()->where('type', 'topup')->count(),
             'commission_count' => $wallet->transactions()->where('type', 'commission_debit')->count(),
             'adjustment_count' => $wallet->transactions()->where('type', 'adjustment')->count(),
+            'expiration_count' => $wallet->transactions()->where('type', 'balance_expiration')->count(),
         ];
 
         return view('admin.wallets.show', compact('wallet', 'transactions', 'stats', 'user_session'));
