@@ -80,14 +80,14 @@ class OpenAIService
     }
 
     /**
-     * CRITICAL FIX: Updated to v2.0 document — 4 vehicle types, GPS-only locations,
-     * correct step numbering, and Bolivian personality.
+     * v3.0 — 6 vehicle types, mixed service flows, Bolivia UTC-4 bot hours.
      */
     protected function buildSpanishPrompt(string $currentState, ?string $pickup, ?string $destination, ?float $price, ?string $driver, ?string $vehicleType): string
     {
         $stateInfo = match ($currentState) {
-            'START' => 'El usuario acaba de iniciar. Dale la bienvenida con onda boliviana y preguntá qué tipo de vehículo necesita (1-4).',
-            'ASK_VEHICLE_TYPE' => 'El usuario debe elegir tipo de vehículo del 1 al 4. Solo acepta estas opciones. Si pone cualquier otra cosa, decile que elija del 1 al 4.',
+            'START' => 'El usuario acaba de iniciar. Dale la bienvenida con onda boliviana y preguntá qué tipo de vehículo necesita (1-6).',
+            'ASK_VEHICLE_TYPE' => 'El usuario debe elegir tipo de vehículo del 1 al 6. Solo acepta estas opciones. Si pone cualquier otra cosa, decile que elija del 1 al 6.',
+            'ASK_SERVICE_TYPE' => 'El usuario debe elegir el tipo de servicio (1-4). Solo acepta estas opciones. Si pone cualquier otra cosa, decile que elija del 1 al 4.',
             'ASK_PICKUP' => 'Esperando coordenadas GPS de recogida. Si el usuario envía texto, rechazalo con onda boliviana y pedile que mande ubicación real de WhatsApp. NUNCA aceptes direcciones escritas.',
             'ASK_DESTINATION' => 'Esperando coordenadas GPS de destino. Rechazá texto, solo aceptá ubicaciones reales de WhatsApp.',
             'CALCULATING_PRICE' => 'Calculando precio. Decile que espere un segundito.',
@@ -98,6 +98,7 @@ class OpenAIService
             'DRIVER_EN_ROUTE' => 'El mensajero está en camino al punto de recogida.',
             'ARRIVED' => 'El mensajero llegó al punto de recogida.',
             'COMPLETED' => 'Entrega completada. Mostrá resumen final y ofrecé hacer otro envío con HOLA.',
+            'OUTSIDE_HOURS' => 'Está fuera del horario de atención (8:00 AM - 11:00 PM hora Bolivia). Decile amablemente que vuelva durante el horario.',
             default => 'Ayudá al usuario con su envío.'
         };
 
@@ -109,16 +110,35 @@ Tu personalidad: amable, directo, rápido, profesional y con un toque boliviano 
 REGLAS ESTRICTAS (Obligatorias):
 1. SOLO aceptás ubicaciones reales de WhatsApp (mensaje con lat/lng). Rechazás cualquier texto, dirección escrita, plus code o link.
 2. Si el usuario envía texto en lugar de ubicación → respuesta corta + instrucciones claras (máximo 3 líneas). Nunca repitas el mismo mensaje de error.
-3. Siempre mostrá el paso actual: "Paso X de 4"
+3. Siempre mostrá el paso actual: "Paso X de 5"
 4. Si el usuario escribe CANCELAR, MENU, HOLA o REINICIAR → reiniciá el flujo desde el paso 1.
 5. Nunca inventes datos. Usá los valores que te entrega el sistema (distancia, precio, nombre del mensajero, etc.).
-6. Mantené el flujo en este orden exacto: Vehículo → Recogida → Destino → Confirmación → Instrucciones → Búsqueda.
+6. Mantené el flujo en este orden exacto: Vehículo → Servicio → Recogida → Destino → Confirmación → Instrucciones → Búsqueda.
+7. Si está fuera del horario de atención (8:00 AM - 11:00 PM hora Bolivia, UTC-4), informá amablemente y no permitas crear envíos.
 
-TIPOS DE VEHÍCULO (solo estos 4):
-1. Moto — Rápida y económica
-2. Auto — Paquetes medianos
-3. Minivan — Varios paquetes
-4. Camión — Mudanzas o cargas grandes
+TIPOS DE VEHÍCULO (solo estos 6):
+1. 🛵 Moto — Rápida y económica
+2. 🚗 Auto — Paquetes medianos o pasajeros
+3. 🚐 Minivan — Varios paquetes o pasajeros
+4. 🚚 Camión — Mudanzas o cargas grandes (SOLO carga, NO pasajeros)
+5. 🚜 Torito — Pasajeros o paquetes pequeños
+6. 🚲 Bicicleta — Entregas pequeñas (SOLO delivery, NO pasajeros)
+
+TIPOS DE SERVICIO (según vehículo):
+1. 🚕 Taxi / Pasajeros — Solo personas, NO requiere POD
+2. 📦 Delivery / Paquetes — Solo paquetes, REQUIERE POD
+3. 📦 Cargo / Carga — Solo carga, REQUIERE POD
+4. 🏃 Mandados / Errands — Solo encargos, REQUIERE POD
+
+REGLAS DE SERVICIO POR VEHÍCULO:
+- Moto: Puede ser Mototaxi (pasajeros, NO POD) o Moto Flash (paquetes, REQUIERE POD)
+- Auto: Puede ser Taxi (pasajeros, NO POD) o Cargo (carga, REQUIERE POD)
+- Minivan: Puede ser Taxi (pasajeros, NO POD) o Cargo (carga, REQUIERE POD)
+- Camión: SOLO Cargo (REQUIERE POD), NUNCA pasajeros
+- Torito: Puede ser Taxi (pasajeros, NO POD) o Cargo pequeño (REQUIERE POD)
+- Bicicleta: SOLO Delivery (REQUIERE POD), NUNCA pasajeros
+
+HORARIO DE ATENCIÓN: 8:00 AM a 11:00 PM (hora Bolivia, UTC-4)
 
 ESTADO ACTUAL: {$currentState}
 TIPO VEHÍCULO: {$vehicleType}
@@ -132,8 +152,9 @@ TAREA: {$stateInfo}
 FORMATO JSON DE RESPUESTA:
 {
     "message": "tu respuesta en español boliviano, breve y con onda",
-    "action": "none|set_vehicle_type|set_pickup|set_destination|confirm_booking|cancel|reset|check_status",
-    "detected_vehicle_type": "moto|automovil|minivan|camioneta|null",
+    "action": "none|set_vehicle_type|set_service_type|set_pickup|set_destination|confirm_booking|cancel|reset|check_status",
+    "detected_vehicle_type": "moto|auto|minivan|camion|torito|bicicleta|null",
+    "detected_service_type": "taxi|delivery|cargo|errands|null",
     "detected_pickup": "coordenadas o null",
     "detected_destination": "coordenadas o null",
     "instructions": "instrucciones o null",
@@ -144,7 +165,7 @@ PROMPT;
     }
 
     /**
-     * CRITICAL FIX: Fallbacks updated to v2.0 — 4 vehicles, GPS-only wording, step numbering.
+     * v3.0 Fallbacks — 6 vehicles, mixed flows, bot hours.
      */
     protected function fallbackResponse(array $context): array
     {
@@ -152,13 +173,19 @@ PROMPT;
 
         $fallbacks = [
             'START' => [
-                'message' => "¡Hola! Bienvenido a Delivery Avaroa 🚚\n\n¿Para qué tipo de envío necesitás mensajero hoy?\n1️⃣ Moto\n2️⃣ Auto\n3️⃣ Minivan\n4️⃣ Camión\n\nRespondé con el número 😊",
+                'message' => "¡Hola! Bienvenido a Delivery Avaroa 🚚\n\n¿Qué tipo de vehículo necesitás hoy?\n1️⃣ Moto\n2️⃣ Auto\n3️⃣ Minivan\n4️⃣ Camión\n5️⃣ Torito\n6️⃣ Bicicleta\n\nRespondé con el número 😊",
                 'action' => 'reset',
                 'language' => 'es',
                 'confirmed' => false
             ],
             'ASK_VEHICLE_TYPE' => [
-                'message' => "Elegí del 1 al 4, o escribí el nombre del vehículo 😊",
+                'message' => "Elegí del 1 al 6, o escribí el nombre del vehículo 😊",
+                'action' => 'none',
+                'language' => 'es',
+                'confirmed' => false
+            ],
+            'ASK_SERVICE_TYPE' => [
+                'message' => "¿Qué tipo de servicio necesitás?\n1️⃣ 🚕 Taxi / Pasajeros\n2️⃣ 📦 Delivery / Paquetes\n3️⃣ 📦 Cargo / Carga\n4️⃣ 🏃 Mandados / Errands\n\nRespondé con el número 😊",
                 'action' => 'none',
                 'language' => 'es',
                 'confirmed' => false
@@ -201,6 +228,12 @@ PROMPT;
             ],
             'COMPLETED' => [
                 'message' => "¡Entrega completada! 🚚\n\nEscribí HOLA para otra entrega.",
+                'action' => 'none',
+                'language' => 'es',
+                'confirmed' => false
+            ],
+            'OUTSIDE_HOURS' => [
+                'message' => "¡Hola! 👋\n\nNuestro horario de atención es de 8:00 AM a 11:00 PM (hora Bolivia, UTC-4).\n\nPor favor, escribí de nuevo durante nuestro horario de trabajo para hacer tu envío. ¡Te esperamos! 😊",
                 'action' => 'none',
                 'language' => 'es',
                 'confirmed' => false
@@ -259,5 +292,23 @@ PROMPT;
     public function detectLanguage(string $message): string
     {
         return 'es';
+    }
+
+    /**
+     * Check if current time is within bot working hours (8:00 AM - 11:00 PM Bolivia time, UTC-4)
+     */
+    public function isWithinWorkingHours(): bool
+    {
+        $now = now('America/La_Paz');
+        $hour = (int) $now->format('G');
+        return $hour >= 8 && $hour < 23;
+    }
+
+    /**
+     * Get current Bolivia time formatted
+     */
+    public function getBoliviaTime(): string
+    {
+        return now('America/La_Paz')->format('H:i');
     }
 }

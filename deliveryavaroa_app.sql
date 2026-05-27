@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: localhost:3306
--- Generation Time: May 24, 2026 at 06:01 AM
+-- Generation Time: May 25, 2026 at 10:54 AM
 -- Server version: 10.11.17-MariaDB
 -- PHP Version: 8.4.21
 
@@ -746,7 +746,7 @@ CREATE TABLE `drivers` (
 INSERT INTO `drivers` (`id`, `user_id`, `is_online`, `license_number`, `profile_photo`, `status`, `approval_status`, `is_verified`, `current_lat`, `current_long`, `last_location_update`, `score`, `total_ratings`, `penalties`, `acceptance_rate`, `cooldown_end`, `online_since`, `utilization_rate`, `created_at`, `updated_at`, `vehicle_id`) VALUES
 (42, 91, 1, NULL, NULL, 'available', 'pending', 1, -21.5205706, -64.7304629, '2026-05-19 03:02:20', 5.00, 0, 0, 100.00, NULL, '2026-05-19 03:00:44', 0.00, '2026-05-19 02:44:47', '2026-05-19 03:02:20', NULL),
 (43, 92, 0, NULL, NULL, 'offline', 'pending', 0, NULL, NULL, NULL, 5.00, 0, 0, 100.00, NULL, NULL, 0.00, '2026-05-19 02:55:57', '2026-05-19 02:55:57', NULL),
-(44, 93, 1, NULL, 'uploads/drivers/44/profile/1779140686-T7Y2Omagc5.jpg', 'available', 'pending', 1, -21.5220175, -64.7173343, '2026-05-21 18:21:55', 5.00, 0, 0, 100.00, NULL, '2026-05-21 18:21:23', 0.00, '2026-05-19 03:06:05', '2026-05-21 18:21:55', NULL),
+(44, 93, 0, NULL, 'uploads/drivers/44/profile/1779140686-T7Y2Omagc5.jpg', 'offline', 'pending', 1, -21.5220175, -64.7173343, '2026-05-21 18:21:55', 5.00, 0, 0, 100.00, NULL, NULL, 0.00, '2026-05-19 03:06:05', '2026-05-25 06:41:46', NULL),
 (45, 94, 1, NULL, 'uploads/drivers/45/profile/1779314009-edxJOl7Wze.jpg', 'offline', 'pending', 1, -21.5470439, -64.7011056, '2026-05-19 04:56:17', 5.00, 0, 0, 100.00, NULL, '2026-05-19 04:56:17', 0.00, '2026-05-19 03:13:13', '2026-05-21 03:23:29', NULL),
 (46, 95, 1, NULL, NULL, 'available', 'pending', 1, -21.5355687, -64.7124420, '2026-05-20 00:54:35', 5.00, 0, 0, 100.00, NULL, '2026-05-20 00:49:21', 0.00, '2026-05-19 05:21:47', '2026-05-20 00:54:35', NULL),
 (47, 96, 0, NULL, NULL, 'offline', 'pending', 0, NULL, NULL, NULL, 5.00, 0, 0, 100.00, NULL, NULL, 0.00, '2026-05-19 19:38:10', '2026-05-19 19:38:10', NULL),
@@ -756,7 +756,7 @@ INSERT INTO `drivers` (`id`, `user_id`, `is_online`, `license_number`, `profile_
 (51, 102, 1, NULL, 'uploads/drivers/51/profile/1779204696-LrMA917Yoi.jpg', 'available', 'pending', 1, -21.5298400, -64.7204467, '2026-05-24 08:42:58', 5.00, 0, 0, 100.00, NULL, '2026-05-24 08:42:58', 0.00, '2026-05-19 20:06:50', '2026-05-24 08:42:58', NULL),
 (54, 105, 1, NULL, NULL, 'available', 'pending', 0, -17.8044255, -63.1568545, '2026-05-22 04:14:06', 5.00, 0, 0, 100.00, NULL, '2026-05-22 04:03:26', 0.00, '2026-05-20 20:44:13', '2026-05-22 04:14:06', NULL),
 (55, 106, 1, NULL, NULL, 'busy', 'pending', 1, -21.5198646, -64.7305030, '2026-05-20 21:45:20', 5.00, 0, 0, 100.00, NULL, '2026-05-20 20:54:36', 0.00, '2026-05-20 20:47:48', '2026-05-22 03:04:13', NULL),
-(57, 108, 0, NULL, NULL, 'offline', 'approved', 1, NULL, NULL, NULL, 5.00, 0, 0, 100.00, NULL, NULL, 0.00, '2026-05-20 21:18:51', '2026-05-22 17:01:16', NULL),
+(57, 108, 1, NULL, NULL, 'available', 'approved', 1, NULL, NULL, NULL, 5.00, 0, 0, 100.00, NULL, '2026-05-25 15:18:55', 0.00, '2026-05-20 21:18:51', '2026-05-25 15:56:04', NULL),
 (58, 109, 0, NULL, NULL, 'offline', 'pending', 1, NULL, NULL, NULL, 5.00, 0, 0, 100.00, NULL, NULL, 0.00, '2026-05-20 21:23:15', '2026-05-20 21:28:34', NULL),
 (59, 110, 1, NULL, NULL, 'available', 'pending', 0, -21.5347655, -64.7486270, '2026-05-21 20:19:59', 5.00, 0, 0, 100.00, NULL, '2026-05-21 20:19:27', 0.00, '2026-05-21 00:52:09', '2026-05-21 20:19:59', NULL),
 (60, 111, 0, NULL, NULL, 'offline', 'pending', 0, NULL, NULL, NULL, 5.00, 0, 0, 100.00, NULL, NULL, 0.00, '2026-05-21 03:01:43', '2026-05-21 03:01:43', NULL),
@@ -858,7 +858,8 @@ INSERT INTO `driver_availabilities` (`id`, `driver_id`, `status`, `current_lat`,
 (63, 65, 'offline', NULL, NULL, NULL, NULL, '2026-05-23 18:07:25', '2026-05-23 21:20:54', 0, NULL, '2026-05-23 21:20:54', '2026-05-23 21:20:54'),
 (64, 51, 'offline', NULL, NULL, NULL, NULL, '2026-05-23 16:01:18', '2026-05-23 22:32:12', 0, NULL, '2026-05-23 22:32:12', '2026-05-23 22:32:12'),
 (65, 48, 'offline', NULL, NULL, NULL, NULL, '2026-05-23 20:12:18', '2026-05-24 00:09:13', 0, NULL, '2026-05-24 00:09:13', '2026-05-24 00:09:13'),
-(66, 51, 'offline', NULL, NULL, NULL, NULL, '2026-05-24 05:21:52', '2026-05-24 08:42:57', 0, NULL, '2026-05-24 08:42:57', '2026-05-24 08:42:57');
+(66, 51, 'offline', NULL, NULL, NULL, NULL, '2026-05-24 05:21:52', '2026-05-24 08:42:57', 0, NULL, '2026-05-24 08:42:57', '2026-05-24 08:42:57'),
+(67, 44, 'offline', NULL, NULL, NULL, NULL, '2026-05-21 18:21:23', '2026-05-25 06:41:46', 0, NULL, '2026-05-25 06:41:46', '2026-05-25 06:41:46');
 
 -- --------------------------------------------------------
 
@@ -1023,7 +1024,17 @@ INSERT INTO `driver_requests` (`id`, `trip_id`, `driver_id`, `status`, `sent_at`
 (211, 180, 54, 'accepted', '2026-05-22 04:08:14', '2026-05-22 04:09:09', NULL, '2026-05-22 04:08:14', '2026-05-22 04:09:09'),
 (212, 181, 61, 'rejected', '2026-05-22 05:08:19', NULL, NULL, '2026-05-22 05:08:19', '2026-05-22 05:18:15'),
 (213, 183, 61, 'accepted', '2026-05-22 05:40:22', '2026-05-22 05:40:49', NULL, '2026-05-22 05:40:22', '2026-05-22 05:40:49'),
-(214, 184, 61, 'accepted', '2026-05-22 05:45:36', '2026-05-22 05:45:48', NULL, '2026-05-22 05:45:36', '2026-05-22 05:45:48');
+(214, 184, 61, 'accepted', '2026-05-22 05:45:36', '2026-05-22 05:45:48', NULL, '2026-05-22 05:45:36', '2026-05-22 05:45:48'),
+(215, 187, 57, 'accepted', '2026-05-25 15:44:33', '2026-05-25 15:46:01', NULL, '2026-05-25 15:44:33', '2026-05-25 15:46:01'),
+(216, 187, 51, 'rejected', '2026-05-25 15:44:33', NULL, NULL, '2026-05-25 15:44:33', '2026-05-25 15:46:01'),
+(217, 188, 57, 'accepted', '2026-05-25 15:44:33', '2026-05-25 15:45:20', NULL, '2026-05-25 15:44:33', '2026-05-25 15:45:20'),
+(218, 188, 51, 'rejected', '2026-05-25 15:44:33', NULL, NULL, '2026-05-25 15:44:33', '2026-05-25 15:45:20'),
+(219, 189, 57, 'accepted', '2026-05-25 15:54:25', '2026-05-25 15:55:20', NULL, '2026-05-25 15:54:25', '2026-05-25 15:55:20'),
+(220, 189, 51, 'rejected', '2026-05-25 15:54:25', NULL, NULL, '2026-05-25 15:54:25', '2026-05-25 15:55:20'),
+(221, 190, 57, 'accepted', '2026-05-25 15:54:25', '2026-05-25 15:54:35', NULL, '2026-05-25 15:54:25', '2026-05-25 15:54:35'),
+(222, 190, 51, 'rejected', '2026-05-25 15:54:25', NULL, NULL, '2026-05-25 15:54:25', '2026-05-25 15:54:35'),
+(223, 191, 57, 'rejected', '2026-05-25 15:54:25', '2026-05-25 15:56:28', NULL, '2026-05-25 15:54:25', '2026-05-25 15:56:28'),
+(224, 191, 51, 'pending', '2026-05-25 15:54:25', NULL, NULL, '2026-05-25 15:54:25', '2026-05-25 15:54:25');
 
 -- --------------------------------------------------------
 
@@ -4116,10 +4127,10 @@ INSERT INTO `personal_access_tokens` (`id`, `tokenable_type`, `tokenable_id`, `n
 (207, 'App\\Models\\User', 91, 'driver_auth', 'aee1e472cc0ff6c1191e64924681db19f324953ec934f6b8616099de1a7099f2', '[\"driver:access\",\"driver:online\"]', NULL, '2026-05-22 22:13:43', '2026-05-19 02:49:10', '2026-05-22 22:13:43'),
 (208, 'App\\Models\\User', 92, 'registration', 'adfcebacf8a7849aae76faecb0d1d0a997f25d07fbe1c4ce5c2309b9f04f9f8e', '[\"driver:register\"]', NULL, '2026-05-19 02:56:57', '2026-05-19 02:55:57', '2026-05-19 02:56:57'),
 (209, 'App\\Models\\User', 93, 'registration', '1e05928305f5bf1610d5c7dc72f2a3b0b03d449211f80bbcde93db4e17ef9fca', '[\"driver:register\"]', NULL, '2026-05-19 03:10:26', '2026-05-19 03:06:05', '2026-05-19 03:10:26'),
-(210, 'App\\Models\\User', 93, 'driver_auth', '65bdf4c310f2017714647aab6ac661f332791d8b769cf2e95cc17b66c2e53c4e', '[\"driver:access\",\"driver:online\"]', NULL, '2026-05-23 18:24:29', '2026-05-19 03:11:38', '2026-05-23 18:24:29'),
+(210, 'App\\Models\\User', 93, 'driver_auth', '65bdf4c310f2017714647aab6ac661f332791d8b769cf2e95cc17b66c2e53c4e', '[\"driver:access\",\"driver:online\"]', NULL, '2026-05-25 06:41:46', '2026-05-19 03:11:38', '2026-05-25 06:41:46'),
 (212, 'App\\Models\\User', 94, 'auth', '68d81c423e15a6b3e1bed49108957397b0ed421d8d7cae9380e3640b6a39c643', '[\"driver:pending\"]', NULL, NULL, '2026-05-19 04:54:33', '2026-05-19 04:54:33'),
 (213, 'App\\Models\\User', 94, 'driver_auth', '03e3463bbca998bf6629a72e39c4b1eb083dc1fd8e2612e5c7ef10a563a6a931', '[\"driver:access\",\"driver:online\"]', NULL, '2026-05-20 19:03:10', '2026-05-19 04:55:12', '2026-05-20 19:03:10'),
-(214, 'App\\Models\\User', 95, 'registration', 'de200f1a047e144921e3c0b89849b1dda2899f7db73e3d05680ab0f08decb2fc', '[\"driver:register\"]', NULL, '2026-05-23 03:23:31', '2026-05-19 05:21:47', '2026-05-23 03:23:31'),
+(214, 'App\\Models\\User', 95, 'registration', 'de200f1a047e144921e3c0b89849b1dda2899f7db73e3d05680ab0f08decb2fc', '[\"driver:register\"]', NULL, '2026-05-25 04:50:23', '2026-05-19 05:21:47', '2026-05-25 04:50:23'),
 (215, 'App\\Models\\User', 76, 'password_reset', 'f688cdae1bd0bacd2bac15ecb71f6b582bb0137be137e4b4092e5723dbeb71ad', '[\"driver:access\"]', NULL, NULL, '2026-05-19 07:23:52', '2026-05-19 07:23:52'),
 (216, 'App\\Models\\User', 86, 'password_reset', '92abedfe828beebb9d4110dc3c0fd2613a0f29c7dcc982fdac48788ef26af180', '[\"driver:access\"]', NULL, NULL, '2026-05-19 19:32:54', '2026-05-19 19:32:54'),
 (217, 'App\\Models\\User', 96, 'registration', 'e62d6776dde7bfbea3bc233aa8abfe1ec5dbca138a075330561069a48bdc31ed', '[\"driver:register\"]', NULL, NULL, '2026-05-19 19:38:11', '2026-05-19 19:38:11'),
@@ -4156,7 +4167,8 @@ INSERT INTO `personal_access_tokens` (`id`, `tokenable_type`, `tokenable_id`, `n
 (259, 'App\\Models\\User', 108, 'driver_auth', '5a3c2ab2d007fcb45af3a649b114578bd5272c101b9289725ae8d5760d249053', '[\"driver:access\",\"driver:online\"]', NULL, NULL, '2026-05-22 16:48:32', '2026-05-22 16:48:32'),
 (260, 'App\\Models\\User', 108, 'driver_auth', '80eb8aeedc41b994d2e2d3828ba2a056c4ff5c21954755ecae4df4f3a0b2881d', '[\"driver:access\",\"driver:online\"]', NULL, NULL, '2026-05-22 16:52:17', '2026-05-22 16:52:17'),
 (265, 'App\\Models\\User', 120, 'auth', '88af901ad6bbf4401d5a64c48a791f02be103164a60b0ddc2472fc5bfa3f32b5', '[\"driver:pending\"]', NULL, NULL, '2026-05-22 20:58:41', '2026-05-22 20:58:41'),
-(266, 'App\\Models\\User', 121, 'registration', '737cc5904a88dc0f05d8c9d03d2e4a511ac6e4243694d6a1f63c3ed839c1bf0c', '[\"driver:register\"]', NULL, '2026-05-23 21:25:44', '2026-05-22 21:08:58', '2026-05-23 21:25:44');
+(266, 'App\\Models\\User', 121, 'registration', '737cc5904a88dc0f05d8c9d03d2e4a511ac6e4243694d6a1f63c3ed839c1bf0c', '[\"driver:register\"]', NULL, '2026-05-23 21:25:44', '2026-05-22 21:08:58', '2026-05-23 21:25:44'),
+(267, 'App\\Models\\User', 108, 'driver_auth', '581139a8ac5258bd6215755056609d7ac1eb4db3e48894fa5e25ebd144888fe2', '[\"driver:access\",\"driver:online\"]', NULL, '2026-05-25 16:16:52', '2026-05-25 15:17:49', '2026-05-25 16:16:52');
 
 -- --------------------------------------------------------
 
@@ -4410,7 +4422,9 @@ INSERT INTO `proof_of_deliveries` (`id`, `trip_id`, `photo_url`, `photo_urls`, `
 (41, 176, 'https://deliveryavaroa.info/uploads/deliveries/176/photos/1779399024-f8vnQLboad.jpg', '[\"https:\\/\\/deliveryavaroa.info\\/uploads\\/deliveries\\/176\\/photos\\/1779399024-f8vnQLboad.jpg\"]', 'https://deliveryavaroa.info/uploads/deliveries/176/signatures/1779399024-TbkGgmhc1T.png', 'luis', NULL, '2026-05-22 03:00:24', -21.5348041, -64.7487207, '2026-05-22 03:00:24', '2026-05-22 03:00:24'),
 (42, 179, 'https://deliveryavaroa.info/uploads/deliveries/179/photos/1779402587-yhAwwkFvFj.jpg', '[\"https:\\/\\/deliveryavaroa.info\\/uploads\\/deliveries\\/179\\/photos\\/1779402587-yhAwwkFvFj.jpg\"]', 'https://deliveryavaroa.info/uploads/deliveries/179/signatures/1779402587-pjjIBdXhk3.png', 'hugo', NULL, '2026-05-22 03:59:47', -21.5204799, -64.7303521, '2026-05-22 03:59:47', '2026-05-22 03:59:47'),
 (43, 180, 'https://deliveryavaroa.info/uploads/deliveries/180/photos/1779403402-CWha8maxbB.jpg', '[\"https:\\/\\/deliveryavaroa.info\\/uploads\\/deliveries\\/180\\/photos\\/1779403402-CWha8maxbB.jpg\"]', 'https://deliveryavaroa.info/uploads/deliveries/180/signatures/1779403402-hwZrLZ1tTW.png', 'señor José', NULL, '2026-05-22 04:13:22', -17.8044256, -63.1568531, '2026-05-22 04:13:22', '2026-05-22 04:13:22'),
-(44, 183, 'https://deliveryavaroa.info/uploads/deliveries/183/photos/1779408754-ZwW82Aa3GD.jpg', '[\"https:\\/\\/deliveryavaroa.info\\/uploads\\/deliveries\\/183\\/photos\\/1779408754-ZwW82Aa3GD.jpg\"]', 'https://deliveryavaroa.info/uploads/deliveries/183/signatures/1779408754-bVUmgRPUFb.png', 'chelo', NULL, '2026-05-22 05:42:34', -21.5205235, -64.7303671, '2026-05-22 05:42:34', '2026-05-22 05:42:34');
+(44, 183, 'https://deliveryavaroa.info/uploads/deliveries/183/photos/1779408754-ZwW82Aa3GD.jpg', '[\"https:\\/\\/deliveryavaroa.info\\/uploads\\/deliveries\\/183\\/photos\\/1779408754-ZwW82Aa3GD.jpg\"]', 'https://deliveryavaroa.info/uploads/deliveries/183/signatures/1779408754-bVUmgRPUFb.png', 'chelo', NULL, '2026-05-22 05:42:34', -21.5205235, -64.7303671, '2026-05-22 05:42:34', '2026-05-22 05:42:34'),
+(45, 187, 'https://deliveryavaroa.info/uploads/deliveries/187/photos/1779704447-KzmKKR3QBg.jpg', '[\"https:\\/\\/deliveryavaroa.info\\/uploads\\/deliveries\\/187\\/photos\\/1779704447-KzmKKR3QBg.jpg\",\"https:\\/\\/deliveryavaroa.info\\/uploads\\/deliveries\\/187\\/photos\\/1779704447-ZmEzvMAxLQ.jpg\"]', 'https://deliveryavaroa.info/uploads/deliveries/187/signatures/1779704447-nsxBsB2Md1.png', 'aasif', NULL, '2026-05-25 15:50:47', NULL, NULL, '2026-05-25 15:50:47', '2026-05-25 15:50:47'),
+(46, 189, 'https://deliveryavaroa.info/uploads/deliveries/189/photos/1779704764-lWYbhij4bS.jpg', '[\"https:\\/\\/deliveryavaroa.info\\/uploads\\/deliveries\\/189\\/photos\\/1779704764-lWYbhij4bS.jpg\",\"https:\\/\\/deliveryavaroa.info\\/uploads\\/deliveries\\/189\\/photos\\/1779704764-oE0Ryue5vj.jpg\"]', 'https://deliveryavaroa.info/uploads/deliveries/189/signatures/1779704764-gfZLdHhHbN.png', 'asif', NULL, '2026-05-25 15:56:04', NULL, NULL, '2026-05-25 15:56:04', '2026-05-25 15:56:04');
 
 -- --------------------------------------------------------
 
@@ -4476,17 +4490,16 @@ CREATE TABLE `sessions` (
 --
 
 INSERT INTO `sessions` (`id`, `user_id`, `ip_address`, `user_agent`, `payload`, `last_activity`) VALUES
-('1po0bKFwNTZxnKCVcpTe5LFUkjxUxSYHDTLpOkqE', NULL, '45.198.224.186', 'Mozilla/5.0', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoiV1lQSXlVZXl2MzRrNGcwaDhkU0NnRlQ2Q05FNURZMFhBcGNFNkVOWCI7czo5OiJfcHJldmlvdXMiO2E6MTp7czozOiJ1cmwiO3M6MjA6Imh0dHBzOi8vMTg3LjEyNy44Ljc4Ijt9czo2OiJfZmxhc2giO2E6Mjp7czozOiJvbGQiO2E6MDp7fXM6MzoibmV3IjthOjA6e319fQ==', 1779599270),
-('9l5mP8HvHXKKFZMidFyxpVsggV7dTNhs1Vrj4sKD', NULL, '172.68.183.42', 'http://deliveryavaroa.info/wp-admin/install.php?step=1', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoiR3AyT1ZOeGNQVFZ6MWgySlZCa3hKYW9tM0ZLZzZ2aElqQWJzZ2xKVSI7czo5OiJfcHJldmlvdXMiO2E6MTp7czozOiJ1cmwiO3M6NTU6Imh0dHBzOi8vZGVsaXZlcnlhdmFyb2EuaW5mby93cC1hZG1pbi9pbnN0YWxsLnBocD9zdGVwPTEiO31zOjY6Il9mbGFzaCI7YToyOntzOjM6Im9sZCI7YTowOnt9czozOiJuZXciO2E6MDp7fX19', 1779598106),
-('LrPRP15KVLdP6eqhVzLh43sMM8ddmDjix5qFWdLA', NULL, '45.198.224.186', 'Mozilla/5.0', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoiTm5xZjlWV0d5OXF0VUZiajZXTFoxUDdIM3hxVDJzaTR4dEk1cVgyUiI7czo5OiJfcHJldmlvdXMiO2E6MTp7czozOiJ1cmwiO3M6MjA6Imh0dHBzOi8vMTg3LjEyNy44Ljc4Ijt9czo2OiJfZmxhc2giO2E6Mjp7czozOiJvbGQiO2E6MDp7fXM6MzoibmV3IjthOjA6e319fQ==', 1779597129),
-('rY53CtKsSTCd2CXONQWrgFJwSjFq6ObdfjEqd3u6', NULL, '45.198.224.186', 'Mozilla/5.0', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoiMkZFRGp0SGhRNVhxQ1Bnd2lMQlZ1SjBUOGRpWGlWV2RpU1owdE4zaiI7czo5OiJfcHJldmlvdXMiO2E6MTp7czozOiJ1cmwiO3M6MjA6Imh0dHBzOi8vMTg3LjEyNy44Ljc4Ijt9czo2OiJfZmxhc2giO2E6Mjp7czozOiJvbGQiO2E6MDp7fXM6MzoibmV3IjthOjA6e319fQ==', 1779601483),
-('Ug2PwNe15ZV5P4LwQzEr7ZTPJA4m3UnNAsZlFTnn', NULL, '45.205.1.196', 'Mozilla/5.0', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoiYk9JdmxjbGtydDFtMURESGVYdE9KSEhoM1FjRWtLQUxMdnJrbzE5ZiI7czo5OiJfcHJldmlvdXMiO2E6MTp7czozOiJ1cmwiO3M6MjA6Imh0dHBzOi8vMTg3LjEyNy44Ljc4Ijt9czo2OiJfZmxhc2giO2E6Mjp7czozOiJvbGQiO2E6MDp7fXM6MzoibmV3IjthOjA6e319fQ==', 1779599513),
-('VA9UefQBjCFEUod9QnEpLNJkuEURnYUedrCsR5zJ', NULL, '45.143.83.37', 'Go-http-client/1.1', 'YToyOntzOjY6Il90b2tlbiI7czo0MDoiOXBTMHhhOGFxc0xXdUxST3d5S2tlcWZGaEVUTGVyNXNMNWtXT0ZXZSI7czo2OiJfZmxhc2giO2E6Mjp7czozOiJvbGQiO2E6MDp7fXM6MzoibmV3IjthOjA6e319fQ==', 1779596466),
-('vyloeQvXZRH8k4oBalJgSBRTBl83HQMKgUzo6w0B', NULL, '193.203.175.153', '', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoiSTVhNjF6c2xuVDJpckRjRmFtNFRUMUZFeFlqaVhDSkpYQ3ZFNFVzViI7czo5OiJfcHJldmlvdXMiO2E6MTp7czozOiJ1cmwiO3M6NzA6Imh0dHBzOi8vZGVsaXZlcnlhdmFyb2EuaW5mby8ud2VsbC1rbm93bi9ob3N0aW5nZXItY2hhbGxlbmdlL3IyanRwcVU1VGEiO31zOjY6Il9mbGFzaCI7YToyOntzOjM6Im9sZCI7YTowOnt9czozOiJuZXciO2E6MDp7fX19', 1779601532),
-('wxdAWyF13tAu0haBuL9j1oLsejAxP7erwWyrVEyy', 1, '152.58.24.22', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Safari/537.36 Edg/148.0.0.0', 'YTo3OntzOjY6Il90b2tlbiI7czo0MDoiRXhTM29RTDR0S29SaGI1MlJZY2tpVTBqek9CRVF0TkZGYjdsZWlXciI7czo5OiJfcHJldmlvdXMiO2E6MTp7czozOiJ1cmwiO3M6NDE6Imh0dHBzOi8vZGVsaXZlcnlhdmFyb2EuaW5mby9hZG1pbi93YWxsZXRzIjt9czo2OiJfZmxhc2giO2E6Mjp7czozOiJvbGQiO2E6MDp7fXM6MzoibmV3IjthOjA6e319czo1MDoibG9naW5fd2ViXzU5YmEzNmFkZGMyYjJmOTQwMTU4MGYwMTRjN2Y1OGVhNGUzMDk4OWQiO2k6MTtzOjg6IkxvZ2dlZEluIjtpOjE7czoxNzoiTG9nZ2VkSW5UaW1lc3RhbXAiO086MjU6IklsbHVtaW5hdGVcU3VwcG9ydFxDYXJib24iOjM6e3M6NDoiZGF0ZSI7czoyNjoiMjAyNi0wNS0yNCAxMTowNjo0Mi43MDE5NDMiO3M6MTM6InRpbWV6b25lX3R5cGUiO2k6MztzOjg6InRpbWV6b25lIjtzOjEyOiJBc2lhL0tvbGthdGEiO31zOjU6ImxvY2FsIjtzOjI6ImdiIjt9', 1779601490),
-('XYyuYXsabHTakUpQeelWUx0I98pvIAFlcCT1oKDq', NULL, '172.68.183.42', 'http://deliveryavaroa.info/wp-admin/install.php?step=1', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoieDZEcjBadEhEVW5SYnJOZnl5SkY2R1A0WFJlR0RQdjRZbE1oa01PTiI7czo5OiJfcHJldmlvdXMiO2E6MTp7czozOiJ1cmwiO3M6NTU6Imh0dHBzOi8vZGVsaXZlcnlhdmFyb2EuaW5mby93cC1hZG1pbi9pbnN0YWxsLnBocD9zdGVwPTEiO31zOjY6Il9mbGFzaCI7YToyOntzOjM6Im9sZCI7YTowOnt9czozOiJuZXciO2E6MDp7fX19', 1779602220),
-('yIjc4qDF0GqdybQFR94LR6VvkoRYdHcgTF7XeoBe', NULL, '45.205.1.196', 'Mozilla/5.0', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoiVkJJSnIwY1VsVUxUc2V4MW1kTEF5Uzh4Y0dLblBxeDVUcVJHRUNTQiI7czo5OiJfcHJldmlvdXMiO2E6MTp7czozOiJ1cmwiO3M6MjA6Imh0dHBzOi8vMTg3LjEyNy44Ljc4Ijt9czo2OiJfZmxhc2giO2E6Mjp7czozOiJvbGQiO2E6MDp7fXM6MzoibmV3IjthOjA6e319fQ==', 1779594859),
-('yyn3sGBfhHimjaEjMJ6R8ZQ77dA1CGF8mwTp8V1q', NULL, '40.77.167.20', 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm) Chrome/116.0.1938.76 Safari/537.36', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoid2tKOU1OT0pKYnp5UHFpRk1HQmhvaHBhOE53enVwTEE3ZWdIcmZuRSI7czo5OiJfcHJldmlvdXMiO2E6MTp7czozOiJ1cmwiO3M6Mzc6Imh0dHBzOi8vZGVsaXZlcnlhdmFyb2EuaW5mby9hZG1pbi9sb2ciO31zOjY6Il9mbGFzaCI7YToyOntzOjM6Im9sZCI7YTowOnt9czozOiJuZXciO2E6MDp7fX19', 1779595206);
+('14PQc5yIgcKlK0z9EbndNNWCsG1OAygsmkmAAYUP', NULL, '20.226.80.139', '', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoiRG9vT1RBaXdIblZYZndkbHdnclBUcU55UW5BUXJNYnExVnZVTk9KVSI7czo5OiJfcHJldmlvdXMiO2E6MTp7czozOiJ1cmwiO3M6MzY6Imh0dHBzOi8vZGVsaXZlcnlhdmFyb2EuaW5mby8zMzY5LnBocCI7fXM6NjoiX2ZsYXNoIjthOjI6e3M6Mzoib2xkIjthOjA6e31zOjM6Im5ldyI7YTowOnt9fX0=', 1779704183),
+('gbdkEaWJ933BdxXQu0j4qyk38UqJfoanGbrHj6qE', NULL, '45.205.1.196', 'Mozilla/5.0', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoiaUJ2NmtGc0U3dUhoQnF2aHdNNEJBeFBSN3dPeDZDeGpEZlJ4alNwUCI7czo5OiJfcHJldmlvdXMiO2E6MTp7czozOiJ1cmwiO3M6MjA6Imh0dHBzOi8vMTg3LjEyNy44Ljc4Ijt9czo2OiJfZmxhc2giO2E6Mjp7czozOiJvbGQiO2E6MDp7fXM6MzoibmV3IjthOjA6e319fQ==', 1779701893),
+('itq8pCc0c8fzwdRiPN2dC03HHvLHqkkxG8Nq1BSQ', NULL, '45.198.224.186', 'Mozilla/5.0', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoiSkt5Y3puek5uMjJ3V2Z0TTR1TVljVnJiRmRnU1ptV0w2YXl4Y0dUbiI7czo5OiJfcHJldmlvdXMiO2E6MTp7czozOiJ1cmwiO3M6MjA6Imh0dHBzOi8vMTg3LjEyNy44Ljc4Ijt9czo2OiJfZmxhc2giO2E6Mjp7czozOiJvbGQiO2E6MDp7fXM6MzoibmV3IjthOjA6e319fQ==', 1779702946),
+('Q8eSggMEhHsnqwFjk7vkeJ3TwhGsQH5qHn665jpg', NULL, '45.205.1.196', 'Mozilla/5.0', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoiSmxacUFYdFVQVjZ0dU53OFZzMW5mang0bTF3VnViMjU4OVNrSklMSCI7czo5OiJfcHJldmlvdXMiO2E6MTp7czozOiJ1cmwiO3M6MjA6Imh0dHBzOi8vMTg3LjEyNy44Ljc4Ijt9czo2OiJfZmxhc2giO2E6Mjp7czozOiJvbGQiO2E6MDp7fXM6MzoibmV3IjthOjA6e319fQ==', 1779706323),
+('QQWHGYofQTgxPtx2cCHA7CfOL86mZTezSP1rhmth', NULL, '45.198.224.186', 'Mozilla/5.0', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoiM0pTV1hLeFI2Z0xOVTFHdUxNd29seDRkQmRDMU5TV2R3b1RwVWxLbiI7czo5OiJfcHJldmlvdXMiO2E6MTp7czozOiJ1cmwiO3M6MjA6Imh0dHBzOi8vMTg3LjEyNy44Ljc4Ijt9czo2OiJfZmxhc2giO2E6Mjp7czozOiJvbGQiO2E6MDp7fXM6MzoibmV3IjthOjA6e319fQ==', 1779700939),
+('qTy5subXYQmuC4jlpLnQHtG01BJWr6OLyQVa8k04', NULL, '34.121.19.179', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/95.0.4638.69 Safari/537.36', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoiYjhGeGVIRzN4S25ubEZVRjY4THgyblVhYmtUZDhQUVpQOTlXRDJPayI7czo5OiJfcHJldmlvdXMiO2E6MTp7czozOiJ1cmwiO3M6NjA6Imh0dHBzOi8vZGVsaXZlcnlhdmFyb2EuaW5mby8vY21zL3dwLWluY2x1ZGVzL3dsd21hbmlmZXN0LnhtbCI7fXM6NjoiX2ZsYXNoIjthOjI6e3M6Mzoib2xkIjthOjA6e31zOjM6Im5ldyI7YTowOnt9fX0=', 1779699227),
+('rhwx0aBQWuCd9vJA4lyaFMS0tnOXKpPDeuMXkXgU', NULL, '172.68.183.41', 'http://deliveryavaroa.info/wp-admin/install.php?step=1', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoiOGZPSXhhRUpjZEZReEE0a1U0eEZQSk9wN1FVc2NwaVk2eU1sUmVJbSI7czo5OiJfcHJldmlvdXMiO2E6MTp7czozOiJ1cmwiO3M6NTU6Imh0dHBzOi8vZGVsaXZlcnlhdmFyb2EuaW5mby93cC1hZG1pbi9pbnN0YWxsLnBocD9zdGVwPTEiO31zOjY6Il9mbGFzaCI7YToyOntzOjM6Im9sZCI7YTowOnt9czozOiJuZXciO2E6MDp7fX19', 1779704966),
+('XUzzXTjyeMcrZ7TO8OwFDJj37MVO4lhZCFmwdXlI', 1, '152.56.164.41', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Safari/537.36 Edg/148.0.0.0', 'YTo3OntzOjY6Il90b2tlbiI7czo0MDoiOHk0R09XVDlPcWtOYjBadHNiS2V4TlRzTm5iSVMzNlJMOFVQcGdySyI7czo5OiJfcHJldmlvdXMiO2E6MTp7czozOiJ1cmwiO3M6NDM6Imh0dHBzOi8vZGVsaXZlcnlhdmFyb2EuaW5mby9hZG1pbi9kYXNoYm9hcmQiO31zOjY6Il9mbGFzaCI7YToyOntzOjM6Im9sZCI7YTowOnt9czozOiJuZXciO2E6MDp7fX1zOjUwOiJsb2dpbl93ZWJfNTliYTM2YWRkYzJiMmY5NDAxNTgwZjAxNGM3ZjU4ZWE0ZTMwOTg5ZCI7aToxO3M6ODoiTG9nZ2VkSW4iO2k6MTtzOjE3OiJMb2dnZWRJblRpbWVzdGFtcCI7TzoyNToiSWxsdW1pbmF0ZVxTdXBwb3J0XENhcmJvbiI6Mzp7czo0OiJkYXRlIjtzOjI2OiIyMDI2LTA1LTI1IDE1OjE4OjI2LjE4OTcyNSI7czoxMzoidGltZXpvbmVfdHlwZSI7aTozO3M6ODoidGltZXpvbmUiO3M6MTI6IkFzaWEvS29sa2F0YSI7fXM6NToibG9jYWwiO3M6MjoiZ2IiO30=', 1779706464),
+('XVypCsTb6Wn1To0HEGAdHBGx9pYc6oDFRcYWOQB4', NULL, '45.198.224.186', 'Mozilla/5.0', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoiVmpLRTJzNG80S041c1N3djNYa0swWHRNUDFqQkxKMlhtbGlteGJtYiI7czo5OiJfcHJldmlvdXMiO2E6MTp7czozOiJ1cmwiO3M6MjA6Imh0dHBzOi8vMTg3LjEyNy44Ljc4Ijt9czo2OiJfZmxhc2giO2E6Mjp7czozOiJvbGQiO2E6MDp7fXM6MzoibmV3IjthOjA6e319fQ==', 1779705132),
+('Yx51h21RTI3uUhNY7q32NtuWBUDA8UPXkgTIYGBv', NULL, '104.23.223.70', 'http://deliveryavaroa.info/wp-admin/install.php?step=1', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoiUFNPRHJKc2NpMzlJYjFhYlhRQnZkM2JRT3BSSlFKckl6MHE2TzFmciI7czo5OiJfcHJldmlvdXMiO2E6MTp7czozOiJ1cmwiO3M6NTU6Imh0dHBzOi8vZGVsaXZlcnlhdmFyb2EuaW5mby93cC1hZG1pbi9pbnN0YWxsLnBocD9zdGVwPTEiO31zOjY6Il9mbGFzaCI7YToyOntzOjM6Im9sZCI7YTowOnt9czozOiJuZXciO2E6MDp7fX19', 1779700822);
 
 -- --------------------------------------------------------
 
@@ -5134,7 +5147,7 @@ INSERT INTO `top_up_requests` (`id`, `driver_id`, `wallet_id`, `amount`, `method
 (3, 7, 1, 50, 'WHATSAPP', 'pending', NULL, NULL, NULL, '2026-04-14 19:53:57', '2026-04-14 19:53:57'),
 (4, 17, 9, 50, 'WHATSAPP', 'approved', NULL, 1, NULL, '2026-04-29 21:39:38', '2026-05-08 00:41:07'),
 (5, 37, 25, 100, 'WHATSAPP', 'pending', NULL, NULL, NULL, '2026-05-18 21:06:35', '2026-05-18 21:06:35'),
-(6, 57, 40, 200, 'WHATSAPP', 'pending', NULL, NULL, NULL, '2026-05-22 08:55:08', '2026-05-22 08:55:08');
+(6, 57, 40, 200, 'WHATSAPP', 'approved', NULL, 1, NULL, '2026-05-22 08:55:08', '2026-05-25 15:18:43');
 
 -- --------------------------------------------------------
 
@@ -5383,7 +5396,12 @@ INSERT INTO `trips` (`id`, `customer_id`, `conversation_id`, `driver_id`, `vehic
 (183, 116, 33, 61, NULL, 'moto', 'Delivery', 'https://www.google.com/maps?q=-21.5205229,-64.7302993', -21.52052290, -64.73029930, NULL, 'https://www.google.com/maps?q=-21.5382793,-64.7114574', -21.53827930, -64.71145740, NULL, NULL, 11.19, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'completed', '2026-05-22 05:40:49', NULL, '2026-05-22 05:41:10', '2026-05-22 05:41:34', '2026-05-22 05:42:34', 10, 3.88, NULL, NULL, NULL, NULL, 44, NULL, '2026-05-22 05:37:57', '2026-05-22 05:42:34', NULL, NULL),
 (184, 116, 33, 61, NULL, 'moto', 'Delivery', 'https://www.google.com/maps?q=-21.52000127,-64.74186974', -21.52000127, -64.74186974, NULL, 'https://www.google.com/maps?q=-21.5205083,-64.7303226', -21.52050830, -64.73032260, NULL, NULL, 7.00, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'picked_up', '2026-05-22 05:45:48', NULL, '2026-05-22 05:45:53', NULL, NULL, 5, 1.67, NULL, NULL, NULL, NULL, NULL, NULL, '2026-05-22 05:43:55', '2026-05-22 05:45:53', NULL, NULL),
 (185, 118, 34, NULL, NULL, 'automovil', 'Delivery', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'NEW', NULL, NULL, NULL, NULL, NULL, NULL, 0.00, NULL, NULL, NULL, NULL, NULL, NULL, '2026-05-22 08:53:52', '2026-05-22 08:53:52', NULL, NULL),
-(186, 114, 31, NULL, NULL, 'moto', 'Delivery', 'https://www.google.com/maps?q=-21.5090917,-64.7392', -21.50909170, -64.73920000, NULL, 'https://www.google.com/maps?q=-21.49641616989,-64.717279225588', -21.49641617, -64.71727923, NULL, NULL, 10.77, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'priced', NULL, NULL, NULL, NULL, NULL, 9, 3.74, NULL, NULL, NULL, NULL, NULL, NULL, '2026-05-22 18:01:00', '2026-05-22 18:02:28', NULL, NULL);
+(186, 114, 31, NULL, NULL, 'moto', 'Delivery', 'https://www.google.com/maps?q=-21.5090917,-64.7392', -21.50909170, -64.73920000, NULL, 'https://www.google.com/maps?q=-21.49641616989,-64.717279225588', -21.49641617, -64.71727923, NULL, NULL, 10.77, NULL, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'priced', NULL, NULL, NULL, NULL, NULL, 9, 3.74, NULL, NULL, NULL, NULL, NULL, NULL, '2026-05-22 18:01:00', '2026-05-22 18:02:28', NULL, NULL),
+(187, 15, 4, 57, NULL, NULL, 'Delivery', 'https://www.google.com/maps?q=-17.8043209,-63.1566826', -17.80432090, -63.15668260, 'Cine Center, Santa Cruz', 'https://www.google.com/maps?q=-17.78070084,-63.19283165', -17.78070084, -63.19283165, 'Ventura Mall, Equipetrol', NULL, 42.50, 42.50, NULL, NULL, 'cash', 1, 0, NULL, NULL, NULL, NULL, NULL, NULL, 'completed', '2026-05-25 15:46:01', NULL, '2026-05-25 15:46:04', '2026-05-25 15:46:08', '2026-05-25 15:50:47', NULL, 8.50, NULL, NULL, NULL, NULL, 45, NULL, '2026-05-25 15:44:33', '2026-05-25 15:50:47', NULL, NULL),
+(188, 15, 4, 57, NULL, NULL, 'Taxi', 'https://www.google.com/maps?q=-17.786934,-63.181237', -17.78693400, -63.18123700, 'Plaza 24 de Septiembre, Santa Cruz', 'https://www.google.com/maps?q=-17.644594,-63.134850', -17.64459400, -63.13485000, 'Aeropuerto Internacional Viru Viru', NULL, 85.00, 85.00, NULL, NULL, 'cash', 2, 1, NULL, NULL, NULL, NULL, NULL, NULL, 'completed', '2026-05-25 15:45:20', NULL, '2026-05-25 15:45:26', '2026-05-25 15:45:30', '2026-05-25 15:45:32', NULL, 18.50, NULL, NULL, NULL, NULL, NULL, NULL, '2026-05-25 15:44:33', '2026-05-25 15:45:32', NULL, NULL),
+(189, 15, 4, 57, NULL, NULL, 'Delivery', 'https://www.google.com/maps?q=-17.78070084,-63.19283165', -17.78070084, -63.19283165, 'Ventura Mall, Equipetrol, Santa Cruz', 'https://www.google.com/maps?q=-17.794852,-63.191425', -17.79485200, -63.19142500, 'Barrio Nuevo, Av. Beni, Santa Cruz', NULL, 25.00, 25.00, NULL, NULL, 'cash', 1, 1, NULL, 'Paquete pequeño', 2.50, NULL, NULL, 'Llamar al llegar. Timbre #3', 'completed', '2026-05-25 15:55:20', NULL, '2026-05-25 15:55:24', '2026-05-25 15:55:28', '2026-05-25 15:56:04', NULL, 3.20, NULL, NULL, NULL, NULL, 46, NULL, '2026-05-25 15:54:25', '2026-05-25 15:56:04', NULL, NULL),
+(190, 15, 4, 57, NULL, NULL, 'Taxi', 'https://www.google.com/maps?q=-17.786934,-63.181237', -17.78693400, -63.18123700, 'Plaza 24 de Septiembre, Centro, Santa Cruz', 'https://www.google.com/maps?q=-17.644594,-63.134850', -17.64459400, -63.13485000, 'Aeropuerto Internacional Viru Viru', NULL, 65.00, 65.00, NULL, NULL, 'cash', 3, 1, NULL, NULL, NULL, NULL, NULL, 'Necesito maletas en el baúl', 'completed', '2026-05-25 15:54:35', NULL, '2026-05-25 15:54:39', '2026-05-25 15:54:44', '2026-05-25 15:54:47', NULL, 18.50, NULL, NULL, NULL, NULL, NULL, NULL, '2026-05-25 15:54:25', '2026-05-25 15:54:47', NULL, NULL),
+(191, 15, 4, NULL, NULL, NULL, 'Delivery', 'https://www.google.com/maps?q=-17.8043209,-63.1566826', -17.80432090, -63.15668260, 'Cine Center, Av. San Martín, Santa Cruz', 'https://www.google.com/maps?q=-17.803250,-63.166344', -17.80325000, -63.16634400, 'Plaza Del Estudiante, Av. San Martín, Santa Cruz', NULL, 18.00, 18.00, NULL, NULL, 'cash', 1, 0, NULL, 'Documentos', 0.50, NULL, NULL, 'Entregar en recepción del edificio', 'searching', NULL, NULL, NULL, NULL, NULL, NULL, 1.80, NULL, NULL, NULL, NULL, NULL, NULL, '2026-05-25 15:54:25', '2026-05-25 15:54:25', NULL, NULL);
 
 -- --------------------------------------------------------
 
@@ -5448,7 +5466,7 @@ CREATE TABLE `users` (
 --
 
 INSERT INTO `users` (`id`, `uid`, `fcm_token`, `rating`, `username`, `is_active`, `last_activity`, `last_whatsapp_message_at`, `profile_photo`, `mode`, `account_type`, `account_balance`, `is_subscribed`, `refer`, `level`, `is_online`, `last_seen`, `birth_date`, `role`, `permissions`, `name`, `email`, `google_id`, `email_verified_at`, `password`, `custom_password`, `whatsapp_number`, `about`, `city`, `facebook`, `instagram`, `linkedin`, `twitter`, `address`, `status`, `remember_token`, `ip_address`, `is_system`, `country`, `created_by`, `deleted_at`, `language`, `is_super_admin`, `created_at`, `updated_at`, `is_affiliate`, `referral_code`, `affiliate_earnings`, `commission_rate`) VALUES
-(1, NULL, NULL, NULL, NULL, 1, NULL, NULL, '1777533671_WhatsApp Image 2026-03-02 at 09.51.52.jpeg', 'dark', 'admin', NULL, 0, NULL, NULL, 1, '2026-05-24 11:06:42', NULL, '1', NULL, 'SUPER ADMINISTRADOR', 'admin@avaroa.com', NULL, '2023-03-23 07:45:02', '$2y$12$/cMaB9VtW3FNj1Gt1YBNuOxXW0uPZSZ6PhW4KJpSw2DN8YFo51RcS', '987654321', '8878326803', NULL, 'bolivia', NULL, NULL, NULL, NULL, 'sdfafa', 1, NULL, '127.0.0.1', 1, '1', NULL, NULL, 'es', 1, '2023-03-23 07:45:02', '2026-05-24 11:06:42', 0, NULL, 0.00, 18.00),
+(1, NULL, NULL, NULL, NULL, 1, NULL, NULL, '1777533671_WhatsApp Image 2026-03-02 at 09.51.52.jpeg', 'dark', 'admin', NULL, 0, NULL, NULL, 1, '2026-05-25 15:18:25', NULL, '1', NULL, 'SUPER ADMINISTRADOR', 'admin@avaroa.com', NULL, '2023-03-23 07:45:02', '$2y$12$/cMaB9VtW3FNj1Gt1YBNuOxXW0uPZSZ6PhW4KJpSw2DN8YFo51RcS', '987654321', '8878326803', NULL, 'bolivia', NULL, NULL, NULL, NULL, 'sdfafa', 1, NULL, '127.0.0.1', 1, '1', NULL, NULL, 'es', 1, '2023-03-23 07:45:02', '2026-05-25 15:18:25', 0, NULL, 0.00, 18.00),
 (91, NULL, NULL, NULL, NULL, 1, '2026-05-19 02:49:10', NULL, NULL, 'light', 'driver', NULL, NULL, NULL, '0', 0, NULL, NULL, 'Trabajador', NULL, 'Marcelo vidaurre', 'vidaurremarcelo87@gmail.com', NULL, NULL, '$2y$10$9TpMuDGeN/mrYOyZu8HNPOvnCk7pTBWmnuK4yV0fTECcMkOD8Z.lW', NULL, '59167796539', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 1, NULL, NULL, 0, NULL, NULL, NULL, '\'en\'', 0, '2026-05-19 02:44:47', '2026-05-19 02:50:29', 0, NULL, 0.00, 18.00),
 (92, NULL, NULL, NULL, NULL, 0, NULL, NULL, NULL, 'light', 'driver', NULL, NULL, NULL, '0', 0, NULL, NULL, 'Trabajador', NULL, 'Carlos villca', 'carlos_villc@hotmail.com', NULL, NULL, '$2y$10$HSa9HUh0x5nKk1/7tCfEiuKSxFTY5mLHVXv/9PCvk2UBKOa2S0HxS', NULL, '59178224888', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 1, NULL, NULL, 0, NULL, NULL, NULL, '\'en\'', 0, '2026-05-19 02:55:57', '2026-05-19 02:55:57', 0, NULL, 0.00, 18.00),
 (93, NULL, NULL, NULL, NULL, 1, '2026-05-19 03:11:38', NULL, 'uploads/drivers/44/profile/1779140686-T7Y2Omagc5.jpg', 'light', 'driver', NULL, NULL, NULL, '0', 0, NULL, NULL, 'Trabajador', NULL, 'Reyder vallejos cartillo', 'reydervallejos412@gmail.com', NULL, NULL, '$2y$10$U.maQoG1ZpeXjhhhMRQ.3.yhvlCkl.zWnInhf2EhqU.4.2YEVKYkG', NULL, '59163792820', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 1, NULL, NULL, 0, NULL, NULL, NULL, '\'en\'', 0, '2026-05-19 03:06:05', '2026-05-19 19:03:42', 0, NULL, 0.00, 18.00),
@@ -5466,7 +5484,7 @@ INSERT INTO `users` (`id`, `uid`, `fcm_token`, `rating`, `username`, `is_active`
 (105, NULL, NULL, NULL, NULL, 0, '2026-05-20 21:03:07', NULL, NULL, 'light', 'driver', NULL, NULL, NULL, '0', 0, NULL, NULL, 'Trabajador', NULL, 'Prueba Cond', 'jago1410@hotmail.com', NULL, NULL, '$2y$10$j0jHKtOmP3TdU0kbLQrkqeYz4BvxXl8u.uFWBO5JIAD882TH2aEYm', NULL, '59136699552', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 1, NULL, NULL, 0, NULL, NULL, NULL, '\'en\'', 0, '2026-05-20 20:44:13', '2026-05-20 21:03:07', 0, NULL, 0.00, 18.00),
 (106, NULL, NULL, NULL, NULL, 1, '2026-05-20 20:53:24', NULL, NULL, 'light', 'driver', NULL, NULL, NULL, '0', 0, NULL, NULL, 'Trabajador', NULL, 'adrian espindola', 'Adrianespindola123@gmail.com', NULL, NULL, '$2y$10$gwngY9u51iQGC89bNap7ne/dtDj9kAA7ahzjSoiiKUBUW/XElWWFS', NULL, '59172951104', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 1, NULL, NULL, 0, NULL, NULL, NULL, '\'en\'', 0, '2026-05-20 20:47:48', '2026-05-20 20:53:47', 0, NULL, 0.00, 18.00),
 (107, NULL, NULL, NULL, NULL, 0, NULL, NULL, NULL, 'light', 'driver', NULL, NULL, NULL, '0', 0, NULL, NULL, 'Trabajador', NULL, 'otrc', 'ksdk@ddflglg.cck', NULL, NULL, '$2y$10$0cO50jPrA9JtkyOMU8wcSuha3zce.lxReW2fjN39667V3Xtd2a/1y', NULL, '59136599852', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 1, NULL, NULL, 0, NULL, NULL, NULL, '\'en\'', 0, '2026-05-20 20:53:18', '2026-05-20 20:53:18', 0, NULL, 0.00, 18.00),
-(108, NULL, NULL, NULL, NULL, 1, '2026-05-22 17:02:08', NULL, NULL, 'light', 'driver', NULL, NULL, NULL, '0', 0, NULL, NULL, 'Trabajador', NULL, 'tanzila', 'arstech2a@gmail.com', NULL, NULL, '$2y$10$UU5hRidYBG.eQ4pelTQRcumM/C7kNCoU2h76BACOeKftn9J1Co5.u', NULL, '5912548979707', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 1, NULL, NULL, 0, NULL, NULL, NULL, '\'en\'', 0, '2026-05-20 21:18:51', '2026-05-22 17:02:08', 0, NULL, 0.00, 18.00),
+(108, NULL, NULL, NULL, NULL, 1, '2026-05-25 15:17:49', NULL, NULL, 'light', 'driver', NULL, NULL, NULL, '0', 0, NULL, NULL, 'Trabajador', NULL, 'tanzila', 'arstech2a@gmail.com', NULL, NULL, '$2y$10$UU5hRidYBG.eQ4pelTQRcumM/C7kNCoU2h76BACOeKftn9J1Co5.u', NULL, '5912548979707', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 1, NULL, NULL, 0, NULL, NULL, NULL, '\'en\'', 0, '2026-05-20 21:18:51', '2026-05-25 15:17:49', 0, NULL, 0.00, 18.00),
 (109, NULL, NULL, NULL, NULL, 1, '2026-05-20 21:34:49', NULL, NULL, 'light', 'driver', NULL, NULL, NULL, '0', 0, NULL, NULL, 'Trabajador', NULL, 'Drei', 'ghllhf@kghi.com', NULL, NULL, '$2y$10$nG7S6NJS5.WNwbbsuj0z6eMaYxt055wfhOrpLm04HEY81Oc7Dp1xe', NULL, '59169522555', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 1, NULL, NULL, 0, NULL, NULL, NULL, '\'en\'', 0, '2026-05-20 21:23:15', '2026-05-20 21:34:49', 0, NULL, 0.00, 18.00),
 (110, NULL, NULL, NULL, NULL, 0, NULL, NULL, NULL, 'light', 'driver', NULL, NULL, NULL, '0', 0, NULL, NULL, 'Trabajador', NULL, 'Hugo Cardozo garzon', 'hugocaardozogarzon1979@gmail.com', NULL, NULL, '$2y$10$Akgk9wTUp55BnmgZDpl.wexR31oV68S2hN.hmSintLUisnruxRmYe', NULL, '59164339980', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 1, NULL, NULL, 0, NULL, NULL, NULL, '\'en\'', 0, '2026-05-21 00:52:09', '2026-05-21 00:52:09', 0, NULL, 0.00, 18.00),
 (111, NULL, NULL, NULL, NULL, 0, NULL, NULL, NULL, 'light', 'driver', NULL, NULL, NULL, '0', 0, NULL, NULL, 'Trabajador', NULL, 'Omar fernandez', 'omar.fernandez.paredes@gmail.com', NULL, NULL, '$2y$10$EH1lDR9tVfj75xiY8RctKuyHJ9V9mUXeq3ae8C5LPP61ZJq.QU6OK', NULL, '59160265930', NULL, NULL, NULL, NULL, NULL, NULL, NULL, 1, NULL, NULL, 0, NULL, NULL, NULL, '\'en\'', 0, '2026-05-21 03:01:43', '2026-05-21 03:01:43', 0, NULL, 0.00, 18.00),
@@ -5603,7 +5621,7 @@ INSERT INTO `wallets` (`id`, `driver_id`, `balance`, `currency`, `is_blocked`, `
 (37, 54, 9, 'Bs', 0, NULL, NULL, NULL, NULL, 'active', NULL, NULL, '2026-05-20 20:47:56', '2026-05-22 04:13:22'),
 (38, 55, 81, 'Bs', 0, NULL, NULL, NULL, NULL, 'active', NULL, NULL, '2026-05-20 20:53:26', '2026-05-22 03:00:20'),
 (39, 58, 0, 'Bs', 0, NULL, NULL, NULL, NULL, 'active', NULL, NULL, '2026-05-20 21:34:51', '2026-05-20 21:34:51'),
-(40, 57, 0, 'Bs', 0, NULL, NULL, NULL, NULL, 'active', NULL, NULL, '2026-05-20 21:38:12', '2026-05-20 21:38:12'),
+(40, 57, 172, 'Bs', 0, NULL, NULL, '2026-05-25 15:18:43', '2026-06-24 15:18:43', 'active', NULL, NULL, '2026-05-20 21:38:12', '2026-05-25 15:56:04'),
 (41, 59, 160, 'Bs', 0, NULL, NULL, NULL, NULL, 'active', NULL, NULL, '2026-05-21 02:59:26', '2026-05-21 19:50:31'),
 (42, 60, 0, 'Bs', 0, NULL, NULL, NULL, NULL, 'active', NULL, NULL, '2026-05-21 03:05:24', '2026-05-21 03:05:24'),
 (43, 61, 159, 'Bs', 0, NULL, NULL, NULL, NULL, 'active', NULL, NULL, '2026-05-21 19:51:43', '2026-05-22 05:42:34'),
@@ -5687,7 +5705,12 @@ INSERT INTO `wallet_transactions` (`id`, `wallet_id`, `type`, `amount`, `directi
 (53, 37, 'commission', 1.41, 'DEBIT', 'trip', '180', NULL, '2026-05-22 04:13:22', '2026-05-22 04:13:22'),
 (54, 43, 'commission', 1.45, 'DEBIT', 'trip', '183', NULL, '2026-05-22 05:42:34', '2026-05-22 05:42:34'),
 (55, 45, 'adjustment', 85.00, 'CREDIT', 'adjustment', 'pago', 1, '2026-05-22 21:14:33', '2026-05-22 21:14:33'),
-(56, 46, 'adjustment', 100.00, 'CREDIT', 'adjustment', 'pago', 1, '2026-05-22 21:17:33', '2026-05-22 21:17:33');
+(56, 46, 'adjustment', 100.00, 'CREDIT', 'adjustment', 'pago', 1, '2026-05-22 21:17:33', '2026-05-22 21:17:33'),
+(57, 40, 'topup', 200.00, 'CREDIT', 'topup', '6', 1, '2026-05-25 15:18:43', '2026-05-25 15:18:43'),
+(58, 40, 'commission', 11.05, 'DEBIT', 'trip', '188', NULL, '2026-05-25 15:45:32', '2026-05-25 15:45:32'),
+(59, 40, 'commission', 5.53, 'DEBIT', 'trip', '187', NULL, '2026-05-25 15:50:47', '2026-05-25 15:50:47'),
+(60, 40, 'commission', 8.45, 'DEBIT', 'trip', '190', NULL, '2026-05-25 15:54:47', '2026-05-25 15:54:47'),
+(61, 40, 'commission', 3.25, 'DEBIT', 'trip', '189', NULL, '2026-05-25 15:56:04', '2026-05-25 15:56:04');
 
 -- --------------------------------------------------------
 
@@ -6342,7 +6365,7 @@ ALTER TABLE `drivers`
 -- AUTO_INCREMENT for table `driver_availabilities`
 --
 ALTER TABLE `driver_availabilities`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=67;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=68;
 
 --
 -- AUTO_INCREMENT for table `driver_documents`
@@ -6354,7 +6377,7 @@ ALTER TABLE `driver_documents`
 -- AUTO_INCREMENT for table `driver_requests`
 --
 ALTER TABLE `driver_requests`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=215;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=225;
 
 --
 -- AUTO_INCREMENT for table `failed_jobs`
@@ -6456,7 +6479,7 @@ ALTER TABLE `payments`
 -- AUTO_INCREMENT for table `personal_access_tokens`
 --
 ALTER TABLE `personal_access_tokens`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=267;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=268;
 
 --
 -- AUTO_INCREMENT for table `portfolio_items`
@@ -6480,7 +6503,7 @@ ALTER TABLE `pricing_rules`
 -- AUTO_INCREMENT for table `proof_of_deliveries`
 --
 ALTER TABLE `proof_of_deliveries`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=45;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=47;
 
 --
 -- AUTO_INCREMENT for table `referral_settings`
@@ -6576,7 +6599,7 @@ ALTER TABLE `top_up_requests`
 -- AUTO_INCREMENT for table `trips`
 --
 ALTER TABLE `trips`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=187;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=192;
 
 --
 -- AUTO_INCREMENT for table `users`
@@ -6600,7 +6623,7 @@ ALTER TABLE `wallets`
 -- AUTO_INCREMENT for table `wallet_transactions`
 --
 ALTER TABLE `wallet_transactions`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=57;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=62;
 
 --
 -- AUTO_INCREMENT for table `withdrawals`

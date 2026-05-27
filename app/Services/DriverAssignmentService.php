@@ -18,23 +18,25 @@ class DriverAssignmentService
 {
     protected MetaWhatsAppService $metaWhatsApp;
 
-    protected array $yesKeywords = ['si', 'sí', 'yes', 'yep', 'yeah', 'sip', 'ok', 'vale', 'claro', 'acepto', 'aceptar', 'confirmo', 'confirmar', 'dale', 'bueno', 'listo'];
+    protected array $yesKeywords = ['si', 's\u00ed', 'yes', 'yep', 'yeah', 'sip', 'ok', 'vale', 'claro', 'acepto', 'aceptar', 'confirmo', 'confirmar', 'dale', 'bueno', 'listo'];
     protected array $noKeywords = ['no', 'nope', 'nah', 'reject', 'busy', 'ocupado', 'rechazar', 'rechazo', 'no gracias', 'paso', 'cancelar'];
     protected array $leaveKeywords = ['leave', 'left', 'on my way', 'omw', 'salgo', 'voy', 'camino', 'en camino', 'saliendo', 'ya voy'];
-    protected array $arrivedKeywords = ['arrived', 'arrive', 'llegue', 'llegué', 'llegada', 'estoy aqui', 'estoy aquí', 'ya llegue', 'ya llegué', 'estoy en el lugar'];
-    protected array $startKeywords = ['start', 'begin', 'go', 'started', 'comenzar', 'iniciar', 'empezar', 'comence', 'inicie', 'recogido', 'recogí', 'tengo el paquete', 'paquete recogido'];
+    protected array $arrivedKeywords = ['arrived', 'arrive', 'llegue', 'llegu\u00e9', 'llegada', 'estoy aqui', 'estoy aqu\u00ed', 'ya llegue', 'ya llegu\u00e9', 'estoy en el lugar'];
+    protected array $startKeywords = ['start', 'begin', 'go', 'started', 'comenzar', 'iniciar', 'empezar', 'comence', 'inicie', 'recogido', 'recog\u00ed', 'tengo el paquete', 'paquete recogido'];
     protected array $completeKeywords = ['complete', 'done', 'finished', 'end', 'completar', 'terminar', 'finalizar', 'completado', 'terminado', 'listo', 'entregado', 'entregar'];
+    protected array $finishTripKeywords = ['finish', 'finalizar viaje', 'terminar viaje', 'viaje terminado', 'viaje finalizado', 'llegue destino', 'llegu\u00e9 destino'];
 
     /**
      * CRITICAL FIX: Base type mapping unifies customer categories with driver subtypes.
-     * Customer requests 'moto' → matches drivers with moto, moto_veloz, moto_taxi, etc.
-     * Legacy drivers with old subtypes will still receive notifications.
+     * Now includes all 6 vehicle types: moto, automovil, minivan, camioneta, torito, bicicleta
      */
     protected array $baseVehicleTypeMap = [
         'moto'        => ['moto', 'moto_restaurant', 'moto_veloz', 'moto_socorro', 'moto_taxi'],
-        'automovil'   => ['automovil', 'movil', 'movil_vagoneta', 'movil_ipsum', 'movil_parrilla', 'carro', 'sedan', 'sedán'],
-        'minivan'     => ['minivan', 'vagoneta', 'van', 'furgon', 'furgón', 'suv'],
-        'camioneta'   => ['camioneta', 'camion', 'camión', 'truck', 'pickup', 'pick up', 'torito'],
+        'automovil'   => ['automovil', 'movil', 'movil_vagoneta', 'movil_ipsum', 'movil_parrilla', 'carro', 'sedan', 'sed\u00e1n'],
+        'minivan'     => ['minivan', 'vagoneta', 'van', 'furgon', 'furg\u00f3n', 'suv'],
+        'camioneta'   => ['camioneta', 'camion', 'cami\u00f3n', 'truck', 'pickup', 'pick up', 'torito'],
+        'torito'      => ['torito', 'motocarro', 'triciclo'],
+        'bicicleta'   => ['bicicleta', 'bici', 'bike', 'bicycle'],
     ];
 
     protected array $vehicleLabels = [
@@ -43,22 +45,42 @@ class DriverAssignmentService
         'moto_veloz' => 'Moto Veloz',
         'moto_socorro' => 'Moto Socorro',
         'moto_taxi' => 'Moto Taxi',
-        'automovil' => 'Automóvil',
-        'movil' => 'Móvil',
-        'movil_vagoneta' => 'Móvil Vagoneta',
-        'movil_ipsum' => 'Móvil Ipsum',
-        'movil_parrilla' => 'Móvil Parrilla',
+        'automovil' => 'Autom\u00f3vil',
+        'movil' => 'M\u00f3vil',
+        'movil_vagoneta' => 'M\u00f3vil Vagoneta',
+        'movil_ipsum' => 'M\u00f3vil Ipsum',
+        'movil_parrilla' => 'M\u00f3vil Parrilla',
         'minivan' => 'Minivan',
         'vagoneta' => 'Vagoneta',
         'van' => 'Van',
         'camioneta' => 'Camioneta',
-        'camion' => 'Camión',
-        'camión' => 'Camión',
+        'camion' => 'Cami\u00f3n',
+        'cami\u00f3n' => 'Cami\u00f3n',
         'truck' => 'Truck',
         'pickup' => 'Pickup',
         'pick up' => 'Pick Up',
         'torito' => 'Torito',
-        'bicicleta' => 'Bicicleta'
+        'bicicleta' => 'Bicicleta',
+        'bici' => 'Bici',
+        'bike' => 'Bike',
+        'bicycle' => 'Bicycle'
+    ];
+
+    /**
+     * Service type mapping for mixed flow logic
+     * Determines if a service requires POD (Proof of Delivery)
+     */
+    protected array $serviceTypeConfig = [
+        // Taxi/Passenger services - NO POD required
+        'mototaxi'      => ['requires_pod' => false, 'type' => 'taxi'],
+        'taxi'          => ['requires_pod' => false, 'type' => 'taxi'],
+
+        // Delivery/Cargo services - POD required
+        'moto_flash'    => ['requires_pod' => true, 'type' => 'delivery'],
+        'flash'         => ['requires_pod' => true, 'type' => 'delivery'],
+        'delivery'      => ['requires_pod' => true, 'type' => 'delivery'],
+        'cargo'         => ['requires_pod' => true, 'type' => 'delivery'],
+        'small_cargo'   => ['requires_pod' => true, 'type' => 'delivery'],
     ];
 
     public function __construct(MetaWhatsAppService $metaWhatsApp)
@@ -103,6 +125,12 @@ class DriverAssignmentService
             return $this->handleTripStart($driver, $payload);
         }
 
+        // CRITICAL FIX: Check for "finish trip" keywords (taxi/passenger service)
+        if ($this->matchesAnyKeyword($text, $this->finishTripKeywords)) {
+            Log::info('Driver requested finish trip', ['driver_id' => $driver->id, 'keyword' => $text]);
+            return $this->handleTripFinish($driver, $payload);
+        }
+
         if ($this->matchesAnyKeyword($text, $this->completeKeywords)) {
             Log::info('Courier completed delivery', ['driver_id' => $driver->id, 'keyword' => $text]);
             return $this->handleTripComplete($driver, $payload);
@@ -125,20 +153,54 @@ class DriverAssignmentService
 
     protected function sendHelpMessage(Driver $driver): void
     {
-        $message = "📢 *Comandos Disponibles*\n\n" .
-            "✅ *Aceptar:* SI, SÍ, OK, ACEPTO, CONFIRMO\n\n" .
-            "❌ *Rechazar:* NO, RECHAZAR, OCUPADO, CANCELAR\n\n" .
-            "🚚 *En Camino:* SALGO, VOY, EN CAMINO\n\n" .
-            "📍 *Llegué:* LLEGUE, LLEGUÉ, YA LLEGUE, ESTOY AQUI\n\n" .
-            "🚀 *Iniciar:* COMENZAR, INICIAR, RECOGIDO\n\n" .
-            "🏁 *Completar:* COMPLETAR, TERMINAR, ENTREGADO, LISTO";
+        $trip = Trip::where('driver_id', $driver->id)
+            ->whereIn('status', ['assigned', 'en_route', 'arrived', 'in_progress'])
+            ->latest()
+            ->first();
+
+        $isTaxiService = $trip && !$this->serviceRequiresPod($trip);
+
+        if ($isTaxiService) {
+            $message = "\ud83d\udce2 *Comandos Disponibles - Servicio de Pasajeros*\n\n" .
+                "\u2705 *Aceptar:* SI, S\u00cd, OK, ACEPTO, CONFIRMO\n\n" .
+                "\u274c *Rechazar:* NO, RECHAZAR, OCUPADO, CANCELAR\n\n" .
+                "\ud83d\ude9a *En Camino:* SALGO, VOY, EN CAMINO\n\n" .
+                "\ud83d\udccd *Llegu\u00e9:* LLEGUE, LLEGU\u00c9, YA LLEGUE, ESTOY AQUI\n\n" .
+                "\ud83d\ude8a *Iniciar:* COMENZAR, INICIAR, RECOGIDO\n\n" .
+                "\ud83c\udfc1 *Finalizar Viaje:* FINISH, TERMINAR VIAJE, VIAJE TERMINADO";
+        } else {
+            $message = "\ud83d\udce2 *Comandos Disponibles*\n\n" .
+                "\u2705 *Aceptar:* SI, S\u00cd, OK, ACEPTO, CONFIRMO\n\n" .
+                "\u274c *Rechazar:* NO, RECHAZAR, OCUPADO, CANCELAR\n\n" .
+                "\ud83d\ude9a *En Camino:* SALGO, VOY, EN CAMINO\n\n" .
+                "\ud83d\udccd *Llegu\u00e9:* LLEGUE, LLEGU\u00c9, YA LLEGUE, ESTOY AQUI\n\n" .
+                "\ud83d\ude80 *Iniciar:* COMENZAR, INICIAR, RECOGIDO\n\n" .
+                "\ud83c\udfc1 *Completar:* COMPLETAR, TERMINAR, ENTREGADO, LISTO";
+        }
 
         $this->metaWhatsApp->sendMessage($driver->user->whatsapp_number, $message);
     }
 
     /**
+     * Check if a service type requires POD (Proof of Delivery)
+     */
+    protected function serviceRequiresPod(Trip $trip): bool
+    {
+        $serviceType = $trip->service_type ?? 'delivery';
+
+        // Check explicit requires_pod field first
+        if (isset($trip->requires_pod)) {
+            return (bool) $trip->requires_pod;
+        }
+
+        // Fallback to service type config
+        return $this->serviceTypeConfig[$serviceType]['requires_pod'] ?? true;
+    }
+
+    /**
      * CRITICAL FIX: Returns all vehicle types that match a base customer category.
      * Handles legacy subtypes (moto_veloz) and base types (moto).
+     * Now includes torito and bicicleta.
      */
     protected function getMatchingVehicleTypes(string $baseType): array
     {
@@ -213,9 +275,9 @@ class DriverAssignmentService
 
             $trip->update(['status' => 'no_drivers']);
 
-            $message = "❌ *No hay mensajeros disponibles*\n\n" .
+            $message = "\u274c *No hay mensajeros disponibles*\n\n" .
                 "Lo sentimos, no hay mensajeros con *{$vehicleLabel}* disponibles en este momento.\n\n" .
-                "Escribe *REINICIAR* para intentar con otro tipo de vehículo.";
+                "Escribe *REINICIAR* para intentar con otro tipo de veh\u00edculo.";
 
             if ($trip->customer && $trip->customer->whatsapp_number) {
                 $this->metaWhatsApp->sendMessage($trip->customer->whatsapp_number, $message);
@@ -292,9 +354,9 @@ class DriverAssignmentService
         $vehicleType = $trip->vehicle_type;
         $vehicleLabel = $this->vehicleLabels[$vehicleType] ?? $vehicleType;
 
-        $message = "❌ *No hay mensajeros disponibles*\n\n" .
-            "Lo sentimos, ningún mensajero con *{$vehicleLabel}* aceptó tu solicitud en los últimos 5 minutos.\n\n" .
-            "Escribe *REINICIAR* para intentar con otro tipo de vehículo.";
+        $message = "\u274c *No hay mensajeros disponibles*\n\n" .
+            "Lo sentimos, ning\u00fan mensajero con *{$vehicleLabel}* acept\u00f3 tu solicitud en los \u00faltimos 5 minutos.\n\n" .
+            "Escribe *REINICIAR* para intentar con otro tipo de veh\u00edculo.";
 
         if ($trip->customer && $trip->customer->whatsapp_number) {
             $this->metaWhatsApp->sendMessage($trip->customer->whatsapp_number, $message);
@@ -328,17 +390,22 @@ class DriverAssignmentService
 
             $vehicleInfo = $matchingVehicle
                 ? $this->formatVehicleForDisplay($matchingVehicle)
-                : "🚗 " . ucfirst($trip->vehicle_type) . " - Placa: N/A";
+                : "\ud83d\ude97 " . ucfirst($trip->vehicle_type) . " - Placa: N/A";
+
+            $serviceType = $trip->service_type ?? 'delivery';
+            $requiresPod = $this->serviceRequiresPod($trip);
+            $serviceLabel = $requiresPod ? 'Delivery/Cargo' : 'Taxi/Pasajeros';
 
             $rideDetails = [
                 'name' => $customer->name ?? 'Cliente',
-                'service_type' => 'Delivery',
+                'service_type' => $serviceLabel,
                 'pickup' => $trip->origin_url ?? 'No especificado',
                 'destination' => $trip->destination_url ?? 'No especificado',
                 'price' => $priceFormatted,
                 'instructions' => $trip->notes ?: 'Ninguna',
                 'vehicle_type' => $trip->vehicle_type,
-                'vehicle_info' => $vehicleInfo
+                'vehicle_info' => $vehicleInfo,
+                'requires_pod' => $requiresPod
             ];
 
             Log::info('Sending courier request', [
@@ -346,14 +413,16 @@ class DriverAssignmentService
                 'phone' => $phone,
                 'trip_id' => $trip->id,
                 'vehicle_type' => $trip->vehicle_type,
-                'matching_types' => $matchingTypes
+                'matching_types' => $matchingTypes,
+                'service_type' => $serviceType,
+                'requires_pod' => $requiresPod
             ]);
 
             $sent = $this->metaWhatsApp->sendDriverRequestTemplate($phone, $rideDetails);
 
             if (!$sent) {
                 Log::warning('Template failed, trying regular message', ['driver_id' => $driver->id]);
-                $message = $this->buildDriverMessage($trip, $customer, $vehicleInfo);
+                $message = $this->buildDriverMessage($trip, $customer, $vehicleInfo, $requiresPod);
                 $sent = $this->metaWhatsApp->sendMessage($phone, $message);
             }
 
@@ -377,23 +446,29 @@ class DriverAssignmentService
         }
     }
 
-    protected function buildDriverMessage(Trip $trip, $customer, string $vehicleInfo): string
+    protected function buildDriverMessage(Trip $trip, $customer, string $vehicleInfo, bool $requiresPod): string
     {
         $instructions = $trip->notes ?: 'Ninguna';
         $pickup = $trip->origin_url ?? 'No especificado';
         $destination = $trip->destination_url ?? 'No especificado';
         $priceFormatted = $trip->price ? 'Bs ' . number_format($trip->price, 2, '.', '') : 'Bs 0';
 
-        return "📢 NUEVA SOLICITUD DE ENTREGA\n" .
-            "👤 Cliente: " . ($customer->name ?? 'Cliente') . "\n" .
+        $serviceLabel = $requiresPod ? 'Delivery/Cargo' : 'Taxi/Pasajeros';
+        $completionNote = $requiresPod
+            ? "Responde ENTREGADO cuando completes la entrega."
+            : "Responde FINISH cuando termines el viaje.";
+
+        return "\ud83d\udce2 NUEVA SOLICITUD - {$serviceLabel}\n" .
+            "\ud83d\udc64 Cliente: " . ($customer->name ?? 'Cliente') . "\n" .
             "{$vehicleInfo}\n" .
-            "🚚 Servicio: Delivery\n\n" .
-            "📍 Recogida:\n" . $pickup . "\n\n" .
-            "🏁 Destino:\n" . $destination . "\n\n" .
-            "💰 Costo: " . $priceFormatted . "\n" .
-            "📝 Instrucciones: {$instructions}\n\n" .
-            "Responde SÍ para aceptar\n" .
-            "Responde NO para rechazar";
+            "\ud83d\ude9a Servicio: {$serviceLabel}\n\n" .
+            "\ud83d\udccd Recogida:\n" . $pickup . "\n\n" .
+            "\ud83c\udfc1 Destino:\n" . $destination . "\n\n" .
+            "\ud83d\udcb0 Costo: " . $priceFormatted . "\n" .
+            "\ud83d\udcdd Instrucciones: {$instructions}\n\n" .
+            "Responde S\u00cd para aceptar\n" .
+            "Responde NO para rechazar\n\n" .
+            $completionNote;
     }
 
     public function handleDriverAcceptance(Driver $driver, array $payload): array
@@ -412,8 +487,8 @@ class DriverAssignmentService
 
                 $this->metaWhatsApp->sendMessage(
                     $driver->user->whatsapp_number,
-                    "❌ No se encontraron solicitudes pendientes activas.\n\n" .
-                        "Es posible que la entrega ya fue asignada a otro mensajero o expiró (tienes 5 minutos para aceptar)."
+                    "\u274c No se encontraron solicitudes pendientes activas.\n\n" .
+                        "Es posible que la entrega ya fue asignada a otro mensajero o expir\u00f3 (tienes 5 minutos para aceptar)."
                 );
 
                 return ['status' => 'error', 'message' => 'No pending request'];
@@ -431,7 +506,7 @@ class DriverAssignmentService
 
                 $this->metaWhatsApp->sendMessage(
                     $driver->user->whatsapp_number,
-                    "❌ Esta entrega ya fue asignada a otro mensajero o fue cancelada."
+                    "\u274c Esta entrega ya fue asignada a otro mensajero o fue cancelada."
                 );
 
                 return ['status' => 'error', 'message' => 'Delivery no longer available'];
@@ -452,8 +527,8 @@ class DriverAssignmentService
 
                 $this->metaWhatsApp->sendMessage(
                     $driver->user->whatsapp_number,
-                    "❌ No puedes aceptar esta entrega.\n\n" .
-                        "No tienes un vehículo tipo *" . ($this->vehicleLabels[$trip->vehicle_type] ?? $trip->vehicle_type) . "* activo."
+                    "\u274c No puedes aceptar esta entrega.\n\n" .
+                        "No tienes un veh\u00edculo tipo *" . ($this->vehicleLabels[$trip->vehicle_type] ?? $trip->vehicle_type) . "* activo."
                 );
 
                 return ['status' => 'error', 'message' => 'No matching vehicle'];
@@ -489,7 +564,7 @@ class DriverAssignmentService
             if ($session) {
                 $session->update([
                     'state' => 'DRIVER_ASSIGNED',
-                    'flow_type' => 'delivery'
+                    'flow_type' => $trip->service_type ?? 'delivery'
                 ]);
             }
 
@@ -503,18 +578,34 @@ class DriverAssignmentService
 
             $priceFormatted = $trip->price ? 'Bs ' . number_format($trip->price, 2, '.', '') : 'Bs 0';
             $vehicleDisplay = $this->formatVehicleForDisplay($vehicle);
+            $requiresPod = $this->serviceRequiresPod($trip);
 
-            $message = "✅ ¡ENTREGA ASIGNADA!\n\n" .
-                "👤 Cliente: " . ($trip->customer->name ?? 'Cliente') . "\n" .
-                "📞 Teléfono: " . ($trip->customer->whatsapp_number ?? 'N/A') . "\n" .
-                "📍 Recogida: " . ($trip->origin_url ?? 'No especificado') . "\n" .
-                "💰 Precio: " . $priceFormatted . "\n" .
-                "{$vehicleDisplay}\n\n" .
-                "📢 Comandos disponibles:\n" .
-                "• SALGO - En camino a recogida\n" .
-                "• LLEGUÉ - En ubicación de recogida\n" .
-                "• RECOGIDO - Paquete recogido\n" .
-                "• ENTREGADO - Entrega finalizada";
+            if ($requiresPod) {
+                $message = "\u2705 \u00a1ENTREGA ASIGNADA!\n\n" .
+                    "\ud83d\udc64 Cliente: " . ($trip->customer->name ?? 'Cliente') . "\n" .
+                    "\ud83d\udcde Tel\u00e9fono: " . ($trip->customer->whatsapp_number ?? 'N/A') . "\n" .
+                    "\ud83d\udccd Recogida: " . ($trip->origin_url ?? 'No especificado') . "\n" .
+                    "\ud83d\udcb0 Precio: " . $priceFormatted . "\n" .
+                    "{$vehicleDisplay}\n\n" .
+                    "\ud83d\udce2 Comandos disponibles:\n" .
+                    "\u2022 SALGO - En camino a recogida\n" .
+                    "\u2022 LLEGU\u00c9 - En ubicaci\u00f3n de recogida\n" .
+                    "\u2022 RECOGIDO - Paquete recogido\n" .
+                    "\u2022 ENTREGADO - Entrega finalizada";
+            } else {
+                $message = "\u2705 \u00a1VIAJE ASIGNADO!\n\n" .
+                    "\ud83d\udc64 Cliente: " . ($trip->customer->name ?? 'Cliente') . "\n" .
+                    "\ud83d\udcde Tel\u00e9fono: " . ($trip->customer->whatsapp_number ?? 'N/A') . "\n" .
+                    "\ud83d\udccd Recogida: " . ($trip->origin_url ?? 'No especificado') . "\n" .
+                    "\ud83c\udfc1 Destino: " . ($trip->destination_url ?? 'No especificado') . "\n" .
+                    "\ud83d\udcb0 Precio: " . $priceFormatted . "\n" .
+                    "{$vehicleDisplay}\n\n" .
+                    "\ud83d\udce2 Comandos disponibles:\n" .
+                    "\u2022 SALGO - En camino a recogida\n" .
+                    "\u2022 LLEGU\u00c9 - En ubicaci\u00f3n de recogida\n" .
+                    "\u2022 RECOGIDO - Pasajero recogido\n" .
+                    "\u2022 FINISH - Finalizar viaje";
+            }
 
             $this->metaWhatsApp->sendMessage($driver->user->whatsapp_number, $message);
 
@@ -523,6 +614,8 @@ class DriverAssignmentService
                 'driver_id' => $driver->id,
                 'vehicle_id' => $vehicle->id,
                 'vehicle_type' => $vehicle->type,
+                'service_type' => $trip->service_type,
+                'requires_pod' => $requiresPod,
                 'rejected_drivers' => $otherDriverIds
             ]);
 
@@ -540,7 +633,7 @@ class DriverAssignmentService
         if (!$trip) {
             $this->metaWhatsApp->sendMessage(
                 $driver->user->whatsapp_number,
-                "❌ No se encontró una entrega asignada activa.\n\n" .
+                "\u274c No se encontr\u00f3 una entrega asignada activa.\n\n" .
                     "Primero debes aceptar una entrega."
             );
             return ['status' => 'error', 'message' => 'No assigned delivery found'];
@@ -550,8 +643,8 @@ class DriverAssignmentService
 
         $this->metaWhatsApp->sendMessage(
             $driver->user->whatsapp_number,
-            "✅ Estado actualizado: En camino a la recogida 🚚\n\n" .
-                "Responde LLEGUÉ cuando llegues a la ubicación de recogida."
+            "\u2705 Estado actualizado: En camino a la recogida \ud83d\ude9a\n\n" .
+                "Responde LLEGU\u00c9 cuando llegues a la ubicaci\u00f3n de recogida."
         );
 
         return ['status' => 'success', 'message' => 'Courier en route'];
@@ -578,8 +671,8 @@ class DriverAssignmentService
 
         $this->metaWhatsApp->sendMessage(
             $driver->user->whatsapp_number,
-            "❌ Solicitud rechazada.\n\n" .
-                "Esperando la próxima oportunidad..."
+            "\u274c Solicitud rechazada.\n\n" .
+                "Esperando la pr\u00f3xima oportunidad..."
         );
 
         return ['status' => 'success', 'message' => 'Request rejected'];
@@ -595,19 +688,26 @@ class DriverAssignmentService
         if (!$trip) {
             $this->metaWhatsApp->sendMessage(
                 $driver->user->whatsapp_number,
-                "❌ No se encontró una entrega activa."
+                "\u274c No se encontr\u00f3 una entrega activa."
             );
             return ['status' => 'error', 'message' => 'No active delivery found'];
         }
 
         $this->updateTripStatus($trip->id, 'arrived');
 
-        $this->metaWhatsApp->sendMessage(
-            $driver->user->whatsapp_number,
-            "✅ Llegada confirmada.\n\n" .
+        $requiresPod = $this->serviceRequiresPod($trip);
+
+        if ($requiresPod) {
+            $message = "\u2705 Llegada confirmada.\n\n" .
                 "Esperando al cliente...\n\n" .
-                "Responde RECOGIDO cuando tengas el paquete."
-        );
+                "Responde RECOGIDO cuando tengas el paquete.";
+        } else {
+            $message = "\u2705 Llegada confirmada.\n\n" .
+                "Esperando al pasajero...\n\n" .
+                "Responde RECOGIDO cuando el pasajero suba.";
+        }
+
+        $this->metaWhatsApp->sendMessage($driver->user->whatsapp_number, $message);
 
         return ['status' => 'success', 'message' => 'Arrival confirmed'];
     }
@@ -622,23 +722,34 @@ class DriverAssignmentService
         if (!$trip) {
             $this->metaWhatsApp->sendMessage(
                 $driver->user->whatsapp_number,
-                "❌ No se encontró una entrega activa para iniciar."
+                "\u274c No se encontr\u00f3 una entrega activa para iniciar."
             );
             return ['status' => 'error', 'message' => 'No active delivery found'];
         }
 
         $this->updateTripStatus($trip->id, 'in_progress');
 
-        $this->metaWhatsApp->sendMessage(
-            $driver->user->whatsapp_number,
-            "✅ ¡Entrega iniciada!\n\n" .
+        $requiresPod = $this->serviceRequiresPod($trip);
+
+        if ($requiresPod) {
+            $message = "\u2705 \u00a1Entrega iniciada!\n\n" .
                 "Conduce con seguridad al destino.\n\n" .
-                "Responde ENTREGADO cuando completes la entrega."
-        );
+                "Responde ENTREGADO cuando completes la entrega.";
+        } else {
+            $message = "\u2705 \u00a1Viaje iniciado!\n\n" .
+                "Conduce con seguridad al destino.\n\n" .
+                "Responde FINISH cuando llegues al destino.";
+        }
+
+        $this->metaWhatsApp->sendMessage($driver->user->whatsapp_number, $message);
 
         return ['status' => 'success', 'message' => 'Delivery started'];
     }
 
+    /**
+     * CRITICAL FIX: Handle trip completion for DELIVERY/CARGO services (requires POD)
+     * This is the existing flow with photo, signature, recipient name
+     */
     protected function handleTripComplete(Driver $driver, array $payload): array
     {
         $trip = Trip::where('driver_id', $driver->id)
@@ -649,9 +760,19 @@ class DriverAssignmentService
         if (!$trip) {
             $this->metaWhatsApp->sendMessage(
                 $driver->user->whatsapp_number,
-                "❌ No se encontró una entrega activa para completar."
+                "\u274c No se encontr\u00f3 una entrega activa para completar."
             );
             return ['status' => 'error', 'message' => 'No active delivery found'];
+        }
+
+        // Verify this is a delivery/cargo service that requires POD
+        if (!$this->serviceRequiresPod($trip)) {
+            $this->metaWhatsApp->sendMessage(
+                $driver->user->whatsapp_number,
+                "\u26a0\ufe0f Este servicio usa finalizaci\u00f3n simple.\n\n" .
+                    "Responde FINISH para finalizar el viaje."
+            );
+            return ['status' => 'error', 'message' => 'Use finish for taxi service'];
         }
 
         $priceFormatted = $trip->price ? 'Bs ' . number_format($trip->price, 2, '.', '') : 'Bs 0';
@@ -663,13 +784,60 @@ class DriverAssignmentService
 
         $this->metaWhatsApp->sendMessage(
             $driver->user->whatsapp_number,
-            "✅ ¡Entrega completada!\n" .
-                "¡Buen trabajo!\n\n" .
-                "💰 Pago pendiente: " . $priceFormatted . "\n\n" .
-                "¡Gracias por tu servicio!"
+            "\u2705 \u00a1Entrega completada!\n" .
+                "\u00a1Buen trabajo!\n\n" .
+                "\ud83d\udcb0 Pago pendiente: " . $priceFormatted . "\n\n" .
+                "\u00a1Gracias por tu servicio!"
         );
 
         return ['status' => 'success', 'message' => 'Delivery completed'];
+    }
+
+    /**
+     * CRITICAL FIX: Handle trip finish for TAXI/PASSENGER services (NO POD required)
+     * Simple completion without photo, signature, or recipient name
+     */
+    protected function handleTripFinish(Driver $driver, array $payload): array
+    {
+        $trip = Trip::where('driver_id', $driver->id)
+            ->where('status', 'in_progress')
+            ->latest()
+            ->first();
+
+        if (!$trip) {
+            $this->metaWhatsApp->sendMessage(
+                $driver->user->whatsapp_number,
+                "\u274c No se encontr\u00f3 un viaje activo para finalizar."
+            );
+            return ['status' => 'error', 'message' => 'No active trip found'];
+        }
+
+        // Verify this is a taxi/passenger service
+        if ($this->serviceRequiresPod($trip)) {
+            $this->metaWhatsApp->sendMessage(
+                $driver->user->whatsapp_number,
+                "\u26a0\ufe0f Este servicio requiere confirmaci\u00f3n de entrega.\n\n" .
+                    "Responde ENTREGADO y usa la app para subir foto, firma y nombre del receptor."
+            );
+            return ['status' => 'error', 'message' => 'Use complete for delivery service'];
+        }
+
+        $priceFormatted = $trip->price ? 'Bs ' . number_format($trip->price, 2, '.', '') : 'Bs 0';
+
+        $this->updateTripStatus($trip->id, 'completed');
+
+        // CRITICAL FIX: Free up driver for new requests
+        $driver->update(['status' => 'available']);
+
+        $this->metaWhatsApp->sendMessage(
+            $driver->user->whatsapp_number,
+            "\u2705 \u00a1Viaje finalizado!\n" .
+                "\u00a1Buen trabajo!\n\n" .
+                "\ud83d\udcb0 Pago: " . $priceFormatted . "\n\n" .
+                "\u00a1Gracias por tu servicio!"
+        );
+
+        return ['status' => 'success', 'message' => 'Trip finished'];
     }
 
     protected function notifyCustomerDriverAssigned(Trip $trip, Driver $driver, ?Vehicle $vehicle): void
@@ -680,12 +848,15 @@ class DriverAssignmentService
         $driverPhone = $driver->user->whatsapp_number ?? 'N/A';
         $vehicleDisplay = $this->formatVehicleForDisplay($vehicle);
 
-        $message = "✅ *¡Mensajero asignado!*\n\n" .
-            "👤 *Nombre:* {$driverName}\n" .
+        $requiresPod = $this->serviceRequiresPod($trip);
+        $serviceLabel = $requiresPod ? 'Entrega' : 'Viaje';
+
+        $message = "\u2705 *\u00a1" . strtoupper($serviceLabel) . " asignado!*\n\n" .
+            "\ud83d\udc64 *Nombre:* {$driverName}\n" .
             "{$vehicleDisplay}\n" .
-            "📱 *Teléfono:* {$driverPhone}\n\n" .
-            "💰 *Precio:* {$priceFormatted}\n\n" .
-            "🚚 El mensajero ya va hacia tu ubicación de recogida.";
+            "\ud83d\udcf1 *Tel\u00e9fono:* {$driverPhone}\n\n" .
+            "\ud83d\udcb0 *Precio:* {$priceFormatted}\n\n" .
+            "\ud83d\ude9a El conductor ya va hacia tu ubicaci\u00f3n de recogida.";
 
         $this->metaWhatsApp->sendMessage($trip->customer->whatsapp_number, $message);
     }
@@ -693,7 +864,7 @@ class DriverAssignmentService
     protected function buildVehicleDescription(?Vehicle $vehicle): string
     {
         if (!$vehicle) {
-            return 'Vehículo';
+            return 'Veh\u00edculo';
         }
 
         $parts = [];
@@ -718,24 +889,24 @@ class DriverAssignmentService
             return implode(' ', $parts);
         }
 
-        return $vehicle->vehicle_type_label ?? $vehicle->type ?? 'Vehículo';
+        return $vehicle->vehicle_type_label ?? $vehicle->type ?? 'Veh\u00edculo';
     }
 
     protected function formatVehicleForDisplay(?Vehicle $vehicle): string
     {
         if (!$vehicle) {
-            return '🚗 Vehículo no especificado';
+            return '\ud83d\ude97 Veh\u00edculo no especificado';
         }
 
         $description = $this->buildVehicleDescription($vehicle);
         $plate = $vehicle->plate_number ?? 'N/A';
-        $typeLabel = $vehicle->vehicle_type_label ?? $this->vehicleLabels[$vehicle->type] ?? $vehicle->type ?? 'Vehículo';
+        $typeLabel = $vehicle->vehicle_type_label ?? $this->vehicleLabels[$vehicle->type] ?? $vehicle->type ?? 'Veh\u00edculo';
 
-        if ($description === $typeLabel || $description === 'Vehículo') {
-            return "🚗 {$typeLabel} - Placa: {$plate}";
+        if ($description === $typeLabel || $description === 'Veh\u00edculo') {
+            return "\ud83d\ude97 {$typeLabel} - Placa: {$plate}";
         }
 
-        return "🚗 {$description} - Placa: {$plate}";
+        return "\ud83d\ude97 {$description} - Placa: {$plate}";
     }
 
     public function updateTripStatus(int $tripId, string $status): void
@@ -797,12 +968,12 @@ class DriverAssignmentService
         $driver = Driver::find($trip->driver_id);
         $vehicle = Vehicle::find($trip->vehicle_id);
         $driverName = $driver?->user?->name ?? 'Mensajero';
-        $vehicleDisplay = $vehicle ? $this->formatVehicleForDisplay($vehicle) : '🚗 Vehículo no especificado';
+        $vehicleDisplay = $vehicle ? $this->formatVehicleForDisplay($vehicle) : '\ud83d\ude97 Veh\u00edculo no especificado';
 
         $customerMessage = match ($status) {
-            'en_route' => "🚚 *Tu mensajero está en camino*\n\n👤 *Mensajero:* {$driverName}\n{$vehicleDisplay}\n\nSe dirige a tu ubicación de recogida.",
-            'arrived' => "📍 *Tu mensajero ha llegado*\n\n👤 *Mensajero:* {$driverName}\n{$vehicleDisplay}\n\nYa está en el punto de recogida.",
-            'in_progress' => "✅ *¡Entrega iniciada!*\n\n👤 *Mensajero:* {$driverName}\n{$vehicleDisplay}\n\nYendo al destino final.",
+            'en_route' => "\ud83d\ude9a *Tu mensajero est\u00e1 en camino*\n\n\ud83d\udc64 *Mensajero:* {$driverName}\n{$vehicleDisplay}\n\nSe dirige a tu ubicaci\u00f3n de recogida.",
+            'arrived' => "\ud83d\udccd *Tu mensajero ha llegado*\n\n\ud83d\udc64 *Mensajero:* {$driverName}\n{$vehicleDisplay}\n\nYa est\u00e1 en el punto de recogida.",
+            'in_progress' => "\u2705 *\u00a1Viaje iniciado!*\n\n\ud83d\udc64 *Mensajero:* {$driverName}\n{$vehicleDisplay}\n\nYendo al destino final.",
             'completed' => null,
             default => null
         };
@@ -823,7 +994,7 @@ class DriverAssignmentService
         if ($sessionState && $session) {
             $session->update([
                 'state' => $sessionState,
-                'flow_type' => 'delivery'
+                'flow_type' => $trip->service_type ?? 'delivery'
             ]);
 
             if ($status === 'completed') {
@@ -845,12 +1016,15 @@ class DriverAssignmentService
             ? $trip->completed_at->format('d/m/Y H:i')
             : ($trip->updated_at ? $trip->updated_at->format('d/m/Y H:i') : now()->format('d/m/Y H:i'));
 
-        $message = "✅ *¡Entrega completada!*\n\n" .
-            "📦 *Pedido:* #{$trip->id}\n" .
-            "👤 *Mensajero:* {$driverName}\n" .
+        $requiresPod = $this->serviceRequiresPod($trip);
+        $serviceLabel = $requiresPod ? 'Entrega' : 'Viaje';
+
+        $message = "\u2705 *\u00a1{$serviceLabel} completado!*\n\n" .
+            "\ud83d\udce6 *Pedido:* #{$trip->id}\n" .
+            "\ud83d\udc64 *Conductor:* {$driverName}\n" .
             "{$vehicleDisplay}\n" .
-            "📅 *Fecha:* {$completedAt}\n\n" .
-            "Gracias por usar nuestro servicio! 🚚";
+            "\ud83d\udcc5 *Fecha:* {$completedAt}\n\n" .
+            "Gracias por usar nuestro servicio! \ud83d\ude9a";
 
         $this->metaWhatsApp->sendMessage($trip->customer->whatsapp_number, $message);
     }

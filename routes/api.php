@@ -83,6 +83,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
     Route::post('/deliveries/{trip}/reject', [DeliveryController::class, 'reject']);
     Route::post('/deliveries/{trip}/status', [DeliveryController::class, 'updateStatus']);
     Route::post('/deliveries/{trip}/complete', [DeliveryController::class, 'completeWithPod']);
+    Route::post('/deliveries/{trip}/complete-simple', [DeliveryController::class, 'completeSimple']);
     Route::get('/deliveries/{trip}/pod', [DeliveryController::class, 'getPod']);
 
     // ================= WALLET =================
