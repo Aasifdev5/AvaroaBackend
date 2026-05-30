@@ -157,6 +157,9 @@ class DeliveryController extends Controller
         }
     }
 
+    /**
+     * Get available delivery requests for the authenticated driver.
+     */
     public function available(Request $request)
     {
         $driver = Auth::user()->driver;
@@ -168,10 +171,13 @@ class DeliveryController extends Controller
             ], 404);
         }
 
+        // Use Bolivia timezone for all time calculations
+        $now = Carbon::now('America/La_Paz');
+
         $requests = DriverRequest::where('driver_id', $driver->id)
             ->where('status', 'pending')
             ->whereNull('responded_at')
-            ->where('created_at', '>=', now()->subMinutes(5))
+            ->where('created_at', '>=', $now->copy()->subMinutes(5))  // 5 minutes expiry
             ->whereHas('trip', function ($q) {
                 $q->whereIn('status', ['pending', 'searching', 'quoted', 'no_drivers']);
             })
@@ -179,15 +185,14 @@ class DeliveryController extends Controller
             ->latest()
             ->get();
 
-        $now = Carbon::now();
-
         $deliveries = $requests->map(function ($driverRequest) use ($now) {
 
             $trip = $driverRequest->trip;
             if (!$trip) return null;
 
-            $createdAt = $driverRequest->created_at;
+            $createdAt = Carbon::parse($driverRequest->created_at)->setTimezone('America/La_Paz');
             $expiresAt = $createdAt->copy()->addMinutes(5);
+            $expiresInSeconds = max(0, (int) $now->diffInSeconds($expiresAt, false));
 
             return [
                 'id' => $trip->id,
@@ -196,7 +201,7 @@ class DeliveryController extends Controller
 
                 'created_at' => $createdAt->toIso8601String(),
                 'expires_at' => $expiresAt->toIso8601String(),
-                'expires_in_seconds' => max(0, $expiresAt->diffInSeconds($now)),
+                'expires_in_seconds' => $expiresInSeconds,
 
                 'pickup_address' => $trip->origin_address ?? $trip->origin_url,
                 'pickup_lat' => (float) $trip->origin_lat,
@@ -216,9 +221,12 @@ class DeliveryController extends Controller
                 'commission' => ceil(($trip->price ?? 0) * 0.15),
                 'customer_note' => $trip->notes,
 
-                // CRITICAL FIX: Include service type and POD requirement
+                // Service type and POD requirement
                 'service_type' => $trip->service_type ?? 'delivery',
                 'requires_pod' => (bool) ($trip->requires_pod ?? true),
+
+                // Passenger count for taxi services
+                'num_passengers' => $trip->num_passengers ?? 1,
             ];
         })->filter()->values();
 

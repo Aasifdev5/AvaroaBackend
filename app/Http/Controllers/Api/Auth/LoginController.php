@@ -18,12 +18,18 @@ class LoginController extends Controller
             'email' => 'required|email',
             'password' => 'required|string',
             'fcm_token' => 'nullable|string',
+        ], [
+            'email.required' => 'El correo electronico es requerido',
+            'email.email' => 'Ingrese un correo electronico valido (ejemplo@dominio.com)',
+            'password.required' => 'La contrasena es requerida',
         ]);
 
         if ($validator->fails()) {
+            $errors = $validator->errors();
             return $this->safeResponse([
                 'success' => false,
-                'errors' => $validator->errors(),
+                'message' => $errors->first(),
+                'errors' => $errors,
             ], 422);
         }
 
@@ -178,9 +184,9 @@ class LoginController extends Controller
 
         // 3. Normalizar comillas y acentos comunes corruptos
         $replacements = [
-            "\xC3\xA2\xE2\x82\xAC\xC2\xA1" => '',   // basura común de Latin1→UTF-8
+            "\xC3\xA2\xE2\x82\xAC\xC2\xA1" => '',
             "\xC3\x82" => '',
-            "\xC2\xA0" => ' ',  // non-breaking space
+            "\xC2\xA0" => ' ',
         ];
         $text = strtr($text, $replacements);
 

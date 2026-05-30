@@ -8,8 +8,11 @@ use App\Models\Driver;
 use App\Models\ConversationSession;
 use App\Models\Message;
 use App\Models\Vehicle;
+use App\Models\DriverRequest;
+use App\Services\OpenAIService;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\DB;
 
 class WhatsAppService
 {
@@ -135,16 +138,40 @@ class WhatsAppService
     protected function getOutOfHoursMessage(string $language = 'es'): string
     {
         if ($language === 'es') {
-            return "Gracias por contactar a *AVAROA*. 🚚\n\n" .
-                "Nuestro horario de atención es de *8:00 a.m. a 11:00 p.m.*, hora de Bolivia.\n\n" .
-                "Por favor, escríbenos nuevamente durante ese horario para solicitar tu servicio.";
+            return "Gracias por contactar a *AVAROA* 🚚!
+
+" .
+                "⏰ *Atención:*
+" .
+                "✅ De *8:00 a.m. a 11:00 p.m.* te atiende nuestro bot automático.
+" .
+                "❌ Después de las *11:00 p.m.* te atenderá una *operadora humana*, disponible hasta el día siguiente.
+
+" .
+                "📲 Escribe aquí: 👉 https://wa.me/59178477130
+
+" .
+                "¡Con gusto te ayudamos! 😊";
         }
 
-        return "Thank you for contacting *AVAROA*. 🚚\n\n" .
-            "Our working hours are from *8:00 a.m. to 11:00 p.m.*, Bolivia time.\n\n" .
-            "Please message us again during that schedule to request your service.";
-    }
+        return "Thank you for contacting *AVAROA* 🚚!
 
+" .
+            "⏰ *Attention:*
+" .
+            "✅ Our automatic bot serves you from *8:00 a.m. to 11:00 p.m.*
+" .
+            "❌ After *11:00 p.m.* a *human operator* will assist you, available until the next day.
+
+" .
+            "📲 Write here: 👉 https://wa.me/59178477130
+
+" .
+            "We are happy to help! 😊";
+    }
+    /**
+     * MAIN ENTRY POINT: Process incoming WhatsApp message
+     */
     public function processMessage(array $payload): string
     {
         $chatId = $payload['chat_id'] ?? null;
@@ -164,7 +191,7 @@ class WhatsAppService
         if (!$this->isWithinWorkingHours()) {
             $user = $this->getOrCreateUser($chatId, $firstName);
             $this->sendToUser($user, $this->getOutOfHoursMessage('es'));
-            return json_encode(['status' => 'out_of_hours']);
+            return json_encode(['status' => 'out_of_hours'], JSON_UNESCAPED_UNICODE);
         }
 
         $driver = $this->getDriverByPhone($chatId);
@@ -177,31 +204,37 @@ class WhatsAppService
 
         $language = 'es';
         if (empty($session->language)) {
-            $session->update(['language' => 'es']);
+            $session->language = 'es';
+            $session->save();
         }
 
         $lowerText = strtolower(trim($incomingText));
 
+        // Handle reset commands
         if ($this->isResetCommand($lowerText)) {
             if (in_array($lowerText, ['cancelar', 'cancel']) && $session->trip_id) {
                 $trip = Trip::find($session->trip_id);
                 if ($trip && !in_array($trip->status, ['completed', 'cancelled', 'no_drivers'])) {
                     $this->handleCancel($session, $user, $language);
-                    return json_encode(['status' => 'cancelled']);
+                    return json_encode(['status' => 'cancelled'], JSON_UNESCAPED_UNICODE);
                 }
             }
             $this->handleReset($session, $user, $language);
-            return json_encode(['status' => 'reset']);
+            return json_encode(['status' => 'reset'], JSON_UNESCAPED_UNICODE);
         }
 
         $this->logMessage($session->id, $session->trip_id, 'customer', $user->id, $incomingText);
 
+        // Parse location if present
         $locationData = null;
         $isNativeLocation = $this->isNativeLocationPayload($payload);
 
         if ($isNativeLocation) {
             $locationData = $this->parseLocationFromPayload($payload);
         }
+
+        // CRITICAL FIX: Sync session state with actual trip status before processing
+        $this->syncSessionWithTrip($session);
 
         $this->handleStateMachine($session, $user, [
             'text' => $incomingText,
@@ -212,7 +245,69 @@ class WhatsAppService
                                   !empty($locationData['longitude'])
         ], $language);
 
-        return json_encode(['status' => 'processed']);
+        return json_encode(['status' => 'processed'], JSON_UNESCAPED_UNICODE);
+    }
+
+    /**
+     * CRITICAL FIX: Sync session state with actual trip status.
+     * Prevents stuck states when driver assignments happen asynchronously.
+     */
+    protected function syncSessionWithTrip($session): void
+    {
+        if (!$session->trip_id) {
+            return;
+        }
+
+        $trip = Trip::find($session->trip_id);
+        if (!$trip) {
+            // Trip was deleted, clean up session
+            Log::warning('Trip not found for session, cleaning up', [
+                'session_id' => $session->id,
+                'trip_id' => $session->trip_id
+            ]);
+            $session->trip_id = null;
+            $session->state = 'START';
+            $session->save();
+            return;
+        }
+
+        $tripStatus = $trip->status;
+        $sessionState = $session->state;
+
+        // Map trip statuses to session states
+        $statusToState = [
+            'assigned' => 'DRIVER_ASSIGNED',
+            'en_route' => 'DRIVER_EN_ROUTE',
+            'arrived' => 'ARRIVED',
+            'picked_up' => 'IN_PROGRESS',
+            'in_progress' => 'IN_PROGRESS',
+            'completed' => 'COMPLETED',
+            'cancelled' => 'COMPLETED',
+            'no_drivers' => 'COMPLETED',
+        ];
+
+        if (isset($statusToState[$tripStatus]) && $statusToState[$tripStatus] !== $sessionState) {
+            Log::info('Syncing session state to match trip status', [
+                'session_id' => $session->id,
+                'trip_id' => $trip->id,
+                'old_state' => $sessionState,
+                'new_state' => $statusToState[$tripStatus],
+                'trip_status' => $tripStatus
+            ]);
+            $session->state = $statusToState[$tripStatus];
+            $session->save();
+        }
+
+        // Also sync if driver was assigned but session doesn't know
+        if ($trip->driver_id && in_array($sessionState, ['SEARCHING_DRIVER', 'ASK_INSTRUCTIONS', 'SHOW_PRICE'])) {
+            Log::info('Driver assigned but session not updated, syncing', [
+                'session_id' => $session->id,
+                'trip_id' => $trip->id,
+                'driver_id' => $trip->driver_id
+            ]);
+            $session->state = 'DRIVER_ASSIGNED';
+            $session->save();
+        }
     }
 
     protected function isResetCommand(string $text): bool
@@ -256,7 +351,8 @@ class WhatsAppService
         Log::info('State machine transition', [
             'session_id' => $session->id,
             'current_state' => $state,
-            'has_valid_coords' => $hasValidCoords
+            'has_valid_coords' => $hasValidCoords,
+            'message' => $message
         ]);
 
         match ($state) {
@@ -268,6 +364,7 @@ class WhatsAppService
             'CALCULATING_PRICE' => $this->handleCalculatingPrice($session, $user, $language),
             'SHOW_PRICE' => $this->handleShowPrice($session, $user, $message, $language),
             'ASK_INSTRUCTIONS' => $this->handleAskInstructions($session, $user, $message, $language),
+            'ASK_PASSENGER_COUNT' => $this->handleAskPassengerCount($session, $user, $message, $language),
             'SEARCHING_DRIVER' => $this->handleSearchingDriver($session, $user, $message, $language),
             'DRIVER_ASSIGNED' => $this->handleDriverAssigned($session, $user, $message, $language),
             'DRIVER_EN_ROUTE' => $this->handleDriverEnRoute($session, $user, $message, $language),
@@ -280,7 +377,8 @@ class WhatsAppService
 
     protected function handleStart($session, $user, string $language = 'es'): void
     {
-        $session->update(['state' => 'ASK_VEHICLE_TYPE']);
+        $session->state = 'ASK_VEHICLE_TYPE';
+        $session->save();
 
         $responseMessage =
             "¡Hola! Bienvenido a *AVAROA* 🚚\n\n" .
@@ -309,9 +407,15 @@ class WhatsAppService
 
         $vehicleOption = $this->vehicleOptions[$selectedVehicle];
 
-        $session->update([
-            'state' => 'ASK_SERVICE_TYPE',
-            'data' => json_encode(['vehicle_type' => $selectedVehicle])
+        // CRITICAL FIX: Store missing_data as JSON string, not array
+        $session->state = 'ASK_SERVICE_TYPE';
+        $session->missing_data = json_encode(['vehicle_type' => $selectedVehicle], JSON_UNESCAPED_UNICODE);
+        $session->save();
+
+        Log::info('Vehicle type saved in session', [
+            'session_id' => $session->id,
+            'vehicle_type' => $selectedVehicle,
+            'missing_data' => $session->missing_data
         ]);
 
         $services = $vehicleOption['services'];
@@ -334,10 +438,36 @@ class WhatsAppService
     protected function handleAskServiceType($session, $user, string $message, string $language = 'es'): void
     {
         $lowerMessage = strtolower(trim($message));
-        $sessionData = json_decode($session->data ?? '{}', true);
+
+        // CRITICAL FIX: Decode JSON string from missing_data
+        $sessionData = [];
+        if ($session->missing_data) {
+            if (is_string($session->missing_data)) {
+                $sessionData = json_decode($session->missing_data, true);
+            } elseif (is_array($session->missing_data)) {
+                $sessionData = $session->missing_data;
+            }
+        }
+
+        if (!is_array($sessionData)) {
+            Log::error('Session missing_data is corrupted', [
+                'session_id' => $session->id,
+                'raw_data' => $session->missing_data,
+                'type' => gettype($session->missing_data)
+            ]);
+            $this->handleReset($session, $user, $language);
+            return;
+        }
+
         $selectedVehicle = $sessionData['vehicle_type'] ?? null;
 
         if (!$selectedVehicle || !isset($this->vehicleOptions[$selectedVehicle])) {
+            Log::warning('Vehicle type missing in session missing_data, resetting', [
+                'session_id' => $session->id,
+                'session_data' => $sessionData,
+                'session_state' => $session->state,
+                'raw_missing_data' => $session->missing_data
+            ]);
             $this->handleReset($session, $user, $language);
             return;
         }
@@ -385,22 +515,23 @@ class WhatsAppService
             'requires_pod' => $requiresPod,
         ]);
 
-        $session->update([
-            'trip_id' => $trip->id,
-            'flow_type' => $selectedService,
-            'state' => 'ASK_PICKUP',
-            'data' => json_encode([
-                'vehicle_type' => $selectedVehicle,
-                'service_type' => $selectedService,
-                'requires_pod' => $requiresPod,
-            ])
-        ]);
+        // CRITICAL FIX: Store updated data as JSON string
+        $session->trip_id = $trip->id;
+        $session->flow_type = $selectedService;
+        $session->state = 'ASK_PICKUP';
+        $session->missing_data = json_encode(array_merge($sessionData, [
+            'vehicle_type' => $selectedVehicle,
+            'service_type' => $selectedService,
+            'requires_pod' => $requiresPod,
+        ]), JSON_UNESCAPED_UNICODE);
+        $session->save();
 
         Log::info('Service type selected', [
             'trip_id' => $trip->id,
             'vehicle' => $selectedVehicle,
             'service' => $selectedService,
-            'requires_pod' => $requiresPod
+            'requires_pod' => $requiresPod,
+            'missing_data' => $session->missing_data
         ]);
 
         $serviceLabel = $serviceData['label'];
@@ -466,7 +597,8 @@ class WhatsAppService
             'status' => 'pickup_set'
         ]);
 
-        $session->update(['state' => 'ASK_DESTINATION']);
+        $session->state = 'ASK_DESTINATION';
+        $session->save();
 
         Log::info('Pickup saved', ['trip_id' => $trip->id, 'lat' => $lat, 'lng' => $lng]);
 
@@ -509,7 +641,8 @@ class WhatsAppService
             'status' => 'destination_set'
         ]);
 
-        $session->update(['state' => 'CALCULATING_PRICE']);
+        $session->state = 'CALCULATING_PRICE';
+        $session->save();
 
         Log::info('Destination saved', ['trip_id' => $trip->id, 'lat' => $lat, 'lng' => $lng]);
 
@@ -561,12 +694,22 @@ class WhatsAppService
                 throw new \Exception('Invalid price calculation');
             }
 
-            $session->update(['state' => 'SHOW_PRICE']);
+            $session->state = 'SHOW_PRICE';
+            $session->save();
 
             $priceFormatted = number_format($price, 2);
             $distanceFormatted = $trip->distance ? number_format($trip->distance, 1) : '0';
 
-            $sessionData = json_decode($session->data ?? '{}', true);
+            // CRITICAL FIX: Decode JSON string from missing_data
+            $sessionData = [];
+            if ($session->missing_data) {
+                if (is_string($session->missing_data)) {
+                    $sessionData = json_decode($session->missing_data, true);
+                } elseif (is_array($session->missing_data)) {
+                    $sessionData = $session->missing_data;
+                }
+            }
+
             $vehicleType = $sessionData['vehicle_type'] ?? 'motorcycle';
             $serviceType = $sessionData['service_type'] ?? 'delivery';
             $serviceLabel = $this->vehicleOptions[$vehicleType]['services'][$serviceType]['label'] ?? 'Servicio';
@@ -588,7 +731,9 @@ class WhatsAppService
             $this->sendToUser($user, $errorMsg, $session->id, $trip->id, $language);
 
             $trip->update(['status' => 'cancelled']);
-            $session->update(['state' => 'START', 'trip_id' => null]);
+            $session->state = 'START';
+            $session->trip_id = null;
+            $session->save();
         }
     }
 
@@ -610,7 +755,8 @@ class WhatsAppService
         }
 
         if ($confirmed) {
-            $session->update(['state' => 'ASK_INSTRUCTIONS']);
+            $session->state = 'ASK_INSTRUCTIONS';
+            $session->save();
             $responseMessage =
                 "¿Querés dejar alguna instrucción?\n\n" .
                 "Ejemplos: *Llamar al llegar*, *Puerta roja*, *Entregar a recepción*\n\n" .
@@ -644,7 +790,9 @@ class WhatsAppService
     {
         $trip = Trip::find($session->trip_id);
         if (!$trip) {
-            $errorMsg = "❌ Error del pedido 😕\n\nEscribí *HOLA* para empezar de nuevo";
+            $errorMsg = "❌ Error del pedido 😕
+
+Escribí *HOLA* para empezar de nuevo";
             $this->sendToUser($user, $errorMsg, $session->id, null, $language);
             return;
         }
@@ -658,7 +806,100 @@ class WhatsAppService
             Log::info('Instructions saved', ['trip_id' => $trip->id, 'notes' => $message]);
         }
 
-        $session->update(['state' => 'SEARCHING_DRIVER']);
+        // CRITICAL FIX: Decode JSON string from missing_data
+        $sessionData = [];
+        if ($session->missing_data) {
+            if (is_string($session->missing_data)) {
+                $sessionData = json_decode($session->missing_data, true);
+            } elseif (is_array($session->missing_data)) {
+                $sessionData = $session->missing_data;
+            }
+        }
+
+        $serviceType = $sessionData['service_type'] ?? 'delivery';
+
+        // Show passenger count question only for taxi services (passenger transport)
+        if ($serviceType === 'taxi') {
+            $session->state = 'ASK_PASSENGER_COUNT';
+            $session->save();
+
+            $responseMessage =
+                "¿Cuántos pasajeros adicionales viajarán en el taxi?
+
+" .
+                "1️⃣ *1 pasajero*
+" .
+                "2️⃣ *2 pasajeros*
+" .
+                "3️⃣ *3 pasajeros*
+" .
+                "4️⃣ *Ninguno (viajo solo)*
+
+" .
+                "Responde con el *número*";
+
+            $this->sendToUser($user, $responseMessage, $session->id, $trip->id, $language);
+            return;
+        }
+
+        $this->initiateDriverSearch($session, $user, $trip, $language);
+    }
+
+    protected function handleAskPassengerCount($session, $user, string $message, string $language = 'es'): void
+    {
+        $lowerMessage = strtolower(trim($message));
+
+        $passengerMap = [
+            '1' => 2,
+            '2' => 3,
+            '3' => 4,
+            '4' => 1,
+            'ninguno' => 1,
+            'solo' => 1,
+            'cero' => 1,
+            '0' => 1,
+        ];
+
+        $numPassengers = null;
+
+        if (isset($passengerMap[$lowerMessage])) {
+            $numPassengers = $passengerMap[$lowerMessage];
+        } else {
+            foreach ($passengerMap as $keyword => $count) {
+                if (str_contains($lowerMessage, $keyword)) {
+                    $numPassengers = $count;
+                    break;
+                }
+            }
+        }
+
+        if ($numPassengers === null) {
+            $errorMsg = "Esa opción no existe 😅
+
+Elegí del 1 al 4";
+            $this->sendToUser($user, $errorMsg, $session->id, $session->trip_id, $language);
+            return;
+        }
+
+        $trip = Trip::find($session->trip_id);
+        if (!$trip) {
+            $errorMsg = "❌ Error del pedido 😕
+
+Escribí *HOLA* para empezar de nuevo";
+            $this->sendToUser($user, $errorMsg, $session->id, null, $language);
+            return;
+        }
+
+        $trip->update(['num_passengers' => $numPassengers]);
+        Log::info('Passenger count saved', ['trip_id' => $trip->id, 'num_passengers' => $numPassengers]);
+
+        $this->initiateDriverSearch($session, $user, $trip, $language);
+    }
+
+    protected function initiateDriverSearch($session, $user, Trip $trip, string $language = 'es'): void
+    {
+        $session->state = 'SEARCHING_DRIVER';
+        $session->save();
         $trip->update(['status' => 'searching']);
 
         if (!$trip->price || $trip->price <= 0) {
@@ -668,26 +909,45 @@ class WhatsAppService
 
         $driversFound = $this->driverService->broadcastToDrivers($trip, $language);
 
-        $sessionData = json_decode($session->data ?? '{}', true);
+        // CRITICAL FIX: Decode JSON string from missing_data
+        $sessionData = [];
+        if ($session->missing_data) {
+            if (is_string($session->missing_data)) {
+                $sessionData = json_decode($session->missing_data, true);
+            } elseif (is_array($session->missing_data)) {
+                $sessionData = $session->missing_data;
+            }
+        }
+
         $vehicleType = $sessionData['vehicle_type'] ?? 'motorcycle';
         $serviceType = $sessionData['service_type'] ?? 'delivery';
         $serviceLabel = $this->vehicleOptions[$vehicleType]['services'][$serviceType]['label'] ?? 'Servicio';
 
         if ($driversFound) {
             $responseMessage =
-                "🔍 Buscando conductor disponible...\n\n" .
-                "Servicio: {$serviceLabel}\n" .
-                "Tiempo estimado: *1-4 minutos*\n\n" .
+                "🔍 Buscando conductor disponible...
+
+" .
+                "Servicio: {$serviceLabel}
+" .
+                "Tiempo estimado: *1-4 minutos*
+
+" .
                 "Escribí *ESTADO* para ver progreso o *CANCELAR* para detener.";
 
             $this->sendToUser($user, $responseMessage, $session->id, $trip->id, $language);
         } else {
-            $msg = "❌ No hay conductores disponibles ahora 😕\n\nEscribí *HOLA* para intentar con otro vehículo";
+            $msg = "❌ No hay conductores disponibles ahora 😕
+
+Escribí *HOLA* para intentar con otro vehículo";
             $this->sendToUser($user, $msg, $session->id, null, $language);
             $trip->update(['status' => 'no_drivers']);
-            $session->update(['state' => 'COMPLETED', 'trip_id' => null]);
+            $session->state = 'COMPLETED';
+            $session->trip_id = null;
+            $session->save();
         }
     }
+
 
     protected function handleSearchingDriver($session, $user, string $message, string $language = 'es'): void
     {
@@ -700,26 +960,31 @@ class WhatsAppService
             return;
         }
 
+        // CRITICAL FIX: Check if driver was already assigned (async update)
         if ($trip->status === 'assigned' && $trip->driver_id) {
-            $session->update(['state' => 'DRIVER_ASSIGNED']);
+            $session->state = 'DRIVER_ASSIGNED';
+            $session->save();
             $this->handleDriverAssigned($session, $user, $message, $language);
             return;
         }
 
         if ($trip->status === 'en_route') {
-            $session->update(['state' => 'DRIVER_EN_ROUTE']);
+            $session->state = 'DRIVER_EN_ROUTE';
+            $session->save();
             $this->handleDriverEnRoute($session, $user, $message, $language);
             return;
         }
 
         if ($trip->status === 'arrived') {
-            $session->update(['state' => 'ARRIVED']);
+            $session->state = 'ARRIVED';
+            $session->save();
             $this->handleArrived($session, $user, $message, $language);
             return;
         }
 
-        if ($trip->status === 'in_progress') {
-            $session->update(['state' => 'IN_PROGRESS']);
+        if ($trip->status === 'in_progress' || $trip->status === 'picked_up') {
+            $session->state = 'IN_PROGRESS';
+            $session->save();
             $this->handleInProgress($session, $user, $message, $language);
             return;
         }
@@ -730,7 +995,16 @@ class WhatsAppService
         }
 
         if (in_array($text, ['estado', 'status', 'situación', 'situacion', 'donde', 'dónde'])) {
-            $msg = "⏳ Todavía buscando...\n\nEscribí *CANCELAR* para detener";
+            // Check for any driver requests for this trip
+            $pendingRequest = DriverRequest::where('trip_id', $trip->id)
+                ->where('status', 'pending')
+                ->first();
+
+            if ($pendingRequest) {
+                $msg = "⏳ Todavía buscando... Un conductor tiene tu pedido pendiente.\n\nEscribí *CANCELAR* para detener";
+            } else {
+                $msg = "⏳ Todavía buscando...\n\nEscribí *CANCELAR* para detener";
+            }
             $this->sendToUser($user, $msg, $session->id, $trip->id, $language);
             return;
         }
@@ -749,7 +1023,14 @@ class WhatsAppService
         $trip = Trip::find($session->trip_id);
 
         if (!$trip || !$trip->driver_id) {
-            $this->sendToUser($user, "❌ Error al cargar datos del conductor 😕", $session->id, null, $language);
+            // Driver might have been unassigned, go back to searching
+            Log::warning('Driver assigned state but no driver on trip', [
+                'trip_id' => $session->trip_id,
+                'trip_status' => $trip?->status
+            ]);
+            $session->state = 'SEARCHING_DRIVER';
+            $session->save();
+            $this->handleSearchingDriver($session, $user, $message, $language);
             return;
         }
 
@@ -759,26 +1040,31 @@ class WhatsAppService
             return;
         }
 
+        // Check for status transitions
         if ($trip->status === 'en_route') {
-            $session->update(['state' => 'DRIVER_EN_ROUTE']);
+            $session->state = 'DRIVER_EN_ROUTE';
+            $session->save();
             $this->handleDriverEnRoute($session, $user, $message, $language);
             return;
         }
 
         if ($trip->status === 'arrived') {
-            $session->update(['state' => 'ARRIVED']);
+            $session->state = 'ARRIVED';
+            $session->save();
             $this->handleArrived($session, $user, $message, $language);
             return;
         }
 
-        if ($trip->status === 'in_progress') {
-            $session->update(['state' => 'IN_PROGRESS']);
+        if ($trip->status === 'in_progress' || $trip->status === 'picked_up') {
+            $session->state = 'IN_PROGRESS';
+            $session->save();
             $this->handleInProgress($session, $user, $message, $language);
             return;
         }
 
         if ($trip->status === 'completed') {
-            $session->update(['state' => 'COMPLETED']);
+            $session->state = 'COMPLETED';
+            $session->save();
             $this->handleCompleted($session, $user, $language);
             return;
         }
@@ -791,17 +1077,40 @@ class WhatsAppService
         $driverPhone = $driver?->user?->whatsapp_number ?? 'N/A';
         $vehicleDisplay = $this->formatVehicleForDisplay($vehicle);
 
-        $sessionData = json_decode($session->data ?? '{}', true);
+        // CRITICAL FIX: Decode JSON string from missing_data
+        $sessionData = [];
+        if ($session->missing_data) {
+            if (is_string($session->missing_data)) {
+                $sessionData = json_decode($session->missing_data, true);
+            } elseif (is_array($session->missing_data)) {
+                $sessionData = $session->missing_data;
+            }
+        }
+
         $serviceType = $sessionData['service_type'] ?? 'delivery';
         $serviceLabel = $this->vehicleOptions[$sessionData['vehicle_type'] ?? 'motorcycle']['services'][$serviceType]['label'] ?? 'Servicio';
 
+                $tripDetails = $this->buildDriverTripDetails($trip);
+
         $msg =
-            "✅ *¡Conductor asignado!*\n\n" .
-            "👤 *Nombre:* {$driverName}\n" .
-            "📱 *Teléfono:* {$driverPhone}\n" .
-            "🚗 *Servicio:* {$serviceLabel}\n" .
-            "{$vehicleDisplay}\n\n" .
-            "💰 *Precio:* {$priceFormatted}\n\n" .
+            "✅ *¡Conductor asignado!*
+
+" .
+            "👤 *Nombre:* {$driverName}
+" .
+            "📱 *Teléfono:* {$driverPhone}
+" .
+            "🚗 *Servicio:* {$serviceLabel}
+" .
+            "{$vehicleDisplay}
+
+" .
+            "💰 *Precio:* {$priceFormatted}
+
+" .
+            ($tripDetails ? $tripDetails . "
+
+" : "") .
             "🚚 El conductor ya va hacia tu ubicación.";
 
         $this->sendToUser($user, $msg, $session->id, $trip->id, $language);
@@ -814,24 +1123,27 @@ class WhatsAppService
 
         if (in_array($text, ['estado', 'status'])) {
             $status = $this->getTripStatus($session->trip_id, $language);
-            $this->sendToUser($user, $status, $session->id, $trip->id, $language);
+            $this->sendToUser($user, $status, $session->id, $trip?->id, $language);
             return;
         }
 
         if ($trip && $trip->status === 'arrived') {
-            $session->update(['state' => 'ARRIVED']);
+            $session->state = 'ARRIVED';
+            $session->save();
             $this->handleArrived($session, $user, $message, $language);
             return;
         }
 
-        if ($trip && $trip->status === 'in_progress') {
-            $session->update(['state' => 'IN_PROGRESS']);
+        if ($trip && ($trip->status === 'in_progress' || $trip->status === 'picked_up')) {
+            $session->state = 'IN_PROGRESS';
+            $session->save();
             $this->handleInProgress($session, $user, $message, $language);
             return;
         }
 
         if ($trip && $trip->status === 'completed') {
-            $session->update(['state' => 'COMPLETED']);
+            $session->state = 'COMPLETED';
+            $session->save();
             $this->handleCompleted($session, $user, $language);
             return;
         }
@@ -847,21 +1159,23 @@ class WhatsAppService
             "{$vehicleDisplay}\n\n" .
             "Se dirige a tu ubicación de recogida.";
 
-        $this->sendToUser($user, $responseMessage, $session->id, $trip->id, $language);
+        $this->sendToUser($user, $responseMessage, $session->id, $trip?->id, $language);
     }
 
     protected function handleArrived($session, $user, string $message, string $language = 'es'): void
     {
         $trip = Trip::find($session->trip_id);
 
-        if ($trip && $trip->status === 'in_progress') {
-            $session->update(['state' => 'IN_PROGRESS']);
+        if ($trip && ($trip->status === 'in_progress' || $trip->status === 'picked_up')) {
+            $session->state = 'IN_PROGRESS';
+            $session->save();
             $this->handleInProgress($session, $user, $message, $language);
             return;
         }
 
         if ($trip && $trip->status === 'completed') {
-            $session->update(['state' => 'COMPLETED']);
+            $session->state = 'COMPLETED';
+            $session->save();
             $this->handleCompleted($session, $user, $language);
             return;
         }
@@ -877,7 +1191,7 @@ class WhatsAppService
             "{$vehicleDisplay}\n\n" .
             "Ya está en el punto de recogida 👍";
 
-        $this->sendToUser($user, $responseMessage, $session->id, $trip->id, $language);
+        $this->sendToUser($user, $responseMessage, $session->id, $trip?->id, $language);
     }
 
     protected function handleInProgress($session, $user, string $message, string $language = 'es'): void
@@ -892,7 +1206,8 @@ class WhatsAppService
         }
 
         if ($trip && $trip->status === 'completed') {
-            $session->update(['state' => 'COMPLETED']);
+            $session->state = 'COMPLETED';
+            $session->save();
             $this->handleCompleted($session, $user, $language);
             return;
         }
@@ -909,7 +1224,7 @@ class WhatsAppService
             "Tu servicio está en camino al destino 📍\n\n" .
             "Escribí *ESTADO* para actualizaciones.";
 
-        $this->sendToUser($user, $responseMessage, $session->id, $trip->id, $language);
+        $this->sendToUser($user, $responseMessage, $session->id, $trip?->id, $language);
     }
 
     protected function handleCompleted($session, $user, string $language = 'es'): void
@@ -919,7 +1234,10 @@ class WhatsAppService
         if (!$trip) {
             $msg = "¿Otro servicio? 😊\n\nEscribí *HOLA* para empezar";
             $this->sendToUser($user, $msg, $session->id, null, $language);
-            $session->update(['state' => 'COMPLETED', 'trip_id' => null, 'flow_type' => null]);
+            $session->state = 'COMPLETED';
+            $session->trip_id = null;
+            $session->flow_type = null;
+            $session->save();
             return;
         }
 
@@ -938,14 +1256,14 @@ class WhatsAppService
 
             $this->sendToUser($user, $msg, $session->id, $trip->id, $language);
 
-            $session->update([
-                'state' => 'COMPLETED',
-                'trip_id' => null,
-                'flow_type' => null
-            ]);
+            $session->state = 'COMPLETED';
+            $session->trip_id = null;
+            $session->flow_type = null;
+            $session->save();
             return;
         }
 
+        // Trip not actually completed yet, show current status
         $driver = Driver::with('user')->find($trip->driver_id);
         $vehicle = Vehicle::find($trip->vehicle_id);
         $driverName = $driver?->user?->name ?? 'No asignado';
@@ -979,11 +1297,10 @@ class WhatsAppService
             }
         }
 
-        $session->update([
-            'state' => 'COMPLETED',
-            'trip_id' => null,
-            'flow_type' => null
-        ]);
+        $session->state = 'COMPLETED';
+        $session->trip_id = null;
+        $session->flow_type = null;
+        $session->save();
 
         $responseMessage =
             "❌ *Servicio cancelado*\n\n" .
@@ -1017,13 +1334,12 @@ class WhatsAppService
             }
         }
 
-        $session->update([
-            'state' => 'START',
-            'trip_id' => null,
-            'flow_type' => null,
-            'language' => $language,
-            'data' => null
-        ]);
+        $session->state = 'START';
+        $session->trip_id = null;
+        $session->flow_type = null;
+        $session->language = $language;
+        $session->missing_data = null;
+        $session->save();
 
         $this->handleStart($session, $user, $language);
     }
@@ -1130,7 +1446,9 @@ class WhatsAppService
         }
 
         if ($session->state === 'COMPLETED') {
-            $session->update(['trip_id' => null, 'flow_type' => null]);
+            $session->trip_id = null;
+            $session->flow_type = null;
+            $session->save();
         }
 
         return $session;
@@ -1191,6 +1509,7 @@ class WhatsAppService
             'assigned' => '✅ Conductor asignado, en camino a la recogida.',
             'en_route' => '🚚 Conductor en camino al destino.',
             'arrived' => '📍 El conductor llegó a la ubicación.',
+            'picked_up' => '📦 Conductor recogió el paquete/pasajero.',
             'in_progress' => '📦 Servicio en progreso.',
             'completed' => '✅ Servicio completado.',
             'cancelled' => '❌ Servicio cancelado.',
@@ -1252,6 +1571,44 @@ class WhatsAppService
         return $vehicle->vehicle_type_label ?? $vehicle->type ?? 'Vehículo';
     }
 
+    /**
+     * Build standardized driver notification details for a trip.
+     * Includes instructions and passenger count when applicable.
+     */
+    protected function buildDriverTripDetails(Trip $trip): string
+    {
+        $sections = [];
+
+        // Instructions: only if they exist and are not a decline keyword
+        $notes = trim($trip->notes ?? '');
+        $declineKeywords = ['no', 'nada', 'ninguna', 'no hay', 'sin instrucciones',
+                            'nop', 'ninguno', '0', '-', 'ningunas', 'pasar', 'nope'];
+        $hasRealInstructions = !empty($notes) && !in_array(strtolower($notes), $declineKeywords);
+
+        if ($hasRealInstructions) {
+            $sections[] = "*Instrucciones:*
+" . $notes;
+        }
+
+        // Passenger count for taxi services
+        if ($trip->service_type === 'taxi' || $trip->service_type === 'mototaxi') {
+            $additional = max(0, ($trip->num_passengers ?? 1) - 1);
+            $passengerText = match ($additional) {
+                0 => 'Ninguno',
+                1 => '1 pasajero extra',
+                2 => '2 pasajeros extra',
+                3 => '3 pasajeros extra',
+                default => $additional . ' pasajeros extra',
+            };
+            $sections[] = "*Pasajeros adicionales:*
+" . $passengerText;
+        }
+
+        return implode("
+
+", $sections);
+    }
+
     protected function formatVehicleForDisplay(?Vehicle $vehicle): string
     {
         if (!$vehicle) {
@@ -1282,7 +1639,7 @@ class WhatsAppService
     protected function handleDriverMessage(Driver $driver, array $payload): string
     {
         $result = $this->driverService->processDriverMessage($driver, $payload);
-        return json_encode($result);
+        return json_encode($result, JSON_UNESCAPED_UNICODE);
     }
 
     protected function handleUnknownState($session, $user, string $language = 'es'): void

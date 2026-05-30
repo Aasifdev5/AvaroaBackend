@@ -75,14 +75,15 @@ class OpenAIService
         $price = $context['price'] ?? null;
         $driver = $context['driver'] ?? null;
         $vehicleType = $context['vehicle_type'] ?? null;
+        $passengerCount = $context['passenger_count'] ?? null;
 
-        return $this->buildSpanishPrompt($currentState, $pickup, $destination, $price, $driver, $vehicleType);
+        return $this->buildSpanishPrompt($currentState, $pickup, $destination, $price, $driver, $vehicleType, $passengerCount);
     }
 
     /**
      * v3.0 — 6 vehicle types, mixed service flows, Bolivia UTC-4 bot hours.
      */
-    protected function buildSpanishPrompt(string $currentState, ?string $pickup, ?string $destination, ?float $price, ?string $driver, ?string $vehicleType): string
+    protected function buildSpanishPrompt(string $currentState, ?string $pickup, ?string $destination, ?float $price, ?string $driver, ?string $vehicleType, ?int $passengerCount = null): string
     {
         $stateInfo = match ($currentState) {
             'START' => 'El usuario acaba de iniciar. Dale la bienvenida con onda boliviana y preguntá qué tipo de vehículo necesita (1-6).',
@@ -91,8 +92,9 @@ class OpenAIService
             'ASK_PICKUP' => 'Esperando coordenadas GPS de recogida. Si el usuario envía texto, rechazalo con onda boliviana y pedile que mande ubicación real de WhatsApp. NUNCA aceptes direcciones escritas.',
             'ASK_DESTINATION' => 'Esperando coordenadas GPS de destino. Rechazá texto, solo aceptá ubicaciones reales de WhatsApp.',
             'CALCULATING_PRICE' => 'Calculando precio. Decile que espere un segundito.',
-            'SHOW_PRICE' => "El precio es Bs " . ($price ? number_format($price, 2, '.', '') : 'calculando') . " para vehículo {$vehicleType}. Preguntá si confirma (SÍ o NO).",
+            'SHOW_PRICE' => "El precio es Bs " . ($price ? number_format($price, 2, '.', '') : 'calculando') . " para vehículo {$vehicleType}. Preguntá si confirma (SÍ o NO). Después de confirmar, preguntar instrucciones y luego pasajeros adicionales si es Taxi/Móvil.",
             'ASK_INSTRUCTIONS' => 'Preguntá si hay instrucciones especiales para el mensajero. Ejemplos: Llamar al llegar, Puerta roja, Entregar a recepción.',
+            'ASK_PASSENGER_COUNT' => 'El usuario debe elegir cuántos pasajeros adicionales viajarán (1-3 o Ninguno). Solo para servicios Taxi/Móvil. Si elige 1, 2 o 3 → son pasajeros adicionales al conductor. Si elige 4 o Ninguno → viaja solo (1 pasajero total).',
             'SEARCHING_DRIVER' => 'Buscando mensajero con el tipo de vehículo solicitado. Informá que tiene 1-4 minutos.',
             'DRIVER_ASSIGNED' => "Mensajero asignado: {$driver}. Informá que ya va hacia la ubicación.",
             'DRIVER_EN_ROUTE' => 'El mensajero está en camino al punto de recogida.',
@@ -146,18 +148,20 @@ RECOGIDA: {$pickup}
 DESTINO: {$destination}
 PRECIO: {$price}
 MENSAJERO: {$driver}
+PASAJEROS ADICIONALES: {$passengerCount}
 
 TAREA: {$stateInfo}
 
 FORMATO JSON DE RESPUESTA:
 {
     "message": "tu respuesta en español boliviano, breve y con onda",
-    "action": "none|set_vehicle_type|set_service_type|set_pickup|set_destination|confirm_booking|cancel|reset|check_status",
+    "action": "none|set_vehicle_type|set_service_type|set_pickup|set_destination|confirm_booking|cancel|reset|check_status|set_passenger_count",
     "detected_vehicle_type": "moto|auto|minivan|camion|torito|bicicleta|null",
     "detected_service_type": "taxi|delivery|cargo|errands|null",
     "detected_pickup": "coordenadas o null",
     "detected_destination": "coordenadas o null",
     "instructions": "instrucciones o null",
+    "passenger_count": "1|2|3|ninguno|null",
     "confirmed": false,
     "language": "es"
 }
@@ -173,7 +177,17 @@ PROMPT;
 
         $fallbacks = [
             'START' => [
-                'message' => "¡Hola! Bienvenido a Delivery Avaroa 🚚\n\n¿Qué tipo de vehículo necesitás hoy?\n1️⃣ Moto\n2️⃣ Auto\n3️⃣ Minivan\n4️⃣ Camión\n5️⃣ Torito\n6️⃣ Bicicleta\n\nRespondé con el número 😊",
+                'message' => "¡Hola! Bienvenido a Delivery Avaroa 🚚
+
+¿Qué tipo de vehículo necesitás hoy?
+1️⃣ Moto
+2️⃣ Auto
+3️⃣ Minivan
+4️⃣ Camión
+5️⃣ Torito
+6️⃣ Bicicleta
+
+Respondé con el número 😊",
                 'action' => 'reset',
                 'language' => 'es',
                 'confirmed' => false
@@ -185,19 +199,40 @@ PROMPT;
                 'confirmed' => false
             ],
             'ASK_SERVICE_TYPE' => [
-                'message' => "¿Qué tipo de servicio necesitás?\n1️⃣ 🚕 Taxi / Pasajeros\n2️⃣ 📦 Delivery / Paquetes\n3️⃣ 📦 Cargo / Carga\n4️⃣ 🏃 Mandados / Errands\n\nRespondé con el número 😊",
+                'message' => "¿Qué tipo de servicio necesitás?
+1️⃣ 🚕 Taxi / Pasajeros
+2️⃣ 📦 Delivery / Paquetes
+3️⃣ 📦 Cargo / Carga
+4️⃣ 🏃 Mandados / Errands
+
+Respondé con el número 😊",
                 'action' => 'none',
                 'language' => 'es',
                 'confirmed' => false
             ],
             'ASK_PICKUP' => [
-                'message' => "❌ Solo acepto ubicación real de WhatsApp.\n\nPor favor:\n1. Tocá el ícono 📎\n2. Seleccioná \"Ubicación\"\n3. Elegí el punto en el mapa y enviá\n\nNo escribas direcciones ni texto.",
+                'message' => "❌ Solo acepto ubicación real de WhatsApp.
+
+Por favor:
+1. Tocá el ícono 📎
+2. Seleccioná \"Ubicación\"
+3. Elegí el punto en el mapa y enviá
+
+No escribas direcciones ni texto.",
                 'action' => 'none',
                 'language' => 'es',
                 'confirmed' => false
             ],
+
             'ASK_DESTINATION' => [
-                'message' => "❌ Solo acepto ubicación real de WhatsApp.\n\nPor favor:\n1. Tocá el ícono 📎\n2. Seleccioná \"Ubicación\"\n3. Elegí el punto en el mapa y enviá\n\nNo escribas direcciones ni texto.",
+                'message' => "❌ Solo acepto ubicación real de WhatsApp.
+
+Por favor:
+1. Tocá el ícono 📎
+2. Seleccioná \"Ubicación\"
+3. Elegí el punto en el mapa y enviá
+
+No escribas direcciones ni texto.",
                 'action' => 'none',
                 'language' => 'es',
                 'confirmed' => false
@@ -210,6 +245,19 @@ PROMPT;
             ],
             'ASK_INSTRUCTIONS' => [
                 'message' => "¿Alguna instrucción para el mensajero? Escribila o poné NO",
+                'action' => 'none',
+                'language' => 'es',
+                'confirmed' => false
+            ],
+            'ASK_PASSENGER_COUNT' => [
+                'message' => "¿Cuántos pasajeros adicionales viajarán en el taxi?
+
+1️⃣ 1 pasajero
+2️⃣ 2 pasajeros
+3️⃣ 3 pasajeros
+4️⃣ Ninguno (viajo solo)
+
+Respondé con el número 😊",
                 'action' => 'none',
                 'language' => 'es',
                 'confirmed' => false
@@ -227,13 +275,23 @@ PROMPT;
                 'confirmed' => false
             ],
             'COMPLETED' => [
-                'message' => "¡Entrega completada! 🚚\n\nEscribí HOLA para otra entrega.",
+                'message' => "¡Entrega completada! 🚚
+
+Escribí HOLA para otra entrega.",
                 'action' => 'none',
                 'language' => 'es',
                 'confirmed' => false
             ],
             'OUTSIDE_HOURS' => [
-                'message' => "¡Hola! 👋\n\nNuestro horario de atención es de 8:00 AM a 11:00 PM (hora Bolivia, UTC-4).\n\nPor favor, escribí de nuevo durante nuestro horario de trabajo para hacer tu envío. ¡Te esperamos! 😊",
+                'message' => "Gracias por contactar a *AVAROA* 🚚!
+
+⏰ *Atención:*
+✅ De *8:00 a.m. a 11:00 p.m.* te atiende nuestro bot automático.
+❌ Después de las *11:00 p.m.* te atenderá una *operadora humana*, disponible hasta el día siguiente.
+
+📲 Escribe aquí: 👉 https://wa.me/59178477130
+
+¡Con gusto te ayudamos! 😊",
                 'action' => 'none',
                 'language' => 'es',
                 'confirmed' => false
@@ -242,7 +300,6 @@ PROMPT;
 
         return $fallbacks[$state] ?? ['message' => '¿Cómo te ayudo?', 'action' => 'none', 'language' => 'es', 'confirmed' => false];
     }
-
     public function extractLocation(string $message, string $language = 'es'): ?array
     {
         if (!$this->containsUrlWithCoords($message)) {
