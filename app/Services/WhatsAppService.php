@@ -98,6 +98,18 @@ class WhatsAppService
     ];
 
     /**
+     * Map frontend service keys to database ENUM values.
+     * DB accepts: 'Taxi', 'Delivery', 'Cargo'
+     */
+    protected array $dbServiceTypeMap = [
+        'mototaxi'  => 'Taxi',
+        'taxi'      => 'Taxi',
+        'flash'     => 'Delivery',
+        'delivery'  => 'Delivery',
+        'cargo'     => 'Cargo',
+    ];
+
+    /**
      * Bot working hours: 8:00 AM to 11:00 PM Bolivia time (UTC-4)
      */
     protected array $workingHours = [
@@ -503,16 +515,19 @@ class WhatsAppService
         $serviceData = $vehicleOption['services'][$selectedService];
         $requiresPod = $serviceData['requires_pod'];
 
+        // CRITICAL FIX: Map frontend service key to DB ENUM value
+        $dbServiceType = $this->dbServiceTypeMap[$selectedService] ?? 'Delivery';
+
         $trip = Trip::create([
-            'customer_id' => $user->id,
+            'customer_id'     => $user->id,
             'conversation_id' => $session->id,
-            'service_type' => $selectedService,
-            'vehicle_type' => $vehicleOption['backend_type'],
-            'status' => 'NEW',
-            'payment_method' => 'cash',
-            'num_passengers' => 1,
-            'trunk_required' => false,
-            'requires_pod' => $requiresPod,
+            'service_type'    => $dbServiceType,
+            'vehicle_type'    => $vehicleOption['backend_type'],
+            'status'          => 'NEW',
+            'payment_method'  => 'cash',
+            'num_passengers'  => 1,
+            'trunk_required'  => false,
+            'requires_pod'    => $requiresPod,
         ]);
 
         // CRITICAL FIX: Store updated data as JSON string
@@ -530,6 +545,7 @@ class WhatsAppService
             'trip_id' => $trip->id,
             'vehicle' => $selectedVehicle,
             'service' => $selectedService,
+            'db_service_type' => $dbServiceType,
             'requires_pod' => $requiresPod,
             'missing_data' => $session->missing_data
         ]);
@@ -1591,7 +1607,7 @@ Escribí *HOLA* para intentar con otro vehículo";
         }
 
         // Passenger count for taxi services
-        if ($trip->service_type === 'taxi' || $trip->service_type === 'mototaxi') {
+        if ($trip->service_type === 'Taxi') {
             $additional = max(0, ($trip->num_passengers ?? 1) - 1);
             $passengerText = match ($additional) {
                 0 => 'Ninguno',
