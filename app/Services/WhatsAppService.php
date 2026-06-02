@@ -38,13 +38,13 @@ class WhatsAppService
             'backend_type' => 'moto',
             'services' => [
                 'mototaxi' => ['label' => '🛵 Mototaxi', 'requires_pod' => false, 'description' => 'Transporte de personas'],
-                'flash' => ['label' => '⚡ Moto Flash', 'requires_pod' => true, 'description' => 'Entregas rápidas'],
+                'flash' => ['label' => '⚡Servicio de compras ','requires_pod' => true, 'description' => 'Entregas rápidas'],
                 'delivery' => ['label' => '📦 Delivery', 'requires_pod' => true, 'description' => 'Paquetes y mandados'],
             ],
             'keywords' => ['1', '1️⃣', 'moto', 'motorcycle', 'motocicleta', 'moto taxi', 'moto veloz', 'moto restaurant', 'moto socorro']
         ],
         'car' => [
-            'label' => '🚗 Auto',
+            'label' => '🚗 Móvil',
             'description' => 'Paquetes medianos',
             'backend_type' => 'automovil',
             'services' => [
@@ -66,7 +66,7 @@ class WhatsAppService
             'keywords' => ['3', '3️⃣', 'minivan', 'van', 'vagoneta', 'furgon', 'furgón', 'camioneta', 'suv']
         ],
         'truck' => [
-            'label' => '🚚 Camión',
+            'label' => '🚚 Camioneta',
             'description' => 'Mudanzas o cargas grandes',
             'backend_type' => 'camioneta',
             'services' => [
@@ -395,10 +395,10 @@ class WhatsAppService
         $responseMessage =
             "¡Hola! Bienvenido a *AVAROA* 🚚\n\n" .
             "¿Qué tipo de vehículo necesitás?\n\n" .
-            "1️⃣ *Moto* — Mototaxi, Moto Flash, Delivery\n" .
-            "2️⃣ *Auto* — Taxi, Delivery, Carga\n" .
+            "1️⃣ *Moto* — Mototaxi,Servicio de compras , Delivery\n" .
+            "2️⃣ *Móvil* — Taxi, Delivery, Carga\n" .
             "3️⃣ *Minivan* — Taxi, Delivery, Carga\n" .
-            "4️⃣ *Camión* — Carga y mudanzas (NO pasajeros)\n" .
+            "4️⃣ *Camioneta* — Carga y mudanzas (NO pasajeros)\n" .
             "5️⃣ *Torito* — Taxi, carga pequeña\n" .
             "6️⃣ *Bicicleta* — Delivery pequeño\n\n" .
             "Responde con el *número* 😊";
@@ -1170,7 +1170,7 @@ Escribí *HOLA* para intentar con otro vehículo";
         $vehicleDisplay = $this->formatVehicleForDisplay($vehicle);
 
         $responseMessage =
-            "🚚 *Tu conductor está en camino*\n\n" .
+            "🚚 *Tu conductor está en Camioneta*\n\n" .
             "👤 *Conductor:* {$driverName}\n" .
             "{$vehicleDisplay}\n\n" .
             "Se dirige a tu ubicación de recogida.";
@@ -1237,7 +1237,7 @@ Escribí *HOLA* para intentar con otro vehículo";
             "📦 *Servicio en progreso*\n\n" .
             "👤 *Conductor:* {$driverName}\n" .
             "{$vehicleDisplay}\n\n" .
-            "Tu servicio está en camino al destino 📍\n\n" .
+            "Tu servicio está en Camioneta al destino 📍\n\n" .
             "Escribí *ESTADO* para actualizaciones.";
 
         $this->sendToUser($user, $responseMessage, $session->id, $trip?->id, $language);
@@ -1374,8 +1374,8 @@ Escribí *HOLA* para intentar con otro vehículo";
             ],
             'vehicle' => [
                 "Esa opción no existe 😅\n\nElegí del 1 al 6\nO escribí el nombre",
-                "No te entendí bien 🤔\n\n¿Moto, Auto, Minivan, Camión, Torito o Bicicleta?\nTambién podés usar 1, 2, 3, 4, 5 o 6",
-                "Elegí una de estas 6 👇\n\n1️⃣ Moto  2️⃣ Auto  3️⃣ Minivan\n4️⃣ Camión  5️⃣ Torito  6️⃣ Bicicleta",
+                "No te entendí bien 🤔\n\n¿Moto, Móvil, Minivan, Camioneta, Torito o Bicicleta?\nTambién podés usar 1, 2, 3, 4, 5 o 6",
+                "Elegí una de estas 6 👇\n\n1️⃣ Moto  2️⃣ Móvil  3️⃣ Minivan\n4️⃣ Camioneta  5️⃣ Torito  6️⃣ Bicicleta",
             ]
         ];
 
@@ -1522,8 +1522,8 @@ Escribí *HOLA* para intentar con otro vehículo";
             'destination_set' => '📦 Destino guardado, calculando precio...',
             'priced' => '💰 Precio listo, esperando tu confirmación.',
             'searching' => '🔍 Buscando conductor...',
-            'assigned' => '✅ Conductor asignado, en camino a la recogida.',
-            'en_route' => '🚚 Conductor en camino al destino.',
+            'assigned' => '✅ Conductor asignado, en Camioneta a la recogida.',
+            'en_route' => '🚚 Conductor en Camioneta al destino.',
             'arrived' => '📍 El conductor llegó a la ubicación.',
             'picked_up' => '📦 Conductor recogió el paquete/pasajero.',
             'in_progress' => '📦 Servicio en progreso.',

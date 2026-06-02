@@ -20,7 +20,7 @@ class DriverAssignmentService
 
     protected array $yesKeywords = ['si', 's\u00ed', 'yes', 'yep', 'yeah', 'sip', 'ok', 'vale', 'claro', 'acepto', 'aceptar', 'confirmo', 'confirmar', 'dale', 'bueno', 'listo'];
     protected array $noKeywords = ['no', 'nope', 'nah', 'reject', 'busy', 'ocupado', 'rechazar', 'rechazo', 'no gracias', 'paso', 'cancelar'];
-    protected array $leaveKeywords = ['leave', 'left', 'on my way', 'omw', 'salgo', 'voy', 'camino', 'en camino', 'saliendo', 'ya voy'];
+    protected array $leaveKeywords = ['leave', 'left', 'on my way', 'omw', 'salgo', 'voy', 'Camioneta', 'en Camioneta', 'saliendo', 'ya voy'];
     protected array $arrivedKeywords = ['arrived', 'arrive', 'llegue', 'llegu\u00e9', 'llegada', 'estoy aqui', 'estoy aqu\u00ed', 'ya llegue', 'ya llegu\u00e9', 'estoy en el lugar'];
     protected array $startKeywords = ['start', 'begin', 'go', 'started', 'comenzar', 'iniciar', 'empezar', 'comence', 'inicie', 'recogido', 'recog\u00ed', 'tengo el paquete', 'paquete recogido'];
     protected array $completeKeywords = ['complete', 'done', 'finished', 'end', 'completar', 'terminar', 'finalizar', 'completado', 'terminado', 'listo', 'entregado', 'entregar'];
@@ -164,7 +164,7 @@ class DriverAssignmentService
             $message = "\ud83d\udce2 *Comandos Disponibles - Servicio de Pasajeros*\n\n" .
                 "\u2705 *Aceptar:* SI, S\u00cd, OK, ACEPTO, CONFIRMO\n\n" .
                 "\u274c *Rechazar:* NO, RECHAZAR, OCUPADO, CANCELAR\n\n" .
-                "\ud83d\ude9a *En Camino:* SALGO, VOY, EN CAMINO\n\n" .
+                "\ud83d\ude9a *En Camioneta:* SALGO, VOY, EN Camioneta\n\n" .
                 "\ud83d\udccd *Llegu\u00e9:* LLEGUE, LLEGU\u00c9, YA LLEGUE, ESTOY AQUI\n\n" .
                 "\ud83d\ude8a *Iniciar:* COMENZAR, INICIAR, RECOGIDO\n\n" .
                 "\ud83c\udfc1 *Finalizar Viaje:* FINISH, TERMINAR VIAJE, VIAJE TERMINADO";
@@ -172,7 +172,7 @@ class DriverAssignmentService
             $message = "\ud83d\udce2 *Comandos Disponibles*\n\n" .
                 "\u2705 *Aceptar:* SI, S\u00cd, OK, ACEPTO, CONFIRMO\n\n" .
                 "\u274c *Rechazar:* NO, RECHAZAR, OCUPADO, CANCELAR\n\n" .
-                "\ud83d\ude9a *En Camino:* SALGO, VOY, EN CAMINO\n\n" .
+                "\ud83d\ude9a *En Camioneta:* SALGO, VOY, EN Camioneta\n\n" .
                 "\ud83d\udccd *Llegu\u00e9:* LLEGUE, LLEGU\u00c9, YA LLEGUE, ESTOY AQUI\n\n" .
                 "\ud83d\ude80 *Iniciar:* COMENZAR, INICIAR, RECOGIDO\n\n" .
                 "\ud83c\udfc1 *Completar:* COMPLETAR, TERMINAR, ENTREGADO, LISTO";
@@ -588,7 +588,7 @@ class DriverAssignmentService
                     "\ud83d\udcb0 Precio: " . $priceFormatted . "\n" .
                     "{$vehicleDisplay}\n\n" .
                     "\ud83d\udce2 Comandos disponibles:\n" .
-                    "\u2022 SALGO - En camino a recogida\n" .
+                    "\u2022 SALGO - En Camioneta a recogida\n" .
                     "\u2022 LLEGU\u00c9 - En ubicaci\u00f3n de recogida\n" .
                     "\u2022 RECOGIDO - Paquete recogido\n" .
                     "\u2022 ENTREGADO - Entrega finalizada";
@@ -601,7 +601,7 @@ class DriverAssignmentService
                     "\ud83d\udcb0 Precio: " . $priceFormatted . "\n" .
                     "{$vehicleDisplay}\n\n" .
                     "\ud83d\udce2 Comandos disponibles:\n" .
-                    "\u2022 SALGO - En camino a recogida\n" .
+                    "\u2022 SALGO - En Camioneta a recogida\n" .
                     "\u2022 LLEGU\u00c9 - En ubicaci\u00f3n de recogida\n" .
                     "\u2022 RECOGIDO - Pasajero recogido\n" .
                     "\u2022 FINISH - Finalizar viaje";
@@ -643,7 +643,7 @@ class DriverAssignmentService
 
         $this->metaWhatsApp->sendMessage(
             $driver->user->whatsapp_number,
-            "\u2705 Estado actualizado: En camino a la recogida \ud83d\ude9a\n\n" .
+            "\u2705 Estado actualizado: En Camioneta a la recogida \ud83d\ude9a\n\n" .
                 "Responde LLEGU\u00c9 cuando llegues a la ubicaci\u00f3n de recogida."
         );
 
@@ -971,7 +971,7 @@ class DriverAssignmentService
         $vehicleDisplay = $vehicle ? $this->formatVehicleForDisplay($vehicle) : '\ud83d\ude97 Veh\u00edculo no especificado';
 
         $customerMessage = match ($status) {
-            'en_route' => "\ud83d\ude9a *Tu mensajero est\u00e1 en camino*\n\n\ud83d\udc64 *Mensajero:* {$driverName}\n{$vehicleDisplay}\n\nSe dirige a tu ubicaci\u00f3n de recogida.",
+            'en_route' => "\ud83d\ude9a *Tu mensajero est\u00e1 en Camioneta*\n\n\ud83d\udc64 *Mensajero:* {$driverName}\n{$vehicleDisplay}\n\nSe dirige a tu ubicaci\u00f3n de recogida.",
             'arrived' => "\ud83d\udccd *Tu mensajero ha llegado*\n\n\ud83d\udc64 *Mensajero:* {$driverName}\n{$vehicleDisplay}\n\nYa est\u00e1 en el punto de recogida.",
             'in_progress' => "\u2705 *\u00a1Viaje iniciado!*\n\n\ud83d\udc64 *Mensajero:* {$driverName}\n{$vehicleDisplay}\n\nYendo al destino final.",
             'completed' => null,

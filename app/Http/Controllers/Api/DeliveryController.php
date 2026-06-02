@@ -157,87 +157,260 @@ class DeliveryController extends Controller
         }
     }
 
-    /**
-     * Get available delivery requests for the authenticated driver.
-     */
-    public function available(Request $request)
-    {
-        $driver = Auth::user()->driver;
 
-        if (!$driver) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Driver profile not found'
-            ], 404);
-        }
+/**
+ * Get available delivery requests for the authenticated driver.
+ */
+public function available(Request $request)
+{
+    $driver = Auth::user()->driver;
 
-        // Use Bolivia timezone for all time calculations
-        $now = Carbon::now('America/La_Paz');
+    if (!$driver) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Driver profile not found'
+        ], 404);
+    }
 
-        $requests = DriverRequest::where('driver_id', $driver->id)
-            ->where('status', 'pending')
-            ->whereNull('responded_at')
-            ->where('created_at', '>=', $now->copy()->subMinutes(5))  // 5 minutes expiry
-            ->whereHas('trip', function ($q) {
-                $q->whereIn('status', ['pending', 'searching', 'quoted', 'no_drivers']);
-            })
-            ->with(['trip.customer', 'trip.vehicle'])
-            ->latest()
-            ->get();
+    $now = now();
 
-        $deliveries = $requests->map(function ($driverRequest) use ($now) {
+    $expiryTime = $now->copy()->subMinutes(5);
+
+    $requests = DriverRequest::query()
+        ->where('driver_id', $driver->id)
+        ->where('status', 'pending')
+        ->whereNull('responded_at')
+
+        // Expire after 5 minutes
+        ->where(function ($q) use ($expiryTime) {
+
+            $q->where(function ($sub) use ($expiryTime) {
+
+                $sub->whereNotNull('sent_at')
+                    ->where('sent_at', '>=', $expiryTime);
+
+            })->orWhere(function ($sub) use ($expiryTime) {
+
+                $sub->whereNull('sent_at')
+                    ->where('created_at', '>=', $expiryTime);
+
+            });
+
+        })
+
+        ->whereHas('trip', function ($q) {
+
+            $q->whereIn('status', [
+                'pending',
+                'searching',
+                'quoted',
+                'no_drivers'
+            ]);
+
+        })
+
+        ->with([
+            'trip.customer',
+            'trip.vehicle'
+        ])
+
+        ->latest()
+
+        ->get();
+
+    $deliveries = $requests
+        ->map(function ($driverRequest) use ($now) {
 
             $trip = $driverRequest->trip;
-            if (!$trip) return null;
 
-            $createdAt = Carbon::parse($driverRequest->created_at)->setTimezone('America/La_Paz');
-            $expiresAt = $createdAt->copy()->addMinutes(5);
-            $expiresInSeconds = max(0, (int) $now->diffInSeconds($expiresAt, false));
+            if (!$trip) {
+                return null;
+            }
+
+            $requestTime =
+                $driverRequest->sent_at
+                ?? $driverRequest->created_at;
+
+            $expiresAt =
+                $requestTime
+                    ->copy()
+                    ->addMinutes(5);
+
+            $expiresInSeconds = max(
+                0,
+                $now->diffInSeconds(
+                    $expiresAt,
+                    false
+                )
+            );
+
+            $distance =
+                (float)($trip->distance ?? 0);
+
+            $baseFare = (float)(
+                $trip->base_fare
+                ?? optional($trip->vehicle)->base_fare
+                ?? 0
+            );
+
+            $perKmRate = (float)(
+                $trip->per_km_rate
+                ?? optional($trip->vehicle)->per_km_rate
+                ?? 0
+            );
+
+            $minimumFare =
+                (float)($trip->minimum_fare ?? 0);
+
+            $calculatedFare =
+                $baseFare
+                + ($distance * $perKmRate);
+
+            $finalFare =
+                (
+                    $minimumFare > 0
+                    && $calculatedFare < $minimumFare
+                )
+                ? $minimumFare
+                : $calculatedFare;
+
+            $estimatedFare =
+                (float)(
+                    $trip->price
+                    ?? $finalFare
+                );
 
             return [
+
                 'id' => $trip->id,
-                'request_id' => $driverRequest->id,
-                'status' => $driverRequest->status,
 
-                'created_at' => $createdAt->toIso8601String(),
-                'expires_at' => $expiresAt->toIso8601String(),
-                'expires_in_seconds' => $expiresInSeconds,
+                'request_id' =>
+                    $driverRequest->id,
 
-                'pickup_address' => $trip->origin_address ?? $trip->origin_url,
-                'pickup_lat' => (float) $trip->origin_lat,
-                'pickup_lng' => (float) $trip->origin_lng,
-                'delivery_address' => $trip->destination_address ?? $trip->destination_url,
-                'delivery_lat' => (float) $trip->destination_lat,
-                'delivery_lng' => (float) $trip->destination_lng,
+                'status' =>
+                    $driverRequest->status,
 
-                'customer_name' => optional($trip->customer)->name ?? 'Customer',
-                'customer_phone' => optional($trip->customer)->whatsapp_number ?? '',
-                'vehicle_type' => optional($trip->vehicle)->type ?? 'pickup',
+                'created_at' =>
+                    $requestTime
+                        ->toIso8601String(),
 
-                'weight' => $trip->weight,
-                'cargo_type' => $trip->cargo_type,
-                'estimated_duration' => $this->estimateDuration($trip->distance),
-                'estimated_fare' => (float) $trip->price,
-                'commission' => ceil(($trip->price ?? 0) * 0.15),
-                'customer_note' => $trip->notes,
+                'expires_at' =>
+                    $expiresAt
+                        ->toIso8601String(),
 
-                // Service type and POD requirement
-                'service_type' => $trip->service_type ?? 'delivery',
-                'requires_pod' => (bool) ($trip->requires_pod ?? true),
+                'expires_in_seconds' =>
+                    $expiresInSeconds,
 
-                // Passenger count for taxi services
-                'num_passengers' => $trip->num_passengers ?? 1,
+                'pickup_address' =>
+                    $trip->origin_address
+                    ?? $trip->origin_url,
+
+                'pickup_lat' =>
+                    (float)$trip->origin_lat,
+
+                'pickup_lng' =>
+                    (float)$trip->origin_lng,
+
+                'delivery_address' =>
+                    $trip->destination_address
+                    ?? $trip->destination_url,
+
+                'delivery_lat' =>
+                    (float)$trip->destination_lat,
+
+                'delivery_lng' =>
+                    (float)$trip->destination_lng,
+
+                'customer_name' =>
+                    optional($trip->customer)->name
+                    ?? 'Customer',
+
+                'customer_phone' =>
+                    optional($trip->customer)
+                        ->whatsapp_number
+                    ?? '',
+
+                'vehicle_type' =>
+                    optional($trip->vehicle)->type
+                    ?? 'pickup',
+
+                'weight' =>
+                    $trip->weight,
+
+                'cargo_type' =>
+                    $trip->cargo_type,
+
+                'distance' =>
+                    $distance,
+
+                'estimated_duration' =>
+                    $this->estimateDuration(
+                        $distance
+                    ),
+
+                'base_fare' =>
+                    $baseFare,
+
+                'per_km_rate' =>
+                    $perKmRate,
+
+                'minimum_fare' =>
+                    $minimumFare,
+
+                'estimated_fare' =>
+                    $estimatedFare,
+
+                'commission' =>
+                    ceil(
+                        $estimatedFare * 0.15
+                    ),
+
+                'customer_note' =>
+                    $trip->notes,
+
+                'service_type' =>
+                    $trip->service_type
+                    ?? 'delivery',
+
+                'requires_pod' =>
+                    (bool)(
+                        $trip->requires_pod
+                        ?? true
+                    ),
+
+                'num_passengers' =>
+                    $trip->num_passengers
+                    ?? 1,
             ];
-        })->filter()->values();
 
-        return response()->json([
-            'success' => true,
-            'deliveries' => $deliveries,
-            'driver_status' => $driver->status,
-            'is_online' => (bool) $driver->is_online,
-            'server_time' => $now->toIso8601String(),
-        ]);
-    }
+        })
+
+        ->filter()
+
+        ->values();
+
+    return response()->json([
+
+        'success' => true,
+
+        'deliveries' =>
+            $deliveries,
+
+        'driver_status' =>
+            $driver->status,
+
+        'is_online' =>
+            (bool)$driver->is_online,
+
+        'server_time' =>
+            $now->toIso8601String(),
+
+        'timezone' =>
+            config('app.timezone'),
+    ]);
+}
+
+
 
     private function estimateDuration(?float $distance): int
     {
@@ -370,7 +543,7 @@ class DeliveryController extends Controller
             'in_progress' => "\ud83d\ude9a Actualizaci\u00f3n de " . ($requiresPod ? 'entrega' : 'viaje') . "\n\n" .
                 "Pedido: #{$orderId}\n\n" .
                 ($requiresPod
-                    ? "\u2705 Tu pedido est\u00e1 en camino.\nEl mensajero se dirige a tu ubicaci\u00f3n."
+                    ? "\u2705 Tu pedido est\u00e1 en Camioneta.\nEl mensajero se dirige a tu ubicaci\u00f3n."
                     : "\u2705 El viaje est\u00e1 en progreso.\nYendo al destino final.") . "\n\n" .
                 "\ud83d\udc64 " . ($requiresPod ? 'Mensajero' : 'Conductor') . ": {$driverName}",
 
@@ -950,7 +1123,7 @@ class DeliveryController extends Controller
 
             $message .= "\ud83d\udcf1 *Contacto:* " . ($driver->user->whatsapp_number ?? 'N/A') . "\n" .
                 "\ud83d\udcb0 *Precio:* " . $priceFormatted . "\n\n" .
-                "\u00a1Tu " . ($requiresPod ? 'mensajero' : 'conductor') . " est\u00e1 en camino! \ud83d\ude9a\n\n" .
+                "\u00a1Tu " . ($requiresPod ? 'mensajero' : 'conductor') . " est\u00e1 en Camioneta! \ud83d\ude9a\n\n" .
                 "Env\u00eda *ESTADO* para actualizaciones.";
 
             $whatsappService->sendMessage($trip->customer->whatsapp_number, $message);

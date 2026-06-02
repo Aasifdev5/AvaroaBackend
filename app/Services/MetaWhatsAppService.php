@@ -390,7 +390,7 @@ class MetaWhatsAppService
             '/^buscando un mensajero/i',
             '/^buscando mensajeros disponibles/i',
             '/^✅ mensajero asignado/i',
-            '/^tu mensajero está en camino/i',
+            '/^tu mensajero está en Camioneta/i',
             '/^tu mensajero ha llegado/i',
             '/^🚚 entrega completada/i',
             '/^gracias por elegir nuestro servicio/i',

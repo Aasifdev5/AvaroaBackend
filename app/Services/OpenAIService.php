@@ -97,7 +97,7 @@ class OpenAIService
             'ASK_PASSENGER_COUNT' => 'El usuario debe elegir cuántos pasajeros adicionales viajarán (1-3 o Ninguno). Solo para servicios Taxi/Móvil. Si elige 1, 2 o 3 → son pasajeros adicionales al conductor. Si elige 4 o Ninguno → viaja solo (1 pasajero total).',
             'SEARCHING_DRIVER' => 'Buscando mensajero con el tipo de vehículo solicitado. Informá que tiene 1-4 minutos.',
             'DRIVER_ASSIGNED' => "Mensajero asignado: {$driver}. Informá que ya va hacia la ubicación.",
-            'DRIVER_EN_ROUTE' => 'El mensajero está en camino al punto de recogida.',
+            'DRIVER_EN_ROUTE' => 'El mensajero está en Camioneta al punto de recogida.',
             'ARRIVED' => 'El mensajero llegó al punto de recogida.',
             'COMPLETED' => 'Entrega completada. Mostrá resumen final y ofrecé hacer otro envío con HOLA.',
             'OUTSIDE_HOURS' => 'Está fuera del horario de atención (8:00 AM - 11:00 PM hora Bolivia). Decile amablemente que vuelva durante el horario.',
@@ -120,9 +120,9 @@ REGLAS ESTRICTAS (Obligatorias):
 
 TIPOS DE VEHÍCULO (solo estos 6):
 1. 🛵 Moto — Rápida y económica
-2. 🚗 Auto — Paquetes medianos o pasajeros
+2. 🚗 Móvil — Paquetes medianos o pasajeros
 3. 🚐 Minivan — Varios paquetes o pasajeros
-4. 🚚 Camión — Mudanzas o cargas grandes (SOLO carga, NO pasajeros)
+4. 🚚 Camioneta — Mudanzas o cargas grandes (SOLO carga, NO pasajeros)
 5. 🚜 Torito — Pasajeros o paquetes pequeños
 6. 🚲 Bicicleta — Entregas pequeñas (SOLO delivery, NO pasajeros)
 
@@ -133,10 +133,10 @@ TIPOS DE SERVICIO (según vehículo):
 4. 🏃 Mandados / Errands — Solo encargos, REQUIERE POD
 
 REGLAS DE SERVICIO POR VEHÍCULO:
-- Moto: Puede ser Mototaxi (pasajeros, NO POD) o Moto Flash (paquetes, REQUIERE POD)
-- Auto: Puede ser Taxi (pasajeros, NO POD) o Cargo (carga, REQUIERE POD)
+- Moto: Puede ser Mototaxi (pasajeros, NO POD) o Servicio de compras (paquetes, REQUIERE POD)
+- Móvil: Puede ser Taxi (pasajeros, NO POD) o Cargo (carga, REQUIERE POD)
 - Minivan: Puede ser Taxi (pasajeros, NO POD) o Cargo (carga, REQUIERE POD)
-- Camión: SOLO Cargo (REQUIERE POD), NUNCA pasajeros
+- Camioneta: SOLO Cargo (REQUIERE POD), NUNCA pasajeros
 - Torito: Puede ser Taxi (pasajeros, NO POD) o Cargo pequeño (REQUIERE POD)
 - Bicicleta: SOLO Delivery (REQUIERE POD), NUNCA pasajeros
 
@@ -181,9 +181,9 @@ PROMPT;
 
 ¿Qué tipo de vehículo necesitás hoy?
 1️⃣ Moto
-2️⃣ Auto
+2️⃣ Móvil
 3️⃣ Minivan
-4️⃣ Camión
+4️⃣ Camioneta
 5️⃣ Torito
 6️⃣ Bicicleta
 
