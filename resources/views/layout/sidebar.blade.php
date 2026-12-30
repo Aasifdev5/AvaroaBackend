@@ -101,13 +101,7 @@
                             </ul>
                         </li> --}}
 
-                        {{-- <li class="sidebar-list {{ Request::is('file_manager') ? 'active' : '' }}"><i
-                                class="fa fa-thumb-tack"></i>
-                            <a class="sidebar-link sidebar-title link-nav" href="{{ route('file_manager') }}">
-                                <i data-feather="git-pull-request"></i>
-                                <span>File manager</span>
-                            </a>
-                        </li> --}}
+
                         <li class="sidebar-list {{ Request::is('users') ? 'active' : '' }}"><i
                                 class="fa fa-thumb-tack"></i>
                             <a class="sidebar-link sidebar-title link-nav" href="{{ route('users') }}">
@@ -118,19 +112,14 @@
                         <!-- Drivers Manage -->
                         <li class="sidebar-list {{ Request::routeIs('admin.drivers.*') ? 'active' : '' }}">
                             <a class="sidebar-link sidebar-title link-nav" href="{{ route('drivers.index') }}">
-                                <i class="fas fa-users-cog text-light"></i>&nbsp;&nbsp;&nbsp;
+                                <i class="fas fa-users-cog text-light"></i>&nbsp;&nbsp;
                                 <span>Drivers Manage</span>
                             </a>
                         </li>
 
                         <!-- Vehicles Manage -->
-                        <li class="sidebar-list {{ Request::routeIs('admin.vehicles.*') ? 'active' : '' }}">
-                            <a class="sidebar-link sidebar-title link-nav" href="{{ route('vehicles.index') }}">
-                                <i data-feather="truck"></i>
-                                <span>Vehicles Manage</span>
-                            </a>
-                        </li>
-                        {{-- <li class="sidebar-list {{ Request::is('admin/portfolios') ? 'active' : '' }}"><i
+
+                        <li class="sidebar-list {{ Request::is('admin/portfolios') ? 'active' : '' }}"><i
                                 class="fa fa-thumb-tack"></i>
                             <a class="sidebar-link sidebar-title link-nav" href="{{ route('portfolios.index') }}">
                                 <i class="icofont icofont-briefcase text-light"></i>&nbsp;&nbsp;&nbsp;
@@ -143,40 +132,28 @@
                                 <i class="icofont icofont-award text-light"></i>&nbsp;&nbsp;&nbsp;
                                 <span>Testimonial</span>
                             </a>
-                        </li> --}}
+                        </li>
                         <!-- Clients -->
 
 
 
-                        <li class="sidebar-list {{ Request::is('banners') ? 'active' : '' }}"><i
-                                class="fa fa-thumb-tack"></i>
-                            <a class="sidebar-link sidebar-title link-nav" href="{{ route('admin.banners.index') }}">
-                                <i data-feather="map-pin"></i>
-                                <span>Locations </span>
+
+
+                        <li class="sidebar-list {{ Request::is('admin/banners*') ? 'active' : '' }}">
+                            <i class="fa fa-thumb-tack"></i>
+                            <a class="sidebar-link link-nav" href="{{ route('admin.banners.index') }}">
+                                <i class="fa fa-file-image-o text-light"></i>&nbsp;&nbsp;
+                                <span>Slider</span>
                             </a>
                         </li>
 
-                        <!--<li class="sidebar-list {{ Request::is('banners') ? 'active' : '' }}"><i-->
-                        <!--        class="fa fa-thumb-tack"></i>-->
-                        <!--    <a class="sidebar-link sidebar-title link-nav" href="{{ route('admin.banners.index') }}">-->
-                        <!--        <i data-feather="monitor"></i>-->
-                        <!--        <span>Slider</span>-->
-                        <!--    </a>-->
-                        <!--</li>-->
-                        {{-- <li class="sidebar-list"><i class="fa fa-thumb-tack"></i><a class="sidebar-link sidebar-title"
-                                href="javascript:void(0)"><i data-feather="message-circle"></i><span>Chat</span></a>
-                            <ul class="sidebar-submenu">
-                                <li><a href="{{ route('chat.index') }}">Chat App</a></li>
-
-                            </ul>
-                        </li> --}}
-                        {{-- <li class="sidebar-list {{ Request::is('news') ? 'active' : '' }}"><i
+                        <li class="sidebar-list {{ Request::is('news') ? 'active' : '' }}"><i
                                 class="fa fa-thumb-tack"></i>
                             <a class="sidebar-link sidebar-title link-nav" href="{{ route('news.index') }}">
                                 <i class="icofont icofont-triangle text-light"></i>&nbsp;&nbsp;&nbsp;
                                 <span>Noticias</span>
                             </a>
-                        </li> --}}
+                        </li>
                         <li class="sidebar-list {{ Request::is('qrcode') ? 'active' : '' }}"><i
                                 class="fa fa-thumb-tack"></i>
                             <a class="sidebar-link sidebar-title link-nav" href="{{ url('admin/qrcode') }}">
@@ -187,45 +164,28 @@
                         <li class="sidebar-list {{ Request::is('admin/proof-of-delivery*') ? 'active' : '' }}">
     <i class="fa fa-thumb-tack"></i>
     <a class="sidebar-link sidebar-title link-nav" href="{{ url('admin/proof-of-delivery') }}">
-        <i class="fas fa-file-signature text-light"></i>
+        <i class="fas fa-file-signature text-light"></i>&nbsp;&nbsp;
         <span>Proof of Delivery</span>
     </a>
 </li>
-                        <li class="sidebar-list {{ Request::is('qrcode') ? 'active' : '' }}"><i
-                                class="fa fa-thumb-tack"></i>
-                            <a class="sidebar-link sidebar-title link-nav" href="{{ url('admin/qrcode') }}">
-                                <i class="fa fa-bell text-light"></i>&nbsp;&nbsp;&nbsp;<span>Notifications</span>
 
-                            </a>
-                        </li>
-                        {{-- <li class="sidebar-list {{ Request::is('category') ? 'active' : '' }}"><i
+                        <li class="sidebar-list {{ Request::is('category') ? 'active' : '' }}"><i
                                 class="fa fa-thumb-tack"></i>
                             <a class="sidebar-link sidebar-title link-nav" href="{{ route('category.index') }}">
                                 <i class="icofont icofont-triangle text-light"></i>&nbsp;&nbsp;&nbsp;
                                 <span>Categoría</span>
                             </a>
-                        </li> --}}
-                        {{-- <li class="sidebar-list {{ Request::is('restaurants') ? 'active' : '' }}">
-                            <a class="sidebar-link sidebar-title link-nav" href="{{ route('restaurants.index') }}">
-                                <i class="fa fa-cutlery text-light"></i>&nbsp;&nbsp;&nbsp;
-                                <span>Restaurantes</span>
-                            </a>
-                        </li> --}}
+                        </li>
 
-                        {{-- <li class="sidebar-list {{ Request::is('subcategory') ? 'active' : '' }}"><i
+
+                        <li class="sidebar-list {{ Request::is('subcategory') ? 'active' : '' }}"><i
                                 class="fa fa-thumb-tack"></i>
                             <a class="sidebar-link sidebar-title link-nav" href="{{ route('subcategory.index') }}">
                                 <i class="icofont icofont-triangle text-light"></i>&nbsp;&nbsp;&nbsp;
                                 <span>Subcategory</span>
                             </a>
                         </li>
-                        <li class="sidebar-list {{ Request::is('products*') ? 'active' : '' }}">
-                            <i class="fa fa-thumb-tack"></i>
-                            <a class="sidebar-link sidebar-title link-nav" href="{{ url('products.list') }}">
-                                <i class="icofont icofont-triangle text-light"></i>&nbsp;&nbsp;&nbsp;
-                                <span>Products</span>
-                            </a>
-                        </li> --}}
+
                         <!-- Trips (main list) -->
                         <li class="sidebar-list {{ Request::routeIs('admin.trips.index') ? 'active' : '' }}">
                             <a class="sidebar-link sidebar-title link-nav" href="{{ route('trips.index') }}">
@@ -235,59 +195,35 @@
                         </li>
 
                         <!-- Manual Assignment -->
-                        <li
-                            class="sidebar-list {{ Request::routeIs('admin.trips.manual-assignment') ? 'active' : '' }}">
-                            <a class="sidebar-link sidebar-title link-nav"
-                                href="{{ route('trips.manual-assignment') }}">
-                                <i class="fas fa-map-marked-alt text-light"></i>&nbsp;&nbsp;&nbsp;
-                                <span class="ms-2 align-middle"> Assignment</span>
-                            </a>
-                        </li>
 
-                        <!-- Fleet Management -->
-                        <li class="sidebar-list {{ Request::routeIs('admin.trips.fleet') ? 'active' : '' }}">
-                            <a class="sidebar-link sidebar-title link-nav" href="{{ route('trips.fleet') }}">
-                                <i class="fas fa-shipping-fast text-light"></i>&nbsp;
-                                <span class="ms-2 align-middle">Fleet Manage</span>
-                            </a>
-                        </li>
-
-                        <!-- Pricing Rules -->
-                        <li class="sidebar-list {{ Request::routeIs('pricing-rules.*') ? 'active' : '' }}">
-                            <a class="sidebar-link sidebar-title link-nav"
-                                href="{{ route('pricing-rules.index') }}">
-                                <i class="fas fa-coins text-light"></i>&nbsp;&nbsp;&nbsp;
-                                <span class="ms-2 align-middle">Pricing Rules</span>
-                            </a>
-                        </li>
 
                         <!-- Audit Logs -->
-                        <li class="sidebar-list {{ Request::routeIs('admin.audit-logs.*') ? 'active' : '' }}">
-                            <a class="sidebar-link sidebar-title link-nav"
-                                href="{{ route('audit-logs.index') }}">
-                                <i class="fas fa-clipboard-list text-light"></i>&nbsp;&nbsp;&nbsp;
-                                <span class="ms-2 align-middle">Audit Logs</span>
+
+                        <li class="sidebar-list {{ Request::is('blogs*') || Request::is('blog/*') ? 'active' : '' }}">
+                            <i class="fa fa-thumb-tack"></i>
+                            <a class="sidebar-link sidebar-title" href="javascript:void(0)">
+                                <i class="icofont icofont-social-blogger text-light me-2"></i>
+                                <span>{{ __('Blogs') }}</span>
                             </a>
+                            <ul class="sidebar-submenu">
+                                <li>
+                                    <a class="{{ Request::is('blog/create') ? 'active' : '' }}"
+                                       href="{{ route('blog.create') }}">{{ __('Add Blog') }}</a>
+                                </li>
+                                <li>
+                                    <a class="{{ Request::is('blog/index') ? 'active' : '' }}"
+                                       href="{{ route('blog.index') }}">{{ __('Blog List') }}</a>
+                                </li>
+                                <li>
+                                    <a class="{{ Request::is('blog/blog-comment-list') ? 'active' : '' }}"
+                                       href="{{ route('blog.blog-comment-list') }}">{{ __('Lista de Comentarios') }}</a>
+                                </li>
+                                <li>
+                                    <a class="{{ Request::is('blog/blog-category/index') ? 'active' : '' }}"
+                                       href="{{ route('blog.blog-category.index') }}">{{ __('Blog Category') }}</a>
+                                </li>
+                            </ul>
                         </li>
-                        <!--<li class="sidebar-list {{ Request::is('blogs*') ? 'active' : '' }}"><i-->
-                        <!--        class="fa fa-thumb-tack"></i>-->
-                        <!--    <a class="sidebar-link sidebar-title" href="javascript:void(0)">-->
-                        <!--        <i class="icofont icofont-social-blogger text-light"></i>&nbsp;&nbsp;-->
-                        <!--        <span>{{ __('Blogs') }}</span>-->
-                        <!--    </a>-->
-                        <!--    <ul class="sidebar-submenu">-->
-                        <!--        <li><a class="{{ Request::is('blog/create') ? 'active' : '' }}"-->
-                        <!--                href="{{ route('blog.create') }}">{{ __('Add Blog') }}</a></li>-->
-                        <!--        <li><a class="{{ Request::is('blog/index') ? 'active' : '' }}"-->
-                        <!--                href="{{ route('blog.index') }}">{{ __('Blog List') }}</a></li>-->
-                        <!--        <li><a class="{{ Request::is('blog/blog-comment-list') ? 'active' : '' }}"-->
-                        <!--                href="{{ route('blog.blog-comment-list') }}">{{ __('Lista de Comentarios') }}</a>-->
-                        <!--        </li>-->
-                        <!--        <li><a class="{{ Request::is('blog/blog-category/index') ? 'active' : '' }}"-->
-                        <!--                href="{{ route('blog.blog-category.index') }}">{{ __('Blog Categeory') }}</a>-->
-                        <!--        </li>-->
-                        <!--    </ul>-->
-                        <!--</li>-->
 
 
 
@@ -313,7 +249,7 @@
                         <li
                             class="sidebar-list {{ Request::routeIs('wallets.*', 'topup-requests.*', 'wallet-transactions.*') ? 'active' : '' }}">
                             <a class="sidebar-link sidebar-title" href="javascript:void(0)">
-                                <i data-feather="dollar-sign"></i>
+                                <i class="fa fa-dollar text-light"></i>&nbsp;&nbsp;
                                 <span>Wallet Manage</span>
                             </a>
                             <ul class="sidebar-submenu"
@@ -347,14 +283,21 @@
                                 </li>
                             </ul>
                         </li>
+                        <li class="sidebar-list {{ Request::is('admin/file-manager*') ? 'active' : '' }}">
+                            <i class="fa fa-thumb-tack"></i>
+                            <a class="sidebar-link sidebar-title link-nav" href="{{ route('fm.index') }}">
+                                <i class="fa fa-folder-open text-light"></i>&nbsp;&nbsp;
+                                <span>{{ __('File Manager') }}</span>
+                            </a>
+                        </li>
 
-                        <!--<li class="sidebar-list {{ Request::is('admin/language') ? 'active' : '' }}"><i-->
-                        <!--        class="fa fa-thumb-tack"></i>-->
-                        <!--    <a class="sidebar-link sidebar-title link-nav" href="{{ url('admin/language') }}">-->
-                        <!--        <i class="fa fa-language text-light"></i> &nbsp;&nbsp;-->
-                        <!--        <span>{{ __('Multi Language') }}</span>-->
-                        <!--    </a>-->
-                        <!--</li>-->
+                        <li class="sidebar-list {{ Request::is('admin/language') ? 'active' : '' }}"><i
+                               class="fa fa-thumb-tack"></i>
+                           <a class="sidebar-link sidebar-title link-nav" href="{{ url('admin/language') }}">
+                               <i class="fa fa-language text-light"></i> &nbsp;&nbsp;
+                                <span>{{ __('Multi Language') }}</span>
+                            </a>
+                        </li>
 
                         <li class="sidebar-list {{ Request::is('support-ticket*') ? 'active' : '' }}"><i
                                 class="fa fa-thumb-tack"></i>
@@ -370,32 +313,32 @@
                             </ul>
                         </li>
                         <li class="sidebar-list {{ Request::is('admin/transaction-history*') || Request::is('admin/login-history*') || Request::is('admin/notification-history*') ? 'active' : '' }}">
-    <i class="fa fa-thumb-tack"></i>
-    <a class="sidebar-link sidebar-title d-flex align-items-center" href="javascript:void(0)">
-        <i data-feather="file-text" class="me-2"></i>&nbsp;&nbsp;
-        <span>{{ __('History & Reports') }}</span>
-    </a>
-    <ul class="sidebar-submenu">
-        <li>
-            <a class="{{ Request::is('admin/transaction-history*') ? 'active' : '' }}"
-               href="{{ route('transaction.history') }}">
-               <i class="fas fa-wallet me-2"></i>{{ __('Transaction History') }}
-            </a>
-        </li>
-        <li>
-            <a class="{{ Request::is('admin/login-history*') ? 'active' : '' }}"
-               href="{{ route('login.history') }}">
-               <i class="fas fa-history me-2"></i>{{ __('Login History') }}
-            </a>
-        </li>
-        <li>
-            <a class="{{ Request::is('admin/notification-history*') ? 'active' : '' }}"
-               href="{{ route('notification.history') }}">
-               <i class="fas fa-bell me-2"></i>{{ __('Notification History') }}
-            </a>
-        </li>
-    </ul>
-</li>
+                            <i class="fa fa-thumb-tack"></i>
+                            <a class="sidebar-link sidebar-title d-flex align-items-center" href="javascript:void(0)">
+                                <i class="fa fa-file-text text-light me-2"></i>&nbsp;&nbsp;
+                                <span>{{ __('History & Reports') }}</span>
+                            </a>
+                            <ul class="sidebar-submenu">
+                                <li>
+                                    <a class="{{ Request::is('admin/transaction-history*') ? 'active' : '' }}"
+                                       href="{{ route('transaction.history') }}">
+                                       <i class="fa fa-credit-card me-2"></i>{{ __('Transaction History') }}
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="{{ Request::is('admin/login-history*') ? 'active' : '' }}"
+                                       href="{{ route('login.history') }}">
+                                       <i class="fa fa-history me-2"></i>{{ __('Login History') }}
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="{{ Request::is('admin/notification-history*') ? 'active' : '' }}"
+                                       href="{{ route('notification.history') }}">
+                                       <i class="fa fa-bell me-2"></i>{{ __('Notification History') }}
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
                     </ul>
                 </div>
                 <div class="right-arrow" id="right-arrow"><i data-feather="arrow-right"></i></div>

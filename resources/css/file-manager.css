@@ -1,0 +1,13 @@
+/* Rebuild after adding new Tailwind classes:
+   npm i -D tailwindcss @tailwindcss/cli daisyui
+   npx @tailwindcss/cli -i resources/css/file-manager.css -o public/vendor/file-manager/tailwind.css --minify
+   Every class is prefixed with "tw:" so it cannot clash with Bootstrap. No preflight. */
+@import "tailwindcss/theme.css" layer(theme) prefix(tw);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@source "../views/file-manager";
+@source "../../public/vendor/file-manager/*.js";
+@plugin "daisyui" {
+  themes: light --default;
+  root: ".fm-page";
+  exclude: rootcolor, scrollbar, rootscrolllock, rootscrollgutter;
+}

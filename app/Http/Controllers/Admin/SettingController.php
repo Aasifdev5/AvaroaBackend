@@ -71,14 +71,14 @@ class SettingController extends Controller
             $option = Setting::firstOrCreate(['option_key' => $key]);
             if ($request->hasFile('app_logo') && $key == 'app_logo') {
                 $request->validate([
-                    'app_logo' => 'mimes:png,svg,gif'
+                    'app_logo' => 'mimes:png,svg,gif,jpeg'
                 ]);
                 $this->deleteFile(get_option('app_logo'));
                 $option->option_value = $this->saveImage('setting', $request->app_logo, null, null);
                 $option->save();
             } elseif ($request->hasFile('app_black_logo') && $key == 'app_black_logo') {
                 $request->validate([
-                    'app_black_logo' => 'mimes:png,svg,gif'
+                    'app_black_logo' => 'mimes:png,svg,gif,jpeg'
                 ]);
                 $this->deleteFile(get_option('app_black_logo'));
                 $option->option_value = $this->saveImage('setting', $request->app_black_logo, null, null);

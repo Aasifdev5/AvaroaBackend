@@ -71,7 +71,7 @@
                             <!-- Messages will be inserted here dynamically -->
                         </ul>
 
-                        <li><a class="btn btn-primary" href="{{ route('chat.index') }}">Check Messages</a></li>
+                        <li><a class="btn btn-primary" href="{{ url('chat.index') }}">Check Messages</a></li>
                     </ul>
                 </li>
 

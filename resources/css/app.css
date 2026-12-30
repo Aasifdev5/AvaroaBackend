@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@plugin "daisyui";
 
 @source "../../resources/**/*.blade.php";
 @source "../../resources/**/*.js";

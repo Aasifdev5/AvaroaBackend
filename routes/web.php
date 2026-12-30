@@ -727,7 +727,8 @@ Route::group(['prefix' => 'admin', 'middleware' => ['check.session']], function 
     });
 });
 // Public routes (accessible without authentication)
-// Route::get('/admin/login', [Admin::class, 'admin'])->name('admin')->middleware('AdminAlreadyLoggedIn');
+Route::get('/admin/login', [Admin::class, 'admin'])->name('admin')->middleware('AdminAlreadyLoggedIn');
+require __DIR__.'/file-manager.php';
 Route::get('/', [Admin::class, 'admin'])->name('admin')->middleware('AdminAlreadyLoggedIn');
 Route::post('/admin/log', [Admin::class, 'login'])->name('login');
 Route::get('/admin/forget_password', [Admin::class, 'forget_password'])->name('forget_password');

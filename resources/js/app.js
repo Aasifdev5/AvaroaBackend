@@ -1,14 +1,15 @@
 import './bootstrap';
 import { init } from './echo';
-init();
-console.log('APP JS LOADED');
 import { createApp, h } from 'vue';
 import { createInertiaApp } from '@inertiajs/vue3';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import '../css/app.css';
 
+init();
+console.log('APP JS LOADED');
+
 createInertiaApp({
-    title: (title) => (title ? `${title} - FStandard` : 'FStandard'),
+    title: (title) => (title ? `${title} - AVAROA` : 'AVAROA'),
     resolve: (name) =>
         resolvePageComponent(`./Pages/${name}.vue`, import.meta.glob('./Pages/**/*.vue')),
     setup({ el, App, props, plugin }) {

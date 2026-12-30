@@ -7,10 +7,18 @@ export default defineConfig({
         __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: false,
         __VUE_PROD_DEVTOOLS__: false,
     },
+    css: {
+        preprocessorOptions: {
+            scss: {
+                silenceDeprecations: ['import', 'global-builtin'],
+            },
+        },
+    },
     plugins: [
         laravel({
             input: [
                 'resources/css/app.css',
+                'public/assets/scss/style.scss',
                 'resources/js/app.js',
             ],
             refresh: true,
